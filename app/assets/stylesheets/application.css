@@ -38,8 +38,17 @@ html, body {
   letter-spacing: 0;       /* tracking harms matra alignment */
 }
 
+/* Optional page wrapper to keep overall bounds tidy */
+.lines-page,
+body.lines-index {
+  max-inline-size: 90rem;
+  margin-inline: auto;
+  padding-inline: 16px;
+}
+
 /* Verse card: calm, book-like */
 .line-card {
+  position: relative; /* for close/aux buttons */
   border: 1px solid var(--rule);
   border-radius: 10px;
   padding: 16px 18px;
@@ -48,6 +57,10 @@ html, body {
     linear-gradient(180deg, rgba(255,255,255,0.65), rgba(255,255,255,0.3)),
     var(--bg);
   box-shadow: 0 1px 0 rgba(0,0,0,0.02);
+
+  /* readable measure and centering */
+  max-inline-size: 72ch;     /* ~60–75 chars */
+  margin-inline: auto;
 }
 
 /* Header row (work/locus) */
@@ -68,6 +81,16 @@ html, body {
 
 .verse {
   font-size: clamp(1.3rem, 1.1rem + 1.2vw, 1.8rem);
+  text-wrap: pretty;            /* nicer breaks where supported */
+  overflow-wrap: break-word;    /* avoid horizontal scroll */
+}
+
+/* Let verse blocks hug content within the card’s max measure */
+.orig-text,
+.decomp-text {
+  display: inline-block;
+  inline-size: fit-content;     /* width: fit-content */
+  max-inline-size: 100%;
 }
 
 /* Danda/virāma style if you wrap them in spans (optional) */
@@ -80,6 +103,8 @@ html, body {
   opacity: 0.55;
   margin: 0 2px;
 }
+.token,
+.hyphen { white-space: nowrap; }  /* keep token-hyphen clusters intact */
 
 /* Clickable tokens: minimal, print-friendly */
 .token {
@@ -118,7 +143,7 @@ html, body {
 /* Utility */
 .hidden { display: none; }
 
-/* Optional: compact controls row under each card */
+/* Compact controls row under each card */
 .controls {
   margin-top: 6px;
   display: flex;
@@ -126,7 +151,17 @@ html, body {
   font-size: 0.92rem;
   color: var(--ink-muted);
 }
-.meta-toggle { margin-left: 12px; background: transparent; border: 0; color: var(--accent); font-weight: 600; cursor: pointer; padding: 2px 0; }
+
+/* Global meta toggle button (header) */
+.meta-toggle {
+  margin-left: 12px;
+  background: transparent;
+  border: 0;
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+  padding: 2px 0;
+}
 .meta-toggle:hover { text-decoration: underline; }
 
 /* Hide all [data-meta] when global meta is hidden */
@@ -160,15 +195,18 @@ html, body {
 .meta-hidden .line-card:not(.meta-peek) [data-line-card-target="details"] { display: none; }
 
 /* Button to collapse the per-line peek (only visible when peeking under global hide) */
-.peek-hide { display: none; color: var(--accent); background: transparent; border: 0; cursor: pointer; font-weight: 600; }
+.peek-hide {
+  display: none;
+  color: var(--accent);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  font-weight: 600;
+}
 .peek-hide:hover { text-decoration: underline; }
 .meta-hidden .line-card.meta-peek .peek-hide { display: inline-block; }
 
-/* Position a close button in the top-right of the card */
-.line-card {
-  position: relative; /* so the close button can be positioned relative to the card */
-}
-
+/* Optional close/aux button in the top-right of card */
 .line-card .close-btn {
   position: absolute;
   top: 6px;
@@ -186,8 +224,42 @@ html, body {
   opacity: 0.6;
   transition: opacity 0.2s, background 0.2s;
 }
-
 .line-card .close-btn:hover {
   opacity: 1;
   background: rgba(0, 0, 0, 0.05);
 }
+
+/* “Original” close-style button inside decomposed view */
+.decomp-text {
+  position: relative;         /* to anchor the button */
+  padding-right: 30px;        /* space for the button */
+}
+button[data-action="click->line-card#showOriginal"] {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  padding: 4px;
+  cursor: pointer;
+  opacity: 0.6;
+  border-radius: 50%;
+  inline-size: 20px;
+  block-size: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+button[data-action="click->line-card#showOriginal"]:hover {
+  background-color: rgba(0, 0, 0, 0.1);
+  opacity: 1;
+}
+button[data-action="click->line-card#showOriginal"]::before {
+  content: "×";               /* cancel icon like browser address bar */
+  font-size: 16px;
+  line-height: 1;
+}
+
+/* Keep the readable measure even in reading mode */
+.meta-hidden .line-card { max-inline-size: 72ch; }
