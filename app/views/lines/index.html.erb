@@ -1,14 +1,13 @@
 <!-- app/views/lines/index.html.erb -->
-<h1><%= @work.name %> — Lines</h1>
-
 <div class="lines-page">
+  <h1><%= @work.name %></h1>
   <% @lines.each do |line| %>
     <div class="line-card devanagari" data-controller="line-card" tabindex="0">
       <!-- header -->
       <div class="line-header" data-meta>
         <strong><%= line.work.name %></strong>
         <% if line.locus.present? %><span>• <%= line.locus %></span><% end %>
-        <button class="peek-hide" data-action="click->line-card#hidePeek">×</button>
+        <button class="peek-hide" data-action="click->line-card#hidePeek click->line-card#showOriginal">×</button>
       </div>
 
       <!-- original (click to toggle + peek) -->
@@ -34,11 +33,6 @@
             <% if gi < line.originals.size - 1 %> <span class="pada-gap"></span> <% end %>
           <% end %>
         </p>
-          <button type="button"
-            title="Close"
-            aria-label="Close"
-            data-meta
-            data-action="click->line-card#showOriginal"></button>
       </div>
 
       <!-- translation/details -->

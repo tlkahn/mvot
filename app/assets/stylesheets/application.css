@@ -39,6 +39,10 @@ html, body {
 }
 
 /* Optional page wrapper to keep overall bounds tidy */
+.lines-page h1 {
+  text-align: center;
+}
+
 .lines-page,
 body.lines-index {
   max-inline-size: 90rem;
