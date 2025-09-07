@@ -1,13 +1,24 @@
 <!-- app/views/lines/index.html.erb -->
+
+
 <div class="lines-page">
-  <h1><%= @work.name %></h1>
+  <div class="header" data-controller="global-meta">
+    <h1><%= @work.name %></h1>
+    <button class="meta-toggle"
+            data-global-meta-target="btn"
+            data-action="click->global-meta#toggle"
+            aria-pressed="false">
+      ▶
+    </button>
+  </div>
+
   <% @lines.each do |line| %>
     <div class="line-card devanagari" data-controller="line-card" tabindex="0">
       <!-- header -->
       <div class="line-header" data-meta>
         <strong><%= line.work.name %></strong>
         <% if line.locus.present? %><span>• <%= line.locus %></span><% end %>
-        <button class="peek-hide" data-action="click->line-card#hidePeek click->line-card#showOriginal">×</button>
+        <button class="peek-hide close-btn" data-action="click->line-card#hidePeek click->line-card#showOriginal">×</button>
       </div>
 
       <!-- original (click to toggle + peek) -->

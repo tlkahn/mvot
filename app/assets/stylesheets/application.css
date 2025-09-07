@@ -39,8 +39,12 @@ html, body {
 }
 
 /* Optional page wrapper to keep overall bounds tidy */
-.lines-page h1 {
-  text-align: center;
+.lines-page .header {
+  display:flex;
+  justify-content: center; /* centers children horizontally */
+  align-items: center;     /* vertical centering */
+  gap: 0.5rem;             /* optional space between h1 and button */
+  padding:10px 12px;
 }
 
 .lines-page,
@@ -127,7 +131,7 @@ body.lines-index {
 /* Details/translation pane with marginal-note feel */
 .detail-card {
   border-left: 3px solid var(--accent);
-  background: #fffdfa;
+  background: white;
   padding: 8px 10px;
   border-radius: 6px;
 }
@@ -242,6 +246,7 @@ body.lines-index {
   cursor: pointer;
   opacity: 0.6;
   transition: opacity 0.2s, background 0.2s;
+  text-decoration: none;
 }
 .line-card .close-btn:hover {
   opacity: 1;
@@ -288,4 +293,3 @@ button[data-action="click->line-card#showOriginal"]::before {
   font-size: 0.875em;
   margin-left: 0.25rem;
 }
-
