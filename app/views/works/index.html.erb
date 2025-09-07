@@ -3,14 +3,10 @@
 <% content_for :title, "Works" %>
 
 <h1>Works</h1>
-
+<%= link_to "New work", new_work_path %>
+<hr/>
 <div id="works">
   <% @works.each do |work| %>
-    <%= render work %>
-    <p>
-      <%= link_to "Show this work", work %>
-    </p>
+    <%= link_to work.name, work %>
   <% end %>
 </div>
-
-<%= link_to "New work", new_work_path %>
