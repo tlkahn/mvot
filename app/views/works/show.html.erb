@@ -1,0 +1,13 @@
+<!-- app/views/works/show.html.erb -->
+
+<p>
+  <strong>Work:</strong> <%= @work.name %>
+  <% if @work.slug.present? %>
+    <span class="slug">(<%= @work.slug %>)</span>
+  <% end %>
+</p>
+<p>
+  <%= link_to "All lines", work_lines_path(@work) %> •
+  <%= link_to "Edit work", edit_work_path(@work) %> •
+  <%= link_to "Back to works", works_path %>
+</p>

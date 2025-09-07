@@ -1,4 +1,5 @@
 class Line < ApplicationRecord
+  belongs_to :work
   has_many :originals, -> { order(:seq) }, dependent: :destroy
-  validates :work, :raw_line, presence: true
+  validates :raw_line, presence: true
 end

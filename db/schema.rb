@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_09_07_084350) do
+ActiveRecord::Schema[8.0].define(version: 2025_09_07_192540) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -32,14 +32,15 @@ ActiveRecord::Schema[8.0].define(version: 2025_09_07_084350) do
   end
 
   create_table "lines", force: :cascade do |t|
-    t.string "work", null: false
     t.string "locus"
     t.text "raw_line", null: false
     t.text "translation_en"
     t.jsonb "meta", default: {}, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "work_id", null: false
     t.index ["raw_line"], name: "index_lines_on_raw_line", opclass: :gin_trgm_ops, using: :gin
+    t.index ["work_id"], name: "index_lines_on_work_id"
   end
 
   create_table "originals", force: :cascade do |t|
@@ -54,6 +55,15 @@ ActiveRecord::Schema[8.0].define(version: 2025_09_07_084350) do
     t.index ["line_id"], name: "index_originals_on_line_id"
   end
 
+  create_table "works", force: :cascade do |t|
+    t.string "name"
+    t.string "slug"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["slug"], name: "index_works_on_slug", unique: true
+  end
+
   add_foreign_key "items", "originals", on_delete: :cascade
+  add_foreign_key "lines", "works"
   add_foreign_key "originals", "lines", on_delete: :cascade
 end

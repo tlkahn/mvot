@@ -154,15 +154,30 @@ body.lines-index {
 
 /* Global meta toggle button (header) */
 .meta-toggle {
-  margin-left: 12px;
-  background: transparent;
-  border: 0;
-  color: var(--accent);
-  font-weight: 600;
+  background: none;
+  border: none;
+  font-size: 16px;
   cursor: pointer;
-  padding: 2px 0;
+  padding: 4px;
+  line-height: 1;
+  transition: transform 0.2s ease;
+  color: #666;
 }
-.meta-toggle:hover { text-decoration: underline; }
+
+.meta-toggle:hover {
+  color: #000;
+  transform: scale(1.1);
+  text-decoration: none; 
+}
+
+.meta-toggle:focus {
+  outline: 2px solid #007acc;
+  outline-offset: 2px;
+}
+
+.meta-toggle[aria-pressed="true"] {
+  color: #007acc;
+}
 
 /* Hide all [data-meta] when global meta is hidden */
 .meta-hidden [data-meta] { display: none !important; }
@@ -263,3 +278,10 @@ button[data-action="click->line-card#showOriginal"]::before {
 
 /* Keep the readable measure even in reading mode */
 .meta-hidden .line-card { max-inline-size: 72ch; }
+
+.slug {
+  color: #6b7280;
+  font-size: 0.875em;
+  margin-left: 0.25rem;
+}
+

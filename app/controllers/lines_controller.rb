@@ -1,9 +1,10 @@
 class LinesController < ApplicationController
   before_action :set_line, only: %i[ show edit update destroy ]
+  before_action :set_work, only: %i[index new create]
 
   # GET /lines or /lines.json
   def index
-    @lines = Line.includes(originals: :items).order(id: :asc)
+    @lines = @work.lines.includes(originals: :items).order(id: :asc)
   end
 
   # GET /lines/1 or /lines/1.json
@@ -13,7 +14,7 @@ class LinesController < ApplicationController
 
   # GET /lines/new
   def new
-    @line = Line.new
+    @line = @work.lines.build
   end
 
   # GET /lines/1/edit
@@ -22,7 +23,7 @@ class LinesController < ApplicationController
 
   # POST /lines or /lines.json
   def create
-    @line = Line.new(line_params)
+    @line = @work.lines.build(line_params)
 
     respond_to do |format|
       if @line.save
@@ -50,15 +51,20 @@ class LinesController < ApplicationController
 
   # DELETE /lines/1 or /lines/1.json
   def destroy
+    work = @line.work
     @line.destroy!
 
     respond_to do |format|
-      format.html { redirect_to lines_path, notice: "Line was successfully destroyed.", status: :see_other }
+      format.html { redirect_to work_lines_path(work), notice: "Line was successfully destroyed." }
       format.json { head :no_content }
     end
   end
 
   private
+    def set_work
+      @work = Work.find(params[:work_id])
+    end
+
     # Use callbacks to share common setup or constraints between actions.
     def set_line
       @line = Line.find(params.expect(:id))
@@ -66,6 +72,6 @@ class LinesController < ApplicationController
 
     # Only allow a list of trusted parameters through.
     def line_params
-      params.require(:line).permit(:work, :locus, :raw_line, :translation_en, :meta)
+      params.require(:line).permit(:locus, :raw_line, :translation_en, :meta)
     end
 end

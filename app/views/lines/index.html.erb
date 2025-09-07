@@ -1,10 +1,12 @@
 <!-- app/views/lines/index.html.erb -->
+<h1><%= @work.name %> — Lines</h1>
+
 <div class="lines-page">
   <% @lines.each do |line| %>
     <div class="line-card devanagari" data-controller="line-card" tabindex="0">
       <!-- header -->
       <div class="line-header" data-meta>
-        <strong><%= line.work %></strong>
+        <strong><%= line.work.name %></strong>
         <% if line.locus.present? %><span>• <%= line.locus %></span><% end %>
         <button class="peek-hide" data-action="click->line-card#hidePeek">×</button>
       </div>

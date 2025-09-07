@@ -1,11 +1,11 @@
 // app/javascript/controllers/global_meta_controller.js
 import { Controller } from "@hotwired/stimulus"
 
-// One button to toggle ALL meta (work/locus/translation/details) across the page
 export default class extends Controller {
   static targets = ["btn"]
 
   connect() {
+    document.body.classList.add("meta-hidden")
     this.sync()
   }
 
@@ -18,8 +18,9 @@ export default class extends Controller {
   sync() {
     const hidden = document.body.classList.contains("meta-hidden")
     if (this.hasBtnTarget) {
-      this.btnTarget.textContent = hidden ? "Show meta" : "Hide meta"
+      this.btnTarget.innerHTML = hidden ? "▶" : "◀"
       this.btnTarget.setAttribute("aria-pressed", hidden ? "true" : "false")
+      this.btnTarget.setAttribute("aria-label", hidden ? "Show meta" : "Hide meta")
     }
   }
 }
