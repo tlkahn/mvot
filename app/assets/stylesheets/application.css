@@ -9,13 +9,185 @@
  * Consider organizing styles into separate files for maintainability.
  */
 
-.hidden { display: none; }
-.line-card { border: 1px solid #ddd; border-radius: 8px; padding: 12px; margin: 10px 0; }
-.orig-text { cursor: pointer; }
-.decomp-text { cursor: pointer; }
-.token { padding: 0 2px; border-radius: 4px; }
-.token:hover { background: #f0f0f0; }
-.hyphen { opacity: 0.7; margin: 0 2px; }
-.detail-card { border: 1px solid #eee; border-radius: 8px; padding: 8px; background: #fafafa; }
+/* Typography tuned for Devanāgarī reading */
+:root {
+  --bg: #fbf8f2;            /* warm paper */
+  --ink: #2a211c;           /* soft dark brown */
+  --ink-muted: #5d524c;
+  --accent: #b88a3b;        /* gold accent */
+  --rule: #e6dccf;
+}
+
+html, body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: ui-serif, Georgia, serif;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+.devanagari {
+  font-family:
+    "Noto Serif Devanagari",
+    "Shobhika",
+    "Siddhanta",
+    "Noto Sans Devanagari",
+    serif;
+  font-feature-settings: "locl", "liga", "clig", "kern", "mark", "mkmk";
+  line-height: 1.9;
+  letter-spacing: 0;       /* tracking harms matra alignment */
+}
+
+/* Verse card: calm, book-like */
+.line-card {
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  padding: 16px 18px;
+  margin: 14px 0;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.65), rgba(255,255,255,0.3)),
+    var(--bg);
+  box-shadow: 0 1px 0 rgba(0,0,0,0.02);
+}
+
+/* Header row (work/locus) */
+.line-header {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  margin-bottom: 6px;
+  color: var(--ink-muted);
+  font-size: 0.95rem;
+}
+
+/* Original verse — larger size, generous line-height */
+.orig-text p,
+.decomp-text p {
+  margin: 0.25rem 0 0.5rem 0;
+}
+
+.verse {
+  font-size: clamp(1.3rem, 1.1rem + 1.2vw, 1.8rem);
+}
+
+/* Danda/virāma style if you wrap them in spans (optional) */
+.danda { color: var(--accent); padding: 0 0.15em; }
+.pada-gap { display: inline-block; width: 0.4em; }
+
+/* Decomposed forms (dash-joined) */
+.decomp-text { cursor: default; }
+.hyphen {
+  opacity: 0.55;
+  margin: 0 2px;
+}
+
+/* Clickable tokens: minimal, print-friendly */
+.token {
+  border-radius: 6px;
+  padding: 0 3px;
+  text-decoration: none;
+  color: inherit;
+}
+.token:hover,
+.token:focus {
+  background: #f1ecdf;
+  outline: 0;
+  box-shadow: inset 0 -2px 0 rgba(184,138,59,0.25);
+}
+
+/* Details/translation pane with marginal-note feel */
+.detail-card {
+  border-left: 3px solid var(--accent);
+  background: #fffdfa;
+  padding: 8px 10px;
+  border-radius: 6px;
+}
 .detail-row { margin: 2px 0; }
-.detail-actions { margin-top: 6px; }
+
+/* “Original” return affordance: subtle link-like button */
+.decomp-text button {
+  background: transparent;
+  border: 0;
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+  padding: 2px 0;
+}
+.decomp-text button:hover { text-decoration: underline; }
+
+/* Utility */
+.hidden { display: none; }
+
+/* Optional: compact controls row under each card */
+.controls {
+  margin-top: 6px;
+  display: flex;
+  gap: 10px;
+  font-size: 0.92rem;
+  color: var(--ink-muted);
+}
+.meta-toggle { margin-left: 12px; background: transparent; border: 0; color: var(--accent); font-weight: 600; cursor: pointer; padding: 2px 0; }
+.meta-toggle:hover { text-decoration: underline; }
+
+/* Hide all [data-meta] when global meta is hidden */
+.meta-hidden [data-meta] { display: none !important; }
+
+/* EXCEPT: if a card is "peeking", show its meta and restore its book styling */
+.meta-hidden .line-card.meta-peek [data-meta] { display: block !important; }
+.meta-hidden .line-card.meta-peek {
+  border: 1px solid var(--rule);
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.65), rgba(255,255,255,0.3)),
+    var(--bg);
+  box-shadow: 0 1px 0 rgba(0,0,0,0.02);
+  padding-top: 16px;
+  padding-bottom: 16px;
+}
+
+/* In reading mode (global hidden) for non-peeking cards, keep continuous flow */
+.meta-hidden .line-card:not(.meta-peek) {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+.meta-hidden .line-card:not(.meta-peek) .verse { margin: 0; }
+.meta-hidden .line-card:not(.meta-peek) .orig-text p,
+.meta-hidden .line-card:not(.meta-peek) .decomp-text p { margin: 0; }
+
+/* Hide the details box when empty; show only when peeking or meta visible */
+.meta-hidden .line-card:not(.meta-peek) [data-line-card-target="details"] { display: none; }
+
+/* Button to collapse the per-line peek (only visible when peeking under global hide) */
+.peek-hide { display: none; color: var(--accent); background: transparent; border: 0; cursor: pointer; font-weight: 600; }
+.peek-hide:hover { text-decoration: underline; }
+.meta-hidden .line-card.meta-peek .peek-hide { display: inline-block; }
+
+/* Position a close button in the top-right of the card */
+.line-card {
+  position: relative; /* so the close button can be positioned relative to the card */
+}
+
+.line-card .close-btn {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 22px;
+  height: 22px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  font-size: 16px;
+  font-weight: bold;
+  line-height: 1;
+  color: var(--ink-muted);
+  cursor: pointer;
+  opacity: 0.6;
+  transition: opacity 0.2s, background 0.2s;
+}
+
+.line-card .close-btn:hover {
+  opacity: 1;
+  background: rgba(0, 0, 0, 0.05);
+}

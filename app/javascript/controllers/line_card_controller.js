@@ -1,16 +1,17 @@
+// app/javascript/controllers/line_card_controller.js
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
   static targets = ["original", "decomp", "details", "translation", "token"]
 
   connect() {
-    // Cache translation HTML if present; never touch translationTarget directly without a guard.
     this.translationHTML = this.hasTranslationTarget ? this.translationTarget.innerHTML : ""
     this.showOriginal()
   }
 
+  // Toggle original <-> decomposed; also "peek" meta for this line if meta is globally hidden
   toggleView(e) {
-    // If we're already showing decomp and container was clicked, go back to original; else show decomp.
+    this.peekMeta()
     if (!this.decompTarget.classList.contains("hidden")) {
       this.showOriginal(e)
     } else {
@@ -31,32 +32,64 @@ export default class extends Controller {
     this.decompTarget.classList.remove("hidden")
   }
 
+  // Clicking a token shows details and peeks meta for this line
   showItemDetails(e) {
     e.preventDefault()
     e.stopPropagation()
-    const el = e.currentTarget
+    this.peekMeta()
+
+    const el    = e.currentTarget
     const form  = el.dataset.form  || ""
     const lemma = el.dataset.lemma || ""
     const pos   = el.dataset.pos   || ""
     const gram  = el.dataset.gram  || ""
     const gloss = el.dataset.gloss || ""
 
+    this.detailsTarget.classList.remove("hidden")
     this.detailsTarget.innerHTML = `
-      <div class="detail-card">
+        <div class="detail-card" style="position: relative;">
+        <button type="button"
+          class="close-btn"
+          title="Close"
+          aria-label="Close"
+          data-meta
+          data-action="click->line-card#showTranslation">×</button>
         <div class="detail-row"><strong>${this.escape(form)}</strong> → ${this.escape(lemma)}</div>
         <div class="detail-row">${this.escape(pos)}; ${this.escape(gram)}</div>
         <div class="detail-row">${this.escape(gloss)}</div>
-        <div class="detail-actions">
-          <button type="button" data-action="click->line-card#showTranslation">Back to translation</button>
         </div>
-      </div>
     `
   }
 
+  // Return to translation (respects global meta)
   showTranslation(e) {
     if (e) e.stopPropagation()
-    // Don’t call this.translationTarget directly unless it exists; use cached HTML.
+    if (document.body.classList.contains("meta-hidden") && !this.element.classList.contains("meta-peek")) {
+      this.detailsTarget.innerHTML = ""
+      this.detailsTarget.classList.add("hidden")
+      return
+    }
+    this.detailsTarget.classList.remove("hidden")
     this.detailsTarget.innerHTML = this.translationHTML || ""
+  }
+
+  // Reveal meta for THIS line even if global meta is hidden
+  peekMeta() {
+    if (!document.body.classList.contains("meta-hidden")) return
+    this.element.classList.add("meta-peek")
+    // show translation pane when peeking
+    this.detailsTarget.classList.remove("hidden")
+    if (!this.detailsTarget.innerHTML.trim()) this.showTranslation()
+  }
+
+  // Hide meta for THIS line (only meaningful when global meta is hidden)
+  hidePeek(e) {
+    if (e) { e.preventDefault(); e.stopPropagation() }
+    this.element.classList.remove("meta-peek")
+    if (document.body.classList.contains("meta-hidden")) {
+      this.detailsTarget.innerHTML = ""
+      this.detailsTarget.classList.add("hidden")
+    }
   }
 
   escape(s) {
