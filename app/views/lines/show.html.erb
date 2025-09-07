@@ -1,0 +1,39 @@
+<p><strong>Work:</strong> <%= @line.work %> <% if @line.locus.present? %>• <%= @line.locus %><% end %></p>
+
+<div class="line-card" data-controller="line-card" tabindex="0">
+  <div data-line-card-target="original" class="orig-text" data-action="click->line-card#toggleView">
+    <p><%= @line.raw_line %></p>
+  </div>
+
+  <div data-line-card-target="decomp" class="decomp-text hidden" data-action="click->line-card#toggleView">
+    <p>
+      <% @line.originals.each_with_index do |o, gi| %>
+        <% o.items.each_with_index do |it, ii| %>
+          <% if ii > 0 %><span class="hyphen">-</span><% end %>
+          <a href="#"
+             class="token"
+             data-line-card-target="token"
+             data-action="click->line-card#showItemDetails"
+             data-form="<%= h(it.form) %>"
+             data-lemma="<%= h(it.lemma) %>"
+             data-pos="<%= h(it.pos) %>"
+             data-gram="<%= h(it.gram) %>"
+             data-gloss="<%= h(it.gloss) %>"><%= it.form %></a>
+        <% end %>
+        <% if gi < @line.originals.size - 1 %> <span>&nbsp;</span> <% end %>
+      <% end %>
+    </p>
+    <p><button type="button" data-action="click->line-card#showOriginal">Original</button></p>
+  </div>
+
+  <div data-line-card-target="details">
+    <% if @line.translation_en.present? %>
+      <p data-line-card-target="translation"><%= @line.translation_en %></p>
+    <% else %>
+      <p data-line-card-target="translation"></p>
+    <% end %>
+  </div>
+
+  <%= link_to "Edit", edit_line_path(@line) %> |
+  <%= link_to "Back", lines_path %>
+</div>

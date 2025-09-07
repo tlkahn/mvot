@@ -1,0 +1,19 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  original: one
+  seq: 1
+  form: MyText
+  lemma: MyText
+  pos: MyString
+  gram: MyString
+  gloss: MyText
+
+two:
+  original: two
+  seq: 1
+  form: MyText
+  lemma: MyText
+  pos: MyString
+  gram: MyString
+  gloss: MyText

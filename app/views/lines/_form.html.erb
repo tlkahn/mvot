@@ -1,0 +1,42 @@
+<%= form_with(model: line) do |form| %>
+  <% if line.errors.any? %>
+    <div style="color: red">
+      <h2><%= pluralize(line.errors.count, "error") %> prohibited this line from being saved:</h2>
+
+      <ul>
+        <% line.errors.each do |error| %>
+          <li><%= error.full_message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div>
+    <%= form.label :work, style: "display: block" %>
+    <%= form.text_field :work %>
+  </div>
+
+  <div>
+    <%= form.label :locus, style: "display: block" %>
+    <%= form.text_field :locus %>
+  </div>
+
+  <div>
+    <%= form.label :raw_line, style: "display: block" %>
+    <%= form.textarea :raw_line %>
+  </div>
+
+  <div>
+    <%= form.label :translation_en, style: "display: block" %>
+    <%= form.textarea :translation_en %>
+  </div>
+
+  <div>
+    <%= form.label :meta, style: "display: block" %>
+    <%= form.text_field :meta %>
+  </div>
+
+  <div>
+    <%= form.submit %>
+  </div>
+<% end %>

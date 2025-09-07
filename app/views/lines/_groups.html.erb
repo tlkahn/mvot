@@ -1,0 +1,15 @@
+<% line.originals.each do |o| %>
+  <div class="group">
+    <div><strong>Original:</strong> <%= o.original %></div>
+    <div class="items">
+      <% o.items.each do |it| %>
+        <div class="item">
+          <strong><%= it.form %></strong>
+          → <%= it.lemma %>
+          (<%= it.pos %>; <%= it.gram %>)
+          — <%= it.gloss %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+<% end %>

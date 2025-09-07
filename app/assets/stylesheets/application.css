@@ -1,0 +1,21 @@
+/*
+ * This is a manifest file that'll be compiled into application.css.
+ *
+ * With Propshaft, assets are served efficiently without preprocessing steps. You can still include
+ * application-wide styles in this file, but keep in mind that CSS precedence will follow the standard
+ * cascading order, meaning styles declared later in the document or manifest will override earlier ones,
+ * depending on specificity.
+ *
+ * Consider organizing styles into separate files for maintainability.
+ */
+
+.hidden { display: none; }
+.line-card { border: 1px solid #ddd; border-radius: 8px; padding: 12px; margin: 10px 0; }
+.orig-text { cursor: pointer; }
+.decomp-text { cursor: pointer; }
+.token { padding: 0 2px; border-radius: 4px; }
+.token:hover { background: #f0f0f0; }
+.hyphen { opacity: 0.7; margin: 0 2px; }
+.detail-card { border: 1px solid #eee; border-radius: 8px; padding: 8px; background: #fafafa; }
+.detail-row { margin: 2px 0; }
+.detail-actions { margin-top: 6px; }

@@ -1,0 +1,16 @@
+<p style="color: green"><%= notice %></p>
+
+<% content_for :title, "Originals" %>
+
+<h1>Originals</h1>
+
+<div id="originals">
+  <% @originals.each do |original| %>
+    <%= render original %>
+    <p>
+      <%= link_to "Show this original", original %>
+    </p>
+  <% end %>
+</div>
+
+<%= link_to "New original", new_original_path %>

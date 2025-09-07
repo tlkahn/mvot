@@ -1,0 +1,59 @@
+# This file is auto-generated from the current state of the database. Instead
+# of editing this file, please use the migrations feature of Active Record to
+# incrementally modify your database, and then regenerate this schema definition.
+#
+# This file is the source Rails uses to define your schema when running `bin/rails
+# db:schema:load`. When creating a new database, `bin/rails db:schema:load` tends to
+# be faster and is potentially less error prone than running all of your
+# migrations from scratch. Old migrations may fail to apply correctly if those
+# migrations use external dependencies or application code.
+#
+# It's strongly recommended that you check this file into your version control system.
+
+ActiveRecord::Schema[8.0].define(version: 2025_09_07_084350) do
+  # These are extensions that must be enabled in order to support this database
+  enable_extension "pg_catalog.plpgsql"
+  enable_extension "pg_trgm"
+
+  create_table "items", force: :cascade do |t|
+    t.bigint "original_id", null: false
+    t.integer "seq", null: false
+    t.text "form", null: false
+    t.text "lemma", null: false
+    t.string "pos", null: false
+    t.string "gram", null: false
+    t.text "gloss", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["form"], name: "index_items_on_form", opclass: :gin_trgm_ops, using: :gin
+    t.index ["lemma"], name: "index_items_on_lemma", opclass: :gin_trgm_ops, using: :gin
+    t.index ["original_id", "seq"], name: "index_items_on_original_id_and_seq", unique: true
+    t.index ["original_id"], name: "index_items_on_original_id"
+  end
+
+  create_table "lines", force: :cascade do |t|
+    t.string "work", null: false
+    t.string "locus"
+    t.text "raw_line", null: false
+    t.text "translation_en"
+    t.jsonb "meta", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["raw_line"], name: "index_lines_on_raw_line", opclass: :gin_trgm_ops, using: :gin
+  end
+
+  create_table "originals", force: :cascade do |t|
+    t.bigint "line_id", null: false
+    t.text "original", null: false
+    t.integer "seq", null: false
+    t.integer "start_char"
+    t.integer "end_char"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["line_id", "seq"], name: "index_originals_on_line_id_and_seq", unique: true
+    t.index ["line_id"], name: "index_originals_on_line_id"
+  end
+
+  add_foreign_key "items", "originals", on_delete: :cascade
+  add_foreign_key "originals", "lines", on_delete: :cascade
+end

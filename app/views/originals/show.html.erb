@@ -1,0 +1,10 @@
+<p style="color: green"><%= notice %></p>
+
+<%= render @original %>
+
+<div>
+  <%= link_to "Edit this original", edit_original_path(@original) %> |
+  <%= link_to "Back to originals", originals_path %>
+
+  <%= button_to "Destroy this original", @original, method: :delete %>
+</div>
