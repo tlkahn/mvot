@@ -82,6 +82,36 @@ body.lines-index {
   font-size: 0.95rem;
 }
 
+.line-card.is-loading {
+  box-shadow: inset 0 0 0 2px #0969da;
+}
+
+.loading-mask {
+  position: absolute;
+  inset: 0;
+  background: rgba(246, 248, 250, 0.65); /* GitHub-like wash */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  pointer-events: all; /* swallow clicks during load */
+}
+
+.loading-text {
+  padding: 6px 10px;
+  border: 1px solid #d0d7de;
+  background: #ffffff;
+  border-radius: 6px;
+  font-weight: 600;
+  animation: pulse 1.1s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%   { opacity: .55; transform: translateY(0); }
+  50%  { opacity: 1;   transform: translateY(-1px); }
+  100% { opacity: .55; transform: translateY(0); }
+}
+
 /* Original verse — larger size, generous line-height */
 .orig-text p,
 .decomp-text p {

@@ -2,7 +2,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["original", "decomp", "details", "translation", "token"]
+  static targets = ["original", "decomp", "details", "translation", "token", "mask"]
   static values  = { lineId: Number, ingestUrl: String }
 
   connect() {
@@ -25,7 +25,7 @@ export default class extends Controller {
     if (e) e.stopPropagation()
     this.originalTarget.classList.remove("hidden")
     this.decompTarget.classList.add("hidden")
-    this.showTranslation()
+    this.showTranslation?.()
   }
 
   showDecomp(e) {
@@ -36,17 +36,47 @@ export default class extends Controller {
 
   async ensureDecompLoaded() {
     if (this.decompTarget.dataset.loaded === "true") return
-    this.decompTarget.innerHTML = `<div class="note">Loading…</div>`
-    const resp = await fetch(this.ingestUrlValue, {
-      method: "POST",
-      headers: { "X-CSRF-Token": this.csrfToken(), "Accept": "text/html" }
-    })
-    if (!resp.ok) {
-      this.decompTarget.innerHTML = `<div class="error">Failed to load (${resp.status}).</div>`
-      return
+    this.showLoadingMask()
+    try {
+      const resp = await fetch(this.ingestUrlValue, {
+        method: "POST",
+        headers: { "X-CSRF-Token": this.csrfToken(), "Accept": "text/html" }
+      })
+      if (!resp.ok) throw new Error(String(resp.status))
+      this.decompTarget.innerHTML = await resp.text()
+      this.decompTarget.dataset.loaded = "true"
+    } catch (err) {
+      this.decompTarget.innerHTML = `<div class="error">Failed to load.</div>`
+    } finally {
+      this.hideLoadingMask()
     }
-    this.decompTarget.innerHTML = await resp.text()   // inserts dash-split HTML
-    this.decompTarget.dataset.loaded = "true"
+  }
+
+  stop(e) { e.stopPropagation() }
+
+  showLoadingMask() {
+    this.ensureMaskPresent()
+    this.element.classList.add("is-loading")
+    this.element.setAttribute("aria-busy", "true")
+    this.maskTarget.classList.remove("hidden")
+  }
+
+  hideLoadingMask() {
+    this.maskTarget.classList.add("hidden")
+    this.element.classList.remove("is-loading")
+    this.element.setAttribute("aria-busy", "false")
+  }
+
+  ensureMaskPresent() {
+    if (this.hasMaskTarget) return
+    const el = document.createElement("div")
+    el.className = "loading-mask hidden"
+    el.setAttribute("data-line-card-target", "mask")
+    el.setAttribute("role", "status")
+    el.setAttribute("aria-live", "polite")
+    el.innerHTML = `<div class="loading-text">loading…</div>`
+    this.element.appendChild(el)
+    // Stimulus auto-detects new targets on next microtask; no extra wiring needed.
   }
 
   csrfToken() {
