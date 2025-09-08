@@ -17,13 +17,17 @@
       <!-- header -->
       <div class="line-header" data-meta>
         <strong><%= line.work.name %></strong>
-        <% if line.locus.present? %><span>• <%= line.locus %></span><% end %>
+        <% if line.locus.present? %>
+          <span>• <%= line.locus %></span>
+        <% elsif line.meta["anchor"].present? %>
+            <span><%= "• #{line.meta["anchor"]["prev"]}–#{line.meta["anchor"]["next"]} [#{line.meta["anchor"]["gap_index"]}/#{line.meta["anchor"]["gap_count"]}]" %></span>
+        <% end %>
         <button class="peek-hide close-btn" data-action="click->line-card#hidePeek click->line-card#showOriginal">×</button>
       </div>
 
       <!-- original (click to toggle + peek) -->
       <div data-line-card-target="original" class="orig-text verse" data-action="click->line-card#toggleView">
-        <p><%= line.raw_line %></p>
+        <p><%= simple_format(line.raw_line.gsub(/[\/।॥]/, "\\0\n")) %></p>
       </div>
 
       <!-- decomposed (dash-joined) -->
