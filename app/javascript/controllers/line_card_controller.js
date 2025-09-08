@@ -37,22 +37,15 @@ export default class extends Controller {
   async ensureDecompLoaded() {
     if (this.decompTarget.dataset.loaded === "true") return
     this.decompTarget.innerHTML = `<div class="note">Loading…</div>`
-
     const resp = await fetch(this.ingestUrlValue, {
       method: "POST",
-      headers: {
-        "X-CSRF-Token": this.csrfToken(),
-        "Accept": "text/html"
-      }
+      headers: { "X-CSRF-Token": this.csrfToken(), "Accept": "text/html" }
     })
-
     if (!resp.ok) {
       this.decompTarget.innerHTML = `<div class="error">Failed to load (${resp.status}).</div>`
       return
     }
-
-    const html = await resp.text()
-    this.decompTarget.innerHTML = html
+    this.decompTarget.innerHTML = await resp.text()   // inserts dash-split HTML
     this.decompTarget.dataset.loaded = "true"
   }
 

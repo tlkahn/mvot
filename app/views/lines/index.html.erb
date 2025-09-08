@@ -18,7 +18,6 @@
          data-line-card-ingest-url-value="<%= ingest_line_path(line) %>"
          tabindex="0">
 
-      <!-- header -->
       <div class="line-header" data-meta>
         <strong><%= line.work.name %></strong>
         <% if line.locus.present? %>
@@ -37,29 +36,14 @@
         <p><%= simple_format(line.raw_line.gsub(/[\/।॥]/, "\\0\n")) %></p>
       </div>
 
-      <!-- decomposed (dash-joined); pre-render if available, otherwise lazy-load via POST /lines/:id/ingest -->
+      <!-- decomposed (dash-joined); uses same partial both preloaded and lazy -->
       <% has_originals = line.association(:originals).loaded? ? line.originals.any? : line.originals.exists? %>
       <div data-line-card-target="decomp"
            class="decomp-text verse hidden"
            data-action="click->line-card#toggleView"
            data-loaded="<%= has_originals ? 'true' : 'false' %>">
         <% if has_originals %>
-          <p>
-            <% line.originals.each_with_index do |o, gi| %>
-              <% o.items.each_with_index do |it, ii| %>
-                <% if ii > 0 %><span class="hyphen">-</span><% end %>
-                <a href="#"
-                   class="token"
-                   data-action="click->line-card#showItemDetails click->line-card#stop"
-                   data-form="<%= h(it.form) %>"
-                   data-lemma="<%= h(it.lemma) %>"
-                   data-pos="<%= h(it.pos) %>"
-                   data-gram="<%= h(it.gram) %>"
-                   data-gloss="<%= h(it.gloss) %>"><%= it.form %></a>
-              <% end %>
-              <% if gi < line.originals.size - 1 %> <span class="pada-gap"></span> <% end %>
-            <% end %>
-          </p>
+          <%= render "lines/decomp_dash", line: line %>
         <% end %>
       </div>
 

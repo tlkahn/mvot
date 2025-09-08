@@ -13,7 +13,7 @@ class LinesController < ApplicationController
       @line.analyze_and_ingest!   # populate originals/items from remote
       @line.reload
     end
-    render partial: "lines/groups", locals: { line: @line }  # returns HTML for the groups UI
+    render partial: "lines/decomp_dash", locals: { line: @line }
   end
 
   # GET /lines/1 or /lines/1.json
