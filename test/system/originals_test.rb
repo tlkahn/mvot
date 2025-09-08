@@ -4,5 +4,4 @@ class OriginalsTest < ApplicationSystemTestCase
   setup do
     @original = originals(:one)
   end
-
 end

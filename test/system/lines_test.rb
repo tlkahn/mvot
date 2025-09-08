@@ -4,5 +4,4 @@ class LinesTest < ApplicationSystemTestCase
   setup do
     @line = lines(:one)
   end
-
 end

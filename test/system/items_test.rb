@@ -4,5 +4,4 @@ class ItemsTest < ApplicationSystemTestCase
   setup do
     @item = items(:one)
   end
-
 end
