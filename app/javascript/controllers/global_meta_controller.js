@@ -18,7 +18,7 @@ export default class extends Controller {
   sync() {
     const hidden = document.body.classList.contains("meta-hidden")
     if (this.hasBtnTarget) {
-      this.btnTarget.innerHTML = hidden ? "▶" : "◀"
+      this.btnTarget.innerHTML = hidden ? "▶" : "▼"
       this.btnTarget.setAttribute("aria-pressed", hidden ? "true" : "false")
       this.btnTarget.setAttribute("aria-label", hidden ? "Show meta" : "Hide meta")
     }

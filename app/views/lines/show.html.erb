@@ -1,4 +1,4 @@
-<p><strong>Work:</strong> <%= @line.work %> <% if @line.locus.present? %>• <%= @line.locus %><% end %></p>
+<p><strong>Work:</strong> <%= @line.work.name %> <% if @line.locus.present? %>• <%= @line.locus %><% end %></p>
 
 <div class="line-card" data-controller="line-card" tabindex="0">
   <div data-line-card-target="original" class="orig-text" data-action="click->line-card#toggleView">
@@ -35,5 +35,5 @@
   </div>
 
   <%= link_to "Edit", edit_line_path(@line) %> |
-  <%= link_to "Back", lines_path %>
+  <%= link_to "Back", work_lines_path(@line.work, @line) %>
 </div>

@@ -21,17 +21,17 @@
 html, body {
   background: var(--bg);
   color: var(--ink);
-  font-family: ui-serif, Georgia, serif;
+  font-family: ui-serif, Garamond, serif;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
 }
 
 .devanagari {
   font-family:
-    "Noto Serif Devanagari",
+    "Sanskrit 2003",
     "Shobhika",
+    "Noto Serif Devanagari",
     "Siddhanta",
-    "Noto Sans Devanagari",
     serif;
   font-feature-settings: "locl", "liga", "clig", "kern", "mark", "mkmk";
   line-height: 1.9;
@@ -69,6 +69,7 @@ body.lines-index {
   /* readable measure and centering */
   max-inline-size: 72ch;     /* ~60–75 chars */
   margin-inline: auto;
+  cursor: pointer;
 }
 
 /* Header row (work/locus) */

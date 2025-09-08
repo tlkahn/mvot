@@ -8,5 +8,5 @@
 
 <div>
   <%= link_to "Show this line", @line %> |
-  <%= link_to "Back to lines", lines_path %>
+  <%= link_to "Back to lines", work_lines_path(@line.work, @line) %>
 </div>
