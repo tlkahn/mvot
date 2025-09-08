@@ -8,7 +8,7 @@ class CreateItems < ActiveRecord::Migration[8.0]
       t.string  :pos,   null: false
       t.string  :gram,  null: false
       t.text    :gloss, null: false
-      t.index [:original_id, :seq], unique: true
+      t.index [ :original_id, :seq ], unique: true
 
       t.timestamps
     end

@@ -6,7 +6,7 @@ class CreateOriginals < ActiveRecord::Migration[8.0]
       t.integer :seq, null: false
       t.integer :start_char
       t.integer :end_char
-      t.index [:line_id, :seq], unique: true
+      t.index [ :line_id, :seq ], unique: true
 
       t.timestamps
     end
