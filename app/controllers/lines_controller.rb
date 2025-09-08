@@ -7,6 +7,15 @@ class LinesController < ApplicationController
     @lines = @work.lines.includes(originals: :items).order(id: :asc)
   end
 
+  def ingest
+    @line = Line.find(params[:id])
+    unless @line.originals.exists?
+      @line.analyze_and_ingest!   # populate originals/items from remote
+      @line.reload
+    end
+    render partial: "lines/groups", locals: { line: @line }  # returns HTML for the groups UI
+  end
+
   # GET /lines/1 or /lines/1.json
   def show
     @line = Line.includes(originals: :items).find(params[:id])

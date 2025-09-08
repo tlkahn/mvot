@@ -12,41 +12,55 @@
   </div>
 
   <% @lines.each do |line| %>
-    <div class="line-card devanagari" data-controller="line-card" tabindex="0">
+    <div class="line-card devanagari"
+         data-controller="line-card"
+         data-line-card-line-id-value="<%= line.id %>"
+         data-line-card-ingest-url-value="<%= ingest_line_path(line) %>"
+         tabindex="0">
+
       <!-- header -->
       <div class="line-header" data-meta>
         <strong><%= line.work.name %></strong>
         <% if line.locus.present? %>
           <span>• <%= line.locus %></span>
         <% elsif line.meta["anchor"].present? %>
-            <span><%= "• #{line.meta["anchor"]["prev"]}–#{line.meta["anchor"]["next"]} [#{line.meta["anchor"]["gap_index"]}/#{line.meta["anchor"]["gap_count"]}]" %></span>
+          <span><%= "• #{line.meta["anchor"]["prev"]}–#{line.meta["anchor"]["next"]} [#{line.meta["anchor"]["gap_index"]}/#{line.meta["anchor"]["gap_count"]}]" %></span>
         <% end %>
-        <button class="peek-hide close-btn" data-action="click->line-card#hidePeek click->line-card#showOriginal">×</button>
+        <button class="peek-hide close-btn"
+                data-action="click->line-card#hidePeek click->line-card#showOriginal">×</button>
       </div>
 
       <!-- original (click to toggle + peek) -->
-      <div data-line-card-target="original" class="orig-text verse" data-action="click->line-card#toggleView">
+      <div data-line-card-target="original"
+           class="orig-text verse"
+           data-action="click->line-card#toggleView">
         <p><%= simple_format(line.raw_line.gsub(/[\/।॥]/, "\\0\n")) %></p>
       </div>
 
-      <!-- decomposed (dash-joined) -->
-      <div data-line-card-target="decomp" class="decomp-text verse hidden" data-action="click->line-card#toggleView">
-        <p>
-          <% line.originals.each_with_index do |o, gi| %>
-            <% o.items.each_with_index do |it, ii| %>
-              <% if ii > 0 %><span class="hyphen">-</span><% end %>
-              <a href="#"
-                 class="token"
-                 data-action="click->line-card#showItemDetails"
-                 data-form="<%= h(it.form) %>"
-                 data-lemma="<%= h(it.lemma) %>"
-                 data-pos="<%= h(it.pos) %>"
-                 data-gram="<%= h(it.gram) %>"
-                 data-gloss="<%= h(it.gloss) %>"><%= it.form %></a>
+      <!-- decomposed (dash-joined); pre-render if available, otherwise lazy-load via POST /lines/:id/ingest -->
+      <% has_originals = line.association(:originals).loaded? ? line.originals.any? : line.originals.exists? %>
+      <div data-line-card-target="decomp"
+           class="decomp-text verse hidden"
+           data-action="click->line-card#toggleView"
+           data-loaded="<%= has_originals ? 'true' : 'false' %>">
+        <% if has_originals %>
+          <p>
+            <% line.originals.each_with_index do |o, gi| %>
+              <% o.items.each_with_index do |it, ii| %>
+                <% if ii > 0 %><span class="hyphen">-</span><% end %>
+                <a href="#"
+                   class="token"
+                   data-action="click->line-card#showItemDetails click->line-card#stop"
+                   data-form="<%= h(it.form) %>"
+                   data-lemma="<%= h(it.lemma) %>"
+                   data-pos="<%= h(it.pos) %>"
+                   data-gram="<%= h(it.gram) %>"
+                   data-gloss="<%= h(it.gloss) %>"><%= it.form %></a>
+              <% end %>
+              <% if gi < line.originals.size - 1 %> <span class="pada-gap"></span> <% end %>
             <% end %>
-            <% if gi < line.originals.size - 1 %> <span class="pada-gap"></span> <% end %>
-          <% end %>
-        </p>
+          </p>
+        <% end %>
       </div>
 
       <!-- translation/details -->

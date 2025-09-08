@@ -3,6 +3,7 @@ import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
   static targets = ["original", "decomp", "details", "translation", "token"]
+  static values  = { lineId: Number, ingestUrl: String }
 
   connect() {
     this.translationHTML = this.hasTranslationTarget ? this.translationTarget.innerHTML : ""
@@ -10,11 +11,12 @@ export default class extends Controller {
   }
 
   // Toggle original <-> decomposed; also "peek" meta for this line if meta is globally hidden
-  toggleView(e) {
+  async toggleView(e) {
     this.peekMeta()
     if (!this.decompTarget.classList.contains("hidden")) {
       this.showOriginal(e)
     } else {
+      await this.ensureDecompLoaded()  // << fetch if originals missing
       this.showDecomp(e)
     }
   }
@@ -30,6 +32,33 @@ export default class extends Controller {
     if (e) e.stopPropagation()
     this.originalTarget.classList.add("hidden")
     this.decompTarget.classList.remove("hidden")
+  }
+
+  async ensureDecompLoaded() {
+    if (this.decompTarget.dataset.loaded === "true") return
+    this.decompTarget.innerHTML = `<div class="note">Loading…</div>`
+
+    const resp = await fetch(this.ingestUrlValue, {
+      method: "POST",
+      headers: {
+        "X-CSRF-Token": this.csrfToken(),
+        "Accept": "text/html"
+      }
+    })
+
+    if (!resp.ok) {
+      this.decompTarget.innerHTML = `<div class="error">Failed to load (${resp.status}).</div>`
+      return
+    }
+
+    const html = await resp.text()
+    this.decompTarget.innerHTML = html
+    this.decompTarget.dataset.loaded = "true"
+  }
+
+  csrfToken() {
+    const m = document.querySelector('meta[name="csrf-token"]')
+    return m ? m.content : ""
   }
 
   // Clicking a token shows details and peeks meta for this line
