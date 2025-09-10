@@ -6,17 +6,22 @@ class Line < ApplicationRecord
   validates :raw_line, presence: true
 
   def analyze
-    g = GenaiClient.new(provider: :openai)
-    g.generate_content(llm_instruction(self.raw_line))
+    g = GenaiClient.new(provider: :openai, stream: true)
+    full_response = ""
+    g.generate_content(llm_instruction(self.raw_line)) do |chunk|
+      full_response += chunk
+    end
+    puts "rbai full_response: #{full_response}"
+    full_response
   end
 
   def llm_instruction(verse)
     prompt = ""
     prompt << "Decompose this Sanskrit line #{verse} into sandhi segments. " \
-    "Return a raw JSON object following the example below. Make sure all words " \
-    "in the input are represented in the correct order, as originals and items. " \
-    "Output only the JSON with no formatting, whitespace, or markdown code blocks. " \
-    "#{json_example}"
+              "Return a raw JSON object following the example below. Make sure all words " \
+              "in the input are represented in the correct order, as originals and items. " \
+              "Output only the JSON with no formatting, whitespace, or markdown code blocks. " \
+              "#{json_example}"
     prompt
   end
 
@@ -26,22 +31,36 @@ class Line < ApplicationRecord
 
     ActiveRecord::Base.transaction do
       lock!
-
-      # Reset existing decomposition
       originals.destroy_all
 
       payload.each_with_index do |group, oi|
+        raise ArgumentError, "payload[#{oi}] must be an object" unless group.is_a?(Hash)
+
         original_text = String(group.fetch("original")).strip
-        items         = group.fetch("items")
-        raise ArgumentError, "items must be a non-empty array" unless items.is_a?(Array) && !items.empty?
+
+        raw_items = group.fetch("items")
+        raise ArgumentError, "items must be an array at group #{oi}" unless raw_items.is_a?(Array)
+
+        # NEW: normalize items — flatten nested arrays like [[{...}]] -> [{...}]
+        items = raw_items.flatten.compact
+        raise ArgumentError, "items must be a non-empty array at group #{oi}" if items.empty?
 
         o = originals.create!(original: original_text, seq: oi + 1)
 
         items.each_with_index do |it, ii|
+          unless it.is_a?(Hash)
+            raise ArgumentError, "items[#{ii}] at group #{oi} must be an object, got #{it.class}: #{it.inspect}"
+          end
+
+          # Optional: strict key check for clearer errors
+          required = %w[form lemma pos gram gloss]
+          missing  = required.reject { |k| it.key?(k) }
+          raise KeyError, "Missing field(s) at group #{oi} item #{ii}: #{missing.join(', ')}" unless missing.empty?
+
           o.items.create!(
             seq:   ii + 1,
-            form:  String(it.fetch("form")).strip,   # padaccheda surface (sandhi-preserved)
-            lemma: String(it.fetch("lemma")).strip,  # de-sandhied normalized stem
+            form:  String(it.fetch("form")).strip,
+            lemma: String(it.fetch("lemma")).strip,
             pos:   String(it.fetch("pos")).strip,
             gram:  String(it.fetch("gram")).strip,
             gloss: String(it.fetch("gloss")).strip
@@ -54,8 +73,8 @@ class Line < ApplicationRecord
   rescue JSON::ParserError => e
     errors.add(:base, "Invalid JSON: #{e.message}")
     false
-  rescue KeyError => e
-    errors.add(:base, "Missing field: #{e.message}")
+  rescue KeyError, ArgumentError => e
+    errors.add(:base, e.message)
     false
   end
 
