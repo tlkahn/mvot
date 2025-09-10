@@ -248,6 +248,12 @@ body.lines-index {
 /* Hide the details box when empty; show only when peeking or meta visible */
 .meta-hidden .line-card:not(.meta-peek) [data-line-card-target="details"] { display: none; }
 
+/* when meta is visible globally, always show the close button */
+body:not(.meta-hidden) .peek-hide { display: inline-block; }
+
+/* when meta is globally hidden, show the close button only for the card being peeked */
+body.meta-hidden .line-card.meta-peek .peek-hide { display: inline-block; }
+
 /* Button to collapse the per-line peek (only visible when peeking under global hide) */
 .peek-hide {
   display: none;

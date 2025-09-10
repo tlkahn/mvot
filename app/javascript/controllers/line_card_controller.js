@@ -10,6 +10,16 @@ export default class extends Controller {
     this.showOriginal()
   }
 
+  onGlobalMetaChanged(e) {
+    const hidden = !!(e.detail && e.detail.hidden)
+    if (hidden) {
+      this.hidePeek()        // collapse meta for this card
+      this.showOriginal()    // ensure original view
+    } else {
+      this.showTranslation() // restore translation
+    }
+  }
+
   // Toggle original <-> decomposed; also "peek" meta for this line if meta is globally hidden
   async toggleView(e) {
     this.peekMeta()

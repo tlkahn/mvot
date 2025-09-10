@@ -22,5 +22,6 @@ export default class extends Controller {
       this.btnTarget.setAttribute("aria-pressed", hidden ? "true" : "false")
       this.btnTarget.setAttribute("aria-label", hidden ? "Show meta" : "Hide meta")
     }
+    this.dispatch("changed", { bubbles: true, detail: { hidden } })
   }
 }

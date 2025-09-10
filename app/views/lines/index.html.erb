@@ -14,6 +14,7 @@
   <% @lines.each do |line| %>
     <div class="line-card devanagari"
          data-controller="line-card"
+         data-action="global-meta:changed@window->line-card#onGlobalMetaChanged"
          data-line-card-line-id-value="<%= line.id %>"
          data-line-card-ingest-url-value="<%= ingest_line_path(line) %>"
          tabindex="0">
