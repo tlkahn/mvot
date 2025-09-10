@@ -1,8 +1,8 @@
 GIT
   remote: https://github.com/tlkahn/rbai
-  revision: 4c4246e75d624b609d4d76dd40e7387bc233b4a9
+  revision: f01bb0e09ff22eaac925fca028ee4f06652bd1dd
   specs:
-    rbai (0.1.0)
+    rbai (0.2.4)
       httparty (~> 0.23.1)
 
 GEM
