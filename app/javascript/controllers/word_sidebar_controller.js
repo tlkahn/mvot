@@ -9,7 +9,7 @@ export default class extends Controller {
     this.element.classList.add("open")
     this.contentTarget.innerHTML = `
       <div class="detail-card">
-        <div class="detail-row"><strong class="mono">${this.escape(form)}</strong> → <span class="mono">${this.escape(lemma)}</span></div>
+        <div class="detail-row"><strong class="mono">${this.escape(form)}</strong> → <a href="http://localhost:3000/words/${encodeURIComponent(lemma)}" class="mono">${this.escape(lemma)}</a></div>
         <div class="detail-row">${this.escape(pos)}; ${this.escape(gram)}</div>
         <div class="detail-row">${this.escape(gloss)}</div>
       </div>
