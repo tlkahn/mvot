@@ -107,20 +107,14 @@ export default class extends Controller {
     const gram  = el.dataset.gram  || ""
     const gloss = el.dataset.gloss || ""
 
-    this.detailsTarget.classList.remove("hidden")
-    this.detailsTarget.innerHTML = `
-        <div class="detail-card" style="position: relative;">
-        <button type="button"
-          class="close-btn"
-          title="Close"
-          aria-label="Close"
-          data-meta
-          data-action="click->line-card#showTranslation">×</button>
-        <div class="detail-row"><strong>${this.escape(form)}</strong> → ${this.escape(lemma)}</div>
-        <div class="detail-row">${this.escape(pos)}; ${this.escape(gram)}</div>
-        <div class="detail-row">${this.escape(gloss)}</div>
-        </div>
-    `
+    // highlight clicked token within this card
+    this.tokenTargets?.forEach(t => t.classList.remove("selected"))
+    el.classList.add("selected")
+
+    // send details to the global sidebar
+    window.dispatchEvent(new CustomEvent("word:show", {
+      detail: { form, lemma, pos, gram, gloss }
+    }))
   }
 
   // Return to translation (respects global meta)
