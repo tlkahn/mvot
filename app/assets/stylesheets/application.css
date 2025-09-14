@@ -354,3 +354,75 @@ button[data-action="click->line-card#showOriginal"]::before {
 .peek-hide { display: none; }
 body:not(.meta-hidden) .peek-hide { display: inline-block; }
 body.meta-hidden .line-card.meta-peek .peek-hide { display: inline-block; }
+
+.layout .columns { display: grid; grid-template-columns: 1fr 320px; gap: 16px; }
+.word-sidebar {
+  position: sticky; top: 12px; align-self: start;
+  border: 1px solid #d0d7de; border-radius: 6px; background: #fff;
+  max-height: calc(100vh - 24px); overflow: auto;
+}
+
+/* phones & small windows (< 992px): bottom sheet + backdrop */
+@media (max-width: 992px) {
+  .layout .columns { grid-template-columns: 1fr; }
+
+  .word-sidebar {
+    position: fixed; left: 0; right: 0; bottom: 0; top: auto;
+    width: 100vw;
+    transform: translateY(100%); transition: transform .2s ease;
+    border-top-left-radius: 12px; border-top-right-radius: 12px;
+    box-shadow: 0 -8px 24px rgba(0,0,0,.12);
+    z-index: 1001; max-height: none; border-radius: 12px 12px 0 0;
+  }
+  .word-sidebar.open { transform: translateY(0); }
+
+  .word-backdrop { position: fixed; inset: 0; background: rgba(27,31,36,.5); z-index: 1000; }
+  .word-backdrop.hidden { display: none; }
+}
+
+/* only disable page scroll in overlay mode */
+/*html.no-scroll, html.no-scroll body { overflow: hidden; }*/
+
+@media (max-width: 600px) {
+  .line-card {
+    padding: 12px 14px;
+    margin: 10px 0;
+  }
+
+  .verse {
+    font-size: clamp(1.05rem, 0.92rem + 2.2vw, 1.35rem);
+    line-height: 1.8;
+    /* allow breaks even inside long Sanskrit tokens */
+    overflow-wrap: anywhere;   /* modern */
+    word-break: break-word;    /* fallback */
+    line-break: anywhere;
+  }
+
+  /* let blocks use full width; avoid shrink-to-fit on tiny screens */
+  .orig-text,
+  .decomp-text {
+    display: block;
+    inline-size: 100%;
+    max-inline-size: 100%;
+  }
+
+  .orig-text.hidden,
+  .decomp-text.hidden,
+  .hidden {
+    display: none !important;
+  }
+
+  /* in dash-split view, permit wrapping across tokens/hyphens */
+  .token,
+  .hyphen { white-space: normal; }
+
+  .decomp-text .hyphen { margin: 0 1px; opacity: 0.6; }
+
+  /* slightly reduce sidebar padding on phones (if visible) */
+  .word-sidebar-body { padding: 8px; }
+}
+
+/* very narrow devices */
+@media (max-width: 360px) {
+  .verse { font-size: 1rem; }
+}

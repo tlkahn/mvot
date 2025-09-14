@@ -85,7 +85,8 @@
     <aside id="word-sidebar"
            class="word-sidebar"
            data-controller="word-sidebar"
-           data-action="word:show@window->word-sidebar#show word:clear@window->word-sidebar#clear keydown@window->word-sidebar#escape">
+           data-action="word:show@window->word-sidebar#show word:clear@window->word-sidebar#clear keydown@window->word-sidebar#escape"
+           aria-live="polite">
       <div class="word-sidebar-header">
         <strong>Details</strong>
         <button class="btn-link" data-action="click->word-sidebar#clear" aria-label="Close">×</button>
@@ -94,5 +95,11 @@
         <div class="empty">Click a word to see details.</div>
       </div>
     </aside>
+
+    <!-- backdrop for small screens -->
+    <div id="word-backdrop"
+         class="word-backdrop hidden"
+         data-word-sidebar-target="backdrop"
+         data-action="click->word-sidebar#clear"></div>
   </div>
 </div>
