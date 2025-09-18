@@ -61,9 +61,26 @@ class ItemsController < ApplicationController
     query = params[:lemma].to_s.strip
     return render json: { error: "lemma param is required" }, status: :bad_request unless query.present?
 
+    if (lemma_rec = Lemma.find_by(lemma: query)) && lemma_rec.definition_html.present?
+      @combined_html = lemma_rec.definition_html
+      return
+    end
+
     begin
       client = SanskritWebScraper::Client.new(logger: logger)
       @combined_html = client.scrape_combined(query)
+
+      if @combined_html.present?
+        lemma_rec = Lemma.find_or_create_by(lemma: query) do |record|
+          record.definition_html = @combined_html
+          record.iast = query
+        end
+        # Only update if it's a new record or needs updating
+        if lemma_rec.definition_html != @combined_html
+          lemma_rec.update!(definition_html: @combined_html, iast: query)
+        end
+
+      end
     rescue SanskritWebScraper::Error => e
       flash[:alert] = "Scraping failed: #{e.message}"
       logger.error e.message

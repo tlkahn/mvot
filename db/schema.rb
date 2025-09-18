@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_09_18_014204) do
+ActiveRecord::Schema[8.0].define(version: 2025_09_18_095120) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -30,6 +30,19 @@ ActiveRecord::Schema[8.0].define(version: 2025_09_18_014204) do
     t.index ["lemma"], name: "index_items_on_lemma", opclass: :gin_trgm_ops, using: :gin
     t.index ["original_id", "seq"], name: "index_items_on_original_id_and_seq", unique: true
     t.index ["original_id"], name: "index_items_on_original_id"
+  end
+
+  create_table "lemmas", force: :cascade do |t|
+    t.text "lemma", null: false
+    t.text "iast"
+    t.text "definition_html", null: false
+    t.jsonb "metadata", default: {}, null: false
+    t.text "notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["iast"], name: "index_lemmas_on_iast_trgm", opclass: :gin_trgm_ops, using: :gin
+    t.index ["lemma"], name: "index_lemmas_on_lemma_trgm", opclass: :gin_trgm_ops, using: :gin
+    t.index ["lemma"], name: "index_lemmas_on_lemma_unique", unique: true
   end
 
   create_table "lines", force: :cascade do |t|
