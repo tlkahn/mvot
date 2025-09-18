@@ -106,6 +106,7 @@ export default class extends Controller {
     const pos   = el.dataset.pos   || ""
     const gram  = el.dataset.gram  || ""
     const gloss = el.dataset.gloss || ""
+    const iast = el.dataset.iast || ""
 
     // highlight clicked token within this card
     this.tokenTargets?.forEach(t => t.classList.remove("selected"))
@@ -113,7 +114,7 @@ export default class extends Controller {
 
     // send details to the global sidebar
     window.dispatchEvent(new CustomEvent("word:show", {
-      detail: { form, lemma, pos, gram, gloss }
+      detail: { form, lemma, pos, gram, gloss, iast }
     }))
   }
 

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_09_07_192540) do
+ActiveRecord::Schema[8.0].define(version: 2025_09_18_014204) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -25,6 +25,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_09_07_192540) do
     t.text "gloss", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.text "iast"
     t.index ["form"], name: "index_items_on_form", opclass: :gin_trgm_ops, using: :gin
     t.index ["lemma"], name: "index_items_on_lemma", opclass: :gin_trgm_ops, using: :gin
     t.index ["original_id", "seq"], name: "index_items_on_original_id_and_seq", unique: true
