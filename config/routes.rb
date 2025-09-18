@@ -8,6 +8,7 @@ Rails.application.routes.draw do
   resources :lines do
     post :ingest, on: :member  # POST /lines/:id/ingest
   end
+  get "/words/:lemma", to: "items#browse", as: :query_word_entry
 
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 

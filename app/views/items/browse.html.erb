@@ -1,0 +1,12 @@
+<% if @combined_html %>
+  <div class="scraped-content">
+    <%= raw @combined_html %>
+  </div>
+<% else %>
+  <div class="alert alert-warning">
+    <p>No content available for "<%= params[:lemma] %>"</p>
+    <% if flash[:alert] %>
+      <p><%= flash[:alert] %></p>
+    <% end %>
+  </div>
+<% end %>

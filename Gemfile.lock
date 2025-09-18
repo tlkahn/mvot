@@ -5,6 +5,13 @@ GIT
     rbai (0.2.6)
       httparty (~> 0.23.1)
 
+GIT
+  remote: https://github.com/tlkahn/sanskrit_web_scraper.git
+  revision: 14f902a1041d59e5ef1a73855ecab30b1ae66b51
+  specs:
+    sanskrit_web_scraper (0.1.0)
+      nokogiri (>= 1.16, < 2.0)
+
 GEM
   remote: https://rubygems.org/
   specs:
@@ -404,6 +411,7 @@ DEPENDENCIES
   rails (~> 8.0.2, >= 8.0.2.1)
   rbai!
   rubocop-rails-omakase
+  sanskrit_web_scraper!
   selenium-webdriver
   solid_cable
   solid_cache

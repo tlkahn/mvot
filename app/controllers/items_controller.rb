@@ -57,6 +57,20 @@ class ItemsController < ApplicationController
     end
   end
 
+  def browse
+    query = params[:lemma].to_s.strip
+    return render json: { error: "lemma param is required" }, status: :bad_request unless query.present?
+
+    begin
+      client = SanskritWebScraper::Client.new(logger: logger)
+      @combined_html = client.scrape_combined(query)
+    rescue SanskritWebScraper::Error => e
+      flash[:alert] = "Scraping failed: #{e.message}"
+      logger.error e.message
+      @combined_html = nil
+    end
+  end
+
   private
     # Use callbacks to share common setup or constraints between actions.
     def set_item
