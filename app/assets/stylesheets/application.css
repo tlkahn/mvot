@@ -426,3 +426,185 @@ body.meta-hidden .line-card.meta-peek .peek-hide { display: inline-block; }
 @media (max-width: 360px) {
   .verse { font-size: 1rem; }
 }
+
+.scraped-content {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+  color: #24292f;
+  background-color: #ffffff;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.wisdomlib-container,
+.ambuda-container {
+  background: #f6f8fa;
+  border: 1px solid #d0d7de;
+  border-radius: 6px;
+  margin: 16px 0;
+  padding: 16px;
+}
+
+.wisdomlib-container header,
+.ambuda-container header {
+  background: #dbeafe;
+  color: #0369a1;
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  padding: 8px 12px;
+  border-radius: 6px;
+  margin: 0 0 16px 0;
+  border: 1px solid #bfdbfe;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+}
+
+.wisdomlib-container header h1,
+.ambuda-container header h1 {
+  margin: 0;
+  font-size: 0.75rem;
+}
+
+.wisdomlib-container p,
+.ambuda-container p {
+  margin: 12px 0;
+  font-size: 14px;
+}
+
+.wisdomlib-container .b {
+  font-weight: 600;
+}
+
+.wisdomlib-container [data-lang="skt"],
+.ambuda-container [lang="sa"] {
+}
+
+.wisdomlib-container .suffix.source,
+.ambuda-container .suffix.source {
+  margin-top: 20px;
+  padding: 8px 12px;
+  background: #f1f3f4;
+  border-left: 4px solid #0969da;
+  border-radius: 0 6px 6px 0;
+  font-size: 13px;
+}
+
+.wisdomlib-container .suffix.source cite a,
+.ambuda-container .suffix.source cite a {
+  color: #0969da;
+  text-decoration: none;
+}
+
+.wisdomlib-container .suffix.source cite a:hover,
+.ambuda-container .suffix.source cite a:hover {
+  text-decoration: underline;
+}
+
+.ambuda-container ul {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0;
+}
+
+.ambuda-container .dict-entry {
+  padding: 12px 0;
+  border-bottom: 1px solid #e1e4e8;
+}
+
+.ambuda-container .dict-entry:last-child {
+  border-bottom: none;
+}
+
+.ambuda-container .lex {
+  font-weight: 600;
+  color: #656d76;
+  font-size: 13px;
+}
+
+.ambuda-container cite {
+  color: #0969da;
+  font-style: normal;
+  font-size: 13px;
+}
+
+.ambuda-container abbr {
+  text-decoration: none;
+  font-weight: 600;
+  color: #656d76;
+}
+
+.ambuda-container em {
+  color: #656d76;
+}
+
+/* Collapsible sections */
+.ambuda-container [x-data] > div[x-show] {
+  display: block;
+}
+
+.ambuda-container .mt-8 {
+  margin-top: 32px;
+}
+
+.ambuda-container .my-4 {
+  margin: 16px 0;
+}
+
+/* Typography improvements */
+.wisdomlib-container h1,
+.ambuda-container h1 {
+  color: #0969da;
+  font-weight: 600;
+}
+
+/* Code-like elements */
+.wisdomlib-container em,
+.ambuda-container em[data-lang] {
+  background: #f6f8fa;
+  padding: 2px 4px;
+  border-radius: 3px;
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  font-size: 85%;
+}
+
+/* Links */
+.wisdomlib-container a,
+.ambuda-container a {
+  color: #0969da;
+  text-decoration: none;
+}
+
+.wisdomlib-container a:hover,
+.ambuda-container a:hover {
+  text-decoration: underline;
+}
+
+/* Block quotes and citations */
+.ambuda-container blockquote {
+  padding: 0 16px;
+  color: #656d76;
+  border-left: 4px solid #d0d7de;
+  margin: 16px 0;
+}
+
+/* German text styling */
+[data-lang="de"] {
+  font-style: italic;
+  color: #656d76;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .scraped-content {
+    padding: 12px;
+  }
+
+  .wisdomlib-container,
+  .ambuda-container {
+    padding: 12px;
+  }
+}

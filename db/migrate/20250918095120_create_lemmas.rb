@@ -17,6 +17,5 @@ class CreateLemmas < ActiveRecord::Migration[8.0]
     # Fast fuzzy lookups (trigram):
     add_index :lemmas, :lemma, using: :gin, opclass: :gin_trgm_ops, name: "index_lemmas_on_lemma_trgm"
     add_index :lemmas, :iast,  using: :gin, opclass: :gin_trgm_ops, name: "index_lemmas_on_iast_trgm"
-
   end
 end
