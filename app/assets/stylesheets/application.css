@@ -86,7 +86,7 @@ body.lines-index {
   100% { opacity:.55; transform: translateY(0); }
 }
 
-.orig-text p,
+.orig-text p { font-size: 1.05rem; line-height: 1.7; }
 .decomp-text p { margin: .25rem 0 .5rem 0; }
 
 .verse {
@@ -100,6 +100,13 @@ body.lines-index {
   display: inline-block;
   inline-size: fit-content;
   max-inline-size: 100%;
+}
+
+.orig-text.verse { font-size: clamp(1.18rem, 1.02rem + 1.0vw, 1.65rem); }
+
+@media (max-width: 600px) {
+  .orig-text.verse { font-size: clamp(.98rem, .88rem + 2.0vw, 1.25rem); }
+  .orig-text p { font-size: .98rem; }
 }
 
 .danda { color: var(--accent); padding: 0 .15em; }
