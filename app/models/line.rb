@@ -26,6 +26,8 @@ class Line < ApplicationRecord
   end
 
   def ingest_analysis!(json_str)
+
+    Rails.logger.level = 0  # Enable debug level logging
     payload = JSON.parse(clean_llm_json(json_str))
     raise ArgumentError, "expected an array payload" unless payload.is_a?(Array)
 
@@ -53,7 +55,7 @@ class Line < ApplicationRecord
           end
 
           # Optional: strict key check for clearer errors
-          required = %w[form lemma pos gram gloss]
+          required = %w[form lemma pos gram gloss grammar_notes]
           missing  = required.reject { |k| it.key?(k) }
           raise KeyError, "Missing field(s) at group #{oi} item #{ii}: #{missing.join(', ')}" unless missing.empty?
 
@@ -63,7 +65,8 @@ class Line < ApplicationRecord
             lemma: String(it.fetch("lemma")).strip,
             pos:   String(it.fetch("pos")).strip,
             gram:  String(it.fetch("gram")).strip,
-            gloss: String(it.fetch("gloss")).strip
+            gloss: String(it.fetch("gloss")).strip,
+            grammar_notes: String(it.fetch("grammar_notes")).strip
           )
         end
       end
@@ -103,28 +106,32 @@ class Line < ApplicationRecord
             "lemma": "जगत्",
             "pos": "noun",
             "gram": "neuter noun",
-            "gloss": "world; universe; all that exists"
+            "gloss": "world; universe; all that exists",
+            "grammar_notes": "Neuter -t stem used substantively; in compounds appears as जगद्- before a following vowel/sonant by voicing sandhi of final -t (जगत् + अर्णव → जगदर्णव). First member of a determinative (tatpuruṣa) compound."
           },
           {
             "form": "अर्णव",
             "lemma": "अर्णव",
             "pos": "noun",
             "gram": "masculine noun",
-            "gloss": "ocean; sea; vast expanse of water"
+            "gloss": "ocean; sea; vast expanse of water",
+            "grammar_notes": "Masculine -a stem; internal member of the compound with preceding जगद्-, yielding जगदर्णव ‘world-ocean’."
           },
           {
             "form": "मग्नं",
             "lemma": "मग्न",
             "pos": "participle",
             "gram": "past passive participle of √maj",
-            "gloss": "immersed; sunken; plunged"
+            "gloss": "immersed; sunken; plunged",
+            "grammar_notes": "PPP stem मग्न- ‘immersed’; in the surface form of the compound it combines with the genitive plural ending -आनाम् to give मग्नानाम् ‘of (those) immersed’. PPP expresses resultant state."
           },
           {
             "form": "आनाम्",
             "lemma": "आनाम्",
             "pos": "suffix",
             "gram": "genitive plural ending",
-            "gloss": "of (those who…)"
+            "gloss": "of (those who…)",
+            "grammar_notes": "Genitive plural case ending; here attached to PPP stem मग्न- → मग्नानाम्, marking ‘of those who are immersed’. Frequently used to make possessive/partitive relations over an entire compound."
           }
         ]
       },
@@ -136,7 +143,8 @@ class Line < ApplicationRecord
             "lemma": "तारक",
             "pos": "noun",
             "gram": "neuter noun; accusative singular",
-            "gloss": "savior; deliverer; one who enables crossing over"
+            "gloss": "savior; deliverer; one who enables crossing over",
+            "grammar_notes": "Neuter -a stem; accusative singular -am. As common noun means ‘savior/deliverer’; may also be understood as the proper name Tāraka depending on context."
           }
         ]
       },
@@ -148,14 +156,16 @@ class Line < ApplicationRecord
             "lemma": "तारक",
             "pos": "noun",
             "gram": "masculine noun",
-            "gloss": "Tāraka (name of a demon); also means savior"
+            "gloss": "Tāraka (name of a demon); also means savior",
+            "grammar_notes": "First member of a dependent (ṣaṣ्ठी-tatpuruṣa) compound with अन्तक ‘destroyer’: ‘destroyer of Tāraka’."
           },
           {
             "form": "अन्तकम्",
             "lemma": "अन्तक",
             "pos": "noun",
             "gram": "neuter noun; accusative singular",
-            "gloss": "destroyer; ender; killer"
+            "gloss": "destroyer; ender; killer",
+            "grammar_notes": "Head of the compound; internal sandhi: तारक + अन्तक → तारकान्तक (a + a → ā). Entire compound declines as neuter accusative singular: तारकान्तकम् ‘(the) destroyer of Tāraka’."
           }
         ]
       }

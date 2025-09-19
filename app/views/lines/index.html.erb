@@ -59,7 +59,10 @@
                        data-pos="<%= h(it.pos) %>"
                        data-iast="<%= h(it.iast) %>"
                        data-gram="<%= h(it.gram) %>"
-                       data-gloss="<%= h(it.gloss) %>"><%= it.form %></a>
+                       data-gloss="<%= h(it.gloss) %>"
+                       data-grammar_notes="<%= h(it.grammar_notes) %>"
+                       >
+                       <%= it.form %></a>
                   <% end %>
                   <% if gi < line.originals.size - 1 %> <span class="pada-gap"></span> <% end %>
                 <% end %>

@@ -14,7 +14,7 @@ export default class extends Controller {
   }
 
   show(e) {
-    const { form = "", lemma = "", pos = "", gram = "", gloss = "", iast = "" } = e.detail || {}
+    const { form = "", lemma = "", pos = "", gram = "", gloss = "", iast = "", grammar_notes = "" } = e.detail || {}
       this.element.classList.add("open")
       this.element.setAttribute("role", "dialog")
       this.element.setAttribute("aria-modal", "true")
@@ -25,6 +25,7 @@ export default class extends Controller {
           </div>
           <div class="detail-row">${this.escape(pos)}; ${this.escape(gram)}</div>
           <div class="detail-row">${this.escape(gloss)}</div>
+          <div class="detail-row">${this.escape(grammar_notes)}</div>
         </div>
       `
       this.showBackdrop()
