@@ -81,6 +81,7 @@ test:
 production:
   primary: &primary_production
     <<: *default
+    host: localhost
     database: mvot_production
     username: mvot
     password: <%= ENV["MVOT_DATABASE_PASSWORD"] %>
