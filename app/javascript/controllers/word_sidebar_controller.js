@@ -21,7 +21,7 @@ export default class extends Controller {
       this.contentTarget.innerHTML = `
         <div class="detail-card">
           <div class="detail-row">
-            <strong class="mono">${this.escape(form)}</strong> → <a href="/words/${encodeURIComponent(iast)}">${this.escape(iast)}</a>
+            <strong class="mono">${this.escape(form)}</strong> → <a href="/words/${encodeURIComponent(iast)}" target="_blank">${this.escape(iast)}</a>
           </div>
           <div class="detail-row">${this.escape(pos)}; ${this.escape(gram)}</div>
           <div class="detail-row">${this.escape(gloss)}</div>

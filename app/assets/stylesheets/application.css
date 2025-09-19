@@ -608,3 +608,15 @@ body.meta-hidden .line-card.meta-peek .peek-hide { display: inline-block; }
     padding: 12px;
   }
 }
+
+.decomp-text p { font-size: 0; }
+.decomp-text .token,
+.decomp-text .hyphen,
+.decomp-text .pada-gap { font-size: var(--decomp-size, 1.0rem); line-height: 1.35; }
+
+.decomp-text .hyphen { margin: 0 -0.08em; }
+.decomp-text .pada-gap { display:inline-block; width: 0.5em; }
+
+/* size presets */
+.decomp-text--md { --decomp-size: 1.125rem; } /* slightly bigger */
+.decomp-text--lg { --decomp-size: 1.25rem; }  /* bigger */

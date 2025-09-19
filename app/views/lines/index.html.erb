@@ -40,14 +40,16 @@
           <!-- decomposed (dash-joined) -->
           <% has_originals = line.association(:originals).loaded? ? line.originals.any? : line.originals.exists? %>
           <div data-line-card-target="decomp"
-               class="decomp-text verse hidden"
-               data-action="click->line-card#toggleView"
-               data-loaded="<%= has_originals ? 'true' : 'false' %>">
+            class="decomp-text decomp-text--md verse hidden"
+            data-action="click->line-card#toggleView"
+            data-loaded="<%= has_originals ? 'true' : 'false' %>">
             <% if has_originals %>
               <p>
                 <% line.originals.each_with_index do |o, gi| %>
                   <% o.items.each_with_index do |it, ii| %>
-                    <% if ii > 0 %><span class="hyphen">-</span><% end %>
+                    <% if ii > 0 %>
+                      <span class="hyphen">-</span>
+                    <% end %>
                     <a href="#"
                        class="token"
                        data-line-card-target="token"
