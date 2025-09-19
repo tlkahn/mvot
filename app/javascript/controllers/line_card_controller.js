@@ -8,6 +8,19 @@ export default class extends Controller {
   connect() {
     this.translationHTML = this.hasTranslationTarget ? this.translationTarget.innerHTML : ""
     this.showOriginal()
+    this.handleEscapeBinding = this.handleEscape.bind(this)
+    window.addEventListener('keydown', this.handleEscapeBinding)
+  }
+
+  disconnect() {
+    window.removeEventListener('keydown', this.handleEscapeBinding)
+  }
+
+  handleEscape(event) {
+    if (event.key === 'Escape') {
+      this.hidePeek(event)
+      this.showOriginal(event)
+    }
   }
 
   onGlobalMetaChanged(e) {
