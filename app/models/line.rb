@@ -104,28 +104,28 @@ class Line < ApplicationRecord
             "lemma": "जगत्",
             "pos": "noun",
             "gram": "neuter noun",
-            "gloss": "world; universe; all that exists",
+            "gloss": "world; universe; all that exists"
           },
           {
             "form": "अर्णव",
             "lemma": "अर्णव",
             "pos": "noun",
             "gram": "masculine noun",
-            "gloss": "ocean; sea; vast expanse of water",
+            "gloss": "ocean; sea; vast expanse of water"
           },
           {
             "form": "मग्नं",
             "lemma": "मग्न",
             "pos": "participle",
             "gram": "past passive participle of √maj",
-            "gloss": "immersed; sunken; plunged",
+            "gloss": "immersed; sunken; plunged"
           },
           {
             "form": "आनाम्",
             "lemma": "आनाम्",
             "pos": "suffix",
             "gram": "genitive plural ending",
-            "gloss": "of (those who…)",
+            "gloss": "of (those who…)"
           }
         ]
       },
@@ -137,7 +137,7 @@ class Line < ApplicationRecord
             "lemma": "तारक",
             "pos": "noun",
             "gram": "neuter noun; accusative singular",
-            "gloss": "savior; deliverer; one who enables crossing over",
+            "gloss": "savior; deliverer; one who enables crossing over"
           }
         ]
       },
@@ -149,14 +149,14 @@ class Line < ApplicationRecord
             "lemma": "तारक",
             "pos": "noun",
             "gram": "masculine noun",
-            "gloss": "Tāraka (name of a demon); also means savior",
+            "gloss": "Tāraka (name of a demon); also means savior"
           },
           {
             "form": "अन्तकम्",
             "lemma": "अन्तक",
             "pos": "noun",
             "gram": "neuter noun; accusative singular",
-            "gloss": "destroyer; ender; killer",
+            "gloss": "destroyer; ender; killer"
           }
         ]
       }
