@@ -279,7 +279,13 @@ button[data-action="click->line-card#showOriginal"]::before { content: "×"; fon
 
 .word-sidebar-body { padding: 10px; }
 
-.detail-card { background: #f6f8fa; border: 1px solid #d0d7de; border-radius: 6px; padding: 8px; }
+.detail-card {
+  padding: 16px;
+  padding-bottom: 0;
+  padding-top: 0;
+  margin: 8px 0;
+}
+
 .detail-row { margin: 4px 0; }
 
 .mono { font-family: ui-monospace,SFMono-Regular,Menlo,monospace; }
@@ -443,3 +449,41 @@ button[data-action="click->line-card#showOriginal"]::before { content: "×"; fon
 .decomp-text .pada-gap { display: inline-block; width: .5em; }
 .decomp-text--md { --decomp-size: 1.125rem; }
 .decomp-text--lg { --decomp-size: 1.25rem; }
+
+.word-entry {
+  line-height: 1.5;
+}
+
+.word-form {
+  margin-bottom: 4px;
+}
+
+.word-form strong {
+  font-size: 1.1em;
+  color: #2c3e50;
+}
+
+.iast-link {
+  color: #3498db;
+  text-decoration: none;
+}
+
+.iast-link:hover {
+  text-decoration: underline;
+}
+
+.word-pos {
+  margin-bottom: 8px;
+  color: #7f8c8d;
+}
+
+.word-gloss {
+  margin-bottom: 8px;
+  font-weight: 500;
+  color: #2c3e50;
+}
+
+.word-notes {
+  color: #95a5a6;
+  font-style: italic;
+}

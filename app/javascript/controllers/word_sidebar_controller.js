@@ -14,18 +14,23 @@ export default class extends Controller {
   }
 
   show(e) {
-    const { form = "", lemma = "", pos = "", gram = "", gloss = "", iast = "", grammar_notes = "" } = e.detail || {}
+    const { form = "", lemma = "", pos = "", gram = "", gloss = "", iast = "" } = e.detail || {}
       this.element.classList.add("open")
       this.element.setAttribute("role", "dialog")
       this.element.setAttribute("aria-modal", "true")
       this.contentTarget.innerHTML = `
         <div class="detail-card">
-          <div class="detail-row">
-            <strong class="mono">${this.escape(form)}</strong> → <a href="/words/${encodeURIComponent(iast)}" target="_blank">${this.escape(iast)}</a>
-          </div>
-          <div class="detail-row">${this.escape(pos)}; ${this.escape(gram)}</div>
-          <div class="detail-row">${this.escape(gloss)}</div>
-          <div class="detail-row">${this.escape(grammar_notes)}</div>
+        <div class="word-entry">
+            <div class="word-form">
+            <strong class="mono">${this.escape(form)}</strong> → <a href="/words/${encodeURIComponent(iast)}" target="_blank" class="iast-link">${this.escape(iast)}</a>
+            </div>
+            <div class="word-pos">
+            <em>${this.escape(pos)}${gram ? '; ' + this.escape(gram) : ''}</em>
+            </div>
+            <div class="word-gloss">
+            ${this.escape(gloss)}
+            </div>
+        </div>
         </div>
       `
       this.showBackdrop()
