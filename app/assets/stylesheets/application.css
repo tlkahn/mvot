@@ -1,20 +1,8 @@
-/*
- * This is a manifest file that'll be compiled into application.css.
- *
- * With Propshaft, assets are served efficiently without preprocessing steps. You can still include
- * application-wide styles in this file, but keep in mind that CSS precedence will follow the standard
- * cascading order, meaning styles declared later in the document or manifest will override earlier ones,
- * depending on specificity.
- *
- * Consider organizing styles into separate files for maintainability.
- */
-
-/* Typography tuned for Devanāgarī reading */
 :root {
-  --bg: #fbf8f2;            /* warm paper */
-  --ink: #2a211c;           /* soft dark brown */
+  --bg: #fbf8f2;
+  --ink: #2a211c;
   --ink-muted: #5d524c;
-  --accent: #b88a3b;        /* gold accent */
+  --accent: #b88a3b;
   --rule: #e6dccf;
 }
 
@@ -27,24 +15,18 @@ html, body {
 }
 
 .devanagari {
-  font-family:
-    "Sanskrit 2003",
-    "Shobhika",
-    "Noto Serif Devanagari",
-    "Siddhanta",
-    serif;
-  font-feature-settings: "locl", "liga", "clig", "kern", "mark", "mkmk";
+  font-family: "Sanskrit 2003","Shobhika","Noto Serif Devanagari","Siddhanta",serif;
+  font-feature-settings: "locl","liga","clig","kern","mark","mkmk";
   line-height: 1.9;
-  letter-spacing: 0;       /* tracking harms matra alignment */
+  letter-spacing: 0;
 }
 
-/* Optional page wrapper to keep overall bounds tidy */
 .lines-page .header {
-  display:flex;
-  justify-content: center; /* centers children horizontally */
-  align-items: center;     /* vertical centering */
-  gap: 0.5rem;             /* optional space between h1 and button */
-  padding:10px 12px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: .5rem;
+  padding: 10px 12px;
 }
 
 .lines-page,
@@ -54,144 +36,103 @@ body.lines-index {
   padding-inline: 16px;
 }
 
-/* Verse card: calm, book-like */
 .line-card {
-  position: relative; /* for close/aux buttons */
+  position: relative;
   border: 1px solid var(--rule);
   border-radius: 10px;
   padding: 16px 18px;
   margin: 14px 0;
-  background:
-    linear-gradient(180deg, rgba(255,255,255,0.65), rgba(255,255,255,0.3)),
-    var(--bg);
-  box-shadow: 0 1px 0 rgba(0,0,0,0.02);
-
-  /* readable measure and centering */
-  max-inline-size: 72ch;     /* ~60–75 chars */
+  background: linear-gradient(180deg,rgba(255,255,255,.65),rgba(255,255,255,.3)),var(--bg);
+  box-shadow: 0 1px 0 rgba(0,0,0,.02);
+  max-inline-size: 72ch;
   margin-inline: auto;
   cursor: pointer;
 }
 
-/* Header row (work/locus) */
 .line-header {
   display: flex;
   gap: 10px;
   align-items: baseline;
   margin-bottom: 6px;
   color: var(--ink-muted);
-  font-size: 0.95rem;
+  font-size: .95rem;
 }
 
-.line-card.is-loading {
-  box-shadow: inset 0 0 0 2px #0969da;
-}
+.line-card.is-loading { box-shadow: inset 0 0 0 2px #0969da; }
 
 .loading-mask {
   position: absolute;
   inset: 0;
-  background: rgba(246, 248, 250, 0.65); /* GitHub-like wash */
+  background: rgba(246,248,250,.65);
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 10;
-  pointer-events: all; /* swallow clicks during load */
+  pointer-events: all;
 }
 
 .loading-text {
   padding: 6px 10px;
   border: 1px solid #d0d7de;
-  background: #ffffff;
+  background: #fff;
   border-radius: 6px;
   font-weight: 600;
   animation: pulse 1.1s ease-in-out infinite;
 }
 
 @keyframes pulse {
-  0%   { opacity: .55; transform: translateY(0); }
-  50%  { opacity: 1;   transform: translateY(-1px); }
-  100% { opacity: .55; transform: translateY(0); }
+  0% { opacity:.55; transform: translateY(0); }
+  50% { opacity:1; transform: translateY(-1px); }
+  100% { opacity:.55; transform: translateY(0); }
 }
 
-/* Original verse — larger size, generous line-height */
 .orig-text p,
-.decomp-text p {
-  margin: 0.25rem 0 0.5rem 0;
-}
+.decomp-text p { margin: .25rem 0 .5rem 0; }
 
 .verse {
-  font-size: clamp(1.3rem, 1.1rem + 1.2vw, 1.8rem);
-  text-wrap: pretty;            /* nicer breaks where supported */
-  overflow-wrap: break-word;    /* avoid horizontal scroll */
+  font-size: clamp(1.3rem,1.1rem + 1.2vw,1.8rem);
+  text-wrap: pretty;
+  overflow-wrap: break-word;
 }
 
-/* Let verse blocks hug content within the card’s max measure */
 .orig-text,
 .decomp-text {
   display: inline-block;
-  inline-size: fit-content;     /* width: fit-content */
+  inline-size: fit-content;
   max-inline-size: 100%;
 }
 
-/* Danda/virāma style if you wrap them in spans (optional) */
-.danda { color: var(--accent); padding: 0 0.15em; }
-.pada-gap { display: inline-block; width: 0.4em; }
+.danda { color: var(--accent); padding: 0 .15em; }
+.pada-gap { display: inline-block; width: .4em; }
 
-/* Decomposed forms (dash-joined) */
 .decomp-text { cursor: default; }
-.hyphen {
-  opacity: 0.55;
-  margin: 0 2px;
-}
-.token,
-.hyphen { white-space: nowrap; }  /* keep token-hyphen clusters intact */
+.hyphen { opacity: .55; margin: 0 2px; }
+.token,.hyphen { white-space: nowrap; }
 
-/* Clickable tokens: minimal, print-friendly */
 .token {
   border-radius: 6px;
   padding: 0 3px;
   text-decoration: none;
   color: inherit;
 }
+
 .token:hover,
 .token:focus {
   background: #f1ecdf;
   outline: 0;
-  box-shadow: inset 0 -2px 0 rgba(184,138,59,0.25);
+  box-shadow: inset 0 -2px 0 rgba(184,138,59,.25);
 }
 
-/* Details/translation pane with marginal-note feel */
-.detail-card {
-  border-left: 3px solid var(--accent);
-  background: white;
-  padding: 8px 10px;
-  border-radius: 6px;
-}
-.detail-row { margin: 2px 0; }
-
-/* “Original” return affordance: subtle link-like button */
-.decomp-text button {
-  background: transparent;
-  border: 0;
-  color: var(--accent);
-  font-weight: 600;
-  cursor: pointer;
-  padding: 2px 0;
-}
-.decomp-text button:hover { text-decoration: underline; }
-
-/* Utility */
 .hidden { display: none; }
 
-/* Compact controls row under each card */
 .controls {
   margin-top: 6px;
   display: flex;
   gap: 10px;
-  font-size: 0.92rem;
+  font-size: .92rem;
   color: var(--ink-muted);
 }
 
-/* Global meta toggle button (header) */
 .meta-toggle {
   background: none;
   border: none;
@@ -199,41 +140,25 @@ body.lines-index {
   cursor: pointer;
   padding: 4px;
   line-height: 1;
-  transition: transform 0.2s ease;
+  transition: transform .2s ease;
   color: #666;
 }
 
-.meta-toggle:hover {
-  color: #000;
-  transform: scale(1.1);
-  text-decoration: none; 
-}
+.meta-toggle:hover { color: #000; transform: scale(1.1); text-decoration: none; }
+.meta-toggle:focus { outline: 2px solid #007acc; outline-offset: 2px; }
+.meta-toggle[aria-pressed="true"] { color: #007acc; }
 
-.meta-toggle:focus {
-  outline: 2px solid #007acc;
-  outline-offset: 2px;
-}
-
-.meta-toggle[aria-pressed="true"] {
-  color: #007acc;
-}
-
-/* Hide all [data-meta] when global meta is hidden */
 .meta-hidden [data-meta] { display: none !important; }
 
-/* EXCEPT: if a card is "peeking", show its meta and restore its book styling */
 .meta-hidden .line-card.meta-peek [data-meta] { display: block !important; }
 .meta-hidden .line-card.meta-peek {
   border: 1px solid var(--rule);
-  background:
-    linear-gradient(180deg, rgba(255,255,255,0.65), rgba(255,255,255,0.3)),
-    var(--bg);
-  box-shadow: 0 1px 0 rgba(0,0,0,0.02);
+  background: linear-gradient(180deg,rgba(255,255,255,.65),rgba(255,255,255,.3)),var(--bg);
+  box-shadow: 0 1px 0 rgba(0,0,0,.02);
   padding-top: 16px;
   padding-bottom: 16px;
 }
 
-/* In reading mode (global hidden) for non-peeking cards, keep continuous flow */
 .meta-hidden .line-card:not(.meta-peek) {
   border-color: transparent;
   background: transparent;
@@ -241,20 +166,15 @@ body.lines-index {
   padding-top: 8px;
   padding-bottom: 8px;
 }
+
 .meta-hidden .line-card:not(.meta-peek) .verse { margin: 0; }
 .meta-hidden .line-card:not(.meta-peek) .orig-text p,
 .meta-hidden .line-card:not(.meta-peek) .decomp-text p { margin: 0; }
-
-/* Hide the details box when empty; show only when peeking or meta visible */
 .meta-hidden .line-card:not(.meta-peek) [data-line-card-target="details"] { display: none; }
 
-/* when meta is visible globally, always show the close button */
 body:not(.meta-hidden) .peek-hide { display: inline-block; }
-
-/* when meta is globally hidden, show the close button only for the card being peeked */
 body.meta-hidden .line-card.meta-peek .peek-hide { display: inline-block; }
 
-/* Button to collapse the per-line peek (only visible when peeking under global hide) */
 .peek-hide {
   display: none;
   color: var(--accent);
@@ -263,10 +183,9 @@ body.meta-hidden .line-card.meta-peek .peek-hide { display: inline-block; }
   cursor: pointer;
   font-weight: 600;
 }
-.peek-hide:hover { text-decoration: underline; }
-.meta-hidden .line-card.meta-peek .peek-hide { display: inline-block; }
 
-/* Optional close/aux button in the top-right of card */
+.peek-hide:hover { text-decoration: underline; }
+
 .line-card .close-btn {
   position: absolute;
   top: 6px;
@@ -281,20 +200,15 @@ body.meta-hidden .line-card.meta-peek .peek-hide { display: inline-block; }
   line-height: 1;
   color: var(--ink-muted);
   cursor: pointer;
-  opacity: 0.6;
-  transition: opacity 0.2s, background 0.2s;
+  opacity: .6;
+  transition: opacity .2s, background .2s;
   text-decoration: none;
 }
-.line-card .close-btn:hover {
-  opacity: 1;
-  background: rgba(0, 0, 0, 0.05);
-}
 
-/* “Original” close-style button inside decomposed view */
-.decomp-text {
-  position: relative;         /* to anchor the button */
-  padding-right: 30px;        /* space for the button */
-}
+.line-card .close-btn:hover { opacity: 1; background: rgba(0,0,0,.05); }
+
+.decomp-text { position: relative; padding-right: 30px; }
+
 button[data-action="click->line-card#showOriginal"] {
   position: absolute;
   top: 50%;
@@ -304,7 +218,7 @@ button[data-action="click->line-card#showOriginal"] {
   border: none;
   padding: 4px;
   cursor: pointer;
-  opacity: 0.6;
+  opacity: .6;
   border-radius: 50%;
   inline-size: 20px;
   block-size: 20px;
@@ -312,126 +226,98 @@ button[data-action="click->line-card#showOriginal"] {
   align-items: center;
   justify-content: center;
 }
+
 button[data-action="click->line-card#showOriginal"]:hover {
-  background-color: rgba(0, 0, 0, 0.1);
+  background-color: rgba(0,0,0,.1);
   opacity: 1;
 }
-button[data-action="click->line-card#showOriginal"]::before {
-  content: "×";               /* cancel icon like browser address bar */
-  font-size: 16px;
-  line-height: 1;
-}
 
-/* Keep the readable measure even in reading mode */
+button[data-action="click->line-card#showOriginal"]::before { content: "×"; font-size: 16px; line-height: 1; }
+
 .meta-hidden .line-card { max-inline-size: 72ch; }
 
-.slug {
-  color: #6b7280;
-  font-size: 0.875em;
-  margin-left: 0.25rem;
-}
+.slug { color: #6b7280; font-size: .875em; margin-left: .25rem; }
 
 .layout .columns { display: grid; grid-template-columns: 1fr 320px; gap: 16px; }
+
 .word-sidebar {
-  position: sticky; top: 12px;
+  position: sticky;
+  top: 12px;
   align-self: start;
-  border: 1px solid #d0d7de; border-radius: 6px; background: #fff;
-  max-height: calc(100vh - 24px); overflow: auto;
-  opacity: .92;
+  border: 1px solid #d0d7de;
+  border-radius: 6px;
+  background: #fff;
+  max-height: calc(100vh - 24px);
+  overflow: auto;
 }
+
 .word-sidebar.open { opacity: 1; }
-.word-sidebar-header { display:flex; justify-content:space-between; align-items:center;
-  padding:8px 10px; background:#f6f8fa; border-bottom:1px solid #d0d7de; }
-.word-sidebar-body { padding:10px; }
-.detail-card { background:#f6f8fa; border:1px solid #d0d7de; border-radius:6px; padding:8px; }
+
+.word-sidebar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 10px;
+  background: #f6f8fa;
+  border-bottom: 1px solid #d0d7de;
+}
+
+.word-sidebar-body { padding: 10px; }
+
+.detail-card { background: #f6f8fa; border: 1px solid #d0d7de; border-radius: 6px; padding: 8px; }
 .detail-row { margin: 4px 0; }
+
 .mono { font-family: ui-monospace,SFMono-Regular,Menlo,monospace; }
-.token.selected { background:#fff8c5; border-radius:4px; }
-.btn-link { background:none; border:none; color:#0969da; cursor:pointer; padding:0; }
+.token.selected { background: #fff8c5; border-radius: 4px; }
+.btn-link { background: none; border: none; color: #0969da; cursor: pointer; padding: 0; }
 .btn-link:hover { text-decoration: underline; }
 
-/* Show/Hide close button behavior as before */
-.peek-hide { display: none; }
-body:not(.meta-hidden) .peek-hide { display: inline-block; }
-body.meta-hidden .line-card.meta-peek .peek-hide { display: inline-block; }
-
-.layout .columns { display: grid; grid-template-columns: 1fr 320px; gap: 16px; }
-.word-sidebar {
-  position: sticky; top: 12px; align-self: start;
-  border: 1px solid #d0d7de; border-radius: 6px; background: #fff;
-  max-height: calc(100vh - 24px); overflow: auto;
-}
-
-/* phones & small windows (< 992px): bottom sheet + backdrop */
 @media (max-width: 992px) {
   .layout .columns { grid-template-columns: 1fr; }
-
   .word-sidebar {
-    position: fixed; left: 0; right: 0; bottom: 0; top: auto;
+    position: fixed;
+    left: 0; right: 0; bottom: 0; top: auto;
     width: 100vw;
-    transform: translateY(100%); transition: transform .2s ease;
-    border-top-left-radius: 12px; border-top-right-radius: 12px;
+    transform: translateY(100%);
+    transition: transform .2s ease;
+    border-top-left-radius: 12px;
+    border-top-right-radius: 12px;
     box-shadow: 0 -8px 24px rgba(0,0,0,.12);
-    z-index: 1001; max-height: none; border-radius: 12px 12px 0 0;
+    z-index: 1001;
+    max-height: none;
+    border-radius: 12px 12px 0 0;
   }
   .word-sidebar.open { transform: translateY(0); }
-
   .word-backdrop { position: fixed; inset: 0; background: rgba(27,31,36,.5); z-index: 1000; }
   .word-backdrop.hidden { display: none; }
 }
 
-/* only disable page scroll in overlay mode */
-/*html.no-scroll, html.no-scroll body { overflow: hidden; }*/
-
 @media (max-width: 600px) {
-  .line-card {
-    padding: 12px 14px;
-    margin: 10px 0;
-  }
-
+  .line-card { padding: 12px 14px; margin: 10px 0; }
   .verse {
-    font-size: clamp(1.05rem, 0.92rem + 2.2vw, 1.35rem);
+    font-size: clamp(1.05rem,.92rem + 2.2vw,1.35rem);
     line-height: 1.8;
-    /* allow breaks even inside long Sanskrit tokens */
-    overflow-wrap: anywhere;   /* modern */
-    word-break: break-word;    /* fallback */
+    overflow-wrap: anywhere;
+    word-break: break-word;
     line-break: anywhere;
   }
-
-  /* let blocks use full width; avoid shrink-to-fit on tiny screens */
   .orig-text,
-  .decomp-text {
-    display: block;
-    inline-size: 100%;
-    max-inline-size: 100%;
-  }
-
+  .decomp-text { display: block; inline-size: 100%; max-inline-size: 100%; }
   .orig-text.hidden,
   .decomp-text.hidden,
-  .hidden {
-    display: none !important;
-  }
-
-  /* in dash-split view, permit wrapping across tokens/hyphens */
-  .token,
-  .hyphen { white-space: normal; }
-
-  .decomp-text .hyphen { margin: 0 1px; opacity: 0.6; }
-
-  /* slightly reduce sidebar padding on phones (if visible) */
+  .hidden { display: none !important; }
+  .token,.hyphen { white-space: normal; }
+  .decomp-text .hyphen { margin: 0 1px; opacity: .6; }
   .word-sidebar-body { padding: 8px; }
 }
 
-/* very narrow devices */
-@media (max-width: 360px) {
-  .verse { font-size: 1rem; }
-}
+@media (max-width: 360px) { .verse { font-size: 1rem; } }
 
 .scraped-content {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;
+  font-family: -apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif;
   line-height: 1.6;
   color: #24292f;
-  background-color: #ffffff;
+  background-color: #fff;
   max-width: 980px;
   margin: 0 auto;
   padding: 20px;
@@ -452,7 +338,7 @@ body.meta-hidden .line-card.meta-peek .peek-hide { display: inline-block; }
   color: #0369a1;
   font-weight: 600;
   text-transform: uppercase;
-  font-size: 0.75rem;
+  font-size: .75rem;
   padding: 8px 12px;
   border-radius: 6px;
   margin: 0 0 16px 0;
@@ -464,24 +350,15 @@ body.meta-hidden .line-card.meta-peek .peek-hide { display: inline-block; }
 }
 
 .wisdomlib-container header h1,
-.ambuda-container header h1 {
-  margin: 0;
-  font-size: 0.75rem;
-}
+.ambuda-container header h1 { margin: 0; font-size: .75rem; }
 
 .wisdomlib-container p,
-.ambuda-container p {
-  margin: 12px 0;
-  font-size: 14px;
-}
+.ambuda-container p { margin: 12px 0; font-size: 14px; }
 
-.wisdomlib-container .b {
-  font-weight: 600;
-}
+.wisdomlib-container .b { font-weight: 600; }
 
 .wisdomlib-container [data-lang="skt"],
-.ambuda-container [lang="sa"] {
-}
+.ambuda-container [lang="sa"] {}
 
 .wisdomlib-container .suffix.source,
 .ambuda-container .suffix.source {
@@ -494,96 +371,41 @@ body.meta-hidden .line-card.meta-peek .peek-hide { display: inline-block; }
 }
 
 .wisdomlib-container .suffix.source cite a,
-.ambuda-container .suffix.source cite a {
-  color: #0969da;
-  text-decoration: none;
-}
+.ambuda-container .suffix.source cite a { color: #0969da; text-decoration: none; }
 
 .wisdomlib-container .suffix.source cite a:hover,
-.ambuda-container .suffix.source cite a:hover {
-  text-decoration: underline;
-}
+.ambuda-container .suffix.source cite a:hover { text-decoration: underline; }
 
-.ambuda-container ul {
-  list-style: none;
-  padding: 0;
-  margin: 16px 0;
-}
+.ambuda-container ul { list-style: none; padding: 0; margin: 16px 0; }
+.ambuda-container .dict-entry { padding: 12px 0; border-bottom: 1px solid #e1e4e8; }
+.ambuda-container .dict-entry:last-child { border-bottom: none; }
+.ambuda-container .lex { font-weight: 600; color: #656d76; font-size: 13px; }
+.ambuda-container cite { color: #0969da; font-style: normal; font-size: 13px; }
+.ambuda-container abbr { text-decoration: none; font-weight: 600; color: #656d76; }
+.ambuda-container em { color: #656d76; }
 
-.ambuda-container .dict-entry {
-  padding: 12px 0;
-  border-bottom: 1px solid #e1e4e8;
-}
+.ambuda-container [x-data] > div[x-show] { display: block; }
+.ambuda-container .mt-8 { margin-top: 32px; }
+.ambuda-container .my-4 { margin: 16px 0; }
 
-.ambuda-container .dict-entry:last-child {
-  border-bottom: none;
-}
-
-.ambuda-container .lex {
-  font-weight: 600;
-  color: #656d76;
-  font-size: 13px;
-}
-
-.ambuda-container cite {
-  color: #0969da;
-  font-style: normal;
-  font-size: 13px;
-}
-
-.ambuda-container abbr {
-  text-decoration: none;
-  font-weight: 600;
-  color: #656d76;
-}
-
-.ambuda-container em {
-  color: #656d76;
-}
-
-/* Collapsible sections */
-.ambuda-container [x-data] > div[x-show] {
-  display: block;
-}
-
-.ambuda-container .mt-8 {
-  margin-top: 32px;
-}
-
-.ambuda-container .my-4 {
-  margin: 16px 0;
-}
-
-/* Typography improvements */
 .wisdomlib-container h1,
-.ambuda-container h1 {
-  color: #0969da;
-  font-weight: 600;
-}
+.ambuda-container h1 { color: #0969da; font-weight: 600; }
 
-/* Code-like elements */
 .wisdomlib-container em,
 .ambuda-container em[data-lang] {
   background: #f6f8fa;
   padding: 2px 4px;
   border-radius: 3px;
-  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  font-family: 'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;
   font-size: 85%;
 }
 
-/* Links */
 .wisdomlib-container a,
-.ambuda-container a {
-  color: #0969da;
-  text-decoration: none;
-}
+.ambuda-container a { color: #0969da; text-decoration: none; }
 
 .wisdomlib-container a:hover,
-.ambuda-container a:hover {
-  text-decoration: underline;
-}
+.ambuda-container a:hover { text-decoration: underline; }
 
-/* Block quotes and citations */
 .ambuda-container blockquote {
   padding: 0 16px;
   color: #656d76;
@@ -591,32 +413,19 @@ body.meta-hidden .line-card.meta-peek .peek-hide { display: inline-block; }
   margin: 16px 0;
 }
 
-/* German text styling */
-[data-lang="de"] {
-  font-style: italic;
-  color: #656d76;
-}
+[data-lang="de"] { font-style: italic; color: #656d76; }
 
-/* Responsive design */
 @media (max-width: 768px) {
-  .scraped-content {
-    padding: 12px;
-  }
-
+  .scraped-content { padding: 12px; }
   .wisdomlib-container,
-  .ambuda-container {
-    padding: 12px;
-  }
+  .ambuda-container { padding: 12px; }
 }
 
 .decomp-text p { font-size: 0; }
 .decomp-text .token,
 .decomp-text .hyphen,
 .decomp-text .pada-gap { font-size: var(--decomp-size, 1.0rem); line-height: 1.35; }
-
 .decomp-text .hyphen { margin: 0 -0.08em; }
-.decomp-text .pada-gap { display:inline-block; width: 0.5em; }
-
-/* size presets */
-.decomp-text--md { --decomp-size: 1.125rem; } /* slightly bigger */
-.decomp-text--lg { --decomp-size: 1.25rem; }  /* bigger */
+.decomp-text .pada-gap { display: inline-block; width: .5em; }
+.decomp-text--md { --decomp-size: 1.125rem; }
+.decomp-text--lg { --decomp-size: 1.25rem; }
