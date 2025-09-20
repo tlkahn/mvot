@@ -1,16 +1,17 @@
 GIT
+  remote: git@github.com:tlkahn/sanskrit_web_scraper.git
+  revision: 7b67f1b550415dff3808e398fa2cc5caceaf3dce
+  branch: main
+  specs:
+    sanskrit_web_scraper (0.1.1)
+      nokogiri (>= 1.16, < 2.0)
+
+GIT
   remote: https://github.com/tlkahn/rbai
   revision: 0ca7c0bf26687333efddddb3c572642e008e24ed
   specs:
     rbai (0.2.6)
       httparty (~> 0.23.1)
-
-GIT
-  remote: https://github.com/tlkahn/sanskrit_web_scraper.git
-  revision: 7b67f1b550415dff3808e398fa2cc5caceaf3dce
-  specs:
-    sanskrit_web_scraper (0.1.1)
-      nokogiri (>= 1.16, < 2.0)
 
 GEM
   remote: https://rubygems.org/
