@@ -36,3 +36,4 @@
 # Ignore vendors
 vendor
 /config/credentials/production.key
+*.sql
