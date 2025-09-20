@@ -26,7 +26,7 @@
             <% elsif line.meta["anchor"].present? %>
               <span><%= "• #{line.meta["anchor"]["prev"]}–#{line.meta["anchor"]["next"]} [#{line.meta["anchor"]["gap_index"]}/#{line.meta["anchor"]["gap_count"]}]" %></span>
             <% end %>
-            <button class="peek-hide close-btn hidden"
+            <button class="peek-hide close-btn"
                     data-action="click->line-card#hidePeek click->line-card#showOriginal">×</button>
           </div>
 
