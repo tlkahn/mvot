@@ -40,6 +40,21 @@ export default class extends Controller {
     this.showBackdrop()
   }
 
+  clear(e) {
+    if (e) { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); }
+
+    // If the modal (ported to <body>) is open, close it first
+    if (this.modalEl?.classList.contains("ws-open")) this.closeModal();
+
+    this.element.classList.remove("open");
+    this.element.removeAttribute("aria-modal");
+    this.element.removeAttribute("role");
+    this.contentTarget.innerHTML = `<div class="empty">Click a word to see details.</div>`;
+    this.hideBackdrop();
+  }
+
+  stop(e) { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); }
+
   async showWordModal(e) {
     e.preventDefault()
     const iast = e.currentTarget?.dataset?.iast || ""
@@ -70,13 +85,30 @@ export default class extends Controller {
     document.body.classList.remove("modal-open")
   }
 
+  handleEscape(event) {
+    if (event.key !== 'Escape') return;
+
+    // If the global modal is open or the sidebar is open, don't act
+    if (document.body.classList.contains('modal-open') ||
+        document.querySelector('#word-sidebar.open')) {
+      return;
+    }
+    this.hidePeek(event);
+    this.showOriginal(event);
+  }
+
   handleKeydown(e) {
-    if (e.key !== "Escape") return
-    // If modal is open, close it and stop others (e.g., line-card) from handling Esc
+    if (e.key !== "Escape") return;
+    // Close modal if open
     if (this.modalEl?.classList.contains("ws-open")) {
-      e.preventDefault()
-      e.stopImmediatePropagation()
-      this.closeModal()
+      e.preventDefault(); e.stopImmediatePropagation();
+      this.closeModal();
+      return;
+    }
+    // Otherwise close the sidebar itself
+    if (this.element.classList.contains("open")) {
+      e.preventDefault(); e.stopImmediatePropagation();
+      this.clear();
     }
   }
 

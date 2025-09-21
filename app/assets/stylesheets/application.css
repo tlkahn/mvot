@@ -488,8 +488,8 @@ button[data-action="click->line-card#showOriginal"]::before { content: "×"; fon
   font-style: italic;
 }
 
-.ws-modal { position: fixed; inset: 0; z-index: 1100; display: none; }
-.ws-modal.ws-open { display: block; }
+.ws-modal { position: fixed; inset: 0; z-index: 1100; display: none; pointer-events: none; }
+.ws-modal.ws-open { display: block; pointer-events: auto; }
 .ws-modal-backdrop { position: absolute; inset: 0; background: rgba(0,0,0,.5); }
 .ws-modal-dialog {
   position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%);
@@ -500,19 +500,6 @@ button[data-action="click->line-card#showOriginal"]::before { content: "×"; fon
 .ws-modal-title { font-weight: 600; }
 .ws-modal-close { background:none; border:0; font-size:20px; line-height:1; cursor:pointer; opacity:.7; }
 .ws-modal-close:hover { opacity:1; }
-.ws-modal-body {
-  padding: 12px;
-  overflow-wrap: anywhere;
-  word-break: break-word;
-  line-break: anywhere;
-}
-
-@media (min-width: 768px) {
-  /* On larger screens, still constrain the modal body */
-  .ws-modal-body {
-    max-height: 70vh;
-    overflow-y: auto;
-  }
-}
+.ws-modal-body { padding: 12px; max-height: 70vh; overflow-x: hidden; over-flow-y: auto}
 
 body.modal-open { overflow: hidden; }
