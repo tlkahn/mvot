@@ -2,32 +2,21 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["content", "backdrop", "modal", "modalBody"]
+  static targets = ["content", "backdrop"] // ⟵ no modal targets here
 
   connect() {
-    this.onResize = this.handleResize.bind(this)
-    window.addEventListener("resize", this.onResize)
-
+    this.onResize  = this.handleResize.bind(this)
     this.onKeydown = this.handleKeydown.bind(this)
+    window.addEventListener("resize", this.onResize)
     window.addEventListener("keydown", this.onKeydown)
-
-    this.ensureModalPresent()
+    this.ensureModalInBody()
   }
 
   disconnect() {
     window.removeEventListener("resize", this.onResize)
     window.removeEventListener("keydown", this.onKeydown)
     document.documentElement.classList.remove("no-scroll")
-  }
-
-  // NEW: own the Escape key when modal is open
-  handleKeydown(e) {
-    if (e.key !== "Escape") return
-    if (this.hasModalTarget && this.modalTarget.classList.contains("ws-open")) {
-      e.preventDefault()
-      e.stopImmediatePropagation()   // <- prevents line_card from handling this Escape
-      this.closeModal()
-    }
+    if (this.modalEl?.parentNode === document.body) document.body.removeChild(this.modalEl)
   }
 
   show(e) {
@@ -40,11 +29,10 @@ export default class extends Controller {
         <div class="word-entry">
           <div class="word-form">
             <strong class="mono">${this.escape(form)}</strong>
-            → <a href="#" data-action="click->word-sidebar#showWordModal" data-iast="${this.escape(iast)}" class="iast-link">${this.escape(iast)}</a>
+            → <a href="#" data-action="click->word-sidebar#showWordModal"
+                 data-iast="${this.escape(iast)}" class="iast-link">${this.escape(iast)}</a>
           </div>
-          <div class="word-pos">
-            <em>${this.escape(pos)}${gram ? '; ' + this.escape(gram) : ''}</em>
-          </div>
+          <div class="word-pos"><em>${this.escape(pos)}${gram ? '; ' + this.escape(gram) : ''}</em></div>
           <div class="word-gloss">${this.escape(gloss)}</div>
         </div>
       </div>
@@ -54,87 +42,73 @@ export default class extends Controller {
 
   async showWordModal(e) {
     e.preventDefault()
-    const iast = e.currentTarget.dataset.iast || ""
-    this.ensureModalPresent()
+    const iast = e.currentTarget?.dataset?.iast || ""
+    this.ensureModalInBody()
     this.openModal("Loading…")
     try {
-      const resp = await fetch(`/words/${encodeURIComponent(iast)}`, { headers: { "Accept": "text/html" } })
+      const resp = await fetch(`/words/${encodeURIComponent(iast)}`, { headers: { Accept: "text/html" } })
       if (!resp.ok) throw new Error(String(resp.status))
-      this.modalBodyTarget.innerHTML = await resp.text()
+      this.modalBodyEl.innerHTML = await resp.text()
     } catch {
-      this.modalBodyTarget.innerHTML = `<div class="alert alert-danger">Error loading word details.</div>`
+      this.modalBodyEl.innerHTML = `<div class="alert alert-danger">Error loading word details.</div>`
     }
   }
 
   openModal(html) {
-    if (html) this.modalBodyTarget.innerHTML = html
-    this.modalTarget.classList.add("ws-open")
+    if (html) this.modalBodyEl.innerHTML = html
+    this.modalEl.classList.add("ws-open")
+    this.modalEl.setAttribute("aria-modal", "true")
+    this.modalEl.setAttribute("role", "dialog")
     document.body.classList.add("modal-open")
-    this.modalTarget.setAttribute("aria-modal", "true")
-    this.modalTarget.setAttribute("role", "dialog")
   }
 
   closeModal(e) {
     if (e) e.preventDefault()
-    this.modalTarget.classList.remove("ws-open")
-    this.modalTarget.removeAttribute("aria-modal")
-    this.modalTarget.removeAttribute("role")
+    this.modalEl.classList.remove("ws-open")
+    this.modalEl.removeAttribute("aria-modal")
+    this.modalEl.removeAttribute("role")
     document.body.classList.remove("modal-open")
   }
 
-  clear(e) {
-    if (e) e.preventDefault()
-    this.element.classList.remove("open")
-    this.element.removeAttribute("aria-modal")
-    this.element.removeAttribute("role")
-    this.contentTarget.innerHTML = `<div class="empty">Click a word to see details.</div>`
-    this.hideBackdrop()
-  }
-
-  escape(e) {
-    if (e.key === "Escape") {
-      if (this.modalTarget?.classList.contains("ws-open")) this.closeModal()
-      else this.clear()
+  handleKeydown(e) {
+    if (e.key !== "Escape") return
+    // If modal is open, close it and stop others (e.g., line-card) from handling Esc
+    if (this.modalEl?.classList.contains("ws-open")) {
+      e.preventDefault()
+      e.stopImmediatePropagation()
+      this.closeModal()
     }
   }
 
+  // ---- overlay helpers (unchanged) ----
   isOverlay() { return window.matchMedia("(max-width: 992px)").matches }
+  showBackdrop() { if (this.isOverlay()) { document.documentElement.classList.add("no-scroll"); if (this.hasBackdropTarget) this.backdropTarget.classList.remove("hidden") } }
+  hideBackdrop() { document.documentElement.classList.remove("no-scroll"); if (this.hasBackdropTarget) this.backdropTarget.classList.add("hidden") }
+  handleResize() { if (!this.isOverlay()) this.hideBackdrop(); else if (this.element.classList.contains("open")) this.showBackdrop() }
 
-  showBackdrop() {
-    if (this.isOverlay()) {
-      document.documentElement.classList.add("no-scroll")
-      if (this.hasBackdropTarget) this.backdropTarget.classList.remove("hidden")
-    }
-  }
-
-  hideBackdrop() {
-    document.documentElement.classList.remove("no-scroll")
-    if (this.hasBackdropTarget) this.backdropTarget.classList.add("hidden")
-  }
-
-  handleResize() {
-    if (!this.isOverlay()) this.hideBackdrop()
-    else if (this.element.classList.contains("open")) this.showBackdrop()
-  }
-
-  ensureModalPresent() {
-    if (this.hasModalTarget) return
-    const wrap = document.createElement("div")
-    wrap.className = "ws-modal"
-    wrap.setAttribute("data-word-sidebar-target", "modal")
-    wrap.innerHTML = `
-      <div class="ws-modal-backdrop" data-action="click->word-sidebar#closeModal"></div>
+  // Create modal under <body>, keep refs
+  ensureModalInBody() {
+    if (this.modalEl) return
+    const el = document.createElement("div")
+    el.className = "ws-modal"
+    el.innerHTML = `
+      <div class="ws-modal-backdrop"></div>
       <div class="ws-modal-dialog" role="document">
         <div class="ws-modal-content">
           <div class="ws-modal-header">
             <div class="ws-modal-title">Word Details</div>
-            <button type="button" class="ws-modal-close" aria-label="Close" data-action="click->word-sidebar#closeModal">×</button>
+            <button type="button" class="ws-modal-close" aria-label="Close">×</button>
           </div>
-          <div class="ws-modal-body" data-word-sidebar-target="modalBody"></div>
+          <div class="ws-modal-body"></div>
         </div>
       </div>
     `
-    this.element.appendChild(wrap)
+    document.body.appendChild(el)
+    this.modalEl      = el
+    this.modalBodyEl  = el.querySelector(".ws-modal-body")
+    // close handlers
+    el.querySelector(".ws-modal-backdrop").addEventListener("click", () => this.closeModal())
+    el.querySelector(".ws-modal-close").addEventListener("click", (evt) => this.closeModal(evt))
   }
 
   escapeHTML(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])) }

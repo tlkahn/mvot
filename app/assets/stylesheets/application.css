@@ -488,7 +488,7 @@ button[data-action="click->line-card#showOriginal"]::before { content: "×"; fon
   font-style: italic;
 }
 
-.ws-modal { position: fixed; inset: 0; z-index: 1050; display: none; }
+.ws-modal { position: fixed; inset: 0; z-index: 1100; display: none; }
 .ws-modal.ws-open { display: block; }
 .ws-modal-backdrop { position: absolute; inset: 0; background: rgba(0,0,0,.5); }
 .ws-modal-dialog {
@@ -496,20 +496,10 @@ button[data-action="click->line-card#showOriginal"]::before { content: "×"; fon
   width: min(90vw, 800px);
 }
 .ws-modal-content { background: #fff; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,.15); overflow: hidden; }
-.ws-modal-header {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 10px 12px; border-bottom: 1px solid #dee2e6;
-}
+.ws-modal-header { display:flex; align-items:center; justify-content:space-between; padding:10px 12px; border-bottom:1px solid #dee2e6; }
 .ws-modal-title { font-weight: 600; }
-.ws-modal-close {
-  background: none; border: 0; font-size: 20px; line-height: 1; cursor: pointer; opacity: .7;
-}
-.ws-modal-close:hover { opacity: 1; }
+.ws-modal-close { background:none; border:0; font-size:20px; line-height:1; cursor:pointer; opacity:.7; }
+.ws-modal-close:hover { opacity:1; }
 .ws-modal-body { padding: 12px; max-height: 70vh; overflow: auto; }
-body.modal-open { overflow: hidden; }
 
-:where(main, article, section, aside, nav) h1 {
-  font-size: clamp(1.35rem, 1.05rem + 1.6vw, 2.0rem);
-  line-height: 1.25;
-  margin: 0 0 .6rem;
-}
+body.modal-open { overflow: hidden; }
