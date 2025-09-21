@@ -500,6 +500,19 @@ button[data-action="click->line-card#showOriginal"]::before { content: "×"; fon
 .ws-modal-title { font-weight: 600; }
 .ws-modal-close { background:none; border:0; font-size:20px; line-height:1; cursor:pointer; opacity:.7; }
 .ws-modal-close:hover { opacity:1; }
-.ws-modal-body { padding: 12px; max-height: 70vh; overflow: auto; }
+.ws-modal-body {
+  padding: 12px;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  line-break: anywhere;
+}
+
+@media (min-width: 768px) {
+  /* On larger screens, still constrain the modal body */
+  .ws-modal-body {
+    max-height: 70vh;
+    overflow-y: auto;
+  }
+}
 
 body.modal-open { overflow: hidden; }
