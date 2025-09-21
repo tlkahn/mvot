@@ -17,10 +17,15 @@ export default class extends Controller {
   }
 
   handleEscape(event) {
-    if (event.key === 'Escape') {
-      this.hidePeek(event)
-      this.showOriginal(event)
+    if (event.key !== 'Escape') return
+
+    // If a modal is open, let the word-sidebar controller handle it
+    if (document.body.classList.contains('modal-open')) {
+      return
     }
+
+    this.hidePeek(event)
+    this.showOriginal(event)
   }
 
   onGlobalMetaChanged(e) {
