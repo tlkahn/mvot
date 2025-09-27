@@ -1,14 +1,40 @@
-<%= form_with(model: [@work, @line], url: @line.new_record? ? work_lines_path(@work) : line_path(@line)) do |form| %>
+<%= form_with(model: [@work, @line], url: @line.new_record? ? work_lines_path(@work) : line_path(@line), class: "edit-form") do |form| %>
   <% if @line.errors.any? %>
-    <div id="error_explanation"><h2><%= pluralize(@line.errors.count, "error") %> prohibited this line from being saved:</h2>
-      <ul><% @line.errors.full_messages.each do |m| %><li><%= m %></li><% end %></ul>
+    <div class="error-explanation">
+      <h3><%= pluralize(@line.errors.count, "error") %> prohibited this line from being saved:</h3>
+      <ul>
+        <% @line.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
     </div>
   <% end %>
 
-  <div><%= form.label :locus %><br><%= form.text_field :locus %></div>
-  <div><%= form.label :raw_line %><br><%= form.text_area :raw_line %></div>
-  <div><%= form.label :translation_en %><br><%= form.text_area :translation_en %></div>
-  <div><%= form.label :meta %><br><%= form.text_area :meta %></div>
+  <div class="form-group">
+    <%= form.label :locus, class: "form-label" %>
+    <%= form.text_field :locus, class: "form-control" %>
+    <div class="field-help">Location reference for this line</div>
+  </div>
 
-  <div><%= form.submit %></div>
+  <div class="form-group">
+    <%= form.label :raw_line, "Sanskrit Text", class: "form-label" %>
+    <%= form.text_area :raw_line, rows: 3, class: "form-control devanagari" %>
+    <div class="field-help">Original Sanskrit text in Devanagari script</div>
+  </div>
+
+  <div class="form-group">
+    <%= form.label :translation_en, "English Translation", class: "form-label" %>
+    <%= form.text_area :translation_en, rows: 3, class: "form-control" %>
+    <div class="field-help">English translation of the text</div>
+  </div>
+
+  <div class="form-group">
+    <%= form.label :meta, "Metadata (JSON)", class: "form-label" %>
+    <%= form.text_area :meta, rows: 4, class: "form-control mono" %>
+    <div class="field-help">Additional metadata in JSON format</div>
+  </div>
+
+  <div class="form-submit">
+    <%= form.submit "Save Changes", class: "btn btn-primary" %>
+  </div>
 <% end %>

@@ -1,12 +1,22 @@
 <% content_for :title, "Editing line" %>
 
-<h1>Editing line</h1>
+<div class="edit-line-page">
+  <div class="edit-header">
+    <h1>Editing line</h1>
+    <div class="header-meta">
+      <strong><%= @line.work.name %></strong>
+      <% if @line.locus.present? %>
+        <span>• <%= @line.locus %></span>
+      <% end %>
+    </div>
+  </div>
 
-<%= render "form", line: @line %>
+  <div class="edit-form-container">
+    <%= render "form", line: @line %>
+  </div>
 
-<br>
-
-<div>
-  <%= link_to "Show this line", @line %> |
-  <%= link_to "Back to lines", work_lines_path(@line.work, @line) %>
+  <div class="edit-actions">
+    <%= link_to "← Back to lines", work_lines_path(@line.work, @line), class: "btn btn-secondary" %>
+    <%= link_to "View line", @line, class: "btn btn-outline" %>
+  </div>
 </div>
