@@ -26,8 +26,18 @@
             <% elsif line.meta["anchor"].present? %>
               <span><%= "• #{line.meta["anchor"]["prev"]}–#{line.meta["anchor"]["next"]} [#{line.meta["anchor"]["gap_index"]}/#{line.meta["anchor"]["gap_count"]}]" %></span>
             <% end %>
-            <%= link_to "✏", edit_line_path(line), class: "edit-btn modern-edit-btn", title: "Edit line" %>
-            <button class="peek-hide close-btn"
+          </div>
+
+          <!-- action buttons -->
+          <div class="line-actions">
+            <% if line.translation_en.present? %>
+              <button class="translation-toggle action-btn"
+                      data-action="click->line-card#toggleTranslation click->line-card#stop"
+                      data-line-card-target="translationToggle"
+                      aria-pressed="true">△</button>
+            <% end %>
+            <%= link_to "✏", edit_line_path(line), class: "edit-btn action-btn", title: "Edit line" %>
+            <button class="peek-hide close-btn action-btn"
                     data-action="click->line-card#hidePeek click->line-card#showOriginal">×</button>
           </div>
 
@@ -73,12 +83,6 @@
           <!-- translation stays here; sidebar is for per-word details -->
           <div data-line-card-target="details" data-meta>
             <div class="translation-container">
-              <% if line.translation_en.present? %>
-                <button class="translation-toggle"
-                        data-action="click->line-card#toggleTranslation click->line-card#stop"
-                        data-line-card-target="translationToggle"
-                        aria-pressed="true">△</button>
-              <% end %>
               <div data-line-card-target="translation">
                 <% if line.translation_en.present? %>
                   <%= line.translation_en %>
