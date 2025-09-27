@@ -212,6 +212,10 @@ body.meta-hidden .line-card.meta-peek .peek-hide { display: inline-block; }
   z-index: 5;
 }
 
+.line-actions.hidden {
+  display: none !important;
+}
+
 /* Common action button styles */
 .action-btn {
   display: inline-flex;

@@ -29,7 +29,7 @@
           </div>
 
           <!-- action buttons -->
-          <div class="line-actions">
+          <div class="line-actions" data-line-card-target="actions">
             <% if line.translation_en.present? %>
               <button class="translation-toggle action-btn"
                       data-action="click->line-card#toggleTranslation click->line-card#stop"

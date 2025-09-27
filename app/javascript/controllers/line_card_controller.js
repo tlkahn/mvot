@@ -2,7 +2,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["original", "decomp", "details", "translation", "token", "mask", "translationToggle"]
+  static targets = ["original", "decomp", "details", "translation", "token", "mask", "translationToggle", "actions"]
   static values  = { lineId: Number, ingestUrl: String }
 
   connect() {
@@ -10,6 +10,9 @@ export default class extends Controller {
     // Don't call showOriginal() here as it triggers showTranslation() which clears content
     this.originalTarget.classList.remove("hidden")
     this.decompTarget.classList.add("hidden")
+    if (this.hasActionsTarget) {
+      this.actionsTarget.classList.add("hidden")
+    }
     this.handleEscapeBinding = this.handleEscape.bind(this)
     window.addEventListener('keydown', this.handleEscapeBinding)
   }
@@ -55,6 +58,9 @@ export default class extends Controller {
     if (e) e.stopPropagation()
     this.originalTarget.classList.remove("hidden")
     this.decompTarget.classList.add("hidden")
+    if (this.hasActionsTarget) {
+      this.actionsTarget.classList.add("hidden")
+    }
     // Always restore translation when user interacts, only skip on initial load
     if (e || !this.translationTarget.innerHTML.trim()) {
       this.showTranslation?.()
@@ -65,6 +71,9 @@ export default class extends Controller {
     if (e) e.stopPropagation()
     this.originalTarget.classList.add("hidden")
     this.decompTarget.classList.remove("hidden")
+    if (this.hasActionsTarget) {
+      this.actionsTarget.classList.remove("hidden")
+    }
   }
 
   async ensureDecompLoaded() {
