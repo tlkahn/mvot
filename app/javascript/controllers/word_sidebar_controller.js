@@ -20,7 +20,10 @@ export default class extends Controller {
   }
 
   show(e) {
-    const { form = "", lemma = "", pos = "", gram = "", gloss = "", iast = "" } = e.detail || {}
+     const { form = "", lemma = "", pos = "", gram = "", gloss = "", iast = "", translationEn = "" } = e.detail || {}
+
+    // Store the translation for use in clear()
+    this.currentTranslationEn = translationEn
     this.element.classList.add("open")
     this.element.setAttribute("role", "dialog")
     this.element.setAttribute("aria-modal", "true")
@@ -49,7 +52,11 @@ export default class extends Controller {
     this.element.classList.remove("open");
     this.element.removeAttribute("aria-modal");
     this.element.removeAttribute("role");
-    this.contentTarget.innerHTML = `<div class="empty">Click a word to see details.</div>`;
+      const emptyContent = this.currentTranslationEn
+                         ? `<div
+    class="empty"><em>${this.escape(this.currentTranslationEn)}</em></div>`
+                         : `<div class="empty">Click a word to see details.</div>`;
+    this.contentTarget.innerHTML = emptyContent;
     this.hideBackdrop();
   }
 

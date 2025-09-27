@@ -126,13 +126,16 @@ export default class extends Controller {
     const gloss = el.dataset.gloss || ""
     const iast = el.dataset.iast || ""
 
+     // Get translation from this line card
+    const translationEn = this.hasTranslationTarget ? this.translationTarget.textContent.trim() : ""
+
     // highlight clicked token within this card
     this.tokenTargets?.forEach(t => t.classList.remove("selected"))
     el.classList.add("selected")
 
-    // send details to the global sidebar
+    // send details to the global sidebar including line translation
     window.dispatchEvent(new CustomEvent("word:show", {
-      detail: { form, lemma, pos, gram, gloss, iast }
+      detail: { form, lemma, pos, gram, gloss, iast, translationEn }
     }))
   }
 
