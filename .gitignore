@@ -37,3 +37,6 @@
 vendor
 /config/credentials/production.key
 *.sql
+
+# Claude code
+CLAUDE.md

@@ -52,11 +52,7 @@ export default class extends Controller {
     this.element.classList.remove("open");
     this.element.removeAttribute("aria-modal");
     this.element.removeAttribute("role");
-      const emptyContent = this.currentTranslationEn
-                         ? `<div
-    class="empty"><em>${this.escape(this.currentTranslationEn)}</em></div>`
-                         : `<div class="empty">Click a word to see details.</div>`;
-    this.contentTarget.innerHTML = emptyContent;
+    this.contentTarget.innerHTML = `<div class="empty">Click a word to see details.</div>`;
     this.hideBackdrop();
   }
 

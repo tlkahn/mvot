@@ -2,12 +2,14 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["original", "decomp", "details", "translation", "token", "mask"]
+  static targets = ["original", "decomp", "details", "translation", "token", "mask", "translationToggle"]
   static values  = { lineId: Number, ingestUrl: String }
 
   connect() {
     this.translationHTML = this.hasTranslationTarget ? this.translationTarget.innerHTML : ""
-    this.showOriginal()
+    // Don't call showOriginal() here as it triggers showTranslation() which clears content
+    this.originalTarget.classList.remove("hidden")
+    this.decompTarget.classList.add("hidden")
     this.handleEscapeBinding = this.handleEscape.bind(this)
     window.addEventListener('keydown', this.handleEscapeBinding)
   }
@@ -53,7 +55,10 @@ export default class extends Controller {
     if (e) e.stopPropagation()
     this.originalTarget.classList.remove("hidden")
     this.decompTarget.classList.add("hidden")
-    this.showTranslation?.()
+    // Always restore translation when user interacts, only skip on initial load
+    if (e || !this.translationTarget.innerHTML.trim()) {
+      this.showTranslation?.()
+    }
   }
 
   showDecomp(e) {
@@ -143,12 +148,12 @@ export default class extends Controller {
   showTranslation(e) {
     if (e) e.stopPropagation()
     if (document.body.classList.contains("meta-hidden") && !this.element.classList.contains("meta-peek")) {
-      this.detailsTarget.innerHTML = ""
+      this.translationTarget.innerHTML = ""
       this.detailsTarget.classList.add("hidden")
       return
     }
     this.detailsTarget.classList.remove("hidden")
-    this.detailsTarget.innerHTML = this.translationHTML || ""
+    this.translationTarget.innerHTML = this.translationHTML || ""
   }
 
   // Reveal meta for THIS line even if global meta is hidden
@@ -157,7 +162,7 @@ export default class extends Controller {
     this.element.classList.add("meta-peek")
     // show translation pane when peeking
     this.detailsTarget.classList.remove("hidden")
-    if (!this.detailsTarget.innerHTML.trim()) this.showTranslation()
+    if (!this.translationTarget.innerHTML.trim()) this.showTranslation()
   }
 
   // Hide meta for THIS line (only meaningful when global meta is hidden)
@@ -165,12 +170,28 @@ export default class extends Controller {
     if (e) { e.preventDefault(); e.stopPropagation() }
     this.element.classList.remove("meta-peek")
     if (document.body.classList.contains("meta-hidden")) {
-      this.detailsTarget.innerHTML = ""
+      this.translationTarget.innerHTML = ""
       this.detailsTarget.classList.add("hidden")
     }
   }
 
   escape(s) {
     return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+  }
+
+  toggleTranslation(e) {
+    if (e) { e.preventDefault(); e.stopPropagation() }
+
+    const isHidden = this.translationTarget.classList.contains("hidden")
+
+    if (isHidden) {
+      this.translationTarget.classList.remove("hidden")
+      this.translationToggleTarget.textContent = "△"
+      this.translationToggleTarget.setAttribute("aria-pressed", "true")
+    } else {
+      this.translationTarget.classList.add("hidden")
+      this.translationToggleTarget.textContent = "▽"
+      this.translationToggleTarget.setAttribute("aria-pressed", "false")
+    }
   }
 }
