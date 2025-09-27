@@ -72,10 +72,12 @@
           <!-- translation stays here; sidebar is for per-word details -->
           <div data-line-card-target="details" data-meta>
             <div class="translation-container">
-              <button class="translation-toggle"
-                      data-action="click->line-card#toggleTranslation click->line-card#stop"
-                      data-line-card-target="translationToggle"
-                      aria-pressed="true">△</button>
+              <% if line.translation_en.present? %>
+                <button class="translation-toggle"
+                        data-action="click->line-card#toggleTranslation click->line-card#stop"
+                        data-line-card-target="translationToggle"
+                        aria-pressed="true">△</button>
+              <% end %>
               <div data-line-card-target="translation">
                 <% if line.translation_en.present? %>
                   <%= line.translation_en %>
