@@ -255,27 +255,12 @@ body.meta-hidden .line-card.meta-peek .peek-hide { display: inline-block; }
   font-size: 12px;
 }
 
-.translation-toggle.action-btn[aria-pressed="false"] {
-  color: var(--accent);
-  background: rgba(184,138,59,.1);
-}
-
-.edit-btn.action-btn {
-  color: var(--accent);
-}
-
-.edit-btn.action-btn:hover {
-  background: rgba(184,138,59,.1);
-  border-color: rgba(184,138,59,.2);
-}
-
 .close-btn.action-btn {
   font-size: 16px;
 }
 
 .close-btn.action-btn:hover {
-  color: #dc2626;
-  background: rgba(220,38,38,.1);
+  text-decoration: none;
 }
 
 .decomp-text { position: relative; padding-right: 30px; }
