@@ -29,7 +29,7 @@
 
   <div data-line-card-target="details">
     <% if @line.translation_en.present? %>
-      <p data-line-card-target="translation"><%= @line.translation_en %></p>
+      <p data-line-card-target="translation"><%= markdown(@line.translation_en) %></p>
     <% else %>
       <p data-line-card-target="translation"></p>
     <% end %>

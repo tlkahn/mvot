@@ -64,6 +64,8 @@ end
 
 gem "rack-cors", "~> 3.0"
 gem "oj", "~> 3.16"
+gem "commonmarker"
+
 gem "rbai", git: "https://github.com/tlkahn/rbai"
 gem "sanskrit_web_scraper",
     git: "git@github.com:tlkahn/sanskrit_web_scraper.git",

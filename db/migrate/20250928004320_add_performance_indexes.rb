@@ -1,7 +1,7 @@
 class AddPerformanceIndexes < ActiveRecord::Migration[8.0]
   def change
     # Composite index for common queries that filter by work_id and order by id
-    add_index :lines, [:work_id, :id], name: "index_lines_on_work_id_and_id"
+    add_index :lines, [ :work_id, :id ], name: "index_lines_on_work_id_and_id"
 
     # Index for created_at timestamps (useful for temporal queries and ordering)
     add_index :lines, :created_at

@@ -85,7 +85,7 @@
             <div class="translation-container">
               <div data-line-card-target="translation">
                 <% if line.translation_en.present? %>
-                  <%= line.translation_en %>
+                  <%= markdown(line.translation_en) %>
                 <% end %>
               </div>
             </div>
