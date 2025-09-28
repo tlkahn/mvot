@@ -1,5 +1,5 @@
 class Item < ApplicationRecord
-  belongs_to :original
+  belongs_to :original, counter_cache: true
   validates :form, :lemma, :pos, :gram, :gloss, :seq, presence: true
   scope :with_lemma, -> { joins("INNER JOIN lemmas ON lemmas.lemma = items.iast") }
   belongs_to :lemma_record,

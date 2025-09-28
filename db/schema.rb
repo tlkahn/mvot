@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_09_18_095120) do
+ActiveRecord::Schema[8.0].define(version: 2025_09_28_004320) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -26,10 +26,14 @@ ActiveRecord::Schema[8.0].define(version: 2025_09_18_095120) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.text "iast"
+    t.index ["created_at"], name: "index_items_on_created_at"
     t.index ["form"], name: "index_items_on_form", opclass: :gin_trgm_ops, using: :gin
+    t.index ["form"], name: "index_items_on_form_btree"
     t.index ["lemma"], name: "index_items_on_lemma", opclass: :gin_trgm_ops, using: :gin
+    t.index ["lemma"], name: "index_items_on_lemma_btree"
     t.index ["original_id", "seq"], name: "index_items_on_original_id_and_seq", unique: true
     t.index ["original_id"], name: "index_items_on_original_id"
+    t.index ["pos"], name: "index_items_on_pos"
   end
 
   create_table "lemmas", force: :cascade do |t|
@@ -53,7 +57,11 @@ ActiveRecord::Schema[8.0].define(version: 2025_09_18_095120) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "work_id", null: false
+    t.integer "originals_count", default: 0, null: false
+    t.index ["created_at"], name: "index_lines_on_created_at"
+    t.index ["originals_count"], name: "index_lines_on_originals_count"
     t.index ["raw_line"], name: "index_lines_on_raw_line", opclass: :gin_trgm_ops, using: :gin
+    t.index ["work_id", "id"], name: "index_lines_on_work_id_and_id"
     t.index ["work_id"], name: "index_lines_on_work_id"
   end
 
@@ -65,6 +73,9 @@ ActiveRecord::Schema[8.0].define(version: 2025_09_18_095120) do
     t.integer "end_char"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "items_count", default: 0, null: false
+    t.index ["created_at"], name: "index_originals_on_created_at"
+    t.index ["items_count"], name: "index_originals_on_items_count"
     t.index ["line_id", "seq"], name: "index_originals_on_line_id_and_seq", unique: true
     t.index ["line_id"], name: "index_originals_on_line_id"
   end
@@ -74,6 +85,8 @@ ActiveRecord::Schema[8.0].define(version: 2025_09_18_095120) do
     t.string "slug"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "lines_count", default: 0, null: false
+    t.index ["lines_count"], name: "index_works_on_lines_count"
     t.index ["slug"], name: "index_works_on_slug", unique: true
   end
 

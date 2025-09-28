@@ -1,7 +1,7 @@
 require "rbai"
 
 class Line < ApplicationRecord
-  belongs_to :work
+  belongs_to :work, counter_cache: true
   has_many :originals, -> { order(:seq) }, dependent: :destroy
   validates :raw_line, presence: true
 
