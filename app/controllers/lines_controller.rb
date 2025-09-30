@@ -8,7 +8,7 @@ class LinesController < ApplicationController
       # Filter by specific chapter
       chapter_num = params[:chapter].to_i
       @lines = @work.lines.includes(originals: :items)
-                     .where("locus ~ ?", "\\s#{chapter_num}\\.")
+                     .where("locus ~ ?", "^\\w+ #{chapter_num}\\.")
                      .order(id: :asc)
       @current_chapter = chapter_num
     else
@@ -18,9 +18,9 @@ class LinesController < ApplicationController
 
     # Get available chapters for navigation
     @available_chapters = @work.lines.where.not(locus: [ nil, "" ])
-                                .where("locus ~ ?", "\\s\\d+\\.")
+                                .where("locus ~ ?", "^\\w+ (\\d+)\\.")
                                 .pluck(:locus)
-                                .map { |locus| match = locus.match(/\s(\d+)\./); match ? match[1].to_i : nil }
+                                .map { |locus| match = locus.match(/^\w+ (\d+)\./); match ? match[1].to_i : nil }
                                 .compact
                                 .uniq
                                 .sort

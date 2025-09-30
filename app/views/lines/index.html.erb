@@ -67,7 +67,7 @@
           <div data-line-card-target="original"
                class="orig-text verse"
                data-action="click->line-card#toggleView">
-            <p><%= simple_format(line.raw_line.gsub(/[\/।॥]/, "\\0\n")) %></p>
+            <p><%= line.raw_line %></p>
           </div>
 
           <!-- decomposed (dash-joined) -->
