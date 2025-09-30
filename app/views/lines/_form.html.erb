@@ -12,7 +12,7 @@
 
   <div class="form-group">
     <%= form.label :locus, class: "form-label" %>
-    <%= form.text_field :locus, class: "form-control" %>
+    <%= form.text_field :locus, class: "form-control", value: @line.locus.present? ? @line.locus : (@line.meta["anchor"].present? ? "#{@line.meta["anchor"]["prev"]}–#{@line.meta["anchor"]["next"]} [#{@line.meta["anchor"]["gap_index"]}/#{@line.meta["anchor"]["gap_count"]}]" : "") %>
     <div class="field-help">Location reference for this line</div>
   </div>
 
