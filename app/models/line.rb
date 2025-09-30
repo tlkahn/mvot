@@ -84,6 +84,14 @@ class Line < ApplicationRecord
     ingest_analysis!(raw)
   end
 
+  def chapter
+    return nil if locus.blank?
+
+    # Extract chapter from locus format like "AbhTs 5.2" -> "5"
+    match = locus.match(/\s(\d+)\./)
+    match ? match[1].to_i : nil
+  end
+
   private
 
   # Be tolerant of accidental code fences from LLMs.

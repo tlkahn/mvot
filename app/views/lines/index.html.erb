@@ -8,6 +8,28 @@
             aria-pressed="false">▶</button>
   </div>
 
+  <!-- Chapter Navigation -->
+  <% if @available_chapters.any? %>
+    <div class="chapter-navigation" style="margin: 1rem 0; padding: 1rem; background: #f8f9fa; border-radius: 0.5rem;">
+      <div style="display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;">
+        <strong>Chapters:</strong>
+        <%= link_to "All", work_lines_path(@work),
+            class: "chapter-link #{@current_chapter ? '' : 'active'}",
+            style: "padding: 0.25rem 0.5rem; text-decoration: none; border-radius: 0.25rem; #{@current_chapter ? 'background: #e9ecef;' : 'background: #007bff; color: white;'}" %>
+        <% @available_chapters.each do |chapter| %>
+          <%= link_to chapter, work_lines_path(@work, chapter: chapter),
+              class: "chapter-link #{@current_chapter == chapter ? 'active' : ''}",
+              style: "padding: 0.25rem 0.5rem; text-decoration: none; border-radius: 0.25rem; #{@current_chapter == chapter ? 'background: #007bff; color: white;' : 'background: #e9ecef;'}" %>
+        <% end %>
+      </div>
+      <% if @current_chapter %>
+        <div style="margin-top: 0.5rem; font-size: 0.9rem; color: #6c757d;">
+          Showing verses from Chapter <%= @current_chapter %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+
   <div class="columns">
     <main class="lines-column">
       <% @lines.each do |line| %>

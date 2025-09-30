@@ -4,7 +4,26 @@ class LinesController < ApplicationController
 
   # GET /lines or /lines.json
   def index
-    @lines = @work.lines.includes(originals: :items).order(id: :asc)
+    if params[:chapter].present?
+      # Filter by specific chapter
+      chapter_num = params[:chapter].to_i
+      @lines = @work.lines.includes(originals: :items)
+                     .where("locus ~ ?", "\\s#{chapter_num}\\.")
+                     .order(id: :asc)
+      @current_chapter = chapter_num
+    else
+      # Show all lines
+      @lines = @work.lines.includes(originals: :items).order(id: :asc)
+    end
+
+    # Get available chapters for navigation
+    @available_chapters = @work.lines.where.not(locus: [ nil, "" ])
+                                .where("locus ~ ?", "\\s\\d+\\.")
+                                .pluck(:locus)
+                                .map { |locus| match = locus.match(/\s(\d+)\./); match ? match[1].to_i : nil }
+                                .compact
+                                .uniq
+                                .sort
   end
 
   def ingest
