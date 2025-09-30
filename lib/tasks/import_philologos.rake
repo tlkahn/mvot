@@ -1,7 +1,7 @@
 namespace :import do
   desc "Import data from philologos SQLite database to mvot PostgreSQL database"
   task philologos: :environment do
-    require 'sqlite3'
+    require "sqlite3"
 
     # Path to philologos SQLite database
     philologos_db_path = "/Users/toeinriver/Projects/philologos/storage/development.sqlite3"
@@ -43,7 +43,7 @@ namespace :import do
        JOIN sections s ON sl.section_id = s.id
        WHERE sl.book_id = ?
        ORDER BY s.number, sl.patala, sl.sloka",
-      book['id']
+      book["id"]
     )
 
     puts "Found #{sloka_lines.length} sloka lines to import"
@@ -54,34 +54,34 @@ namespace :import do
     ActiveRecord::Base.transaction do
       sloka_lines.each_with_index do |sloka_line, index|
         # Skip empty verses
-        if sloka_line['verse'].nil? || sloka_line['verse'].strip.empty?
+        if sloka_line["verse"].nil? || sloka_line["verse"].strip.empty?
           skipped_count += 1
           next
         end
 
         # Create locus from section and sloka information
         locus_parts = []
-        locus_parts << "#{sloka_line['section_number']}" if sloka_line['section_number']
-        locus_parts << "#{sloka_line['sloka']}" if sloka_line['sloka']
-        locus = "MVT " + locus_parts.join('.')
+        locus_parts << "#{sloka_line['section_number']}" if sloka_line["section_number"]
+        locus_parts << "#{sloka_line['sloka']}" if sloka_line["sloka"]
+        locus = "MVT " + locus_parts.join(".")
 
         # Prepare metadata
         meta = {
-          entry_type: sloka_line['entry_type'],
-          inline: sloka_line['inline'],
-          index_label: sloka_line['index_label'],
-          section_type: sloka_line['section_type'],
-          section_number: sloka_line['section_number'],
-          patala: sloka_line['patala'],
-          sloka: sloka_line['sloka'],
-          imported_from: 'philologos',
+          entry_type: sloka_line["entry_type"],
+          inline: sloka_line["inline"],
+          index_label: sloka_line["index_label"],
+          section_type: sloka_line["section_type"],
+          section_number: sloka_line["section_number"],
+          patala: sloka_line["patala"],
+          sloka: sloka_line["sloka"],
+          imported_from: "philologos",
           imported_at: Time.current
         }.compact
 
         # Create the line in mvot
         line = mvot_work.lines.create!(
           locus: locus.empty? ? nil : locus,
-          raw_line: sloka_line['verse'],
+          raw_line: sloka_line["verse"],
           meta: meta
         )
 
