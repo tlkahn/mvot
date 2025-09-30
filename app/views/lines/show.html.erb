@@ -36,5 +36,7 @@
   </div>
 
   <%= link_to "Edit", edit_line_path(@line) %> |
-  <%= link_to "Back", work_lines_path(@line.work, @line) %>
+  <%= link_to "Work", work_lines_path(@line.work, @line) %> |
+  <%= link_to "Prev", line_path(@line.id - 1) %> |
+  <%= link_to "Next", line_path(@line.id + 1) %>
 </div>
