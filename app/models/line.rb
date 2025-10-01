@@ -80,10 +80,17 @@ class Line < ApplicationRecord
           missing  = required.reject { |k| it.key?(k) }
           raise KeyError, "Missing field(s) at group #{oi} item #{ii}: #{missing.join(', ')}" unless missing.empty?
 
+          # Extract and validate lemma
+          lemma_value = String(it.fetch("lemma")).strip
+          if lemma_value.empty?
+            Rails.logger.warn "Empty lemma at group #{oi} item #{ii}, using form as lemma: #{it.inspect}"
+            lemma_value = String(it.fetch("form")).strip
+          end
+
           o.items.create!(
             seq:   ii + 1,
             form:  String(it.fetch("form")).strip,
-            lemma: String(it.fetch("lemma")).strip,
+            lemma: lemma_value,
             pos:   String(it.fetch("pos")).strip,
             gram:  String(it.fetch("gram")).strip,
             gloss: String(it.fetch("gloss")).strip,
