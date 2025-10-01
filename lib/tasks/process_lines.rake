@@ -1,0 +1,102 @@
+namespace :lines do
+  desc "Process lines: decompose or translate (usage: rails lines:process [start_id] [end_id] [mode=decompose|translate])"
+  task :process, [:start_id, :end_id, :mode] => :environment do |t, args|
+    mode = args[:mode] || "decompose"
+
+    unless %w[decompose translate].include?(mode)
+      puts "Error: Invalid mode '#{mode}'. Use 'decompose' or 'translate'"
+      exit 1
+    end
+
+    # Build query based on arguments
+    query = Line.all
+
+    if args[:start_id] && args[:end_id]
+      start_id = args[:start_id].to_i
+      end_id = args[:end_id].to_i
+      query = query.where(id: start_id..end_id)
+      puts "Processing lines #{start_id} to #{end_id} (mode: #{mode})"
+    elsif args[:start_id]
+      start_id = args[:start_id].to_i
+      query = query.where("id >= ?", start_id)
+      puts "Processing lines from #{start_id} onwards (mode: #{mode})"
+    else
+      puts "Processing all lines (mode: #{mode})"
+    end
+
+    lines = query.order(:id)
+    total_count = lines.count
+
+    if total_count == 0
+      puts "No lines found to process"
+      exit 0
+    end
+
+    puts "Found #{total_count} lines to process"
+    puts "=" * 80
+    puts
+
+    success_count = 0
+    error_count = 0
+    skipped_count = 0
+
+    lines.each_with_index do |line, index|
+      line_number = index + 1
+      puts "[#{line_number}/#{total_count}] Processing Line ##{line.id} (#{line.locus || 'no locus'})"
+      puts "  Raw: #{line.raw_line[0..80]}#{line.raw_line.length > 80 ? '...' : ''}"
+
+      begin
+        if mode == "decompose"
+          # Skip if already has originals
+          if line.originals.any?
+            puts "  ⊳ Skipping: already has #{line.originals.count} originals"
+            skipped_count += 1
+          else
+            puts "  ⊳ Analyzing and ingesting..."
+            line.analyze_and_ingest!
+            success_count += 1
+            puts "  ✓ Success: created #{line.originals.count} originals"
+          end
+        elsif mode == "translate"
+          # Skip if already has translation
+          if line.translation_en.present?
+            puts "  ⊳ Skipping: already has translation"
+            skipped_count += 1
+          else
+            puts "  ⊳ Translating to English..."
+            translation = line.translate!(lang: "en")
+            success_count += 1
+            puts "  ✓ Success: #{translation[0..100]}#{translation.length > 100 ? '...' : ''}"
+          end
+        end
+
+        # Add a small delay to avoid rate limiting
+        sleep 0.5
+
+      rescue StandardError => e
+        error_count += 1
+        puts "  ✗ Error: #{e.class.name}: #{e.message}"
+        puts "    #{e.backtrace.first}" if e.backtrace
+      end
+
+      puts
+    end
+
+    puts "=" * 80
+    puts "Processing completed!"
+    puts "Total: #{total_count} lines"
+    puts "Success: #{success_count}"
+    puts "Skipped: #{skipped_count}"
+    puts "Errors: #{error_count}"
+  end
+
+  desc "Decompose lines (shortcut for process mode=decompose)"
+  task :decompose, [:start_id, :end_id] => :environment do |t, args|
+    Rake::Task["lines:process"].invoke(args[:start_id], args[:end_id], "decompose")
+  end
+
+  desc "Translate lines (shortcut for process mode=translate)"
+  task :translate, [:start_id, :end_id] => :environment do |t, args|
+    Rake::Task["lines:process"].invoke(args[:start_id], args[:end_id], "translate")
+  end
+end
