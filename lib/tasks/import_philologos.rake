@@ -4,7 +4,7 @@ namespace :import do
     require "sqlite3"
 
     # Path to philologos SQLite database
-    philologos_db_path = "/Users/toeinriver/Projects/philologos/storage/development.sqlite3"
+    philologos_db_path = ENV["PHILOLOGOS_DB_PATH"] || "/Users/toeinriver/Projects/philologos/storage/development.sqlite3"
 
     unless File.exist?(philologos_db_path)
       puts "Error: philologos database not found at #{philologos_db_path}"
@@ -13,8 +13,8 @@ namespace :import do
 
     puts "Starting import from philologos database..."
 
-    # Connect to SQLite database
-    db = SQLite3::Database.new(philologos_db_path, readonly: true)
+    # Connect to SQLite database in readonly mode with immutable flag
+    db = SQLite3::Database.new("file:#{philologos_db_path}?immutable=1", readonly: true)
     db.results_as_hash = true
 
     # Find the Mālinīvijayottaratantra work in mvot
