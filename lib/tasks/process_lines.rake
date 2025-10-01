@@ -1,6 +1,6 @@
 namespace :lines do
   desc "Process lines: decompose or translate (usage: rails lines:process [start_id] [end_id] [mode=decompose|translate])"
-  task :process, [:start_id, :end_id, :mode] => :environment do |t, args|
+  task :process, [ :start_id, :end_id, :mode ] => :environment do |t, args|
     mode = args[:mode] || "decompose"
 
     unless %w[decompose translate].include?(mode)
@@ -91,12 +91,12 @@ namespace :lines do
   end
 
   desc "Decompose lines (shortcut for process mode=decompose)"
-  task :decompose, [:start_id, :end_id] => :environment do |t, args|
+  task :decompose, [ :start_id, :end_id ] => :environment do |t, args|
     Rake::Task["lines:process"].invoke(args[:start_id], args[:end_id], "decompose")
   end
 
   desc "Translate lines (shortcut for process mode=translate)"
-  task :translate, [:start_id, :end_id] => :environment do |t, args|
+  task :translate, [ :start_id, :end_id ] => :environment do |t, args|
     Rake::Task["lines:process"].invoke(args[:start_id], args[:end_id], "translate")
   end
 end
