@@ -8,21 +8,43 @@ class Line < ApplicationRecord
   def analyze
     g = GenaiClient.new(provider: :openai, stream: true)
     full_response = ""
-    g.generate_content(llm_instruction(self.raw_line)) do |chunk|
+    g.generate_content(llm_instruction(self.raw_line, feat: "decomp")) do |chunk|
       full_response += chunk
     end
-    puts "rbai full_response: #{full_response}"
+    Rails.logger.info "rbai full_response: #{full_response}"
     full_response
   end
 
-  def llm_instruction(verse)
-    prompt = ""
-    prompt << "Decompose this Sanskrit line #{verse} into sandhi segments. " \
-              "Return a raw JSON object following the example below. Make sure all words " \
-              "in the input are represented in the correct order, as originals and items. " \
-              "Output only the JSON with no formatting, whitespace, or markdown code blocks. " \
-              "#{json_example}"
-    prompt
+  def translate!(lang: "en")
+    g = GenaiClient.new(provider: :openai, stream: true)
+    full_response = ""
+    g.generate_content(llm_instruction(self.raw_line, feat: "trans_#{lang}")) do |chunk|
+      full_response += chunk
+    end
+    Rails.logger.info "rbai translation response: #{full_response}"
+
+    translation = full_response.strip
+    update!(translation_en: translation) if lang == "en"
+    translation
+  end
+
+  def llm_instruction(verse, feat: "decomp")
+    case feat
+    when "decomp"
+      prompt = ""
+      prompt << "Decompose this Sanskrit line #{verse} into sandhi segments. " \
+                "Return a raw JSON object following the example below. Make sure all words " \
+                "in the input are represented in the correct order, as originals and items. " \
+                "Output only the JSON with no formatting, whitespace, or markdown code blocks. " \
+                "#{json_example}"
+      prompt
+    when "trans_en"
+      "Translate this Sanskrit verse into English. Provide a clear, accurate translation " \
+      "that captures the meaning and literary quality of the original. Return only the " \
+      "translation text without any additional formatting or explanation.\n\nVerse: #{verse}"
+    else
+      raise ArgumentError, "Unknown feature: #{feat}"
+    end
   end
 
   def ingest_analysis!(json_str)
