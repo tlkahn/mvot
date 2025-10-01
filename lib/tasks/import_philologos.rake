@@ -13,9 +13,10 @@ namespace :import do
 
     puts "Starting import from philologos database..."
 
-    # Connect to SQLite database in readonly mode with immutable flag
-    db = SQLite3::Database.new("file:#{philologos_db_path}?immutable=1", readonly: true)
+    # Connect to SQLite database in readonly mode
+    db = SQLite3::Database.new(philologos_db_path)
     db.results_as_hash = true
+    db.readonly = true
 
     # Find the Mālinīvijayottaratantra work in mvot
     mvot_work = Work.find_by(name: "Mālinīvijayottaratantra")
