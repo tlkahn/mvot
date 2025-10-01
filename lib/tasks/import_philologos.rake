@@ -14,7 +14,7 @@ namespace :import do
     puts "Starting import from philologos database..."
 
     # Connect to SQLite database
-    db = SQLite3::Database.new(philologos_db_path)
+    db = SQLite3::Database.new(philologos_db_path, readonly: true)
     db.results_as_hash = true
 
     # Find the Mālinīvijayottaratantra work in mvot
