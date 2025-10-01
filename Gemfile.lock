@@ -1,6 +1,6 @@
 GIT
   remote: git@github.com:tlkahn/sanskrit_web_scraper.git
-  revision: 7b67f1b550415dff3808e398fa2cc5caceaf3dce
+  revision: c71182febfec3a7d54a3bad0c340a9c0a891072d
   branch: main
   specs:
     sanskrit_web_scraper (0.1.1)
