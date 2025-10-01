@@ -14,9 +14,8 @@ namespace :import do
     puts "Starting import from philologos database..."
 
     # Connect to SQLite database in readonly mode
-    db = SQLite3::Database.new(philologos_db_path)
+    db = SQLite3::Database.new(philologos_db_path, readonly: true)
     db.results_as_hash = true
-    db.readonly = true
 
     # Find the Mālinīvijayottaratantra work in mvot
     mvot_work = Work.find_by(name: "Mālinīvijayottaratantra")
