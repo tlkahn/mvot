@@ -196,4 +196,41 @@ class CriticalApparatusParserTest < ActiveSupport::TestCase
     assert_nil result["notes"]
     assert_nil result["cross_references"]
   end
+
+  test "parses cross-references with complex locus containing en-dash and subscript" do
+    markdown = <<~MD
+      ## MVT 1.3a
+
+      ### Cross-references
+
+      - cf. *TaĀl*_{KSTS} 13.347cd–348: — parallel discussion of the same doctrinal motif.
+
+      ### Abbreviations
+
+      - **TaĀl** — *Tantrāloka* (by Abhinavagupta).
+      - **KSTS** — *Kashmir Series of Texts and Studies* (Srinagar); the standard critical edition series in which *Tantrāloka* was published.
+    MD
+
+    result = CriticalApparatusParser.parse(markdown)
+    xrefs = result["cross_references"]
+
+    assert_equal 1, xrefs.length
+    assert_equal "TaĀl*_{KSTS}", xrefs[0]["work"]
+    assert_equal "13.347cd–348", xrefs[0]["locus"]
+    assert_equal "— parallel discussion of the same doctrinal motif.", xrefs[0]["note"]
+  end
+
+  test "returns empty array for cross-references missing colon separator" do
+    markdown = <<~MD
+      ### Cross-references
+
+      - cf. *TaĀl*_{KSTS} 13.347cd–348 — parallel discussion (missing colon)
+    MD
+
+    result = CriticalApparatusParser.parse(markdown)
+    xrefs = result["cross_references"]
+
+    # Parser should return empty array and log warning when colon is missing
+    assert_equal [], xrefs
+  end
 end
