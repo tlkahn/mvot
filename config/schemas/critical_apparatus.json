@@ -4,7 +4,7 @@
   "title": "Philological Apparatus Entry",
   "type": "object",
   "additionalProperties": false,
-  "required": ["verse_id", "lemma", "variants"],
+  "required": ["verse_id"],
   "properties": {
     "verse_id": {
       "type": "string",
@@ -14,7 +14,6 @@
     "lemma": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["devanagari", "iast", "translation"],
       "properties": {
         "devanagari": {
           "type": "string",
