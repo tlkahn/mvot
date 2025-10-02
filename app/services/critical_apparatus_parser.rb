@@ -74,7 +74,7 @@ class CriticalApparatusParser
 
   def extract_variants(lines)
     variants_start = lines.index { |l| l.match?(/^###\s+Variants/i) }
-    return [] unless variants_start
+    return nil unless variants_start
 
     variants_end = lines[(variants_start + 1)..].index { |l| l.match?(/^###/) }
     variants_lines = if variants_end
@@ -85,7 +85,7 @@ class CriticalApparatusParser
 
     # Find table rows (skip header and separator)
     table_rows = variants_lines.select { |l| l.start_with?("|") && !l.include?("---") }
-    return [] if table_rows.size <= 1 # Just header
+    return nil if table_rows.size <= 1 # Just header
 
     header = table_rows.first
     headers = header.split("|").map(&:strip).reject(&:blank?)
@@ -115,7 +115,7 @@ class CriticalApparatusParser
 
   def extract_notes(lines)
     notes_start = lines.index { |l| l.match?(/^###\s+Notes/i) }
-    return [] unless notes_start
+    return nil unless notes_start
 
     notes_end = lines[(notes_start + 1)..].index { |l| l.match?(/^###/) }
     notes_lines = if notes_end
@@ -137,38 +137,44 @@ class CriticalApparatusParser
       end
     end
 
-    notes
+    notes.empty? ? nil : notes
   end
 
   def extract_cross_references(lines)
     xref_start = lines.index { |l| l.match?(/^###\s+Cross-references/i) }
-    return [] unless xref_start
+    return nil unless xref_start
 
-    xref_lines = lines[(xref_start + 1)..]
+    xref_end = lines[(xref_start + 1)..].index { |l| l.match?(/^###/) }
+    xref_lines = if xref_end
+      lines[(xref_start + 1)...(xref_start + 1 + xref_end)]
+    else
+      lines[(xref_start + 1)..]
+    end
 
     cross_refs = []
     xref_lines.each do |line|
-      # Format: - Work, *Title* Locus — Note
-      if (match = line.match(/^\s*-\s+(.+?)[\s,]+\*(.+?)\*\s+(\S+)(?:\s+—\s+(.+))?/))
-        author = match[1].strip
-        work = match[2].strip
-        locus = match[3].strip
-        note = match[4]&.strip
+      next if line.strip.empty?
 
-        cross_refs << {
-          "work" => "#{author}, #{work}",
-          "locus" => locus
-        }.tap { |ref| ref["note"] = note if note.present? }
-      elsif (match = line.match(/^\s*-\s+\*(.+?)\*\s+(\S+)(?:\s+—\s+(.+))?/))
-        # Format: - *Title* Locus — Note
+      # Format: - [cf.] *Title*[subscripts] Locus: Everything after colon goes to note
+      # Example: - cf. *AkVīTa* 3a: संसारार्णवमग्नानां — parallel imagery...
+      # Example: - cf. *JaĀkhSam*_{GOS} I.Id: विषयार्णवमग्नानां — parallel phrasing...
+      if (match = line.match(/^\s*-\s+(?:cf\.\s+)?\*(.+?)\*(\S*)\s+([^:]+):\s+(.+)/))
         work = match[1].strip
-        locus = match[2].strip
-        note = match[3]&.strip
+        subscript = match[2].strip
+        locus = match[3].strip
+        note = match[4].strip
+
+        # Include subscript in work title if present
+        work_with_subscript = subscript.present? ? "#{work}*#{subscript}" : work
 
         cross_refs << {
-          "work" => work,
-          "locus" => locus
-        }.tap { |ref| ref["note"] = note if note.present? }
+          "work" => work_with_subscript,
+          "locus" => locus,
+          "note" => note
+        }
+      else
+        # Error: no colon found in cross-reference line
+        Rails.logger.warn("Cross-reference line missing colon: #{line}")
       end
     end
 
