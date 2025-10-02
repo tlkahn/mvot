@@ -5,6 +5,7 @@ class Line < ApplicationRecord
   has_many :originals, -> { order(:seq) }, dependent: :destroy
   validates :raw_line, presence: true
   validate :validate_critical_apparatus_schema
+  before_validation :parse_critical_apparatus_markdown
 
   APPARATUS_SCHEMA = JSON.parse(
     File.read(Rails.root.join("config", "schemas", "critical_apparatus.json"))
@@ -203,6 +204,23 @@ class Line < ApplicationRecord
         ]
       }
     ]
+  end
+
+  def parse_critical_apparatus_markdown
+    # Only parse if critical_apparatus changed and has content
+    return unless critical_apparatus_changed? && critical_apparatus.present?
+
+    begin
+      parsed_data = CriticalApparatusParser.parse(critical_apparatus)
+
+      # Only update the JSONB field if parsing succeeded and produced valid data
+      if parsed_data.present? && parsed_data.is_a?(Hash)
+        self.critical_apparatus_data = parsed_data
+      end
+    rescue StandardError => e
+      # Add validation error if parsing fails
+      errors.add(:critical_apparatus, "could not be parsed: #{e.message}")
+    end
   end
 
   def validate_critical_apparatus_schema
