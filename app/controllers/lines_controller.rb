@@ -100,6 +100,6 @@ class LinesController < ApplicationController
 
     # Only allow a list of trusted parameters through.
     def line_params
-      params.require(:line).permit(:locus, :raw_line, :translation_en, :meta)
+      params.require(:line).permit(:locus, :raw_line, :translation_en, :critical_apparatus, :meta)
     end
 end

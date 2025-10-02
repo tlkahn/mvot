@@ -747,7 +747,27 @@ body.modal-open { overflow: hidden; }
   margin-bottom: 4px;
 }
 
+/* Section dividers */
+.section-divider {
+  border: 0;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--rule), transparent);
+  margin: 16px 0;
+  opacity: 0.6;
+}
+
+/* Hide dividers when adjacent content is hidden */
+.decomp-text.hidden + .section-divider,
+[data-line-card-target="details"].hidden + .section-divider,
+.section-divider:has(+ .hidden) {
+  display: none;
+}
+
 @media (max-width: 600px) {
+  .section-divider {
+    margin: 12px 0;
+  }
+
   .edit-line-page {
     padding: 16px 12px;
   }

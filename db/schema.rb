@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_09_30_132842) do
+ActiveRecord::Schema[8.0].define(version: 2025_10_02_023653) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -59,6 +59,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_09_30_132842) do
     t.bigint "work_id", null: false
     t.integer "originals_count", default: 0, null: false
     t.text "iast"
+    t.text "critical_apparatus"
     t.index ["created_at"], name: "index_lines_on_created_at"
     t.index ["originals_count"], name: "index_lines_on_originals_count"
     t.index ["raw_line"], name: "index_lines_on_raw_line", opclass: :gin_trgm_ops, using: :gin

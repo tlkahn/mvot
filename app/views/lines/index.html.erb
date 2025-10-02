@@ -70,6 +70,8 @@
             <p><%= line.raw_line %></p>
           </div>
 
+          <hr class="section-divider">
+
           <!-- decomposed (dash-joined) -->
           <% has_originals = line.association(:originals).loaded? ? line.originals.any? : line.originals.exists? %>
           <div data-line-card-target="decomp"
@@ -102,6 +104,8 @@
             <% end %>
           </div>
 
+          <hr class="section-divider">
+
           <!-- translation stays here; sidebar is for per-word details -->
           <div data-line-card-target="details" data-meta>
             <div class="translation-container">
@@ -111,6 +115,12 @@
                 <% end %>
               </div>
             </div>
+            <% if line.critical_apparatus.present? %>
+              <hr class="section-divider">
+              <div class="critical-apparatus-container">
+                <%= markdown(line.critical_apparatus) %>
+              </div>
+            <% end %>
           </div>
 
           <!-- loading mask -->
