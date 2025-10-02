@@ -4,6 +4,11 @@ class Line < ApplicationRecord
   belongs_to :work, counter_cache: true
   has_many :originals, -> { order(:seq) }, dependent: :destroy
   validates :raw_line, presence: true
+  validate :validate_critical_apparatus_schema
+
+  APPARATUS_SCHEMA = JSON.parse(
+    File.read(Rails.root.join("config", "schemas", "critical_apparatus.json"))
+  ).freeze
 
   def analyze
     g = GenaiClient.new(provider: :openai, stream: true)
@@ -198,5 +203,18 @@ class Line < ApplicationRecord
         ]
       }
     ]
+  end
+
+  def validate_critical_apparatus_schema
+    return if critical_apparatus_data.blank? || critical_apparatus_data == {}
+
+    schema_errors = JSON::Validator.fully_validate(
+      APPARATUS_SCHEMA,
+      critical_apparatus_data
+    )
+
+    schema_errors.each do |error|
+      errors.add(:critical_apparatus_data, error)
+    end
   end
 end

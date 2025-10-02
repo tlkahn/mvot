@@ -1,0 +1,256 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "$id": "https://example.org/schemas/critical-apparatus.schema.json",
+  "title": "Philological Apparatus Entry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["verse_id", "lemma", "variants"],
+  "properties": {
+    "verse_id": {
+      "type": "string",
+      "minLength": 1,
+      "examples": ["MVT 1.1cd"]
+    },
+    "lemma": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["devanagari", "iast", "translation"],
+      "properties": {
+        "devanagari": {
+          "type": "string",
+          "minLength": 1
+        },
+        "iast": {
+          "type": "string",
+          "minLength": 1
+        },
+        "translation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "orthography": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "trailing_danda": {
+              "type": "boolean",
+              "default": true
+            },
+            "normalized_spaces": {
+              "type": "boolean",
+              "default": true
+            }
+          }
+        }
+      }
+    },
+    "variants": {
+      "type": "array",
+      "minItems": 0,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["source", "reading"],
+        "properties": {
+          "source": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["label"],
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "examples": ["Vulgate", "RSS", "SSS"]
+              },
+              "siglum": {
+                "type": "string"
+              },
+              "witnesses": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "uniqueItems": true
+              },
+              "date_range": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "not_before": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "not_after": {
+                    "type": "string",
+                    "format": "date"
+                  }
+                }
+              }
+            }
+          },
+          "reading": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["devanagari"],
+            "properties": {
+              "devanagari": {
+                "type": "string",
+                "minLength": 1
+              },
+              "iast": {
+                "type": "string"
+              },
+              "translation": {
+                "type": "string"
+              },
+              "normalized": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "remove_danda": {
+                    "type": "boolean",
+                    "default": false
+                  },
+                  "normalize_visarga": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                }
+              }
+            }
+          },
+          "relationship": {
+            "type": "string",
+            "enum": [
+              "substitution",
+              "addition",
+              "omission",
+              "orthographic",
+              "lexical",
+              "syntactic",
+              "metaphoric-simplification"
+            ]
+          },
+          "replaces_lemma_span": {
+            "type": "string",
+            "enum": ["whole-pada", "segment"],
+            "default": "whole-pada"
+          },
+          "lemma_segment_target": {
+            "type": "string",
+            "description": "Only if replaces_lemma_span = segment; e.g. 'ज्ञानचन्द्रमरीचयः'"
+          },
+          "evaluation": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "editor_preference": {
+                "type": "string",
+                "enum": ["prefer", "reject", "uncertain"]
+              },
+              "rationale_note_id": {
+                "type": "string"
+              }
+            }
+          },
+          "note_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          }
+        }
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "text"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^N\\d+$",
+            "examples": ["N1", "N2"]
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "cross_references": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["work", "locus"],
+        "properties": {
+          "work": {
+            "type": "string",
+            "minLength": 1,
+            "examples": ["Tantrāloka"]
+          },
+          "locus": {
+            "type": "string",
+            "minLength": 1,
+            "examples": ["1.22"]
+          },
+          "quote": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "rendering": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "markdown_heading_level": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 6,
+          "default": 2
+        },
+        "include_iast_in_heading": {
+          "type": "boolean",
+          "default": false
+        },
+        "table_headers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["Source", "Devanāgarī", "IAST", "Translation", "Siglum", "Witnesses"]
+          },
+          "minItems": 4,
+          "uniqueItems": true
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "editor": {
+          "type": "string"
+        },
+        "compiled_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

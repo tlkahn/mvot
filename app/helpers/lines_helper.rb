@@ -1,2 +1,35 @@
 module LinesHelper
+  # Render critical apparatus as HTML
+  # Uses the CriticalApparatusRenderer to convert structured data to HTML
+  def render_critical_apparatus(line)
+    return "" if line.critical_apparatus_data.blank? || line.critical_apparatus_data == {}
+
+    html = CriticalApparatusRenderer.to_html(line.critical_apparatus_data)
+    sanitize(html, tags: %w[div h3 h4 p table thead tbody tr th td ul ol li em sup a], attributes: %w[class id href])
+  end
+
+  # Render critical apparatus from markdown
+  # Parses markdown and renders as HTML
+  def render_critical_apparatus_from_markdown(line)
+    return "" if line.critical_apparatus.blank?
+
+    begin
+      parsed_data = CriticalApparatusParser.parse(line.critical_apparatus)
+      html = CriticalApparatusRenderer.to_html(parsed_data)
+      sanitize(html, tags: %w[div h3 h4 p table thead tbody tr th td ul ol li em sup a], attributes: %w[class id href])
+    rescue StandardError => e
+      content_tag(:div, "Error rendering apparatus: #{e.message}", class: "alert alert-danger")
+    end
+  end
+
+  # Get apparatus data (either from JSONB or parse markdown)
+  def apparatus_data_for(line)
+    if line.critical_apparatus_data.present? && line.critical_apparatus_data != {}
+      line.critical_apparatus_data
+    elsif line.critical_apparatus.present?
+      CriticalApparatusParser.parse(line.critical_apparatus)
+    else
+      {}
+    end
+  end
 end
