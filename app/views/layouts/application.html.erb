@@ -23,6 +23,11 @@
   </head>
 
   <body>
+    <div data-controller="theme">
+      <button class="theme-toggle" data-action="click->theme#toggle" data-theme-target="icon" aria-label="Toggle theme">
+        ☾
+      </button>
+    </div>
     <%= yield %>
   </body>
 </html>
