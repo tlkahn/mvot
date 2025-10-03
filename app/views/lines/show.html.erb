@@ -40,8 +40,10 @@
     <% end %>
   </div>
 
-  <%= link_to "Edit", edit_line_path(@line) %> |
-  <%= link_to "Work", work_lines_path(@line.work, chapter: @line.chapter) %> |
-  <%= link_to "Prev", line_path(@line.id - 1) %> |
-  <%= link_to "Next", line_path(@line.id + 1) %>
+  <div class="edit-actions">
+    <%= link_to "← Back to chapter", work_lines_path(@line.work, chapter: @line.chapter), class: "btn btn-secondary" %>
+    <%= link_to "Edit line", edit_line_path(@line), class: "btn btn-outline" %>
+    <%= link_to "← Prev", line_path(@line.id - 1), class: "btn btn-outline" %>
+    <%= link_to "Next →", line_path(@line.id + 1), class: "btn btn-outline" %>
+  </div>
 </div>
