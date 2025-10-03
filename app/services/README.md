@@ -126,4 +126,50 @@ The analyzed text returns a structured JSON format:
 
 ## CriticalApparatusParser
 
-Parser for converting markdown critical apparatus into structured JSON. See test file for examples.
+A service for parsing markdown critical apparatus into structured JSON format.
+
+### Expected Format
+
+The parser expects markdown in the following structure:
+
+```markdown
+## MVT 1.1cd
+### Lemma
+- **Devanāgarī:** ...
+- **IAST:** ...
+- **Translation:** ...
+### Variants
+| Source | Devanāgarī | IAST | Translation |
+...
+### Notes
+1. ...
+### Cross-references
+- ...
+```
+
+### Features
+
+- Parses markdown critical apparatus entries
+- Extracts lemma information (Devanāgarī, IAST, Translation)
+- Parses variant readings from tabular format
+- Captures notes and cross-references
+- Validates structure and returns structured JSON
+
+### Usage
+
+See test file for detailed examples.
+
+## CriticalApparatusRenderer
+
+A service for rendering structured critical apparatus data to various output formats.
+
+### Features
+
+- Converts structured JSON critical apparatus data to markdown
+- Supports multiple output formats
+- Uses CommonMarker for markdown processing
+- Ensures consistent formatting across renderings
+
+### Usage
+
+See test file for detailed examples.
