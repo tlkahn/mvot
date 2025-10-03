@@ -16,7 +16,7 @@
   </div>
 
   <div class="edit-actions">
-    <%= link_to "← Back to lines", work_lines_path(@line.work, @line), class: "btn btn-secondary" %>
+    <%= link_to "← Back to chapter", work_lines_path(@line.work, chapter: @line.chapter), class: "btn btn-secondary" %>
     <%= link_to "View line", @line, class: "btn btn-outline" %>
   </div>
 </div>
