@@ -1,12 +1,30 @@
-<p style="color: green"><%= notice %></p>
-
 <% content_for :title, "Works" %>
 
-<h1>Works</h1>
-<%= link_to "New work", new_work_path %>
-<hr/>
-<div id="works">
-  <% @works.each do |work| %>
-    <%= link_to work.name, work %>
-  <% end %>
+<% if notice %>
+  <div class="notice-banner">
+    <%= notice %>
+  </div>
+<% end %>
+
+<div class="works-container">
+  <header class="works-header">
+    <h1 class="works-title">Sanskrit Literary Works</h1>
+    <p class="works-subtitle">A collection of classical Sanskrit texts with morphological analysis and philological commentary</p>
+  </header>
+
+  <div id="works" class="works-grid">
+    <% @works.each do |work| %>
+      <article class="work-card">
+        <%= link_to work_lines_path(work, chapter: 1), class: "work-link" do %>
+          <div class="work-content">
+            <h2 class="work-name"><%= work.name %></h2>
+            <div class="work-meta">
+              <span class="work-lines-count"><%= work.lines.count %> lines</span>
+            </div>
+          </div>
+          <div class="work-arrow">→</div>
+        <% end %>
+      </article>
+    <% end %>
+  </div>
 </div>

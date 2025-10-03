@@ -1275,3 +1275,169 @@ body.modal-open { overflow: hidden; }
     font-size: 1.15rem;
   }
 }
+
+/* Works Index Page Styles */
+.notice-banner {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 1rem 1.5rem;
+  border-radius: 8px;
+  margin-bottom: 2rem;
+  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.2);
+}
+
+.works-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+.works-header {
+  text-align: center;
+  margin-bottom: 3rem;
+  padding-bottom: 2rem;
+  border-bottom: 2px solid #e2e8f0;
+}
+
+.works-title {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: #1a202c;
+  margin-bottom: 0.75rem;
+  letter-spacing: -0.025em;
+}
+
+.works-subtitle {
+  font-size: 1.125rem;
+  color: #64748b;
+  max-width: 600px;
+  margin: 0 auto;
+  line-height: 1.6;
+}
+
+.works-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1.5rem;
+  margin-top: 2rem;
+}
+
+.work-card {
+  background: white;
+  border: 2px solid #e2e8f0;
+  border-radius: 12px;
+  transition: all 0.3s ease;
+  overflow: hidden;
+}
+
+.work-card:hover {
+  border-color: #667eea;
+  box-shadow: 0 8px 24px rgba(102, 126, 234, 0.15);
+  transform: translateY(-2px);
+}
+
+.work-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.5rem;
+  text-decoration: none;
+  color: inherit;
+  gap: 1rem;
+}
+
+.work-content {
+  flex: 1;
+}
+
+.work-name {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #1a202c;
+  margin-bottom: 0.5rem;
+  line-height: 1.4;
+}
+
+.work-meta {
+  display: flex;
+  gap: 1rem;
+  font-size: 0.875rem;
+  color: #64748b;
+}
+
+.work-lines-count {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.work-arrow {
+  font-size: 1.5rem;
+  color: #cbd5e0;
+  transition: all 0.3s ease;
+}
+
+.work-card:hover .work-arrow {
+  color: #667eea;
+  transform: translateX(4px);
+}
+
+@media (max-width: 768px) {
+  .works-title {
+    font-size: 2rem;
+  }
+
+  .works-subtitle {
+    font-size: 1rem;
+  }
+
+  .works-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+}
+
+/* Night theme for Works Index */
+:root[data-theme="night"] .notice-banner {
+  background: linear-gradient(135deg, #5a4fcf 0%, #6b4a9e 100%);
+  box-shadow: 0 2px 8px rgba(90, 79, 207, 0.3);
+}
+
+:root[data-theme="night"] .works-header {
+  border-bottom-color: #2d2622;
+}
+
+:root[data-theme="night"] .works-title {
+  color: var(--ink);
+}
+
+:root[data-theme="night"] .works-subtitle {
+  color: var(--ink-muted);
+}
+
+:root[data-theme="night"] .work-card {
+  background: linear-gradient(180deg, rgba(35,30,27,.4), rgba(25,21,19,.2)), var(--bg);
+  border-color: #2d2622;
+  box-shadow: 0 1px 0 rgba(255,255,255,.02);
+}
+
+:root[data-theme="night"] .work-card:hover {
+  border-color: var(--accent);
+  box-shadow: 0 8px 24px rgba(212, 165, 116, 0.2);
+}
+
+:root[data-theme="night"] .work-name {
+  color: var(--ink);
+}
+
+:root[data-theme="night"] .work-meta {
+  color: var(--ink-muted);
+}
+
+:root[data-theme="night"] .work-arrow {
+  color: #3d3530;
+}
+
+:root[data-theme="night"] .work-card:hover .work-arrow {
+  color: var(--accent);
+}
