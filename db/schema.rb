@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_10_02_040356) do
+ActiveRecord::Schema[8.0].define(version: 2025_10_03_050005) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -82,6 +82,16 @@ ActiveRecord::Schema[8.0].define(version: 2025_10_02_040356) do
     t.index ["items_count"], name: "index_originals_on_items_count"
     t.index ["line_id", "seq"], name: "index_originals_on_line_id_and_seq", unique: true
     t.index ["line_id"], name: "index_originals_on_line_id"
+  end
+
+  create_table "sanskrit_fragments", force: :cascade do |t|
+    t.text "text", null: false
+    t.string "text_hash", null: false
+    t.jsonb "analysis_data", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["analysis_data"], name: "index_sanskrit_fragments_on_analysis_data", using: :gin
+    t.index ["text_hash"], name: "index_sanskrit_fragments_on_text_hash", unique: true
   end
 
   create_table "works", force: :cascade do |t|

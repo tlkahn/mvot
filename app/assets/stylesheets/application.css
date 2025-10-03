@@ -1009,6 +1009,34 @@ body.modal-open { overflow: hidden; }
   color: var(--ink);
 }
 
+/* Clickable variant devanagari cells */
+.variants-table td.devanagari,
+.variants-table td.devanagari-decomp {
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  user-select: none;
+}
+
+.variants-table td.devanagari:hover,
+.variants-table td.devanagari-decomp:hover {
+  background: rgba(184,138,59,0.08);
+}
+
+.variants-table td.devanagari:active,
+.variants-table td.devanagari-decomp:active {
+  background: rgba(184,138,59,0.12);
+}
+
+.variants-table td.devanagari-decomp {
+  font-size: 1.15rem;
+}
+
+.variants-table .decomp-placeholder {
+  color: var(--ink-muted);
+  font-size: 0.85rem;
+  font-style: italic;
+}
+
 /* Mobile responsive styles */
 @media (max-width: 600px) {
   .critical-apparatus {

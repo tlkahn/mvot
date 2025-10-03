@@ -35,6 +35,33 @@ class LinesController < ApplicationController
     render partial: "lines/decomp_dash", locals: { line: @line }
   end
 
+  # POST /lines/analyze_text
+  # Analyze arbitrary Sanskrit text and return decomposed HTML
+  # Uses cached analysis from SanskritFragment if available
+  def analyze_text
+    text = params[:text]
+
+    if text.blank?
+      render plain: "No text provided", status: :bad_request
+      return
+    end
+
+    # Find or create cached analysis
+    fragment = SanskritFragment.find_or_analyze(text)
+
+    if fragment.nil? || fragment.analysis_data.blank?
+      render plain: "Analysis failed", status: :unprocessable_entity
+      return
+    end
+
+    # Build HTML from cached analysis data
+    html = build_decomposed_html(fragment.analysis_data)
+
+    render html: html.html_safe
+  rescue StandardError => e
+    render plain: "Analysis failed: #{e.message}", status: :unprocessable_entity
+  end
+
   # GET /lines/1 or /lines/1.json
   def show
     @line = Line.includes(originals: :items).find(params[:id])
@@ -101,5 +128,26 @@ class LinesController < ApplicationController
     # Only allow a list of trusted parameters through.
     def line_params
       params.require(:line).permit(:locus, :raw_line, :translation_en, :critical_apparatus, :meta)
+    end
+
+    # Build decomposed HTML from parsed analysis payload
+    def build_decomposed_html(payload)
+      html = []
+      payload.each_with_index do |group, gi|
+        items = group.fetch("items").flatten.compact
+        items.each_with_index do |it, ii|
+          html << '<span class="hyphen">-</span>' if ii > 0
+          form = ERB::Util.html_escape(it.fetch("form"))
+          lemma = ERB::Util.html_escape(it.fetch("lemma"))
+          pos = ERB::Util.html_escape(it.fetch("pos"))
+          gram = ERB::Util.html_escape(it.fetch("gram"))
+          gloss = ERB::Util.html_escape(it.fetch("gloss"))
+          iast = ERB::Util.html_escape(it["iast"] || "")
+
+          html << %(<a href="#" class="token" data-form="#{form}" data-lemma="#{lemma}" data-pos="#{pos}" data-gram="#{gram}" data-gloss="#{gloss}" data-iast="#{iast}">#{form}</a>)
+        end
+        html << '<span class="pada-gap"></span>' if gi < payload.size - 1
+      end
+      html.join
     end
 end

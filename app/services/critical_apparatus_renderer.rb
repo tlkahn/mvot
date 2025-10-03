@@ -143,13 +143,18 @@ class CriticalApparatusRenderer
     html << %(      </thead>)
     html << %(      <tbody>)
 
-    variants.each do |variant|
+    variants.each_with_index do |variant, idx|
       source = variant.dig("source", "label") || ""
       reading = variant["reading"] || {}
+      devanagari_text = reading["devanagari"] || ""
+      devanagari_escaped = escape_html(devanagari_text)
 
-      html << %(        <tr>)
+      html << %(        <tr data-controller="variant-toggle" data-variant-toggle-text-value="#{devanagari_escaped}">)
       html << %(          <td>#{escape_html(source)}</td>)
-      html << %(          <td class="devanagari">#{escape_html(reading["devanagari"] || "")}</td>)
+      html << %(          <td class="devanagari" data-variant-toggle-target="original" data-action="click->variant-toggle#toggle">#{devanagari_escaped}</td>)
+      html << %(          <td class="devanagari-decomp hidden" data-variant-toggle-target="decomp" data-action="click->variant-toggle#toggle" data-loaded="false">)
+      html << %(            <span class="decomp-placeholder">Loading...</span>)
+      html << %(          </td>)
       html << %(          <td class="iast"><em>#{escape_html(reading["iast"] || "")}</em></td>)
       html << %(          <td class="translation">#{escape_html(reading["translation"] || "")}</td>)
       html << %(        </tr>)

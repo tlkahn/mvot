@@ -7,6 +7,9 @@ Rails.application.routes.draw do
   end
   resources :lines do
     post :ingest, on: :member  # POST /lines/:id/ingest
+    collection do
+      post :analyze_text  # POST /lines/analyze_text
+    end
   end
   get "/words/:lemma", to: "items#browse", as: :query_word_entry
 
