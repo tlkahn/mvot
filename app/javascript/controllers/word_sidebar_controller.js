@@ -32,8 +32,8 @@ export default class extends Controller {
         <div class="word-entry">
           <div class="word-form">
             <strong class="mono">${this.escape(form)}</strong>
-            → <a href="#" data-action="click->word-sidebar#showWordModal"
-                 data-iast="${this.escape(iast)}" class="iast-link">${this.escape(iast)}</a>
+            ${iast ? `→ <a href="#" data-action="click->word-sidebar#showWordModal"
+                 data-iast="${this.escape(iast)}" class="iast-link">${this.escape(iast)}</a>` : ''}
           </div>
           <div class="word-pos"><em>${this.escape(pos)}${gram ? '; ' + this.escape(gram) : ''}</em></div>
           <div class="word-gloss">${this.escape(gloss)}</div>
