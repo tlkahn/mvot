@@ -1,15 +1,15 @@
 # Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
 
 one:
-  work: MyString
-  locus: MyString
-  raw_line: MyText
-  translation_en: MyText
-  meta: 
+  work: one
+  locus: "1.1"
+  raw_line: "जगदर्णवमग्नानां"
+  translation_en: "For those immersed in the ocean of existence"
+  meta: {}
 
 two:
-  work: MyString
-  locus: MyString
-  raw_line: MyText
-  translation_en: MyText
-  meta: 
+  work: one
+  locus: "1.2"
+  raw_line: "तारकं तारकान्तकम्"
+  translation_en: "The savior, destroyer of Tāraka"
+  meta: {} 
