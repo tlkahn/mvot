@@ -1,5 +1,11 @@
 <!-- app/views/lines/index.html.erb -->
 <div class="lines-page layout">
+  <nav class="breadcrumb-nav">
+    <%= link_to "Works", works_path, class: "nav-link" %>
+    <span class="nav-separator">›</span>
+    <span class="nav-current"><%= @work.name %></span>
+  </nav>
+
   <div class="header" data-controller="global-meta">
     <h1><%= @work.name %></h1>
     <button class="meta-toggle"

@@ -1542,3 +1542,48 @@ body.modal-open .theme-toggle {
 :root[data-theme="night"] .work-card:hover .work-arrow {
   color: var(--accent);
 }
+
+/* Breadcrumb Navigation */
+.breadcrumb-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 0;
+  font-size: 0.9rem;
+  margin-bottom: 0.5rem;
+}
+
+.nav-link {
+  color: var(--accent);
+  text-decoration: none;
+  transition: all 0.2s ease;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+}
+
+.nav-link:hover {
+  background: rgba(184,138,59,0.1);
+  text-decoration: underline;
+}
+
+.nav-separator {
+  color: var(--ink-muted);
+  opacity: 0.6;
+  user-select: none;
+}
+
+.nav-current {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+:root[data-theme="night"] .nav-link:hover {
+  background: rgba(212,165,116,0.15);
+}
+
+@media (max-width: 600px) {
+  .breadcrumb-nav {
+    font-size: 0.85rem;
+    padding: 0.5rem 0;
+  }
+}
