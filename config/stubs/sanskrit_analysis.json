@@ -1,0 +1,47 @@
+[
+  {
+    "original": "जगदर्णवमग्नानां",
+    "items": [
+      {
+        "form": "जगत्",
+        "lemma": "जगत्",
+        "pos": "noun",
+        "gram": "neuter noun",
+        "gloss": "world; universe; all that exists"
+      },
+      {
+        "form": "अर्णव",
+        "lemma": "अर्णव",
+        "pos": "noun",
+        "gram": "masculine noun",
+        "gloss": "ocean; sea; vast expanse of water"
+      },
+      {
+        "form": "मग्नं",
+        "lemma": "मग्न",
+        "pos": "participle",
+        "gram": "past passive participle of √maj",
+        "gloss": "immersed; sunken; plunged"
+      },
+      {
+        "form": "आनाम्",
+        "lemma": "आनाम्",
+        "pos": "suffix",
+        "gram": "genitive plural ending",
+        "gloss": "of (those who…)"
+      }
+    ]
+  },
+  {
+    "original": "तारकं",
+    "items": [
+      {
+        "form": "तारकं",
+        "lemma": "तारक",
+        "pos": "noun",
+        "gram": "neuter noun; accusative singular",
+        "gloss": "savior; deliverer; one who enables crossing over"
+      }
+    ]
+  }
+]

@@ -1239,8 +1239,8 @@ body.modal-open { overflow: hidden; }
 }
 
 :root[data-theme="night"] .theme-toggle {
-  background: rgba(30,26,23,.95);
-  border-color: #2d2622;
+  background: rgba(45,38,34,.95);
+  border-color: #3d3530;
   box-shadow: 0 2px 8px rgba(0,0,0,.3);
 }
 
