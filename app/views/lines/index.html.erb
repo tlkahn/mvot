@@ -12,19 +12,13 @@
   <% if @available_chapters.any? %>
     <div class="chapter-navigation">
       <div class="chapter-nav-links">
-        <strong>Chapters:</strong>
-        <%= link_to "All", work_lines_path(@work),
-            class: "chapter-link #{@current_chapter ? '' : 'active'}" %>
         <% @available_chapters.each do |chapter| %>
           <%= link_to chapter, work_lines_path(@work, chapter: chapter),
               class: "chapter-link #{@current_chapter == chapter ? 'active' : ''}" %>
         <% end %>
+        <%= link_to "All", work_lines_path(@work),
+            class: "chapter-link #{@current_chapter ? '' : 'active'}" %>
       </div>
-      <% if @current_chapter %>
-        <div class="chapter-info">
-          Showing verses from Chapter <%= @current_chapter %>
-        </div>
-      <% end %>
     </div>
   <% end %>
 
