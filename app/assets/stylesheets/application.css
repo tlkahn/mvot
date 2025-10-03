@@ -48,6 +48,7 @@ body.lines-index {
   max-inline-size: 90rem;
   margin-inline: auto;
   padding-inline: 16px;
+  overflow-x: hidden;
 }
 
 .line-card {
@@ -369,7 +370,12 @@ button[data-action="click->line-card#showOriginal"]::before { content: "×"; fon
 }
 
 @media (max-width: 600px) {
-  .line-card { padding: 12px 14px; margin: 10px 0; }
+  .line-card {
+    padding: 12px 14px;
+    margin: 10px 0;
+    max-inline-size: 100%;
+    box-sizing: border-box;
+  }
   .verse {
     font-size: clamp(1.05rem,.92rem + 2.2vw,1.35rem);
     line-height: 1.8;
