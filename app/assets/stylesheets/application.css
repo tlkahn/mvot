@@ -62,6 +62,7 @@ body.lines-index {
   max-inline-size: 72ch;
   margin-inline: auto;
   cursor: pointer;
+  box-sizing: border-box;
 }
 
 .line-header {
@@ -300,7 +301,7 @@ button[data-action="click->line-card#showOriginal"]:hover {
 
 button[data-action="click->line-card#showOriginal"]::before { content: "×"; font-size: 16px; line-height: 1; }
 
-.meta-hidden .line-card { max-inline-size: 88ch; }
+.meta-hidden .line-card { max-inline-size: 88ch; box-sizing: border-box; }
 
 .slug { color: #6b7280; font-size: .875em; margin-left: .25rem; }
 
@@ -375,6 +376,11 @@ button[data-action="click->line-card#showOriginal"]::before { content: "×"; fon
     margin: 10px 0;
     max-inline-size: 100%;
     box-sizing: border-box;
+    width: 100%;
+  }
+  .meta-hidden .line-card {
+    max-inline-size: 100%;
+    width: 100%;
   }
   .verse {
     font-size: clamp(1.05rem,.92rem + 2.2vw,1.35rem);
@@ -382,9 +388,29 @@ button[data-action="click->line-card#showOriginal"]::before { content: "×"; fon
     overflow-wrap: anywhere;
     word-break: break-word;
     line-break: anywhere;
+    max-inline-size: 100%;
   }
   .orig-text,
-  .decomp-text { display: block; inline-size: 100%; max-inline-size: 100%; }
+  .decomp-text {
+    display: block;
+    inline-size: 100%;
+    max-inline-size: 100%;
+    box-sizing: border-box;
+  }
+  .orig-text p,
+  .decomp-text p {
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  .line-card [data-line-card-target="details"],
+  .translation-container,
+  .critical-apparatus-container {
+    max-inline-size: 100%;
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
   .orig-text.hidden,
   .decomp-text.hidden,
   .hidden { display: none !important; }
