@@ -142,7 +142,7 @@ class LinesController < ApplicationController
           pos = ERB::Util.html_escape(it.fetch("pos"))
           gram = ERB::Util.html_escape(it.fetch("gram"))
           gloss = ERB::Util.html_escape(it.fetch("gloss"))
-          iast = ERB::Util.html_escape(it["iast"] || "")
+          iast = ERB::Util.html_escape(it["lemma_iast"] || it["iast"] || "")
 
           html << %(<a href="#" class="token" data-form="#{form}" data-lemma="#{lemma}" data-pos="#{pos}" data-gram="#{gram}" data-gloss="#{gloss}" data-iast="#{iast}">#{form}</a>)
         end
