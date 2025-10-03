@@ -35,7 +35,7 @@
     <% end %>
     <% if @line.critical_apparatus.present? %>
       <div class="critical-apparatus-container">
-        <%= markdown(@line.critical_apparatus) %>
+        <%= render_critical_apparatus_from_markdown(@line).html_safe %>
       </div>
     <% end %>
   </div>
