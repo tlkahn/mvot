@@ -32,10 +32,11 @@
 
 # Ignore master key for decrypting credentials and more.
 /config/master.key
+/config/credentials.yml.enc
+/config/credentials/production.key
 
 # Ignore vendors
 vendor
-/config/credentials/production.key
 *.sql
 
 # Claude code

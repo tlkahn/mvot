@@ -24,5 +24,8 @@ module Mvot
     # config.time_zone = "Central Time (US & Canada)"
     # config.eager_load_paths << Rails.root.join("extras")
     config.hosts << "openfilm.net"
+
+    ENV["OPENAI_API_KEY"] ||= Rails.application.credentials.dig(:openai, :api_key)
+    ENV["MVOT_DATABASE_PASSWORD"] ||= Rails.application.credentials.dig(:database, :password)
   end
 end
