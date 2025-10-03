@@ -54,7 +54,7 @@
           <div class="line-actions" data-line-card-target="actions">
             <% if line.translation_en.present? %>
               <button class="translation-toggle action-btn"
-                      data-action="click->line-card#toggleTranslation click->line-card#stop"
+                      data-action="click->line-card#toggleTranslation click->line-card#toggleCriticalApparatus click->line-card#stop"
                       data-line-card-target="translationToggle"
                       aria-pressed="true">△</button>
             <% end %>
@@ -117,7 +117,7 @@
             </div>
             <% if line.critical_apparatus.present? %>
               <hr class="section-divider">
-              <div class="critical-apparatus-container">
+              <div class="critical-apparatus-container" data-line-card-target="criticalApparatus">
                 <%= render_critical_apparatus_from_markdown(line).html_safe %>
               </div>
             <% end %>
