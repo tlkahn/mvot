@@ -347,6 +347,10 @@ button[data-action="click->line-card#showOriginal"]::before { content: "×"; fon
 }
 
 .token.selected { background: #fff8c5; border-radius: 4px; }
+
+:root[data-theme="night"] .token.selected {
+  background: rgba(212,165,116,0.2);
+}
 .btn-link { background: none; border: none; color: #0969da; cursor: pointer; padding: 0; }
 .btn-link:hover { text-decoration: underline; }
 
