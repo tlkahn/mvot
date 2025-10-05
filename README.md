@@ -1,8 +1,4 @@
-Here’s a well-structured README.md that accurately represents your current Rails app (mvot), its Sanskrit digital philology goals, architecture, and setup instructions for collaborators and deployment.
-
-⸻
-
-mvot — Digital Sanskrit Philology & Textual Criticism Platform
+# mvot — Digital Sanskrit Philology & Textual Criticism Platform
 
 mvot (short for Mālinīvijayottaratantra) is a full-stack Ruby on Rails 8 application for digital Sanskrit textual analysis, variant collation, and interactive philological study.
 It provides a modern web interface for reading, decomposing, and analyzing Sanskrit texts—particularly Tantrasāra and Mālinīvijayottaratantra—with a structure inspired by Ambuda.org and WisdomLib, but extended for critical-apparatus-driven research.
