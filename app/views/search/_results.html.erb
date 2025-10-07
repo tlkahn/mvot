@@ -1,0 +1,118 @@
+<%# Search results partial - renders categorized search results %>
+<% if @results[:verses].any? %>
+  <div class="search-category">
+    <h3 class="category-title">
+      <span class="category-icon">📜</span>
+      Verses (<%= @results[:verses].size %>)
+    </h3>
+    <div class="category-results">
+      <% @results[:verses].each do |verse| %>
+        <a href="<%= verse[:url] %>" class="search-result-item">
+          <div class="result-main devanagari"><%= verse[:text] %></div>
+          <% if verse[:iast].present? %>
+            <div class="result-meta mono"><%= verse[:iast] %></div>
+          <% end %>
+          <div class="result-meta">
+            <strong><%= verse[:work_name] %></strong>
+            <% if verse[:locus].present? %>
+              <span>• <%= verse[:locus] %></span>
+            <% end %>
+          </div>
+          <% if verse[:translation].present? %>
+            <div class="result-translation"><%= verse[:translation] %></div>
+          <% end %>
+        </a>
+      <% end %>
+    </div>
+  </div>
+<% end %>
+
+<% if @results[:word_definitions].any? %>
+  <div class="search-category">
+    <h3 class="category-title">
+      <span class="category-icon">📖</span>
+      Word Definitions (<%= @results[:word_definitions].size %>)
+    </h3>
+    <div class="category-results">
+      <% @results[:word_definitions].each do |word| %>
+        <a href="<%= word[:url] %>" class="search-result-item" data-turbo-frame="word-sidebar">
+          <div class="result-main devanagari"><%= word[:lemma] %></div>
+          <% if word[:iast].present? %>
+            <div class="result-meta mono"><%= word[:iast] %></div>
+          <% end %>
+        </a>
+      <% end %>
+    </div>
+  </div>
+<% end %>
+
+<% if @results[:word_usages].any? %>
+  <div class="search-category">
+    <h3 class="category-title">
+      <span class="category-icon">🔍</span>
+      Word Usages (<%= @results[:word_usages].size %>)
+    </h3>
+    <div class="category-results">
+      <% @results[:word_usages].each do |usage| %>
+        <a href="<%= usage[:url] %>" class="search-result-item">
+          <div class="result-main devanagari"><%= usage[:text] %></div>
+          <div class="result-meta">
+            <strong><%= usage[:work_name] %></strong>
+            <% if usage[:locus].present? %>
+              <span>• <%= usage[:locus] %></span>
+            <% end %>
+            <span>• <%= usage[:occurrences] %> occurrence<%= usage[:occurrences] > 1 ? 's' : '' %></span>
+          </div>
+          <% if usage[:matching_words].present? %>
+            <div class="result-matches">
+              <% usage[:matching_words].take(3).each do |word| %>
+                <span class="match-pill devanagari" title="<%= word[:gloss] %>"><%= word[:form] %></span>
+              <% end %>
+            </div>
+          <% end %>
+        </a>
+      <% end %>
+    </div>
+  </div>
+<% end %>
+
+<% if @results[:translations].any? %>
+  <div class="search-category">
+    <h3 class="category-title">
+      <span class="category-icon">💬</span>
+      Translations (<%= @results[:translations].size %>)
+    </h3>
+    <div class="category-results">
+      <% @results[:translations].each do |trans| %>
+        <a href="<%= trans[:url] %>" class="search-result-item">
+          <div class="result-translation"><%= trans[:translation] %></div>
+          <div class="result-main devanagari"><%= trans[:text] %></div>
+          <div class="result-meta">
+            <strong><%= trans[:work_name] %></strong>
+            <% if trans[:locus].present? %>
+              <span>• <%= trans[:locus] %></span>
+            <% end %>
+          </div>
+        </a>
+      <% end %>
+    </div>
+  </div>
+<% end %>
+
+<% if @results[:verses].empty? && @results[:word_definitions].empty? && @results[:word_usages].empty? && @results[:translations].empty? && @results[:query].present? %>
+  <div class="search-category">
+    <h3 class="category-title">
+      <span class="category-icon">🔬</span>
+      Sanskrit Analysis
+    </h3>
+    <div class="category-results">
+      <div class="search-result-item analysis-suggestion">
+        <div class="result-main">No results found for "<%= @results[:query] %>"</div>
+        <div class="result-meta">Try analyzing this Sanskrit fragment:</div>
+        <button class="btn btn-outline" onclick="alert('Fragment analysis feature coming soon!')">
+          Analyze "<%= @results[:query] %>"
+        </button>
+      </div>
+    </div>
+  </div>
+<% end %>

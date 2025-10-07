@@ -23,6 +23,8 @@
   </head>
 
   <body>
+    <%= render "search/search_bar" %>
+
     <div data-controller="navigation"
          data-navigation-work-id-value="<%= @work&.id %>"
          data-navigation-current-chapter-value="<%= @current_chapter %>"

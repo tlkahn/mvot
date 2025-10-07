@@ -31,7 +31,7 @@
   <div class="columns">
     <main class="lines-column">
       <% @lines.each do |line| %>
-        <div class="line-card devanagari"
+        <div id="line-<%= line.id %>" class="line-card devanagari"
              data-controller="line-card"
              data-line-card-line-id-value="<%= line.id %>"
              data-line-card-ingest-url-value="<%= ingest_line_path(line) %>"

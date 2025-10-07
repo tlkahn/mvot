@@ -1,0 +1,308 @@
+import { Controller } from "@hotwired/stimulus"
+
+export default class extends Controller {
+  static targets = ["input", "overlay", "results", "loading", "empty", "clearBtn"]
+  static values = { url: String }
+
+  connect() {
+    this.debounceTimer = null
+    this.debounceDelay = 300 // milliseconds
+    this.currentQuery = ""
+
+    // Restore search state from sessionStorage
+    this.restoreSearchState()
+  }
+
+  disconnect() {
+    // Save search state when controller disconnects
+    this.saveSearchState()
+  }
+
+  saveSearchState() {
+    const state = {
+      query: this.inputTarget.value,
+      currentQuery: this.currentQuery,
+      resultsHTML: this.resultsTarget.innerHTML,
+      hasEmpty: !this.emptyTarget.classList.contains("hidden")
+    }
+    sessionStorage.setItem('searchState', JSON.stringify(state))
+  }
+
+  restoreSearchState() {
+    const savedState = sessionStorage.getItem('searchState')
+    if (savedState) {
+      try {
+        const state = JSON.parse(savedState)
+        this.inputTarget.value = state.query
+        this.currentQuery = state.currentQuery
+        this.resultsTarget.innerHTML = state.resultsHTML
+
+        if (state.hasEmpty) {
+          this.emptyTarget.classList.remove("hidden")
+        }
+
+        // Show clear button if there's a query
+        if (state.query.length > 0) {
+          this.clearBtnTarget.style.display = "block"
+        }
+      } catch (e) {
+        console.error('Failed to restore search state:', e)
+      }
+    }
+  }
+
+  query(event) {
+    const query = this.inputTarget.value.trim()
+
+    // Show/hide clear button
+    if (query.length > 0) {
+      this.clearBtnTarget.style.display = "block"
+    } else {
+      this.clearBtnTarget.style.display = "none"
+    }
+
+    // Debounce the search
+    clearTimeout(this.debounceTimer)
+
+    if (query.length === 0) {
+      this.hideOverlay()
+      return
+    }
+
+    // Show loading state immediately for better UX
+    if (query.length >= 2) {
+      this.showLoading()
+    }
+
+    this.debounceTimer = setTimeout(() => {
+      if (query.length >= 2) {
+        this.performSearch(query)
+      }
+    }, this.debounceDelay)
+  }
+
+  async performSearch(query) {
+    if (this.currentQuery === query) return
+    this.currentQuery = query
+
+    try {
+      const url = `${this.urlValue}?q=${encodeURIComponent(query)}`
+      const response = await fetch(url, {
+        headers: {
+          'Accept': 'application/json',
+          'X-Requested-With': 'XMLHttpRequest'
+        }
+      })
+
+      if (!response.ok) throw new Error('Search failed')
+
+      const data = await response.json()
+      this.displayResults(data)
+    } catch (error) {
+      console.error('Search error:', error)
+      this.hideLoading()
+      this.showEmpty()
+    }
+  }
+
+  displayResults(data) {
+    this.hideLoading()
+
+    const hasResults = data.verses.length > 0 ||
+                      data.word_definitions.length > 0 ||
+                      data.word_usages.length > 0 ||
+                      data.translations.length > 0
+
+    if (hasResults) {
+      this.renderResults(data)
+      this.resultsTarget.classList.remove("hidden")
+      this.emptyTarget.classList.add("hidden")
+      this.showOverlay()
+    } else {
+      this.showEmpty()
+      this.renderNoResults(data.query)
+    }
+  }
+
+  renderResults(data) {
+    let html = ""
+
+    // Verses
+    if (data.verses.length > 0) {
+      html += this.renderCategory("📜", "Verses", data.verses.length, data.verses.map(verse => `
+        <a href="${verse.url}" class="search-result-item" data-action="click->search#hideOverlay">
+          <div class="result-main devanagari">${this.highlightText(verse.text)}</div>
+          ${verse.iast ? `<div class="result-meta mono">${this.highlightText(verse.iast)}</div>` : ''}
+          <div class="result-meta">
+            <strong>${this.highlightText(verse.work_name)}</strong>
+            ${verse.locus ? `<span>• ${this.escapeHtml(verse.locus)}</span>` : ''}
+          </div>
+          ${verse.translation ? `<div class="result-translation">${this.highlightText(verse.translation)}</div>` : ''}
+        </a>
+      `).join(''))
+    }
+
+    // Word Definitions
+    if (data.word_definitions.length > 0) {
+      html += this.renderCategory("📖", "Word Definitions", data.word_definitions.length, data.word_definitions.map(word => `
+        <a href="${word.url}" class="search-result-item" data-action="click->search#hideOverlay">
+          <div class="result-main devanagari">${this.highlightText(word.lemma)}</div>
+          ${word.iast ? `<div class="result-meta mono">${this.highlightText(word.iast)}</div>` : ''}
+        </a>
+      `).join(''))
+    }
+
+    // Word Usages
+    if (data.word_usages.length > 0) {
+      html += this.renderCategory("🔍", "Word Usages", data.word_usages.length, data.word_usages.map(usage => `
+        <a href="${usage.url}" class="search-result-item" data-action="click->search#hideOverlay">
+          <div class="result-main devanagari">${this.highlightText(usage.text)}</div>
+          <div class="result-meta">
+            <strong>${this.highlightText(usage.work_name)}</strong>
+            ${usage.locus ? `<span>• ${this.escapeHtml(usage.locus)}</span>` : ''}
+            <span>• ${usage.occurrences} occurrence${usage.occurrences > 1 ? 's' : ''}</span>
+          </div>
+          ${usage.matching_words && usage.matching_words.length > 0 ? `
+            <div class="result-matches">
+              ${usage.matching_words.slice(0, 3).map(word => `
+                <span class="match-pill devanagari" title="${this.escapeHtml(word.gloss)}">${this.escapeHtml(word.form)}</span>
+              `).join('')}
+            </div>
+          ` : ''}
+        </a>
+      `).join(''))
+    }
+
+    // Translations
+    if (data.translations.length > 0) {
+      html += this.renderCategory("💬", "Translations", data.translations.length, data.translations.map(trans => `
+        <a href="${trans.url}" class="search-result-item" data-action="click->search#hideOverlay">
+          <div class="result-translation">${this.highlightText(trans.translation)}</div>
+          <div class="result-main devanagari">${this.highlightText(trans.text)}</div>
+          <div class="result-meta">
+            <strong>${this.highlightText(trans.work_name)}</strong>
+            ${trans.locus ? `<span>• ${this.escapeHtml(trans.locus)}</span>` : ''}
+          </div>
+        </a>
+      `).join(''))
+    }
+
+    this.resultsTarget.innerHTML = html
+  }
+
+  renderCategory(icon, title, count, items) {
+    return `
+      <div class="search-category">
+        <h3 class="category-title">
+          <span class="category-icon">${icon}</span>
+          ${title} (${count})
+        </h3>
+        <div class="category-results">
+          ${items}
+        </div>
+      </div>
+    `
+  }
+
+  renderNoResults(query) {
+    this.resultsTarget.innerHTML = `
+      <div class="search-category">
+        <h3 class="category-title">
+          <span class="category-icon">🔬</span>
+          Sanskrit Analysis
+        </h3>
+        <div class="category-results">
+          <div class="search-result-item analysis-suggestion">
+            <div class="result-main">No results found for "${this.escapeHtml(query)}"</div>
+            <div class="result-meta">Try analyzing this Sanskrit fragment:</div>
+            <button class="btn btn-outline" onclick="alert('Fragment analysis feature coming soon!')">
+              Analyze "${this.escapeHtml(query)}"
+            </button>
+          </div>
+        </div>
+      </div>
+    `
+    this.showOverlay()
+  }
+
+  showLoading() {
+    this.loadingTarget.classList.remove("hidden")
+    this.resultsTarget.innerHTML = ""
+    this.emptyTarget.classList.add("hidden")
+    this.showOverlay()
+  }
+
+  hideLoading() {
+    this.loadingTarget.classList.add("hidden")
+  }
+
+  showEmpty() {
+    this.loadingTarget.classList.add("hidden")
+    this.emptyTarget.classList.remove("hidden")
+    this.resultsTarget.classList.add("hidden")
+    this.showOverlay()
+  }
+
+  showOverlay() {
+    this.overlayTarget.classList.remove("hidden")
+  }
+
+  hideOverlay() {
+    this.overlayTarget.classList.add("hidden")
+    this.saveSearchState()
+  }
+
+  showResultsIfAvailable() {
+    // If there are results already rendered, show them
+    if (this.resultsTarget.innerHTML.trim() !== "" || this.emptyTarget.classList.contains("hidden") === false) {
+      this.showOverlay()
+    }
+  }
+
+  closeOverlay(event) {
+    if (event.target === this.overlayTarget) {
+      this.hideOverlay()
+    }
+  }
+
+  stopPropagation(event) {
+    event.stopPropagation()
+  }
+
+  clear() {
+    this.inputTarget.value = ""
+    this.clearBtnTarget.style.display = "none"
+    this.hideOverlay()
+    this.currentQuery = ""
+    this.resultsTarget.innerHTML = ""
+    this.emptyTarget.classList.add("hidden")
+    sessionStorage.removeItem('searchState')
+    this.inputTarget.focus()
+  }
+
+  handleKeydown(event) {
+    // Escape key closes the overlay
+    if (event.key === "Escape") {
+      this.hideOverlay()
+      this.inputTarget.blur()
+    }
+  }
+
+  highlightText(text) {
+    if (!text || !this.currentQuery) return this.escapeHtml(text)
+
+    const escapedText = this.escapeHtml(text)
+    const escapedQuery = this.escapeHtml(this.currentQuery)
+
+    // Create a case-insensitive regex to match the search term
+    const regex = new RegExp(`(${escapedQuery.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi')
+
+    return escapedText.replace(regex, '<mark>$1</mark>')
+  }
+
+  escapeHtml(text) {
+    const div = document.createElement('div')
+    div.textContent = text
+    return div.innerHTML
+  }
+}
