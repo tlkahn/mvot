@@ -1376,7 +1376,7 @@ body.modal-open .theme-toggle {
 /* Navigation toggle button */
 .nav-toggle {
   position: fixed;
-  top: 16px;
+  top: 128px;
   right: 16px;
   z-index: 1000;
   background: rgba(255,255,255,.9);
@@ -1411,7 +1411,7 @@ body.modal-open .theme-toggle {
 /* Navigation menu */
 .nav-menu {
   position: fixed;
-  top: 68px;
+  top: 180px;
   right: 16px;
   z-index: 999;
   background: rgba(255,255,255,.95);
@@ -1507,13 +1507,13 @@ body.modal-open .theme-toggle {
   .nav-toggle {
     width: 40px;
     height: 40px;
-    top: 12px;
+    top: 120px;
     right: 12px;
     font-size: 22px;
   }
 
   .nav-menu {
-    top: 60px;
+    top: 168px;
     right: 12px;
     min-width: 140px;
   }
@@ -1770,6 +1770,8 @@ body.modal-open .theme-toggle {
   padding: 0.75rem 0;
   font-size: 0.9rem;
   margin-bottom: 0.5rem;
+  margin-top: 0;
+  padding-top: 1rem;
 }
 
 .nav-link {
@@ -1804,13 +1806,14 @@ body.modal-open .theme-toggle {
   .breadcrumb-nav {
     font-size: 0.85rem;
     padding: 0.5rem 0;
+    padding-top: 0.75rem;
   }
 }
 
 /* Search UI Styles */
 .search-container {
   position: fixed;
-  top: 16px;
+  top: 60px;
   left: 50%;
   transform: translateX(-50%);
   width: min(600px, calc(100vw - 100px));
@@ -1896,7 +1899,7 @@ body.modal-open .theme-toggle {
 
 .search-results-container {
   position: absolute;
-  top: 70px;
+  top: 114px;
   left: 50%;
   transform: translateX(-50%);
   width: min(700px, calc(100vw - 32px));
@@ -2142,12 +2145,12 @@ body.modal-open .theme-toggle {
 @media (max-width: 768px) {
   .search-container {
     width: calc(100vw - 80px);
-    top: 12px;
+    top: 56px;
   }
 
   .search-results-container {
     width: calc(100vw - 24px);
-    top: 62px;
+    top: 106px;
   }
 
   .search-input {
@@ -2159,6 +2162,11 @@ body.modal-open .theme-toggle {
 @media (max-width: 600px) {
   .search-container {
     width: calc(100vw - 64px);
+    top: 52px;
+  }
+
+  .search-results-container {
+    top: 102px;
   }
 
   .result-main.devanagari {
