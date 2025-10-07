@@ -11,11 +11,18 @@ export default class extends Controller {
 
     // Restore search state from sessionStorage
     this.restoreSearchState()
+
+    // Add click outside listener
+    this.handleClickOutside = this.handleClickOutside.bind(this)
+    document.addEventListener('click', this.handleClickOutside)
   }
 
   disconnect() {
     // Save search state when controller disconnects
     this.saveSearchState()
+
+    // Remove click outside listener
+    document.removeEventListener('click', this.handleClickOutside)
   }
 
   saveSearchState() {
@@ -285,6 +292,17 @@ export default class extends Controller {
     if (event.key === "Escape") {
       this.hideOverlay()
       this.inputTarget.blur()
+    }
+  }
+
+  handleClickOutside(event) {
+    // Check if click is outside both search input wrapper and search results container
+    const searchInputWrapper = this.element.querySelector('.search-input-wrapper')
+    const searchResultsContainer = this.element.querySelector('.search-results-container')
+
+    if (!searchInputWrapper.contains(event.target) &&
+        !searchResultsContainer.contains(event.target)) {
+      this.hideOverlay()
     }
   }
 

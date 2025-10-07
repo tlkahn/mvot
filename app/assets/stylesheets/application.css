@@ -1868,10 +1868,9 @@ body.modal-open .theme-toggle {
 .search-results-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,.3);
-  z-index: 1050;
-  backdrop-filter: blur(4px);
+  z-index: 1099;
   animation: fadeIn .2s ease;
+  pointer-events: auto;
 }
 
 .search-results-overlay.hidden {
@@ -1891,6 +1890,8 @@ body.modal-open .theme-toggle {
   box-shadow: 0 8px 32px rgba(0,0,0,.15);
   overflow: hidden;
   animation: slideDown .2s ease;
+  z-index: 1;
+  pointer-events: auto;
 }
 
 @keyframes fadeIn {
