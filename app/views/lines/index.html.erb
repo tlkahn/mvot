@@ -56,7 +56,7 @@
                       data-line-card-target="translationToggle"
                       aria-pressed="true">△</button>
             <% end %>
-            <%= link_to "✏", edit_line_path(line), class: "edit-btn action-btn", title: "Edit line" %>
+            <%= link_to edit_icon_svg, edit_line_path(line), class: "edit-btn action-btn", title: "Edit line" %>
             <button class="peek-hide close-btn action-btn"
                     data-action="click->line-card#hidePeek click->line-card#showOriginal">×</button>
           </div>
