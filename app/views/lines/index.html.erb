@@ -6,12 +6,8 @@
     <span class="nav-current"><%= @work.name %></span>
   </nav>
 
-  <div class="header" data-controller="global-meta">
+  <div class="header">
     <h1><%= @work.name %></h1>
-    <button class="meta-toggle"
-            data-global-meta-target="btn"
-            data-action="click->global-meta#toggle"
-            aria-pressed="false">▶</button>
   </div>
 
   <!-- Chapter Navigation -->

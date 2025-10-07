@@ -166,7 +166,7 @@ body.lines-index {
   color: var(--ink-muted);
 }
 
-.meta-toggle {
+.lines-page .header .meta-toggle {
   background: none;
   border: none;
   font-size: 16px;
@@ -177,9 +177,26 @@ body.lines-index {
   color: #666;
 }
 
-.meta-toggle:hover { color: #000; transform: scale(1.1); text-decoration: none; }
-.meta-toggle:focus { outline: 2px solid #007acc; outline-offset: 2px; }
-.meta-toggle[aria-pressed="true"] { color: #007acc; }
+.lines-page .header .meta-toggle:hover { color: #000; transform: scale(1.1); text-decoration: none; }
+.lines-page .header .meta-toggle:focus { outline: 2px solid #007acc; outline-offset: 2px; }
+.lines-page .header .meta-toggle[aria-pressed="true"] { color: #007acc; }
+
+/* Override meta-toggle styles when in nav-menu */
+.nav-menu .meta-toggle {
+  background: transparent;
+  border: none;
+  color: inherit;
+  padding: 10px 14px;
+  font-size: 16px;
+}
+
+.nav-menu .meta-toggle:hover {
+  transform: translateX(-2px);
+}
+
+.nav-menu .meta-toggle:focus {
+  outline: none;
+}
 
 .meta-hidden [data-meta] { display: none !important; }
 
