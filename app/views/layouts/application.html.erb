@@ -23,10 +23,39 @@
   </head>
 
   <body>
-    <div data-controller="theme">
-      <button class="theme-toggle" data-action="click->theme#toggle" data-theme-target="icon" aria-label="Toggle theme">
-        ☾
+    <div data-controller="navigation"
+         data-navigation-work-id-value="<%= @work&.id %>"
+         data-navigation-current-chapter-value="<%= @current_chapter %>"
+         data-navigation-available-chapters-value="<%= @available_chapters&.to_json %>">
+      <button class="nav-toggle" data-navigation-target="toggle" data-action="click->navigation#toggleMenu" aria-label="Toggle navigation">
+        +
       </button>
+
+      <div class="nav-menu hidden" data-navigation-target="menu">
+        <button class="nav-menu-item" data-action="click->navigation#toggleTheme" aria-label="Toggle theme">
+          <span data-navigation-target="themeIcon">☾</span>
+          <span class="nav-menu-label">Theme</span>
+        </button>
+
+        <a href="#top" class="nav-menu-item" data-action="click->navigation#scrollToTop" aria-label="Back to top">
+          <span>↑</span>
+          <span class="nav-menu-label">Top</span>
+        </a>
+
+        <div data-navigation-target="chapterNav" class="chapter-nav-items hidden">
+          <div class="nav-menu-divider"></div>
+
+          <button class="nav-menu-item" data-action="click->navigation#prevChapter" data-navigation-target="prevBtn" aria-label="Previous chapter">
+            <span>←</span>
+            <span class="nav-menu-label">Prev Chapter</span>
+          </button>
+
+          <button class="nav-menu-item" data-action="click->navigation#nextChapter" data-navigation-target="nextBtn" aria-label="Next chapter">
+            <span>→</span>
+            <span class="nav-menu-label">Next Chapter</span>
+          </button>
+        </div>
+      </div>
     </div>
     <%= yield %>
   </body>
