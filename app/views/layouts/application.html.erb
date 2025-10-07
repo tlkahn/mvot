@@ -34,27 +34,27 @@
       </button>
 
       <div class="nav-menu hidden" data-navigation-target="menu">
-        <button class="nav-menu-item" data-action="click->navigation#toggleTheme" aria-label="Toggle theme">
-          <span data-navigation-target="themeIcon">☾</span>
-          <span class="nav-menu-label">Theme</span>
-        </button>
-
-        <a href="#top" class="nav-menu-item" data-action="click->navigation#scrollToTop" aria-label="Back to top">
-          <span>↑</span>
-          <span class="nav-menu-label">Top</span>
-        </a>
-
-        <button class="nav-menu-item meta-toggle"
-                data-controller="global-meta"
-                data-global-meta-target="btn"
-                data-action="click->global-meta#toggle"
-                aria-pressed="false">
-          <span>▶</span>
-          <span class="nav-menu-label">Meta</span>
-        </button>
-
         <div data-navigation-target="chapterNav" class="chapter-nav-items hidden">
+          <button class="nav-menu-item" data-action="click->navigation#toggleTheme" aria-label="Toggle theme">
+            <span data-navigation-target="themeIcon">☾</span>
+            <span class="nav-menu-label">Theme</span>
+          </button>
+
+          <button class="nav-menu-item meta-toggle"
+                  data-controller="global-meta"
+                  data-global-meta-target="btn"
+                  data-action="click->global-meta#toggle"
+                  aria-pressed="false">
+            <span>▶</span>
+            <span class="nav-menu-label">Meta</span>
+          </button>
+
           <div class="nav-menu-divider"></div>
+
+          <a href="#top" class="nav-menu-item" data-action="click->navigation#scrollToTop" aria-label="Back to top">
+            <span>↑</span>
+            <span class="nav-menu-label">Top</span>
+          </a>
 
           <button class="nav-menu-item" data-action="click->navigation#prevChapter" data-navigation-target="prevBtn" aria-label="Previous chapter">
             <span>←</span>

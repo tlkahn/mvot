@@ -64,7 +64,6 @@ export default class extends Controller {
     const newTheme = currentTheme === "night" ? "light" : "night"
     this.setTheme(newTheme)
     localStorage.setItem("theme", newTheme)
-    this.closeMenu()
   }
 
   setTheme(theme) {
