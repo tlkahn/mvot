@@ -13,18 +13,37 @@ class SanskritAnalyzer
 
   # Analyze Sanskrit text and return raw JSON response
   # @param stream [Boolean] whether to use streaming
+  # @param stub [Boolean] whether to use stubbed response
   # @yield [String] chunks of response if streaming enabled
   # @return [String] full LLM response
-  def analyze(stream: true, &block)
-    client = GenaiClient.new(provider: @provider, stream: stream)
-    full_response = ""
+  def analyze(stream: true, stub: Rails.env.development?, &block)
+    return stubbed_analysis if stub
 
-    client.generate_content(decomposition_prompt) do |chunk|
-      full_response += chunk
-      block&.call(chunk)
+    # Check API key is configured
+    api_key = ENV["OPENAI_API_KEY"]
+    if api_key.blank?
+      Rails.logger.error "SanskritAnalyzer: OPENAI_API_KEY not configured"
+      raise ArgumentError, "OPENAI_API_KEY not configured"
     end
 
-    Rails.logger.info "SanskritAnalyzer analysis response: #{full_response}"
+    Rails.logger.info "SanskritAnalyzer analyzing text: #{@text} (provider: #{@provider}, stream: #{stream})"
+    client = GenaiClient.new(provider: @provider, stream: stream)
+    full_response = ""
+    chunk_count = 0
+
+    begin
+      client.generate_content(decomposition_prompt) do |chunk|
+        chunk_count += 1
+        full_response += chunk
+        Rails.logger.debug "SanskritAnalyzer received chunk ##{chunk_count}: #{chunk.length} chars"
+        block&.call(chunk)
+      end
+    rescue => e
+      Rails.logger.error "SanskritAnalyzer API call failed: #{e.class} - #{e.message}\n#{e.backtrace.first(5).join("\n")}"
+      raise
+    end
+
+    Rails.logger.info "SanskritAnalyzer response: #{chunk_count} chunks, #{full_response.length} chars total"
     full_response
   end
 
@@ -52,6 +71,8 @@ class SanskritAnalyzer
   # @raise [JSON::ParserError] if JSON is invalid
   # @raise [ArgumentError] if structure is invalid
   def parse_analysis(json_str)
+    raise ArgumentError, "LLM response is empty" if json_str.blank?
+
     payload = JSON.parse(clean_llm_json(json_str))
     raise ArgumentError, "expected an array payload" unless payload.is_a?(Array)
 
@@ -60,13 +81,18 @@ class SanskritAnalyzer
   end
 
   # Analyze and parse in one call
+  # @param stub [Boolean] whether to use stubbed response
   # @return [Hash] parsed analysis
-  def analyze_and_parse(stream: true, &block)
-    raw = analyze(stream: stream, &block)
+  def analyze_and_parse(stream: true, stub: Rails.env.development?, &block)
+    raw = analyze(stream: stream, stub: stub, &block)
     parse_analysis(raw)
   end
 
   private
+
+  def stubbed_analysis
+    File.read(Rails.root.join("config", "stubs", "sanskrit_analysis.json"))
+  end
 
   def decomposition_prompt
     "Decompose this Sanskrit line #{@text} into sandhi segments. " \

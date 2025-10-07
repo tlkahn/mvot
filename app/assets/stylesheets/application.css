@@ -2177,3 +2177,112 @@ body.modal-open .theme-toggle {
     padding: 10px 12px;
   }
 }
+
+/* Sanskrit Analysis Results */
+.analysis-group {
+  border-left: 3px solid var(--accent);
+  padding-left: 12px;
+}
+
+.analysis-items {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 12px;
+  padding-left: 8px;
+}
+
+.analysis-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px;
+  background: rgba(184,138,59,.05);
+  border-radius: 6px;
+  border-left: 2px solid rgba(184,138,59,.3);
+}
+
+.item-form {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.item-details {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 12px;
+}
+
+.item-lemma,
+.item-pos,
+.item-gram {
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.item-lemma {
+  background: rgba(184,138,59,.15);
+  color: var(--ink);
+}
+
+.item-pos {
+  background: rgba(100,116,139,.12);
+  color: var(--ink-muted);
+}
+
+.item-gram {
+  background: rgba(59,130,246,.12);
+  color: var(--ink-muted);
+}
+
+.item-gloss {
+  font-size: 13px;
+  color: var(--ink);
+  font-style: italic;
+  line-height: 1.5;
+}
+
+:root[data-theme="night"] .analysis-item {
+  background: rgba(212,165,116,.08);
+  border-left-color: rgba(212,165,116,.4);
+}
+
+:root[data-theme="night"] .item-lemma {
+  background: rgba(212,165,116,.2);
+}
+
+:root[data-theme="night"] .item-pos {
+  background: rgba(168,152,136,.15);
+}
+
+:root[data-theme="night"] .item-gram {
+  background: rgba(100,149,237,.15);
+}
+
+@media (max-width: 600px) {
+  .analysis-items {
+    gap: 10px;
+  }
+
+  .analysis-item {
+    padding: 8px;
+  }
+
+  .item-form {
+    font-size: 15px;
+  }
+
+  .item-details {
+    gap: 6px;
+  }
+
+  .item-gloss {
+    font-size: 12px;
+  }
+}

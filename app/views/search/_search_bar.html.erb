@@ -5,7 +5,7 @@
            class="search-input"
            placeholder="Search verses, words, definitions..."
            data-search-target="input"
-           data-action="input->search#query keydown->search#handleKeydown focus->search#showResultsIfAvailable"
+           data-action="input->search#query paste->search#query keydown->search#handleKeydown focus->search#showResultsIfAvailable"
            autocomplete="off"
            spellcheck="false">
     <button class="search-clear" data-search-target="clearBtn" data-action="click->search#clear" style="display: none;">×</button>

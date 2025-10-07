@@ -126,8 +126,10 @@ export default class extends Controller {
       this.emptyTarget.classList.add("hidden")
       this.showOverlay()
     } else {
-      this.showEmpty()
       this.renderNoResults(data.query)
+      this.resultsTarget.classList.remove("hidden")
+      this.emptyTarget.classList.add("hidden")
+      this.showOverlay()
     }
   }
 
@@ -222,7 +224,7 @@ export default class extends Controller {
           <div class="search-result-item analysis-suggestion">
             <div class="result-main">No results found for "${this.escapeHtml(query)}"</div>
             <div class="result-meta">Try analyzing this Sanskrit fragment:</div>
-            <button class="btn btn-outline" onclick="alert('Fragment analysis feature coming soon!')">
+            <button class="btn btn-outline" data-action="click->search#analyzeSanskrit">
               Analyze "${this.escapeHtml(query)}"
             </button>
           </div>
@@ -322,5 +324,109 @@ export default class extends Controller {
     const div = document.createElement('div')
     div.textContent = text
     return div.innerHTML
+  }
+
+  async analyzeSanskrit(event) {
+    event.preventDefault()
+    const query = this.currentQuery || this.inputTarget.value.trim()
+
+    // Show loading state
+    this.resultsTarget.innerHTML = `
+      <div class="search-category">
+        <h3 class="category-title">
+          <span class="category-icon">🔬</span>
+          Analyzing...
+        </h3>
+        <div class="category-results">
+          <div class="search-result-item">
+            <div class="result-main">Analyzing Sanskrit fragment...</div>
+          </div>
+        </div>
+      </div>
+    `
+
+    try {
+      const response = await fetch('/search/analyze', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+          'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').content
+        },
+        body: JSON.stringify({ q: query })
+      })
+
+      if (!response.ok) throw new Error('Analysis failed')
+
+      const data = await response.json()
+      this.renderAnalysisResults(data)
+    } catch (error) {
+      console.error('Analysis error:', error)
+      this.resultsTarget.innerHTML = `
+        <div class="search-category">
+          <h3 class="category-title">
+            <span class="category-icon">⚠️</span>
+            Analysis Failed
+          </h3>
+          <div class="category-results">
+            <div class="search-result-item">
+              <div class="result-main">Failed to analyze Sanskrit fragment</div>
+              <div class="result-meta">${this.escapeHtml(error.message)}</div>
+            </div>
+          </div>
+        </div>
+      `
+    }
+  }
+
+  renderAnalysisResults(data) {
+    if (!data || !data.analysis) {
+      this.renderNoResults(this.currentQuery)
+      return
+    }
+
+    const analysis = data.analysis
+    let html = `
+      <div class="search-category">
+        <h3 class="category-title">
+          <span class="category-icon">🔬</span>
+          Sanskrit Analysis
+        </h3>
+        <div class="category-results">
+    `
+
+    analysis.forEach((group, idx) => {
+      html += `
+        <div class="search-result-item analysis-group">
+          <div class="result-main devanagari">${this.escapeHtml(group.original)}</div>
+          <div class="analysis-items">
+      `
+
+      group.items.forEach((item, itemIdx) => {
+        html += `
+          <div class="analysis-item">
+            <div class="item-form devanagari">${this.escapeHtml(item.form)}</div>
+            <div class="item-details">
+              <span class="item-lemma">${this.escapeHtml(item.lemma)}</span>
+              <span class="item-pos">${this.escapeHtml(item.pos)}</span>
+              <span class="item-gram">${this.escapeHtml(item.gram)}</span>
+            </div>
+            <div class="item-gloss">${this.escapeHtml(item.gloss)}</div>
+          </div>
+        `
+      })
+
+      html += `
+          </div>
+        </div>
+      `
+    })
+
+    html += `
+        </div>
+      </div>
+    `
+
+    this.resultsTarget.innerHTML = html
   }
 }

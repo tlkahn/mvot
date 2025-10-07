@@ -12,7 +12,6 @@ class Line < ApplicationRecord
   ).freeze
 
   def analyze
-    return stubbed_analysis if Rails.env.development?
     analyzer.analyze
   end
 
@@ -82,10 +81,6 @@ class Line < ApplicationRecord
 
   def analyzer
     @analyzer ||= SanskritAnalyzer.new(raw_line)
-  end
-
-  def stubbed_analysis
-    File.read(Rails.root.join("config", "stubs", "sanskrit_analysis.json"))
   end
 
   def parse_critical_apparatus_markdown

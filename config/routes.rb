@@ -13,6 +13,7 @@ Rails.application.routes.draw do
   end
   get "/words/:lemma", to: "items#browse", as: :query_word_entry
   get "/search", to: "search#index", as: :search
+  post "/search/analyze", to: "search#analyze", as: :analyze_search
 
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 

@@ -17,6 +17,28 @@ class SearchService
     }
   end
 
+  def analyze_sanskrit_fragment
+    # Only analyze if query looks like Sanskrit (contains Devanagari characters)
+    # and is not too short or too long
+    return nil if query.blank?
+    return nil if query.length < 3 || query.length > 200
+    return nil unless query.match?(/[\u0900-\u097F]/) # Devanagari Unicode range
+
+    analyzer = SanskritAnalyzer.new(query)
+    analysis = analyzer.analyze_and_parse(stream: true)
+
+    {
+      analysis: analysis,
+      query: query
+    }
+  rescue ArgumentError => e
+    Rails.logger.warn "Sanskrit fragment analysis skipped: #{e.message}"
+    nil
+  rescue => e
+    Rails.logger.error "Sanskrit fragment analysis failed: #{e.message}"
+    nil
+  end
+
   private
 
   def search_verses
