@@ -9,21 +9,74 @@
 <div class="works-container">
   <header class="works-header">
     <h1 class="works-title">A Sanskrit Library</h1>
+    <% if @filtered_subcategory.present? %>
+      <div class="filter-notice">
+        Showing works in: <strong><%= @filtered_subcategory %></strong>
+        <%= link_to "Clear filter", works_path, class: "clear-filter" %>
+      </div>
+    <% end %>
   </header>
 
-  <div id="works" class="works-grid">
-    <% @works.each do |work| %>
-      <article class="work-card">
-        <%= link_to work_lines_path(work, chapter: 1), class: "work-link" do %>
-          <div class="work-content">
-            <h2 class="work-name"><%= work.name %></h2>
-            <div class="work-meta">
-              <span class="work-lines-count"><%= work.lines.count %> lines</span>
-            </div>
+  <div id="works" class="works-categories" data-controller="category-dropdown">
+    <% @works_by_category.each do |category, works| %>
+      <% next if category.nil? %>
+      <div class="category-section">
+        <button class="category-button active"
+                data-action="click->category-dropdown#toggle"
+                data-category-dropdown-target="button">
+          <span><%= category %></span>
+          <span class="category-icon">▼</span>
+        </button>
+
+        <div class="category-content active" data-category-dropdown-target="content">
+          <div class="works-grid">
+            <% works.each do |work| %>
+              <article class="work-card">
+                <div class="work-content">
+                  <h2 class="work-name">
+                    <%= link_to work.name, work_lines_path(work, chapter: 1), class: "work-link" %>
+                  </h2>
+                  <div class="work-meta">
+                    <% if work.subcategory.present? %>
+                      <%= link_to work.subcategory, works_path(subcategory: work.subcategory), class: "work-subcategory", data: { turbo_frame: "_top" } %>
+                    <% end %>
+                    <span class="work-lines-count"><%= work.lines.count %> lines</span>
+                  </div>
+                </div>
+              </article>
+            <% end %>
           </div>
-          <div class="work-arrow">→</div>
-        <% end %>
-      </article>
+        </div>
+      </div>
+    <% end %>
+
+    <%# Uncategorized works (if any) %>
+    <% if @works_by_category[nil].present? %>
+      <div class="category-section">
+        <button class="category-button active"
+                data-action="click->category-dropdown#toggle"
+                data-category-dropdown-target="button">
+          <span>Uncategorized</span>
+          <span class="category-icon">▼</span>
+        </button>
+
+        <div class="category-content active" data-category-dropdown-target="content">
+          <div class="works-grid">
+            <% @works_by_category[nil].each do |work| %>
+              <article class="work-card">
+                <div class="work-content">
+                  <h2 class="work-name">
+                    <%= link_to work.name, work_lines_path(work, chapter: 1), class: "work-link" %>
+                  </h2>
+                  <div class="work-meta">
+                    <span class="work-lines-count"><%= work.lines.count %> lines</span>
+                  </div>
+                </div>
+              </article>
+            <% end %>
+          </div>
+        </div>
+      </div>
     <% end %>
   </div>
 </div>

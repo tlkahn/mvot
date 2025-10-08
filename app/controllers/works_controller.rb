@@ -3,7 +3,14 @@ class WorksController < ApplicationController
 
   # GET /works or /works.json
   def index
-    @works = Work.all
+    works = Work.order(:category, :subcategory, :name)
+
+    if params[:subcategory].present?
+      works = works.where(subcategory: params[:subcategory])
+      @filtered_subcategory = params[:subcategory]
+    end
+
+    @works_by_category = works.group_by(&:category)
   end
 
   # GET /works/1 or /works/1.json
@@ -65,6 +72,6 @@ class WorksController < ApplicationController
 
     # Only allow a list of trusted parameters through.
     def work_params
-      params.expect(work: [ :name, :slug ])
+      params.expect(work: [ :name, :slug, :category, :subcategory, :meta ])
     end
 end
