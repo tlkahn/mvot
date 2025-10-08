@@ -1,4 +1,10 @@
 <!-- app/views/lines/index.html.erb -->
+<% content_for :nav_toggle do %>
+  <button class="nav-toggle" data-navigation-target="toggle" data-action="click->navigation#toggleMenu" aria-label="Toggle navigation">
+    +
+  </button>
+<% end %>
+
 <div class="lines-page layout">
   <div class="lines-page-header">
     <nav class="breadcrumb-nav">

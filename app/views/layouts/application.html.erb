@@ -27,9 +27,7 @@
          data-navigation-work-id-value="<%= @work&.id %>"
          data-navigation-current-chapter-value="<%= @current_chapter %>"
          data-navigation-available-chapters-value="<%= @available_chapters&.to_json %>">
-      <button class="nav-toggle" data-navigation-target="toggle" data-action="click->navigation#toggleMenu" aria-label="Toggle navigation">
-        +
-      </button>
+      <%= yield :nav_toggle %>
 
       <div class="nav-menu hidden" data-navigation-target="menu">
         <div data-navigation-target="chapterNav" class="chapter-nav-items hidden">
