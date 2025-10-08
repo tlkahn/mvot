@@ -72,6 +72,7 @@ export default class extends Controller {
     clearTimeout(this.debounceTimer)
 
     if (query.length === 0) {
+      this.currentQuery = ""
       this.hideOverlay()
       return
     }

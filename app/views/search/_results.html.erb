@@ -98,21 +98,3 @@
     </div>
   </div>
 <% end %>
-
-<% if @results[:verses].empty? && @results[:word_definitions].empty? && @results[:word_usages].empty? && @results[:translations].empty? && @results[:query].present? %>
-  <div class="search-category">
-    <h3 class="category-title">
-      <span class="category-icon">🔬</span>
-      Sanskrit Analysis
-    </h3>
-    <div class="category-results">
-      <div class="search-result-item analysis-suggestion">
-        <div class="result-main">No results found for "<%= @results[:query] %>"</div>
-        <div class="result-meta">Try analyzing this Sanskrit fragment:</div>
-        <button class="btn btn-outline" onclick="alert('Fragment analysis feature coming soon!')">
-          Analyze "<%= @results[:query] %>"
-        </button>
-      </div>
-    </div>
-  </div>
-<% end %>
