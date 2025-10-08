@@ -24,11 +24,11 @@ class SearchService
     return nil if query.length < 3 || query.length > 200
     return nil unless query.match?(/[\u0900-\u097F]/) # Devanagari Unicode range
 
-    analyzer = SanskritAnalyzer.new(query)
-    analysis = analyzer.analyze_and_parse(stream: true)
+    fragment = SanskritFragment.find_or_analyze(query)
+    return nil unless fragment
 
     {
-      analysis: analysis,
+      analysis: fragment.analysis_data,
       query: query
     }
   rescue ArgumentError => e
