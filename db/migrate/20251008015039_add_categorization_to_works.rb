@@ -5,6 +5,6 @@ class AddCategorizationToWorks < ActiveRecord::Migration[8.0]
     add_column :works, :meta, :jsonb, default: {}, null: false
 
     add_index :works, :category
-    add_index :works, [:category, :subcategory]
+    add_index :works, [ :category, :subcategory ]
   end
 end
