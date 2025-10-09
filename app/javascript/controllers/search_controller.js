@@ -404,11 +404,19 @@ export default class extends Controller {
       `
 
       group.items.forEach((item, itemIdx) => {
+        // Convert lemma (or form if lemma is null) to IAST using Sanscript
+        const devanagariText = item.lemma || item.form
+        const iast = devanagariText && typeof Sanscript !== 'undefined'
+          ? Sanscript.t(devanagariText, 'devanagari', 'iast')
+          : ''
+
         html += `
           <div class="analysis-item">
             <div class="item-form devanagari">${this.escapeHtml(item.form)}</div>
             <div class="item-details">
               <span class="item-lemma">${this.escapeHtml(item.lemma)}</span>
+              ${iast ? `→ <a href="#" data-action="click->word-sidebar#showWordModal"
+                   data-iast="${this.escapeHtml(iast)}" class="iast-link">${this.escapeHtml(iast)}</a>` : ''}
               <span class="item-pos">${this.escapeHtml(item.pos)}</span>
               <span class="item-gram">${this.escapeHtml(item.gram)}</span>
             </div>
