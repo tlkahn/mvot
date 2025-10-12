@@ -331,71 +331,17 @@ button[data-action="click->line-card#showOriginal"]::before { content: "×"; fon
 
 .layout .columns { display: grid; grid-template-columns: 1fr 320px; gap: 16px; }
 
-.word-sidebar {
-  position: sticky;
-  top: 12px;
-  align-self: start;
-  border: 1px solid #d0d7de;
-  border-radius: 6px;
-  background: #fff;
-  max-height: calc(100vh - 24px);
-  overflow: auto;
-}
-
-.word-sidebar.open { opacity: 1; }
-
-.word-sidebar-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 8px 20px;
-  background: #f6f8fa;
-  border-bottom: 1px solid #d0d7de;
-}
-
-.word-sidebar-body { padding: 20px; }
-
-.detail-card {
-  padding: 16px;
-  padding-bottom: 0;
-  padding-top: 0;
-  margin: 8px 0;
-}
-
-.detail-row { margin: 4px 0; }
-
 .mono { font-family: ui-monospace,SFMono-Regular,Menlo,monospace; }
 
 :root[data-theme="night"] strong.mono {
   color: var(--ink);
 }
 
-.token.selected { background: #fff8c5; border-radius: 4px; }
-
-:root[data-theme="night"] .token.selected {
-  background: rgba(212,165,116,0.2);
-}
 .btn-link { background: none; border: none; color: #0969da; cursor: pointer; padding: 0; }
 .btn-link:hover { text-decoration: underline; }
 
 @media (max-width: 992px) {
   .layout .columns { grid-template-columns: 1fr; }
-  .word-sidebar {
-    position: fixed;
-    left: 0; right: 0; bottom: 0; top: auto;
-    width: 100vw;
-    transform: translateY(100%);
-    transition: transform .2s ease;
-    border-top-left-radius: 12px;
-    border-top-right-radius: 12px;
-    box-shadow: 0 -8px 24px rgba(0,0,0,.12);
-    z-index: 1001;
-    max-height: none;
-    border-radius: 12px 12px 0 0;
-  }
-  .word-sidebar.open { transform: translateY(0); }
-  .word-backdrop { position: fixed; inset: 0; background: rgba(27,31,36,.5); z-index: 1000; }
-  .word-backdrop.hidden { display: none; }
 }
 
 @media (max-width: 600px) {
@@ -1238,16 +1184,6 @@ body.modal-open .theme-toggle {
   box-shadow: 0 2px 6px rgba(0,0,0,.3);
 }
 
-:root[data-theme="night"] .word-sidebar {
-  background: #1f1b18;
-  border-color: #2d2622;
-}
-
-:root[data-theme="night"] .word-sidebar-header {
-  background: #252220;
-  border-bottom-color: #2d2622;
-}
-
 :root[data-theme="night"] .loading-mask {
   background: rgba(26,22,20,.85);
 }
@@ -1597,6 +1533,7 @@ body.modal-open .theme-toggle {
 }
 
 @import "works.css";
+@import "word_sidebar.css";
 
 /* Lines Page Header - Fixed positioned */
 .lines-page-header {
