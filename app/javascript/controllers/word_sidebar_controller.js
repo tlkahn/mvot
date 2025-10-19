@@ -2,7 +2,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["content", "backdrop"] // ⟵ no modal targets here
+  static targets = ["content", "backdrop", "posInput", "gramInput", "glossInput"]
 
   connect() {
     this.onResize  = this.handleResize.bind(this)
@@ -20,27 +20,138 @@ export default class extends Controller {
   }
 
   show(e) {
-     const { form = "", lemma = "", pos = "", gram = "", gloss = "", iast = "", translationEn = "" } = e.detail || {}
+     const { id = "", form = "", lemma = "", pos = "", gram = "", gloss = "", iast = "", translationEn = "" } = e.detail || {}
 
-    // Store the translation for use in clear()
+    // Store current item data
+    this.currentItem = { id, form, lemma, pos, gram, gloss, iast }
     this.currentTranslationEn = translationEn
+    this.isEditMode = false
+
     this.element.classList.add("open")
     this.element.setAttribute("role", "dialog")
     this.element.setAttribute("aria-modal", "true")
-    this.contentTarget.innerHTML = `
-      <div class="detail-card">
-        <div class="word-entry">
-          <div class="word-form">
-            <strong class="mono">${this.escape(form)}</strong>
-            ${iast ? `→ <a href="#" data-action="click->word-sidebar#showWordModal"
-                 data-iast="${this.escape(iast)}" class="iast-link">${this.escape(iast)}</a>` : ''}
-          </div>
-          <div class="word-pos"><em>${this.escape(pos)}${gram ? '; ' + this.escape(gram) : ''}</em></div>
-          <div class="word-gloss">${this.escape(gloss)}</div>
-        </div>
-      </div>
-    `
+    this.renderContent()
     this.showBackdrop()
+  }
+
+  renderContent() {
+    const { id, form, pos, gram, gloss, iast } = this.currentItem || {}
+    const hasId = id && id !== ""
+
+    if (this.isEditMode && hasId) {
+      this.contentTarget.innerHTML = `
+        <div class="detail-card">
+          <div class="word-entry">
+            <div class="word-form">
+              <strong class="mono">${this.escape(form)}</strong>
+              ${iast ? `→ <a href="#" data-action="click->word-sidebar#showWordModal"
+                   data-iast="${this.escape(iast)}" class="iast-link">${this.escape(iast)}</a>` : ''}
+            </div>
+            <div class="word-pos">
+              <label class="edit-label">POS:</label>
+              <input type="text" class="form-control form-control-sm" data-word-sidebar-target="posInput" value="${this.escape(pos)}">
+            </div>
+            <div class="word-gram">
+              <label class="edit-label">Grammar:</label>
+              <input type="text" class="form-control form-control-sm" data-word-sidebar-target="gramInput" value="${this.escape(gram)}">
+            </div>
+            <div class="word-gloss">
+              <label class="edit-label">Gloss:</label>
+              <textarea class="form-control form-control-sm" data-word-sidebar-target="glossInput" rows="3">${this.escape(gloss)}</textarea>
+            </div>
+            <div class="edit-actions">
+              <button class="btn btn-sm btn-primary" data-action="click->word-sidebar#saveItem">Save</button>
+              <button class="btn btn-sm btn-secondary" data-action="click->word-sidebar#cancelEdit">Cancel</button>
+            </div>
+          </div>
+        </div>
+      `
+    } else {
+      this.contentTarget.innerHTML = `
+        <div class="detail-card">
+          <div class="word-entry">
+            <div class="word-form">
+              <strong class="mono">${this.escape(form)}</strong>
+              ${iast ? `→ <a href="#" data-action="click->word-sidebar#showWordModal"
+                   data-iast="${this.escape(iast)}" class="iast-link">${this.escape(iast)}</a>` : ''}
+            </div>
+            <div class="word-pos"><em>${this.escape(pos)}${gram ? '; ' + this.escape(gram) : ''}</em></div>
+            <div class="word-gloss">${this.escape(gloss)}</div>
+            ${hasId ? '<button class="btn btn-sm btn-link edit-btn" data-action="click->word-sidebar#enterEditMode">Edit</button>' : ''}
+          </div>
+        </div>
+      `
+    }
+  }
+
+  enterEditMode(e) {
+    if (e) { e.preventDefault(); e.stopPropagation() }
+    this.isEditMode = true
+    this.renderContent()
+  }
+
+  cancelEdit(e) {
+    if (e) { e.preventDefault(); e.stopPropagation() }
+    this.isEditMode = false
+    this.renderContent()
+  }
+
+  async saveItem(e) {
+    if (e) { e.preventDefault(); e.stopPropagation() }
+
+    const id = this.currentItem.id
+    if (!id) return
+
+    // Get updated values from inputs
+    const posInput = this.contentTarget.querySelector('[data-word-sidebar-target="posInput"]')
+    const gramInput = this.contentTarget.querySelector('[data-word-sidebar-target="gramInput"]')
+    const glossInput = this.contentTarget.querySelector('[data-word-sidebar-target="glossInput"]')
+
+    const updatedPos = posInput?.value || this.currentItem.pos
+    const updatedGram = gramInput?.value || this.currentItem.gram
+    const updatedGloss = glossInput?.value || this.currentItem.gloss
+
+    try {
+      const response = await fetch(`/items/${id}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-Token': this.csrfToken(),
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({
+          item: {
+            pos: updatedPos,
+            gram: updatedGram,
+            gloss: updatedGloss
+          }
+        })
+      })
+
+      if (!response.ok) throw new Error(`HTTP ${response.status}`)
+
+      // Update current item with new values
+      this.currentItem.pos = updatedPos
+      this.currentItem.gram = updatedGram
+      this.currentItem.gloss = updatedGloss
+
+      // Exit edit mode and refresh display
+      this.isEditMode = false
+      this.renderContent()
+
+      // Dispatch event to notify other controllers that item was updated
+      window.dispatchEvent(new CustomEvent('item:updated', {
+        detail: { id, pos: updatedPos, gram: updatedGram, gloss: updatedGloss }
+      }))
+
+    } catch (error) {
+      alert('Failed to save changes: ' + error.message)
+    }
+  }
+
+  csrfToken() {
+    const meta = document.querySelector('meta[name="csrf-token"]')
+    return meta ? meta.content : ''
   }
 
   clear(e) {

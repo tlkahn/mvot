@@ -61,6 +61,7 @@ export default class extends Controller {
     e.stopPropagation()
 
     const el = e.currentTarget
+    const id = el.dataset.id || ""
     const form = el.dataset.form || ""
     const lemma = el.dataset.lemma || ""
     const pos = el.dataset.pos || ""
@@ -70,7 +71,7 @@ export default class extends Controller {
 
     // Dispatch the same event that line-card uses
     window.dispatchEvent(new CustomEvent("word:show", {
-      detail: { form, lemma, pos, gram, gloss, iast, translationEn: "" }
+      detail: { id, form, lemma, pos, gram, gloss, iast, translationEn: "" }
     }))
   }
 

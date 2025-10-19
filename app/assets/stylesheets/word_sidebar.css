@@ -129,3 +129,62 @@
     width: 440px;
   }
 }
+
+/* Edit mode styles */
+.word-sidebar .edit-label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 4px;
+  color: #57606a;
+}
+
+.word-sidebar .edit-btn {
+  margin-top: 12px;
+  padding: 4px 8px;
+  font-size: 0.875rem;
+}
+
+.word-sidebar .word-gram,
+.word-sidebar .word-pos,
+.word-sidebar .word-gloss {
+  margin-bottom: 12px;
+}
+
+.word-sidebar .edit-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #d0d7de;
+}
+
+.word-sidebar .form-control {
+  font-size: 0.9rem;
+}
+
+.word-sidebar textarea.form-control {
+  resize: vertical;
+  min-height: 60px;
+}
+
+/* Night theme adjustments for edit mode */
+:root[data-theme="night"] .word-sidebar .edit-label {
+  color: #b9b3ad;
+}
+
+:root[data-theme="night"] .word-sidebar .edit-actions {
+  border-top-color: #2d2622;
+}
+
+:root[data-theme="night"] .word-sidebar .form-control {
+  background-color: #252220;
+  border-color: #2d2622;
+  color: #e6e1dc;
+}
+
+:root[data-theme="night"] .word-sidebar .form-control:focus {
+  background-color: #2a2725;
+  border-color: #d4a574;
+  color: #e6e1dc;
+}

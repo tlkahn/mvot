@@ -14,11 +14,27 @@ export default class extends Controller {
       this.actionsTarget.classList.add("hidden")
     }
     this.handleEscapeBinding = this.handleEscape.bind(this)
+    this.handleItemUpdateBinding = this.handleItemUpdate.bind(this)
     window.addEventListener('keydown', this.handleEscapeBinding)
+    window.addEventListener('item:updated', this.handleItemUpdateBinding)
   }
 
   disconnect() {
     window.removeEventListener('keydown', this.handleEscapeBinding)
+    window.removeEventListener('item:updated', this.handleItemUpdateBinding)
+  }
+
+  handleItemUpdate(e) {
+    const { id, pos, gram, gloss } = e.detail || {}
+    if (!id) return
+
+    // Find all tokens with this ID in this card and update their data attributes
+    const tokens = this.element.querySelectorAll(`[data-id="${id}"]`)
+    tokens.forEach(token => {
+      if (pos !== undefined) token.dataset.pos = pos
+      if (gram !== undefined) token.dataset.gram = gram
+      if (gloss !== undefined) token.dataset.gloss = gloss
+    })
   }
 
   handleEscape(event) {
@@ -133,6 +149,7 @@ export default class extends Controller {
     this.peekMeta()
 
     const el    = e.currentTarget
+    const id    = el.dataset.id    || ""
     const form  = el.dataset.form  || ""
     const lemma = el.dataset.lemma || ""
     const pos   = el.dataset.pos   || ""
@@ -149,7 +166,7 @@ export default class extends Controller {
 
     // send details to the global sidebar including line translation
     window.dispatchEvent(new CustomEvent("word:show", {
-      detail: { form, lemma, pos, gram, gloss, iast, translationEn }
+      detail: { id, form, lemma, pos, gram, gloss, iast, translationEn }
     }))
   }
 
