@@ -8,6 +8,7 @@ class Work < ApplicationRecord
     "Epics",
     "Purana",
     "Religious Literature",
+    "Philosophy",
     "Poetry",
     "Sastra",
     "Material from Indonesia",
