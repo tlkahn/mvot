@@ -1,0 +1,37 @@
+<div class="markdown-import-container">
+  <h1 class="markdown-import-heading">Import Markdown</h1>
+
+  <%= form_with url: admin_markdown_imports_path, method: :post, local: true do |f| %>
+    <div class="markdown-import-form-field">
+      <label class="markdown-import-label">
+        Paste Markdown Text
+      </label>
+      <%= text_area_tag :markdown_text, nil,
+          rows: 20,
+          class: "markdown-import-textarea",
+          placeholder: "### Work Name, Section Title\n\nverse text // verse.locus\nverse without locus\n\n### Another Work\n\nmore verses..." %>
+    </div>
+
+    <div class="markdown-import-form-field">
+      <label class="markdown-import-checkbox-container">
+        <%= check_box_tag :dry_run, "1", false, class: "markdown-import-checkbox" %>
+        <span class="markdown-import-checkbox-label">Dry run (preview only, don't save)</span>
+      </label>
+    </div>
+
+    <div class="markdown-import-actions">
+      <%= f.submit "Import", class: "markdown-import-submit" %>
+      <%= link_to "Cancel", root_path, class: "markdown-import-cancel" %>
+    </div>
+  <% end %>
+
+  <div class="markdown-import-guide">
+    <h2 class="markdown-import-guide-heading">Format Guide:</h2>
+    <ul class="markdown-import-guide-list">
+      <li>Headers: <code>### Work Name, Section Title</code></li>
+      <li>Lines with locus: <code>verse text // locus.reference</code></li>
+      <li>Lines without locus: Just paste the verse text</li>
+      <li>Blank lines are ignored</li>
+    </ul>
+  </div>
+</div>

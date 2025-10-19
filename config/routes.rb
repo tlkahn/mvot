@@ -15,6 +15,11 @@ Rails.application.routes.draw do
   get "/search", to: "search#index", as: :search
   post "/search/analyze", to: "search#analyze", as: :analyze_search
 
+  # Admin routes
+  namespace :admin do
+    resources :markdown_imports, only: [:new, :create]
+  end
+
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.

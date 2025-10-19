@@ -1,0 +1,118 @@
+<div class="container mx-auto p-6">
+  <h1 class="text-2xl font-bold mb-6">Import Preview (Dry Run)</h1>
+
+  <% if @preview && @preview[:total_lines] > 0 %>
+    <!-- Summary Stats -->
+    <div class="mb-6 p-4 bg-blue-50 border border-blue-200 rounded">
+      <p class="text-sm">
+        <strong>Total lines:</strong> <%= @preview[:total_lines] %>
+        <span class="mx-2">|</span>
+        <strong>Works:</strong> <%= @preview[:works_count] %>
+      </p>
+    </div>
+
+    <!-- Logs Section -->
+    <% if @preview[:logs].present? %>
+      <details class="mb-6">
+        <summary class="cursor-pointer font-semibold text-sm mb-2 p-3 bg-gray-100 rounded hover:bg-gray-200">
+          📋 View Parsing Logs (<%= @preview[:logs].count %> messages)
+        </summary>
+        <div class="bg-gray-900 text-gray-100 p-4 rounded font-mono text-xs overflow-x-auto mt-2">
+          <% @preview[:logs].each do |log| %>
+            <div class="mb-1">
+              <% if log[:level] == :warn %>
+                <span class="text-yellow-400">⚠️ WARN:</span>
+              <% else %>
+                <span class="text-green-400">ℹ️ INFO:</span>
+              <% end %>
+              <span class="text-gray-300"><%= log[:message] %></span>
+            </div>
+          <% end %>
+        </div>
+      </details>
+    <% end %>
+
+    <!-- Data Tables -->
+    <% @preview[:preview].each do |work_data| %>
+      <div class="mb-8">
+        <h2 class="text-xl font-semibold mb-4 pb-2 border-b border-gray-300">
+          <%= work_data[:work_name] %>
+          <span class="text-sm text-gray-500 font-normal">
+            (<%= work_data[:lines].count %> lines)
+          </span>
+        </h2>
+
+        <div class="overflow-x-auto">
+          <table class="min-w-full bg-white border border-gray-300 text-sm">
+            <thead class="bg-gray-100">
+              <tr>
+                <th class="px-3 py-2 border-b text-left font-semibold">#</th>
+                <th class="px-3 py-2 border-b text-left font-semibold">Section</th>
+                <th class="px-3 py-2 border-b text-left font-semibold">Locus</th>
+                <th class="px-3 py-2 border-b text-left font-semibold">Anchor</th>
+                <th class="px-3 py-2 border-b text-left font-semibold">Text</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% work_data[:lines].each do |line| %>
+                <tr class="hover:bg-gray-50">
+                  <td class="px-3 py-2 border-b font-mono text-xs text-gray-600">
+                    <%= "%04d" % line[:seq] %>
+                  </td>
+                  <td class="px-3 py-2 border-b text-xs">
+                    <%= line[:section] || '-' %>
+                  </td>
+                  <td class="px-3 py-2 border-b font-mono text-xs">
+                    <%= line[:locus] || '-' %>
+                  </td>
+                  <td class="px-3 py-2 border-b text-xs <%= line[:anchor] ? 'text-orange-600' : 'text-gray-400' %>">
+                    <%= line[:anchor] || '-' %>
+                  </td>
+                  <td class="px-3 py-2 border-b font-mono text-xs">
+                    <%= line[:text] %>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    <% end %>
+
+    <!-- Actions -->
+    <div class="flex gap-3 mt-8">
+      <%= link_to "← Back to Form", new_admin_markdown_import_path, class: "px-4 py-2 bg-gray-300 rounded hover:bg-gray-400" %>
+      <%= link_to "Home", root_path, class: "px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700" %>
+    </div>
+
+  <% else %>
+    <!-- No Data Found -->
+    <div class="mb-6 p-4 bg-yellow-50 border border-yellow-200 rounded">
+      <p class="text-sm text-yellow-800">
+        <strong>No items found.</strong> Make sure your markdown contains headers starting with <code>###</code> followed by verse text.
+      </p>
+      <% if @preview && @preview[:logs].present? %>
+        <details class="mt-4">
+          <summary class="cursor-pointer text-xs text-yellow-700 hover:text-yellow-900">View logs</summary>
+          <div class="bg-gray-900 text-gray-100 p-3 rounded font-mono text-xs mt-2">
+            <% @preview[:logs].each do |log| %>
+              <div class="mb-1">
+                <% if log[:level] == :warn %>
+                  <span class="text-yellow-400">⚠️</span>
+                <% else %>
+                  <span class="text-green-400">ℹ️</span>
+                <% end %>
+                <span class="text-gray-300"><%= log[:message] %></span>
+              </div>
+            <% end %>
+          </div>
+        </details>
+      <% end %>
+    </div>
+
+    <div class="flex gap-3">
+      <%= link_to "← Back to Form", new_admin_markdown_import_path, class: "px-4 py-2 bg-gray-300 rounded hover:bg-gray-400" %>
+      <%= link_to "Home", root_path, class: "px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700" %>
+    </div>
+  <% end %>
+</div>

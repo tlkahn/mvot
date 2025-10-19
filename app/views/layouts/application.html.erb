@@ -17,17 +17,19 @@
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icon.png">
 
-    <%# Includes all stylesheet files in app/assets/stylesheets %>
+    <%# Includes all stylesheet files in app/assets/stylesheets - loads before JS %>
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+
+    <%# JavaScript loads after CSS to prevent FOUC %>
     <%= javascript_importmap_tags %>
     <script src="https://cdn.jsdelivr.net/npm/sanscript@0.0.2/index.min.js"></script>
   </head>
 
   <body>
     <div data-controller="navigation"
-         data-navigation-work-id-value="<%= @work&.id %>"
-         data-navigation-current-chapter-value="<%= @current_chapter %>"
-         data-navigation-available-chapters-value="<%= @available_chapters&.to_json %>">
+         data-navigation-work-id-value="<%= @work&.id || 0 %>"
+         data-navigation-current-chapter-value="<%= @current_chapter || 0 %>"
+         data-navigation-available-chapters-value="<%= (@available_chapters || []).to_json %>">
       <%= yield :nav_toggle %>
 
       <div class="nav-menu hidden" data-navigation-target="menu">

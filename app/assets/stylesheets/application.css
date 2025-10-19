@@ -15,6 +15,11 @@
   --rule: #2d2622;
 }
 
+/* FOUC Prevention: Hide content until Turbo loads */
+html[data-turbo-preview="true"] body {
+  visibility: hidden;
+}
+
 html, body {
   background: var(--bg);
   color: var(--ink);

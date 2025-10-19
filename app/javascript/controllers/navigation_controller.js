@@ -6,18 +6,29 @@ export default class extends Controller {
   static values = {
     workId: Number,
     currentChapter: Number,
-    availableChapters: Array
+    availableChapters: { type: Array, default: [] }
   }
 
   connect() {
-    this.isExpanded = false
-    // Load saved theme preference or default to light
-    const savedTheme = localStorage.getItem("theme") || "light"
-    this.setTheme(savedTheme)
-    this.updateChapterNav()
+    // Defer initialization to avoid blocking Turbo
+    queueMicrotask(() => this.initialize())
+  }
 
-    // Bind click outside handler
-    this.handleClickOutside = this.handleClickOutside.bind(this)
+  initialize() {
+    try {
+      this.isExpanded = false
+      // Load saved theme preference or default to light
+      const savedTheme = localStorage.getItem("theme") || "light"
+      this.setTheme(savedTheme)
+      this.updateChapterNav()
+
+      // Bind click outside handler
+      this.handleClickOutside = this.handleClickOutside.bind(this)
+    } catch (e) {
+      console.error("[navigation#initialize]", e)
+      // Fail gracefully - ensure basic functionality
+      this.isExpanded = false
+    }
   }
 
   disconnect() {
@@ -83,16 +94,19 @@ export default class extends Controller {
   }
 
   updateChapterNav() {
-    if (!this.hasChapterNavTarget || !this.hasWorkIdValue || !this.availableChaptersValue || this.availableChaptersValue.length === 0) {
-      return
-    }
+    try {
+      // Ensure chapters is always an array
+      const chapters = Array.isArray(this.availableChaptersValue) ? this.availableChaptersValue : []
 
-    // Show chapter navigation
-    this.chapterNavTarget.classList.remove("hidden")
+      if (!this.hasChapterNavTarget || !this.hasWorkIdValue || chapters.length === 0) {
+        return
+      }
 
-    const currentChapter = this.currentChapterValue || null
-    const chapters = this.availableChaptersValue
-    const currentIndex = currentChapter ? chapters.indexOf(currentChapter) : -1
+      // Show chapter navigation
+      this.chapterNavTarget.classList.remove("hidden")
+
+      const currentChapter = this.currentChapterValue || null
+      const currentIndex = currentChapter ? chapters.indexOf(currentChapter) : -1
 
     // Enable/disable prev button
     if (this.hasPrevBtnTarget) {
@@ -105,41 +119,56 @@ export default class extends Controller {
       }
     }
 
-    // Enable/disable next button
-    if (this.hasNextBtnTarget) {
-      if (currentIndex >= 0 && currentIndex < chapters.length - 1) {
-        this.nextBtnTarget.disabled = false
-        this.nextBtnTarget.classList.remove("disabled")
-      } else {
-        this.nextBtnTarget.disabled = true
-        this.nextBtnTarget.classList.add("disabled")
+      // Enable/disable next button
+      if (this.hasNextBtnTarget) {
+        if (currentIndex >= 0 && currentIndex < chapters.length - 1) {
+          this.nextBtnTarget.disabled = false
+          this.nextBtnTarget.classList.remove("disabled")
+        } else {
+          this.nextBtnTarget.disabled = true
+          this.nextBtnTarget.classList.add("disabled")
+        }
+      }
+    } catch (e) {
+      console.error("[navigation#updateChapterNav]", e)
+      // Fail gracefully - hide chapter nav if there's an error
+      if (this.hasChapterNavTarget) {
+        this.chapterNavTarget.classList.add("hidden")
       }
     }
   }
 
   prevChapter(event) {
     event.preventDefault()
-    const currentChapter = this.currentChapterValue || null
-    const chapters = this.availableChaptersValue
-    const currentIndex = currentChapter ? chapters.indexOf(currentChapter) : -1
+    try {
+      const currentChapter = this.currentChapterValue || null
+      const chapters = Array.isArray(this.availableChaptersValue) ? this.availableChaptersValue : []
+      const currentIndex = currentChapter ? chapters.indexOf(currentChapter) : -1
 
-    if (currentIndex > 0) {
-      const prevChapter = chapters[currentIndex - 1]
-      this.closeMenu()
-      window.location.href = `/works/${this.workIdValue}/lines?chapter=${prevChapter}`
+      if (currentIndex > 0) {
+        const prevChapter = chapters[currentIndex - 1]
+        this.closeMenu()
+        window.location.href = `/works/${this.workIdValue}/lines?chapter=${prevChapter}`
+      }
+    } catch (e) {
+      console.error("[navigation#prevChapter]", e)
     }
   }
 
   nextChapter(event) {
     event.preventDefault()
-    const currentChapter = this.currentChapterValue || null
-    const chapters = this.availableChaptersValue
-    const currentIndex = currentChapter ? chapters.indexOf(currentChapter) : -1
+    try {
+      const currentChapter = this.currentChapterValue || null
+      const chapters = Array.isArray(this.availableChaptersValue) ? this.availableChaptersValue : []
+      const currentIndex = currentChapter ? chapters.indexOf(currentChapter) : -1
 
-    if (currentIndex >= 0 && currentIndex < chapters.length - 1) {
-      const nextChapter = chapters[currentIndex + 1]
-      this.closeMenu()
-      window.location.href = `/works/${this.workIdValue}/lines?chapter=${nextChapter}`
+      if (currentIndex >= 0 && currentIndex < chapters.length - 1) {
+        const nextChapter = chapters[currentIndex + 1]
+        this.closeMenu()
+        window.location.href = `/works/${this.workIdValue}/lines?chapter=${nextChapter}`
+      }
+    } catch (e) {
+      console.error("[navigation#nextChapter]", e)
     }
   }
 }
