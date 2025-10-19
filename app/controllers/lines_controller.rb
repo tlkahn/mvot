@@ -28,19 +28,19 @@ class LinesController < ApplicationController
 
   def ingest
     @line = Line.find(params[:id])
-    Rails.logger.info "=== LinesController#ingest called for line #{@line.id} ==="
+    Rails.logger.info "=== LinesController#ingest called for Line object with id #{@line.id} ==="
     Rails.logger.info "Line has originals: #{@line.originals.exists?}"
 
     unless @line.originals.exists?
-      Rails.logger.info "Calling analyze_and_ingest!"
-      @line.analyze_and_ingest!   # populate originals/items from remote
+      Rails.logger.info "Calling analyze_and_ingest! (includes item script population)"
+      @line.analyze_and_ingest!   # populate originals/items from remote, then populate item scripts
 
-      Rails.logger.info "Calling populate_missing_scripts!"
-      @line.populate_missing_scripts!  # populate IAST and Sharada fields
+      Rails.logger.info "Calling populate_missing_scripts! for line-level fields"
+      @line.populate_missing_scripts!  # populate line-level IAST and Sharada fields
 
       Rails.logger.info "Reloading line..."
       @line.reload
-      Rails.logger.info "After reload: iast=#{@line.iast.inspect}, sharada=#{@line.sharada.inspect}"
+      Rails.logger.info "After reload: line.iast=#{@line.iast.inspect}, line.sharada=#{@line.sharada.inspect}"
     end
 
     Rails.logger.info "=== LinesController#ingest finished for line #{@line.id} ==="

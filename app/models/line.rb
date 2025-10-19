@@ -17,6 +17,28 @@ class Line < ApplicationRecord
     sharada: { field: :sharada, label: "Sharada" }
   }.freeze
 
+  # Map of item script fields to their target transliteration script names
+  # Add new entries here as you add more script fields to the Item model
+  ITEM_SCRIPT_FIELDS = {
+    iast: "IAST",
+    sharada: "Sharada"
+    # Future additions:
+    # grantha: "Grantha",
+    # bengali: "Bengali",
+    # etc.
+  }.freeze
+
+  # Map of line-level script fields to their target transliteration script names
+  # Add new entries here as you add more script fields to the Line model
+  LINE_SCRIPT_FIELDS = {
+    iast: "IAST",
+    sharada: "Sharada"
+    # Future additions:
+    # grantha: "Grantha",
+    # bengali: "Bengali",
+    # etc.
+  }.freeze
+
   def analyze
     analyzer.analyze
   end
@@ -73,6 +95,7 @@ class Line < ApplicationRecord
   def analyze_and_ingest!
     raw = analyze
     ingest_analysis!(raw)
+    populate_item_scripts!  # Populate IAST and Sharada for each item
   end
 
   def chapter
@@ -83,10 +106,12 @@ class Line < ApplicationRecord
     match ? match[1].to_i : nil
   end
 
-  # Populate missing IAST and Sharada fields for this line
+  # Populate missing script fields for this line
+  # Uses LINE_SCRIPT_FIELDS constant to determine which fields to populate
   def populate_missing_scripts!
     Rails.logger.info "=== Starting populate_missing_scripts! for line #{id} ==="
-    Rails.logger.info "Current state: iast=#{iast.inspect}, sharada=#{sharada.inspect}, raw_line=#{raw_line.inspect}"
+    Rails.logger.info "Will populate line fields: #{LINE_SCRIPT_FIELDS.keys.join(', ')}"
+    Rails.logger.info "Current state: #{LINE_SCRIPT_FIELDS.keys.map { |f| "#{f}=#{send(f).inspect}" }.join(', ')}, raw_line=#{raw_line.inspect}"
 
     service = TransliterationService.new
 
@@ -96,11 +121,39 @@ class Line < ApplicationRecord
     end
 
     Rails.logger.info "Transliteration service is healthy, proceeding with population"
-    populate_script_field(:iast, "IAST", service)
-    populate_script_field(:sharada, "Sharada", service)
 
-    Rails.logger.info "After population: iast=#{reload.iast.inspect}, sharada=#{sharada.inspect}"
+    LINE_SCRIPT_FIELDS.each do |field_name, target_script|
+      populate_script_field(field_name, target_script, service)
+    end
+
+    reload
+    Rails.logger.info "After population: #{LINE_SCRIPT_FIELDS.keys.map { |f| "#{f}=#{send(f).inspect}" }.join(', ')}"
     Rails.logger.info "=== Finished populate_missing_scripts! for line #{id} ==="
+  end
+
+  # Populate missing script fields for all items in this line
+  # Uses ITEM_SCRIPT_FIELDS constant to determine which fields to populate
+  def populate_item_scripts!
+    Rails.logger.info "=== Starting populate_item_scripts! for line #{id} ==="
+    Rails.logger.info "Will populate item fields: #{ITEM_SCRIPT_FIELDS.keys.join(', ')}"
+
+    service = TransliterationService.new
+
+    unless service.healthy?
+      Rails.logger.warn "Transliteration service unavailable, skipping item script population for line #{id}"
+      return
+    end
+
+    total_items = originals.sum(&:items_count)
+    Rails.logger.info "Transliteration service is healthy, processing #{total_items} items"
+
+    originals.each do |original|
+      original.items.each do |item|
+        populate_item_script_fields(item, service)
+      end
+    end
+
+    Rails.logger.info "=== Finished populate_item_scripts! for line #{id} ==="
   end
 
   private
@@ -125,6 +178,21 @@ class Line < ApplicationRecord
     rescue TransliterationService::TransliterationError => e
       Rails.logger.error "Failed to transliterate line #{id} to #{target_script}: #{e.message}"
       Rails.logger.error e.backtrace.join("\n")
+    end
+  end
+
+  def populate_item_script_fields(item, service)
+    # Transliterate lemma (which is in Devanagari) to all configured script fields
+    ITEM_SCRIPT_FIELDS.each do |field_name, target_script|
+      next if item.send(field_name).present?
+
+      begin
+        transliterated = service.transliterate(item.lemma, from: "Devanagari", to: target_script)
+        item.update_column(field_name, transliterated)
+        Rails.logger.info "Populated #{field_name} for item #{item.id} (lemma: #{item.lemma}): #{transliterated}"
+      rescue TransliterationService::TransliterationError => e
+        Rails.logger.warn "Failed to transliterate item #{item.id} lemma to #{target_script}: #{e.message}"
+      end
     end
   end
 
