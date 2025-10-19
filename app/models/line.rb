@@ -197,7 +197,7 @@ class Line < ApplicationRecord
   end
 
   def analyzer
-    @analyzer ||= SanskritAnalyzer.new(raw_line)
+    @analyzer ||= SanskritAnalyzer.new(raw_line, line: self)
   end
 
   def parse_critical_apparatus_markdown

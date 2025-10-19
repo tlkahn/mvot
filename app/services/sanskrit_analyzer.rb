@@ -3,11 +3,12 @@ require "rbai"
 # Service for analyzing Sanskrit text using LLM
 # Can be used with any Sanskrit text, not just Line models
 class SanskritAnalyzer
-  attr_reader :text, :provider
+  attr_reader :text, :provider, :line
 
-  def initialize(text, provider: :openai)
+  def initialize(text, provider: :openai, line: nil)
     @text = text.to_s.strip
     @provider = provider
+    @line = line
     raise ArgumentError, "text cannot be blank" if @text.blank?
   end
 
@@ -95,22 +96,42 @@ class SanskritAnalyzer
   end
 
   def decomposition_prompt
-    "Decompose this Sanskrit line #{@text} into sandhi segments. " \
+    prompt = "Decompose this Sanskrit line #{@text} into sandhi segments. " \
+    "#{contextual_metadata}" \
     "Return a raw JSON object following the example below. Make sure all words " \
     "in the input are represented in the correct order, as originals and items. " \
     "Output only the JSON with no formatting, whitespace, or markdown code blocks. " \
     "#{json_example.to_json}"
+
+    Rails.logger.info "=== SanskritAnalyzer Decomposition Prompt ==="
+    Rails.logger.info "Text: #{@text}"
+    Rails.logger.info "Context: #{contextual_metadata.present? ? contextual_metadata.strip : '(none)'}"
+    Rails.logger.info "Full prompt length: #{prompt.length} chars"
+    Rails.logger.debug "Full prompt: #{prompt}"
+
+    prompt
   end
 
   def translation_prompt(lang)
-    case lang.to_s
+    prompt = case lang.to_s
     when "en"
-      "Translate this Sanskrit verse into English. Provide a clear, accurate translation " \
+      "Translate this Sanskrit verse into English. " \
+      "#{contextual_metadata}" \
+      "Provide a clear, accurate translation " \
       "that captures the meaning and literary quality of the original. Return only the " \
       "translation text without any additional formatting or explanation.\n\nVerse: #{@text}"
     else
       raise ArgumentError, "Unsupported language: #{lang}"
     end
+
+    Rails.logger.info "=== SanskritAnalyzer Translation Prompt ==="
+    Rails.logger.info "Language: #{lang}"
+    Rails.logger.info "Text: #{@text}"
+    Rails.logger.info "Context: #{contextual_metadata.present? ? contextual_metadata.strip : '(none)'}"
+    Rails.logger.info "Full prompt length: #{prompt.length} chars"
+    Rails.logger.debug "Full prompt: #{prompt}"
+
+    prompt
   end
 
   # Clean LLM output by removing code fences and backticks
@@ -213,5 +234,38 @@ class SanskritAnalyzer
         raise KeyError, "Missing field(s) at group #{oi} item #{ii}: #{missing.join(', ')}" unless missing.empty?
       end
     end
+  end
+
+  # Build contextual metadata string for LLM prompts
+  # Returns empty string if no line context available
+  def contextual_metadata
+    unless @line
+      Rails.logger.debug "SanskritAnalyzer: No line context available"
+      return ""
+    end
+
+    parts = []
+
+    # Work-level context
+    if @line.work
+      parts << "Work: #{@line.work.name}"
+      parts << "Category: #{@line.work.category}" if @line.work.category.present?
+      parts << "Subsection: #{@line.work.subsection}" if @line.work.subsection.present?
+    end
+
+    # Line-level context
+    parts << "Locus: #{@line.locus}" if @line.locus.present?
+    parts << "Chapter: #{@line.chapter}" if @line.chapter
+    parts << "Commentary: #{@line.commentary}" if @line.respond_to?(:commentary) && @line.commentary.present?
+
+    if parts.empty?
+      Rails.logger.debug "SanskritAnalyzer: Line context available but no metadata found"
+      return ""
+    end
+
+    context_string = "Context: #{parts.join(' | ')}. "
+    Rails.logger.info "SanskritAnalyzer: Built context metadata with #{parts.length} parts: #{parts.join(', ')}"
+
+    context_string
   end
 end
