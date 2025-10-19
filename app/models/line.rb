@@ -85,6 +85,9 @@ class Line < ApplicationRecord
 
   # Populate missing IAST and Sharada fields for this line
   def populate_missing_scripts!
+    Rails.logger.info "=== Starting populate_missing_scripts! for line #{id} ==="
+    Rails.logger.info "Current state: iast=#{iast.inspect}, sharada=#{sharada.inspect}, raw_line=#{raw_line.inspect}"
+
     service = TransliterationService.new
 
     unless service.healthy?
@@ -92,21 +95,36 @@ class Line < ApplicationRecord
       return
     end
 
+    Rails.logger.info "Transliteration service is healthy, proceeding with population"
     populate_script_field(:iast, "IAST", service)
     populate_script_field(:sharada, "Sharada", service)
+
+    Rails.logger.info "After population: iast=#{reload.iast.inspect}, sharada=#{sharada.inspect}"
+    Rails.logger.info "=== Finished populate_missing_scripts! for line #{id} ==="
   end
 
   private
 
   def populate_script_field(field, target_script, service)
-    return if send(field).present?
+    current_value = send(field)
+    Rails.logger.info "populate_script_field: field=#{field}, current_value=#{current_value.inspect}"
+
+    if current_value.present?
+      Rails.logger.info "Skipping #{field} - already has value: #{current_value}"
+      return
+    end
+
+    Rails.logger.info "Attempting to transliterate #{field} from Devanagari to #{target_script}"
+    Rails.logger.info "Source text (raw_line): #{raw_line}"
 
     begin
       transliterated = service.transliterate(raw_line, from: "Devanagari", to: target_script)
+      Rails.logger.info "Transliteration successful: #{transliterated}"
       update_column(field, transliterated)
-      Rails.logger.info "Populated #{field} for line #{id}"
+      Rails.logger.info "Successfully populated #{field} for line #{id} with: #{transliterated}"
     rescue TransliterationService::TransliterationError => e
-      Rails.logger.warn "Failed to transliterate line #{id} to #{target_script}: #{e.message}"
+      Rails.logger.error "Failed to transliterate line #{id} to #{target_script}: #{e.message}"
+      Rails.logger.error e.backtrace.join("\n")
     end
   end
 
