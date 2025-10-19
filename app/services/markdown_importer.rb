@@ -24,7 +24,9 @@ class MarkdownImporter
     result = if dry_run
       preview_items(by_work)
     else
-      import_to_database(by_work)
+      import_result = import_to_database(by_work)
+      populate_missing_scripts!
+      import_result
     end
 
     result.merge(logs: @logs)
@@ -248,5 +250,48 @@ class MarkdownImporter
   # Check if the detected script is a romanization scheme
   def romanization_script?(script)
     %w[IAST ISO HK ITRANS SLP1 Velthuis WX].include?(script)
+  end
+
+  # Populate missing IAST and Sharada fields for newly imported lines
+  def populate_missing_scripts!
+    unless @transliteration_service.healthy?
+      log_warn "Transliteration service unavailable, skipping script population"
+      return
+    end
+
+    log_info "Starting script population for imported lines..."
+
+    populate_script_field(:iast, "IAST")
+    populate_script_field(:sharada, "Sharada")
+
+    log_info "Script population complete"
+  end
+
+  def populate_script_field(field, target_script)
+    lines_to_process = Line.where("#{field} IS NULL OR #{field} = ''")
+    total = lines_to_process.count
+
+    return if total.zero?
+
+    log_info "Populating #{field} for #{total} lines..."
+    processed = 0
+    errors = 0
+
+    lines_to_process.find_each do |line|
+      begin
+        transliterated = @transliteration_service.transliterate(
+          line.raw_line,
+          from: "Devanagari",
+          to: target_script
+        )
+        line.update_column(field, transliterated)
+        processed += 1
+      rescue TransliterationService::TransliterationError => e
+        errors += 1
+        log_warn "Failed to transliterate line ##{line.id} to #{target_script}: #{e.message}"
+      end
+    end
+
+    log_info "#{field.to_s.upcase} population: #{processed} successful, #{errors} errors"
   end
 end
