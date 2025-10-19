@@ -2,7 +2,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["content", "backdrop", "posInput", "gramInput", "glossInput", "notesInput"]
+  static targets = ["content", "backdrop", "posInput", "gramInput", "glossInput", "notesInput", "headerTitle"]
 
   // SVG icons
   get editIconSvg() {
@@ -44,6 +44,15 @@ export default class extends Controller {
   renderContent() {
     const { id, form, pos, gram, gloss, iast, notes, notesHtml } = this.currentItem || {}
     const hasId = id && id !== ""
+
+    // Update header title
+    if (this.hasHeaderTitleTarget) {
+      if (hasId && !this.isEditMode) {
+        this.headerTitleTarget.innerHTML = `<a href="#" class="header-edit-link" data-action="click->word-sidebar#enterEditMode">Details</a>`
+      } else {
+        this.headerTitleTarget.textContent = 'Details'
+      }
+    }
 
     if (this.isEditMode && hasId) {
       this.contentTarget.innerHTML = `
@@ -89,7 +98,6 @@ export default class extends Controller {
             <div class="word-pos"><em>${this.escape(pos)}${gram ? '; ' + this.escape(gram) : ''}</em></div>
             <div class="word-gloss">${this.escape(gloss)}</div>
             ${notesHtml && notesHtml.trim() ? `<div class="word-notes markdown-content">${notesHtml}</div>` : ''}
-            ${hasId ? `<button class="btn btn-sm btn-link edit-btn" data-action="click->word-sidebar#enterEditMode">${this.editIconSvg}</button>` : ''}
           </div>
         </div>
       `
@@ -185,6 +193,9 @@ export default class extends Controller {
     this.element.removeAttribute("aria-modal");
     this.element.removeAttribute("role");
     this.contentTarget.innerHTML = `<div class="empty">Click a word to see details.</div>`;
+    if (this.hasHeaderTitleTarget) {
+      this.headerTitleTarget.textContent = 'Details';
+    }
     this.hideBackdrop();
   }
 
