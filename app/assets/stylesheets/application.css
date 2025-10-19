@@ -2214,3 +2214,12 @@ body.modal-open .theme-toggle {
     font-size: 12px;
   }
 }
+
+.blur-on-idle{
+  filter: blur(0.3em);
+  transition: filter 120ms;
+}
+.blur-on-idle:hover,
+.blur-on-idle:focus{
+  filter: none;
+}

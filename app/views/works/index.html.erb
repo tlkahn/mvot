@@ -40,7 +40,7 @@
                     <% if work.subcategory.present? %>
                       <%= link_to work.subcategory, works_path(subcategory: work.subcategory), class: "work-subcategory", data: { turbo_frame: "_top" } %>
                     <% end %>
-                    <span class="work-lines-count"><%= work.lines.count %> lines</span>
+                    <span class="work-lines-count blur-on-idle" tabindex="0"><%= work.lines.count %> lines</span>
                   </div>
                 </div>
               </article>
@@ -69,7 +69,7 @@
                     <%= link_to work.name, work_lines_path(work, chapter: 1), class: "work-link" %>
                   </h2>
                   <div class="work-meta">
-                    <span class="work-lines-count"><%= work.lines.count %> lines</span>
+                    <span class="work-lines-count blur-on-idle" tabindex="0"><%= work.lines.count %> lines</span>
                   </div>
                 </div>
               </article>

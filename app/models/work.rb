@@ -11,7 +11,6 @@ class Work < ApplicationRecord
     "Philosophy",
     "Poetry",
     "Sastra",
-    "Material from Indonesia",
     "Later works"
   ].freeze
 
