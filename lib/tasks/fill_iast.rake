@@ -1,8 +1,11 @@
 # Usage:
 #
-#   Fill both items and lemmas (default):
+#   Fill all models (default):
 #     bin/rails data:fill_iast
-#     bin/rails "data:fill_iast[both]"
+#     bin/rails "data:fill_iast[all]"
+#
+#   Fill only lines:
+#     bin/rails "data:fill_iast[lines]"
 #
 #   Fill only items:
 #     bin/rails "data:fill_iast[items]"
@@ -11,7 +14,7 @@
 #     bin/rails "data:fill_iast[lemmas]"
 #
 #   Note: In zsh, you must quote the task name when passing arguments,
-#         or escape the brackets: data:fill_iast\[both\]
+#         or escape the brackets: data:fill_iast\[all\]
 #
 # Prerequisites:
 #   Ensure the Python transliteration API service is running:
@@ -21,13 +24,13 @@
 #   in TRANSLITERATION_API_URL environment variable).
 
 namespace :data do
-  desc "Fill IAST fields for items and/or lemmas using transliteration service"
+  desc "Fill IAST fields for lines, items, and/or lemmas using transliteration service"
   task :fill_iast, [ :models ] => :environment do |_t, args|
-    # Default to filling both items and lemmas
-    models_to_process = (args[:models] || "both").downcase
+    # Default to filling all models
+    models_to_process = (args[:models] || "all").downcase
 
-    unless [ "items", "lemmas", "both" ].include?(models_to_process)
-      puts "Invalid argument. Use: items, lemmas, or both (default: both)"
+    unless [ "lines", "items", "lemmas", "all" ].include?(models_to_process)
+      puts "Invalid argument. Use: lines, items, lemmas, or all (default: all)"
       exit 1
     end
 
@@ -43,8 +46,42 @@ namespace :data do
     puts "Transliteration service is healthy. Starting IAST field population..."
     puts ""
 
+    # Process Lines
+    if [ "lines", "all" ].include?(models_to_process)
+      puts "Processing Lines..."
+      lines_to_process = Line.where("iast IS NULL OR iast = ''")
+      total_lines = lines_to_process.count
+
+      if total_lines.zero?
+        puts "  No lines need IAST field population."
+      else
+        puts "  Found #{total_lines} lines to process"
+        processed = 0
+        errors = 0
+
+        lines_to_process.find_each do |line|
+          begin
+            # Transliterate from Devanagari to IAST
+            iast_text = service.transliterate(line.raw_line, from: "Devanagari", to: "IAST")
+            line.update_column(:iast, iast_text)
+            processed += 1
+
+            if (processed % 100).zero?
+              puts "    Processed #{processed}/#{total_lines} lines..."
+            end
+          rescue TransliterationService::TransliterationError => e
+            errors += 1
+            puts "    Error processing line ##{line.id}: #{e.message}"
+          end
+        end
+
+        puts "  Completed: #{processed} lines processed, #{errors} errors"
+      end
+      puts ""
+    end
+
     # Process Items
-    if [ "items", "both" ].include?(models_to_process)
+    if [ "items", "all" ].include?(models_to_process)
       puts "Processing Items..."
       items_to_process = Item.where("iast IS NULL OR iast = ''")
       total_items = items_to_process.count
@@ -78,7 +115,7 @@ namespace :data do
     end
 
     # Process Lemmas
-    if [ "lemmas", "both" ].include?(models_to_process)
+    if [ "lemmas", "all" ].include?(models_to_process)
       puts "Processing Lemmas..."
       lemmas_to_process = Lemma.where("iast IS NULL OR iast = ''")
       total_lemmas = lemmas_to_process.count
