@@ -264,7 +264,7 @@ class SanskritAnalyzer
       return ""
     end
 
-    context_string = "Context: \n  #{parts.join(' | ')}. "
+    context_string = "\nContext: \n  #{parts.join(' | ')}. \n"
     Rails.logger.info "SanskritAnalyzer: Built context metadata with #{parts.length} parts: #{parts.join(', ')}"
 
     context_string
