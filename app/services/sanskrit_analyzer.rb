@@ -29,21 +29,21 @@ class SanskritAnalyzer
     Rails.logger.info "SanskritAnalyzer analyzing text: #{@text} (provider: #{@provider}, stream: #{stream})"
     client = GenaiClient.new(provider: @provider, stream: stream)
     full_response = ""
-    chunk_count = 0
 
     begin
       client.generate_content(decomposition_prompt) do |chunk|
-        chunk_count += 1
         full_response += chunk
-        Rails.logger.debug "SanskritAnalyzer received chunk ##{chunk_count}: #{chunk.length} chars"
+        print chunk
+        $stdout.flush
         block&.call(chunk)
       end
+      puts # Add newline after streaming completes
     rescue => e
       Rails.logger.error "SanskritAnalyzer API call failed: #{e.class} - #{e.message}\n#{e.backtrace.first(5).join("\n")}"
       raise
     end
 
-    Rails.logger.info "SanskritAnalyzer response: #{chunk_count} chunks, #{full_response.length} chars total"
+    Rails.logger.info "SanskritAnalyzer response: #{full_response.length} chars total"
     full_response
   end
 
