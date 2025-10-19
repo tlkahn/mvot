@@ -68,10 +68,12 @@ export default class extends Controller {
     const gram = el.dataset.gram || ""
     const gloss = el.dataset.gloss || ""
     const iast = el.dataset.iast || ""
+    const notes = el.dataset.notes || ""
+    const notesHtml = el.dataset.notesHtml || ""
 
     // Dispatch the same event that line-card uses
     window.dispatchEvent(new CustomEvent("word:show", {
-      detail: { id, form, lemma, pos, gram, gloss, iast, translationEn: "" }
+      detail: { id, form, lemma, pos, gram, gloss, iast, notes, notesHtml, translationEn: "" }
     }))
   }
 

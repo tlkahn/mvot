@@ -2,7 +2,14 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["content", "backdrop", "posInput", "gramInput", "glossInput"]
+  static targets = ["content", "backdrop", "posInput", "gramInput", "glossInput", "notesInput"]
+
+  // SVG icons
+  get editIconSvg() {
+    return `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+      <path d="M11 2L14 5L5 14H2V11L11 2Z"/>
+    </svg>`
+  }
 
   connect() {
     this.onResize  = this.handleResize.bind(this)
@@ -20,10 +27,10 @@ export default class extends Controller {
   }
 
   show(e) {
-     const { id = "", form = "", lemma = "", pos = "", gram = "", gloss = "", iast = "", translationEn = "" } = e.detail || {}
+     const { id = "", form = "", lemma = "", pos = "", gram = "", gloss = "", iast = "", notes = "", notesHtml = "", translationEn = "" } = e.detail || {}
 
     // Store current item data
-    this.currentItem = { id, form, lemma, pos, gram, gloss, iast }
+    this.currentItem = { id, form, lemma, pos, gram, gloss, iast, notes, notesHtml }
     this.currentTranslationEn = translationEn
     this.isEditMode = false
 
@@ -35,7 +42,7 @@ export default class extends Controller {
   }
 
   renderContent() {
-    const { id, form, pos, gram, gloss, iast } = this.currentItem || {}
+    const { id, form, pos, gram, gloss, iast, notes, notesHtml } = this.currentItem || {}
     const hasId = id && id !== ""
 
     if (this.isEditMode && hasId) {
@@ -59,6 +66,10 @@ export default class extends Controller {
               <label class="edit-label">Gloss:</label>
               <textarea class="form-control form-control-sm" data-word-sidebar-target="glossInput" rows="3">${this.escape(gloss)}</textarea>
             </div>
+            <div class="word-notes">
+              <label class="edit-label">Notes (Markdown):</label>
+              <textarea class="form-control form-control-sm" data-word-sidebar-target="notesInput" rows="3">${this.escape(notes)}</textarea>
+            </div>
             <div class="edit-actions">
               <button class="btn btn-sm btn-primary" data-action="click->word-sidebar#saveItem">Save</button>
               <button class="btn btn-sm btn-secondary" data-action="click->word-sidebar#cancelEdit">Cancel</button>
@@ -77,7 +88,8 @@ export default class extends Controller {
             </div>
             <div class="word-pos"><em>${this.escape(pos)}${gram ? '; ' + this.escape(gram) : ''}</em></div>
             <div class="word-gloss">${this.escape(gloss)}</div>
-            ${hasId ? '<button class="btn btn-sm btn-link edit-btn" data-action="click->word-sidebar#enterEditMode">Edit</button>' : ''}
+            ${notesHtml && notesHtml.trim() ? `<div class="word-notes markdown-content">${notesHtml}</div>` : ''}
+            ${hasId ? `<button class="btn btn-sm btn-link edit-btn" data-action="click->word-sidebar#enterEditMode">${this.editIconSvg}</button>` : ''}
           </div>
         </div>
       `
@@ -106,10 +118,12 @@ export default class extends Controller {
     const posInput = this.contentTarget.querySelector('[data-word-sidebar-target="posInput"]')
     const gramInput = this.contentTarget.querySelector('[data-word-sidebar-target="gramInput"]')
     const glossInput = this.contentTarget.querySelector('[data-word-sidebar-target="glossInput"]')
+    const notesInput = this.contentTarget.querySelector('[data-word-sidebar-target="notesInput"]')
 
     const updatedPos = posInput?.value || this.currentItem.pos
     const updatedGram = gramInput?.value || this.currentItem.gram
     const updatedGloss = glossInput?.value || this.currentItem.gloss
+    const updatedNotes = notesInput?.value || this.currentItem.notes
 
     try {
       const response = await fetch(`/items/${id}`, {
@@ -123,17 +137,24 @@ export default class extends Controller {
           item: {
             pos: updatedPos,
             gram: updatedGram,
-            gloss: updatedGloss
+            gloss: updatedGloss,
+            notes: updatedNotes
           }
         })
       })
 
       if (!response.ok) throw new Error(`HTTP ${response.status}`)
 
+      // Get the rendered HTML from the server response
+      const data = await response.json()
+      const updatedNotesHtml = data.notes_html || ""
+
       // Update current item with new values
       this.currentItem.pos = updatedPos
       this.currentItem.gram = updatedGram
       this.currentItem.gloss = updatedGloss
+      this.currentItem.notes = updatedNotes
+      this.currentItem.notesHtml = updatedNotesHtml
 
       // Exit edit mode and refresh display
       this.isEditMode = false
@@ -141,7 +162,7 @@ export default class extends Controller {
 
       // Dispatch event to notify other controllers that item was updated
       window.dispatchEvent(new CustomEvent('item:updated', {
-        detail: { id, pos: updatedPos, gram: updatedGram, gloss: updatedGloss }
+        detail: { id, pos: updatedPos, gram: updatedGram, gloss: updatedGloss, notes: updatedNotes, notesHtml: updatedNotesHtml }
       }))
 
     } catch (error) {

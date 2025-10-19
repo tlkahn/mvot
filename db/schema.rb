@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_10_08_015039) do
+ActiveRecord::Schema[8.0].define(version: 2025_10_19_022049) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -26,6 +26,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_10_08_015039) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.text "iast"
+    t.text "notes"
     t.index ["created_at"], name: "index_items_on_created_at"
     t.index ["form"], name: "index_items_on_form", opclass: :gin_trgm_ops, using: :gin
     t.index ["form"], name: "index_items_on_form_btree"
@@ -41,7 +42,6 @@ ActiveRecord::Schema[8.0].define(version: 2025_10_08_015039) do
     t.text "iast"
     t.text "definition_html", null: false
     t.jsonb "metadata", default: {}, null: false
-    t.text "notes"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["iast"], name: "index_lemmas_on_iast_trgm", opclass: :gin_trgm_ops, using: :gin

@@ -13,6 +13,8 @@
          data-gram="<%= h(it.gram) %>"
          data-gloss="<%= h(it.gloss) %>"
          data-iast="<%= h(it.iast) %>"
+         data-notes="<%= h(it.notes) %>"
+         data-notes-html="<%= h(markdown(it.notes)) %>"
          >
          <%= it.form %></a>
     <% end %>

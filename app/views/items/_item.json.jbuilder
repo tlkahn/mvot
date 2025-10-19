@@ -1,2 +1,3 @@
-json.extract! item, :id, :original_id, :seq, :form, :lemma, :pos, :gram, :gloss, :created_at, :updated_at
+json.extract! item, :id, :original_id, :seq, :form, :lemma, :pos, :gram, :gloss, :notes, :created_at, :updated_at
+json.notes_html markdown(item.notes)
 json.url item_url(item, format: :json)

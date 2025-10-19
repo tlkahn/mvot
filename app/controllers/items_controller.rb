@@ -96,6 +96,6 @@ class ItemsController < ApplicationController
 
     # Only allow a list of trusted parameters through.
     def item_params
-      params.expect(item: [ :original_id, :seq, :form, :lemma, :pos, :gram, :gloss ])
+      params.expect(item: [ :original_id, :seq, :form, :lemma, :pos, :gram, :gloss, :notes ])
     end
 end

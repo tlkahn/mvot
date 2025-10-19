@@ -25,7 +25,7 @@ export default class extends Controller {
   }
 
   handleItemUpdate(e) {
-    const { id, pos, gram, gloss } = e.detail || {}
+    const { id, pos, gram, gloss, notes, notesHtml } = e.detail || {}
     if (!id) return
 
     // Find all tokens with this ID in this card and update their data attributes
@@ -34,6 +34,8 @@ export default class extends Controller {
       if (pos !== undefined) token.dataset.pos = pos
       if (gram !== undefined) token.dataset.gram = gram
       if (gloss !== undefined) token.dataset.gloss = gloss
+      if (notes !== undefined) token.dataset.notes = notes
+      if (notesHtml !== undefined) token.dataset.notesHtml = notesHtml
     })
   }
 
@@ -156,6 +158,8 @@ export default class extends Controller {
     const gram  = el.dataset.gram  || ""
     const gloss = el.dataset.gloss || ""
     const iast = el.dataset.iast || ""
+    const notes = el.dataset.notes || ""
+    const notesHtml = el.dataset.notesHtml || ""
 
      // Get translation from this line card
     const translationEn = this.hasTranslationTarget ? this.translationTarget.textContent.trim() : ""
@@ -166,7 +170,7 @@ export default class extends Controller {
 
     // send details to the global sidebar including line translation
     window.dispatchEvent(new CustomEvent("word:show", {
-      detail: { id, form, lemma, pos, gram, gloss, iast, translationEn }
+      detail: { id, form, lemma, pos, gram, gloss, iast, notes, notesHtml, translationEn }
     }))
   }
 
