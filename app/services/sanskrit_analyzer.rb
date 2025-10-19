@@ -107,6 +107,7 @@ class SanskritAnalyzer
     Rails.logger.info "Text: #{@text}"
     Rails.logger.info "Context: #{contextual_metadata.present? ? contextual_metadata.strip : '(none)'}"
     Rails.logger.info "Full prompt length: #{prompt.length} chars"
+    Rails.logger.info "First 100 chars: #{prompt[0...100]}"
     Rails.logger.debug "Full prompt: #{prompt}"
 
     prompt
@@ -129,6 +130,7 @@ class SanskritAnalyzer
     Rails.logger.info "Text: #{@text}"
     Rails.logger.info "Context: #{contextual_metadata.present? ? contextual_metadata.strip : '(none)'}"
     Rails.logger.info "Full prompt length: #{prompt.length} chars"
+    Rails.logger.info "First 100 chars: #{prompt[0...100]}"
     Rails.logger.debug "Full prompt: #{prompt}"
 
     prompt
