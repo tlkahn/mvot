@@ -128,7 +128,7 @@ class SanskritAnalyzer
     Rails.logger.info "=== SanskritAnalyzer Translation Prompt ==="
     Rails.logger.info "Language: #{lang}"
     Rails.logger.info "Text: #{@text}"
-    Rails.logger.info "Context: #{contextual_metadata.present? ? contextual_metadata.strip : '(none)'}"
+    Rails.logger.info "#{contextual_metadata.present? ? contextual_metadata.strip : '(none)'}"
     Rails.logger.info "Full prompt length: #{prompt.length} chars"
     Rails.logger.debug "Full prompt: #{prompt}"
 
