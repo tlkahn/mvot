@@ -1,9 +1,10 @@
 class MarkdownImporter
   attr_reader :markdown_text, :logs
 
-  def initialize(markdown_text)
+  def initialize(markdown_text, transliteration_service: nil)
     @markdown_text = markdown_text
     @logs = []
+    @transliteration_service = transliteration_service || TransliterationService.new
   end
 
   def run(dry_run: false)
@@ -181,16 +182,20 @@ class MarkdownImporter
         items.each_with_index do |item, idx|
           next if line_exists?(work, item[:locus], item[:text])
 
+          # Process text with transliteration if needed
+          processed = process_text_with_transliteration(item[:text])
+
           meta = {
             section: item[:section_title],
             seq: idx + 1,
-            script: "Devanagari"
+            script: processed[:script]
           }
           meta[:anchor] = item[:anchor] if item[:anchor].present?
 
           work.lines.create!(
             locus: item[:locus],
-            raw_line: item[:text],
+            raw_line: processed[:devanagari],
+            iast: processed[:iast],
             meta: meta
           )
           total_inserted += 1
@@ -210,5 +215,29 @@ class MarkdownImporter
 
   def line_exists?(work, locus, text)
     work.lines.exists?(locus: locus, raw_line: text)
+  end
+
+  def process_text_with_transliteration(text)
+    # Check if transliteration service is healthy
+    unless @transliteration_service.healthy?
+      log_warn "Transliteration service unavailable, using text as-is"
+      return { devanagari: text, iast: nil, script: "Unknown" }
+    end
+
+    # Detect the script
+    detected_script = @transliteration_service.detect_script(text)
+    log_info "Detected script: #{detected_script} for text: #{text.truncate(50)}"
+
+    # If it's NOT Devanagari, transliterate to Devanagari
+    if detected_script != "Devanagari"
+      devanagari = @transliteration_service.transliterate(text, from: detected_script, to: "Devanagari")
+      { devanagari: devanagari, iast: text, script: "Devanagari" }
+    else
+      # Already in Devanagari, use as-is
+      { devanagari: text, iast: nil, script: "Devanagari" }
+    end
+  rescue TransliterationService::TransliterationError => e
+    log_warn "Transliteration failed: #{e.message}, using text as-is"
+    { devanagari: text, iast: nil, script: "Unknown" }
   end
 end

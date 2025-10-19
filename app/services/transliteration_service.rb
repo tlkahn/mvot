@@ -1,0 +1,76 @@
+# Service to interact with the Python transliteration API
+class TransliterationService
+  class TransliterationError < StandardError; end
+
+  def initialize(base_url: nil)
+    @base_url = base_url || ENV.fetch("TRANSLITERATION_API_URL", "http://127.0.0.1:5001")
+  end
+
+  # Auto-detect the script of the given text
+  # Returns the detected script name (e.g., "IAST", "Devanagari")
+  def detect_script(text)
+    response = post_json("/autodetect", { text: text })
+    response["detected_script"]
+  rescue StandardError => e
+    Rails.logger.error "Script detection failed: #{e.message}"
+    raise TransliterationError, "Failed to detect script: #{e.message}"
+  end
+
+  # Transliterate text from one script to another
+  # Returns the transliterated text
+  def transliterate(text, from:, to:)
+    response = post_json("/transliterate", {
+      text: text,
+      from: from,
+      to: to
+    })
+    response["transliterated"]
+  rescue StandardError => e
+    Rails.logger.error "Transliteration failed: #{e.message}"
+    raise TransliterationError, "Failed to transliterate: #{e.message}"
+  end
+
+  # Check if the transliteration API is available
+  def healthy?
+    response = get_json("/health")
+    response["status"] == "ok"
+  rescue StandardError
+    false
+  end
+
+  private
+
+  def post_json(path, payload)
+    uri = URI.join(@base_url, path)
+    http = Net::HTTP.new(uri.host, uri.port)
+    http.read_timeout = 10
+    http.open_timeout = 5
+
+    request = Net::HTTP::Post.new(uri.path, "Content-Type" => "application/json")
+    request.body = payload.to_json
+
+    response = http.request(request)
+
+    unless response.is_a?(Net::HTTPSuccess)
+      raise TransliterationError, "API returned #{response.code}: #{response.body}"
+    end
+
+    JSON.parse(response.body)
+  end
+
+  def get_json(path)
+    uri = URI.join(@base_url, path)
+    http = Net::HTTP.new(uri.host, uri.port)
+    http.read_timeout = 5
+    http.open_timeout = 3
+
+    request = Net::HTTP::Get.new(uri.path)
+    response = http.request(request)
+
+    unless response.is_a?(Net::HTTPSuccess)
+      raise TransliterationError, "API returned #{response.code}: #{response.body}"
+    end
+
+    JSON.parse(response.body)
+  end
+end
