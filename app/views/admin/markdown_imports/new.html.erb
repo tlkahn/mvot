@@ -1,7 +1,7 @@
 <div class="markdown-import-container">
   <h1 class="markdown-import-heading">Import Markdown</h1>
 
-  <%= form_with url: admin_markdown_imports_path, method: :post, local: true do |f| %>
+  <%= form_with url: admin_markdown_imports_path, method: :post, local: true, data: { turbo: false } do |f| %>
     <div class="markdown-import-form-field">
       <label class="markdown-import-label">
         Paste Markdown Text
