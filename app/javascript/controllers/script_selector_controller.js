@@ -40,36 +40,65 @@ export default class extends Controller {
     const lineCards = document.querySelectorAll("[data-controller~='line-card']")
 
     lineCards.forEach(card => {
+      // Update original line text
       const originalTarget = card.querySelector("[data-line-card-target='original']")
-      if (!originalTarget) return
+      if (originalTarget) {
+        const paragraph = originalTarget.querySelector("p")
+        if (paragraph) {
+          // Get the appropriate text content from data attributes
+          const devanagariText = paragraph.dataset.devanagari || paragraph.textContent
+          const iastText = paragraph.dataset.iast || ""
+          const sharadaText = paragraph.dataset.sharada || ""
 
-      const paragraph = originalTarget.querySelector("p")
-      if (!paragraph) return
+          // Store original text if not already stored
+          if (!paragraph.dataset.devanagari) {
+            paragraph.dataset.devanagari = devanagariText
+          }
 
-      // Get the appropriate text content from data attributes
-      const devanagariText = paragraph.dataset.devanagari || paragraph.textContent
-      const iastText = paragraph.dataset.iast || ""
-      const sharadaText = paragraph.dataset.sharada || ""
+          // Update display based on selected script
+          let displayText = ""
+          switch(scriptKey) {
+            case "iast":
+              displayText = iastText || devanagariText
+              break
+            case "sharada":
+              displayText = sharadaText || devanagariText
+              break
+            default: // devanagari
+              displayText = devanagariText
+          }
 
-      // Store original text if not already stored
-      if (!paragraph.dataset.devanagari) {
-        paragraph.dataset.devanagari = devanagariText
+          paragraph.textContent = displayText
+        }
       }
 
-      // Update display based on selected script
-      let displayText = ""
-      switch(scriptKey) {
-        case "iast":
-          displayText = iastText || devanagariText
-          break
-        case "sharada":
-          displayText = sharadaText || devanagariText
-          break
-        default: // devanagari
-          displayText = devanagariText
-      }
+      // Update decomposed tokens
+      const tokens = card.querySelectorAll("[data-line-card-target='token']")
+      tokens.forEach(token => {
+        const devanagariText = token.dataset.form || token.textContent
+        const iastText = token.dataset.iast || ""
+        const sharadaText = token.dataset.sharada || ""
 
-      paragraph.textContent = displayText
+        // Store original text if not already stored
+        if (!token.dataset.form) {
+          token.dataset.form = devanagariText
+        }
+
+        // Update display based on selected script
+        let displayText = ""
+        switch(scriptKey) {
+          case "iast":
+            displayText = iastText || devanagariText
+            break
+          case "sharada":
+            displayText = sharadaText || devanagariText
+            break
+          default: // devanagari
+            displayText = devanagariText
+        }
+
+        token.textContent = displayText
+      })
     })
   }
 }
