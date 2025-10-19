@@ -83,7 +83,32 @@ class Line < ApplicationRecord
     match ? match[1].to_i : nil
   end
 
+  # Populate missing IAST and Sharada fields for this line
+  def populate_missing_scripts!
+    service = TransliterationService.new
+
+    unless service.healthy?
+      Rails.logger.warn "Transliteration service unavailable, skipping script population for line #{id}"
+      return
+    end
+
+    populate_script_field(:iast, "IAST", service)
+    populate_script_field(:sharada, "Sharada", service)
+  end
+
   private
+
+  def populate_script_field(field, target_script, service)
+    return if send(field).present?
+
+    begin
+      transliterated = service.transliterate(raw_line, from: "Devanagari", to: target_script)
+      update_column(field, transliterated)
+      Rails.logger.info "Populated #{field} for line #{id}"
+    rescue TransliterationService::TransliterationError => e
+      Rails.logger.warn "Failed to transliterate line #{id} to #{target_script}: #{e.message}"
+    end
+  end
 
   def analyzer
     @analyzer ||= SanskritAnalyzer.new(raw_line)

@@ -30,6 +30,7 @@ class LinesController < ApplicationController
     @line = Line.find(params[:id])
     unless @line.originals.exists?
       @line.analyze_and_ingest!   # populate originals/items from remote
+      @line.populate_missing_scripts!  # populate IAST and Sharada fields
       @line.reload
     end
     render partial: "lines/decomp_dash", locals: { line: @line }
