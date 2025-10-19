@@ -12,7 +12,22 @@
       <span class="nav-separator">›</span>
       <span class="nav-current"><%= @work.name %></span>
     </nav>
-    <%= render "search/search_bar" %>
+
+    <div class="header-controls">
+      <%= render "search/search_bar" %>
+
+      <div class="script-selector" data-controller="script-selector" data-script-selector-scripts-value="<%= Line::SCRIPT_FIELDS.to_json %>">
+        <% Line::SCRIPT_FIELDS.each do |key, config| %>
+          <button class="script-btn"
+                  data-script-selector-target="button"
+                  data-script-key="<%= key %>"
+                  data-action="click->script-selector#selectScript"
+                  aria-pressed="false">
+            <%= config[:label] %>
+          </button>
+        <% end %>
+      </div>
+    </div>
   </div>
 
   <div class="header">
@@ -70,7 +85,9 @@
           <div data-line-card-target="original"
                class="orig-text verse"
                data-action="click->line-card#toggleView">
-            <p><%= line.raw_line %></p>
+            <p data-devanagari="<%= h(line.raw_line) %>"
+               data-iast="<%= h(line.iast) %>"
+               data-sharada="<%= h(line.sharada) %>"><%= line.raw_line %></p>
           </div>
 
           <hr class="section-divider">

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_10_19_022049) do
+ActiveRecord::Schema[8.0].define(version: 2025_10_19_070844) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -27,6 +27,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_10_19_022049) do
     t.datetime "updated_at", null: false
     t.text "iast"
     t.text "notes"
+    t.text "sharada"
     t.index ["created_at"], name: "index_items_on_created_at"
     t.index ["form"], name: "index_items_on_form", opclass: :gin_trgm_ops, using: :gin
     t.index ["form"], name: "index_items_on_form_btree"
@@ -44,6 +45,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_10_19_022049) do
     t.jsonb "metadata", default: {}, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.text "sharada"
     t.index ["iast"], name: "index_lemmas_on_iast_trgm", opclass: :gin_trgm_ops, using: :gin
     t.index ["lemma"], name: "index_lemmas_on_lemma_trgm", opclass: :gin_trgm_ops, using: :gin
     t.index ["lemma"], name: "index_lemmas_on_lemma_unique", unique: true
@@ -61,6 +63,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_10_19_022049) do
     t.text "iast"
     t.text "critical_apparatus"
     t.jsonb "critical_apparatus_data", default: {}, null: false
+    t.text "sharada"
     t.index ["created_at"], name: "index_lines_on_created_at"
     t.index ["critical_apparatus_data"], name: "index_lines_on_critical_apparatus_data", using: :gin
     t.index ["originals_count"], name: "index_lines_on_originals_count"

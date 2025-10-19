@@ -11,6 +11,12 @@ class Line < ApplicationRecord
     File.read(Rails.root.join("config", "schemas", "critical_apparatus.json"))
   ).freeze
 
+  SCRIPT_FIELDS = {
+    devanagari: { field: :raw_line, label: "Devanagari" },
+    iast: { field: :iast, label: "IAST" },
+    sharada: { field: :sharada, label: "Sharada" }
+  }.freeze
+
   def analyze
     analyzer.analyze
   end
