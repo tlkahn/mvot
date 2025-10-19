@@ -115,4 +115,45 @@ namespace :lines do
   task :translate, [ :start_id, :end_id ] => :environment do |t, args|
     Rake::Task["lines:process"].invoke(args[:start_id], args[:end_id], "translate")
   end
+
+  desc "Process all lines for a specific work (usage: rails lines:process_work[work_id,mode=decompose|translate])"
+  task :process_work, [ :work_id, :mode ] => :environment do |t, args|
+    unless args[:work_id]
+      puts "Error: work_id is required"
+      puts "Usage: bin/rails lines:process_work[work_id,mode]"
+      puts "Example: bin/rails lines:process_work[11,translate]"
+      exit 1
+    end
+
+    work_id = args[:work_id].to_i
+    mode = args[:mode] || "decompose"
+
+    unless %w[decompose translate].include?(mode)
+      puts "Error: Invalid mode '#{mode}'. Use 'decompose' or 'translate'"
+      exit 1
+    end
+
+    begin
+      work = Work.find(work_id)
+      puts "Found work: #{work.name || "Work ##{work_id}"}"
+    rescue ActiveRecord::RecordNotFound
+      puts "Error: Work with ID #{work_id} not found"
+      exit 1
+    end
+
+    line_ids = work.lines.pluck(:id)
+
+    if line_ids.empty?
+      puts "No lines found for work ##{work_id}"
+      exit 0
+    end
+
+    start_id = line_ids.min
+    end_id = line_ids.max
+
+    puts "Processing #{line_ids.count} lines (IDs: #{start_id}..#{end_id})"
+    puts
+
+    Rake::Task["lines:process"].invoke(start_id.to_s, end_id.to_s, mode)
+  end
 end
