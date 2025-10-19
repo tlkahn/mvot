@@ -231,13 +231,22 @@ class MarkdownImporter
     # If it's NOT Devanagari, transliterate to Devanagari
     if detected_script != "Devanagari"
       devanagari = @transliteration_service.transliterate(text, from: detected_script, to: "Devanagari")
-      { devanagari: devanagari, iast: text, script: "Devanagari" }
+
+      # Only save to IAST field if the source was a romanization scheme
+      iast_value = romanization_script?(detected_script) ? text : nil
+
+      { devanagari: devanagari, iast: iast_value, script: detected_script }
     else
       # Already in Devanagari, use as-is
-      { devanagari: text, iast: nil, script: "Devanagari" }
+      { devanagari: text, iast: nil, script: detected_script }
     end
   rescue TransliterationService::TransliterationError => e
     log_warn "Transliteration failed: #{e.message}, using text as-is"
     { devanagari: text, iast: nil, script: "Unknown" }
+  end
+
+  # Check if the detected script is a romanization scheme
+  def romanization_script?(script)
+    %w[IAST ISO HK ITRANS SLP1 Velthuis WX].include?(script)
   end
 end
