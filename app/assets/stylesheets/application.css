@@ -1319,7 +1319,7 @@ body.modal-open .theme-toggle {
   position: fixed;
   top: 128px;
   left: 16px;
-  z-index: 1000;
+  z-index: 9999;
   background: rgba(255,255,255,.9);
   border: 1px solid var(--rule);
   border-radius: 50%;
