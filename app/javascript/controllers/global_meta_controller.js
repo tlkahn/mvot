@@ -5,14 +5,29 @@ export default class extends Controller {
   static targets = ["btn"]
 
   connect() {
-    document.body.classList.add("meta-hidden")
+    // Restore state from localStorage, default to hidden
+    const savedState = localStorage.getItem("meta-state")
+    const isHidden = savedState === null ? true : savedState === "hidden"
+
+    if (isHidden) {
+      document.body.classList.add("meta-hidden")
+    } else {
+      document.body.classList.remove("meta-hidden")
+    }
+
     this.sync()
   }
 
   toggle(e) {
     e.preventDefault()
     document.body.classList.toggle("meta-hidden")
+    this.saveState()
     this.sync()
+  }
+
+  saveState() {
+    const hidden = document.body.classList.contains("meta-hidden")
+    localStorage.setItem("meta-state", hidden ? "hidden" : "visible")
   }
 
   sync() {
