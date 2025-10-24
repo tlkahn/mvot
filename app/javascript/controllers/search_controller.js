@@ -93,8 +93,11 @@ export default class extends Controller {
     if (this.currentQuery === query) return
     this.currentQuery = query
 
+    // Convert IAST to Devanagari if the query appears to be romanized
+    const searchQuery = this.convertToDevanagari(query)
+
     try {
-      const url = `${this.urlValue}?q=${encodeURIComponent(query)}`
+      const url = `${this.urlValue}?q=${encodeURIComponent(searchQuery)}`
       const response = await fetch(url, {
         headers: {
           'Accept': 'application/json',
@@ -110,6 +113,41 @@ export default class extends Controller {
       console.error('Search error:', error)
       this.hideLoading()
       this.showEmpty()
+    }
+  }
+
+  convertToDevanagari(query) {
+    // Check if Sanscript is available
+    if (typeof Sanscript === 'undefined') {
+      console.warn('Sanscript library not available, searching with original query')
+      return query
+    }
+
+    // Check if query contains only ASCII characters (likely IAST)
+    // Devanagari range: \u0900-\u097F
+    const hasDevanagari = /[\u0900-\u097F]/.test(query)
+
+    if (hasDevanagari) {
+      // Already in Devanagari, return as-is
+      return query
+    }
+
+    // Check if query contains romanized Sanskrit characters (a-z, special vowels with diacritics)
+    const hasRomanChars = /[a-zA-Z]/.test(query)
+
+    if (!hasRomanChars) {
+      // Not roman script, return as-is
+      return query
+    }
+
+    try {
+      // Convert from IAST to Devanagari
+      const devanagari = Sanscript.t(query, 'iast', 'devanagari')
+      console.log(`Converted IAST "${query}" to Devanagari "${devanagari}"`)
+      return devanagari
+    } catch (error) {
+      console.error('Error converting IAST to Devanagari:', error)
+      return query
     }
   }
 
