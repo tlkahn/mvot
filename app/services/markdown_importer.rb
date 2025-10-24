@@ -269,7 +269,7 @@ class MarkdownImporter
 
   def populate_script_field(field, target_script)
     column = Line.arel_table[field]
-    lines_to_process = Line.where(column.eq(nil).or(column.eq('')))
+    lines_to_process = Line.where(column.eq(nil).or(column.eq("")))
     total = lines_to_process.count
 
     return if total.zero?
