@@ -1,18 +1,29 @@
-#   Based on the rake task definition, you can call it with mode set to translate like this:
+# Process Lines Rake Tasks
 #
-#   `bin/rails lines:process[start_id,end_id,translate]`
+# Available tasks:
 #
-#   For example:
+# 1. Process lines by ID range:
+#    bin/rails lines:process[start_id,end_id,mode]
 #
-#   `bin/rails lines:process[1,10,translate]`
+#    Examples:
+#    bin/rails lines:process[1,10,decompose]
+#    bin/rails lines:process[1,10,translate]
+#    bin/rails lines:process[100,,decompose]  # From ID 100 onwards
+#    bin/rails lines:process[,,translate]     # All lines
 #
-#   Or if you want to process all lines (depending on how the task handles nil start/end ids):
+# 2. Process all lines for a specific work:
+#    bin/rails lines:process_work[work_id,mode]
 #
-#   `bin/rails lines:process[,,translate]`
+#    Examples:
+#    bin/rails lines:process_work[11,decompose]
+#    bin/rails lines:process_work[11,translate]
 #
-#   Note: In some shells (like zsh), you may need to escape the brackets or quote the task name:
+# 3. Shortcut tasks:
+#    bin/rails lines:decompose[start_id,end_id]
+#    bin/rails lines:translate[start_id,end_id]
 #
-#   `bin/rails "lines:process[1,10,translate]"`
+# Note: In zsh (macOS default shell), you may need to quote the task name:
+#       bin/rails "lines:process[1,10,translate]"
 
 namespace :lines do
   desc "Process lines: decompose or translate (usage: rails lines:process [start_id] [end_id] [mode=decompose|translate])"
