@@ -5,10 +5,10 @@ class LinesController < ApplicationController
   # GET /lines or /lines.json
   def index
     if params[:chapter].present?
-      # Filter by specific chapter
+      # Filter by specific chapter, including lines without locus
       chapter_num = params[:chapter].to_i
       @lines = @work.lines.includes(originals: :items)
-                     .where("locus ~ ?", "^\\w+ #{chapter_num}[,.]")
+                     .where("locus IS NULL OR locus = '' OR locus ~ ?", "^\\w+ #{chapter_num}[,.]")
                      .order(id: :asc)
       @current_chapter = chapter_num
     else
