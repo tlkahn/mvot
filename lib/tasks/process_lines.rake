@@ -51,6 +51,17 @@ namespace :lines do
       puts "Processing all lines (mode: #{mode})"
     end
 
+    # Filter based on mode to only process lines that need processing
+    if mode == "decompose"
+      # Only get lines that have no originals
+      query = query.left_joins(:originals)
+                   .group("lines.id")
+                   .having("COUNT(originals.id) = 0")
+    elsif mode == "translate"
+      # Only get lines that have no translation
+      query = query.where(translation_en: [ nil, "" ])
+    end
+
     # Get IDs first to avoid loading all records into memory
     line_ids = query.order(:id).pluck(:id)
 
@@ -66,7 +77,6 @@ namespace :lines do
 
     success_count = 0
     error_count = 0
-    skipped_count = 0
 
     line_ids.each_with_index do |line_id, index|
       # Load one line at a time to minimize memory usage
@@ -77,27 +87,15 @@ namespace :lines do
 
       begin
         if mode == "decompose"
-          # Skip if already has originals
-          if line.originals.any?
-            puts "  ⊳ Skipping: already has #{line.originals.count} originals"
-            skipped_count += 1
-          else
-            puts "  ⊳ Analyzing and ingesting..."
-            line.analyze_and_ingest!
-            success_count += 1
-            puts "  ✓ Success: created #{line.originals.count} originals"
-          end
+          puts "  ⊳ Analyzing and ingesting..."
+          line.analyze_and_ingest!
+          success_count += 1
+          puts "  ✓ Success: created #{line.originals.count} originals"
         elsif mode == "translate"
-          # Skip if already has translation
-          if line.translation_en.present?
-            puts "  ⊳ Skipping: already has translation"
-            skipped_count += 1
-          else
-            puts "  ⊳ Translating to English..."
-            translation = line.translate!(lang: "en")
-            success_count += 1
-            puts "  ✓ Success: #{translation[0..100]}#{translation.length > 100 ? '...' : ''}"
-          end
+          puts "  ⊳ Translating to English..."
+          translation = line.translate!(lang: "en")
+          success_count += 1
+          puts "  ✓ Success: #{translation[0..100]}#{translation.length > 100 ? '...' : ''}"
         end
 
         # Add a small delay to avoid rate limiting
@@ -122,7 +120,6 @@ namespace :lines do
     puts "Processing completed!"
     puts "Total: #{total_count} lines"
     puts "Success: #{success_count}"
-    puts "Skipped: #{skipped_count}"
     puts "Errors: #{error_count}"
   end
 
