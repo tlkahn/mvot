@@ -51,14 +51,15 @@ namespace :lines do
       puts "Processing all lines (mode: #{mode})"
     end
 
-    lines = query.order(:id)
-    total_count = lines.count
+    # Get IDs first to avoid loading all records into memory
+    line_ids = query.order(:id).pluck(:id)
 
-    if total_count == 0
+    if line_ids.empty?
       puts "No lines found to process"
       exit 0
     end
 
+    total_count = line_ids.count
     puts "Found #{total_count} lines to process"
     puts "=" * 80
     puts
@@ -67,7 +68,9 @@ namespace :lines do
     error_count = 0
     skipped_count = 0
 
-    lines.each_with_index do |line, index|
+    line_ids.each_with_index do |line_id, index|
+      # Load one line at a time to minimize memory usage
+      line = Line.find(line_id)
       line_number = index + 1
       puts "[#{line_number}/#{total_count}] Processing Line ##{line.id} (#{line.locus || 'no locus'})"
       puts "  Raw: #{line.raw_line[0..80]}#{line.raw_line.length > 80 ? '...' : ''}"
@@ -104,7 +107,13 @@ namespace :lines do
         error_count += 1
         puts "  ✗ Error: #{e.class.name}: #{e.message}"
         puts "    #{e.backtrace.first}" if e.backtrace
+      ensure
+        # Explicit cleanup to help with memory management
+        line = nil
       end
+
+      # Periodic garbage collection for very large datasets
+      GC.start if (index + 1) % 100 == 0
 
       puts
     end
