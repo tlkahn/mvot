@@ -5,14 +5,14 @@ class LinesController < ApplicationController
   # GET /lines or /lines.json
   def index
     if params[:chapter].present?
-      # Filter by specific chapter, including lines without locus
+      # Filter by specific chapter, excluding lines without locus
       chapter_num = params[:chapter].to_i
 
       # Convert to Devanagari numeral for matching
       devanagari_chapter = convert_to_devanagari(chapter_num)
 
       @lines = @work.lines.includes(originals: :items)
-                     .where("locus IS NULL OR locus = '' OR locus ~ ? OR locus ~ ?",
+                     .where("locus ~ ? OR locus ~ ?",
                             "^\\w+ #{chapter_num}[,.]",
                             "^\\w+ #{devanagari_chapter}[,.]")
                      .order(id: :asc)
