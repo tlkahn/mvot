@@ -114,7 +114,13 @@ body.lines-index {
   100% { opacity:.55; transform: translateY(0); }
 }
 
-.orig-text p { font-size: 1.5rem; line-height: 1.7; }
+.orig-text p {
+  font-size: 1.5rem;
+  line-height: 1.7;
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: text;
+}
 .decomp-text p { margin: .25rem 0 .5rem 0; font-size: 1.5rem; }
 
 .verse {

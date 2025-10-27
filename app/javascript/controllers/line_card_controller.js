@@ -63,6 +63,12 @@ export default class extends Controller {
 
   // Toggle original <-> decomposed; also "peek" meta for this line if meta is globally hidden
   async toggleView(e) {
+    // Don't toggle if user has selected text
+    const selection = window.getSelection()
+    if (selection.toString().length > 0) {
+      return
+    }
+
     this.peekMeta()
     if (!this.decompTarget.classList.contains("hidden")) {
       this.showOriginal(e)

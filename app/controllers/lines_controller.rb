@@ -29,7 +29,7 @@ class LinesController < ApplicationController
                                 .map { |locus|
                                   # Try ASCII digits first
                                   match = locus.match(/^\w+ (\d+)[,.]/)
-                                  return match[1].to_i if match
+                                  next match[1].to_i if match
 
                                   # Try Devanagari numerals
                                   match = locus.match(/^\w+ ([०-९]+)[,.]/)
