@@ -2226,7 +2226,7 @@ body.modal-open .theme-toggle {
   filter: blur(0.3em);
   transition: filter 120ms;
 }
-.blur-on-idle:hover,
+.work-card:hover .blur-on-idle,
 .blur-on-idle:focus{
   filter: none;
 }
