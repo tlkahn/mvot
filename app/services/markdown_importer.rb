@@ -61,8 +61,17 @@ class MarkdownImporter
       # Skip YAML frontmatter
       next if line.start_with?("---")
 
-      # Skip single # and ## headers, only match exactly ###
-      next if line.match?(/^#\s+/) || line.match?(/^##\s+/)
+      # Parse top-level header: # Work Name (single hash = work title)
+      if line =~ /^#\s+(.+)$/
+        current_work = $1.strip
+        current_section = nil
+        block_id += 1
+        log_info "Found work title: #{current_work}"
+        next
+      end
+
+      # Skip ## headers (could be used for other purposes in the future)
+      next if line.match?(/^##\s+/)
 
       # Parse header: ### Work Name, Section Title (exactly 3 hashes)
       if line =~ /^###\s+(.+)$/
