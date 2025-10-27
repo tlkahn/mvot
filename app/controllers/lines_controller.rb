@@ -7,8 +7,14 @@ class LinesController < ApplicationController
     if params[:chapter].present?
       # Filter by specific chapter, including lines without locus
       chapter_num = params[:chapter].to_i
+
+      # Convert to Devanagari numeral for matching
+      devanagari_chapter = convert_to_devanagari(chapter_num)
+
       @lines = @work.lines.includes(originals: :items)
-                     .where("locus IS NULL OR locus = '' OR locus ~ ?", "^\\w+ #{chapter_num}[,.]")
+                     .where("locus IS NULL OR locus = '' OR locus ~ ? OR locus ~ ?",
+                            "^\\w+ #{chapter_num}[,.]",
+                            "^\\w+ #{devanagari_chapter}[,.]")
                      .order(id: :asc)
       @current_chapter = chapter_num
     else
@@ -18,9 +24,17 @@ class LinesController < ApplicationController
 
     # Get available chapters for navigation
     @available_chapters = @work.lines.where.not(locus: [ nil, "" ])
-                                .where("locus ~ ?", "^\\w+ (\\d+)[,.]")
+                                .where("locus ~ ?", "^\\w+ [०-९\\d]+[,.]")
                                 .pluck(:locus)
-                                .map { |locus| match = locus.match(/^\w+ (\d+)[,.]/); match ? match[1].to_i : nil }
+                                .map { |locus|
+                                  # Try ASCII digits first
+                                  match = locus.match(/^\w+ (\d+)[,.]/)
+                                  return match[1].to_i if match
+
+                                  # Try Devanagari numerals
+                                  match = locus.match(/^\w+ ([०-९]+)[,.]/)
+                                  match ? convert_from_devanagari(match[1]) : nil
+                                }
                                 .compact
                                 .uniq
                                 .sort
@@ -161,5 +175,15 @@ class LinesController < ApplicationController
         html << '<span class="pada-gap"></span>' if gi < payload.size - 1
       end
       html.join
+    end
+
+    # Convert ASCII digits to Devanagari numerals
+    def convert_to_devanagari(num)
+      num.to_s.tr('0-9', '०-९')
+    end
+
+    # Convert Devanagari numerals to ASCII digits
+    def convert_from_devanagari(str)
+      str.tr('०-९', '0-9').to_i
     end
 end
