@@ -14,10 +14,11 @@ class SanskritAnalyzer
 
   # Analyze Sanskrit text and return raw JSON response
   # @param stream [Boolean] whether to use streaming
-  # @param stub [Boolean] whether to use stubbed response
+  # @param stub [Boolean] whether to use stubbed response (defaults to stub_by_default?)
   # @yield [String] chunks of response if streaming enabled
   # @return [String] full LLM response
-  def analyze(stream: true, stub: Rails.env.development?, &block)
+  def analyze(stream: true, stub: nil, &block)
+    stub = stub_by_default? if stub.nil?
     return stubbed_analysis if stub
 
     # Check API key is configured
@@ -82,14 +83,21 @@ class SanskritAnalyzer
   end
 
   # Analyze and parse in one call
-  # @param stub [Boolean] whether to use stubbed response
+  # @param stub [Boolean] whether to use stubbed response (defaults to stub_by_default?)
   # @return [Hash] parsed analysis
-  def analyze_and_parse(stream: true, stub: Rails.env.development?, &block)
+  def analyze_and_parse(stream: true, stub: nil, &block)
     raw = analyze(stream: stream, stub: stub, &block)
     parse_analysis(raw)
   end
 
   private
+
+  # Determine if stubbing should be enabled by default
+  # In development, stub unless USE_REAL_GENAI=true is set
+  # In other environments, never stub by default
+  def stub_by_default?
+    Rails.env.development? && ENV["USE_REAL_GENAI"] != "true"
+  end
 
   def stubbed_analysis
     File.read(Rails.root.join("config", "stubs", "sanskrit_analysis.json"))
@@ -100,8 +108,10 @@ class SanskritAnalyzer
     "#{contextual_metadata}" \
     "Return a raw JSON object following the example below. Make sure all words " \
     "in the input are represented in the correct order, as originals and items. " \
-    "Output only the JSON with no formatting, whitespace, or markdown code blocks. " \
-    "#{json_example.to_json}"
+    "Output only the JSON with no formatting, whitespace, or markdown code blocks. \n" \
+    "```json\n" \
+    "#{json_example.to_json}" \
+    "\n```" \
 
     Rails.logger.info "=== SanskritAnalyzer Decomposition Prompt ==="
     Rails.logger.info "Text: #{@text}"
