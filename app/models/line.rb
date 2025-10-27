@@ -114,7 +114,7 @@ class Line < ApplicationRecord
 
   # Convert Devanagari digits (०-९) to Arabic digits (0-9)
   def transliterate_devanagari_digits(text)
-    text.tr('०-९', '0-9')
+    text.tr("०-९", "0-9")
   end
 
   # Populate missing script fields for this line
