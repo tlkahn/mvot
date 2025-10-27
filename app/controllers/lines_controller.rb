@@ -179,11 +179,11 @@ class LinesController < ApplicationController
 
     # Convert ASCII digits to Devanagari numerals
     def convert_to_devanagari(num)
-      num.to_s.tr('0-9', '०-९')
+      num.to_s.tr("0-9", "०-९")
     end
 
     # Convert Devanagari numerals to ASCII digits
     def convert_from_devanagari(str)
-      str.tr('०-९', '0-9').to_i
+      str.tr("०-९", "0-9").to_i
     end
 end
