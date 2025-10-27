@@ -101,9 +101,20 @@ class Line < ApplicationRecord
   def chapter
     return nil if locus.blank?
 
-    # Extract chapter from locus format like "AbhTs 5.2" -> "5"
-    match = locus.match(/\s(\d+)\./)
-    match ? match[1].to_i : nil
+    # Extract chapter from locus format like "AbhTs 5.2" -> "5" or "AbhTs १.२" -> "1"
+    # Match either Arabic digits or Devanagari digits
+    match = locus.match(/\s([०-९\d]+)\./)
+    return nil unless match
+
+    chapter_str = match[1]
+    # Only transliterate if Devanagari digits are present
+    chapter_str = transliterate_devanagari_digits(chapter_str) if chapter_str.match?(/[०-९]/)
+    chapter_str.to_i
+  end
+
+  # Convert Devanagari digits (०-९) to Arabic digits (0-9)
+  def transliterate_devanagari_digits(text)
+    text.tr('०-९', '0-9')
   end
 
   # Populate missing script fields for this line
