@@ -22,8 +22,9 @@ export default class extends Controller {
       this.setTheme(savedTheme)
       this.updateChapterNav()
 
-      // Bind click outside handler
+      // Bind event handlers
       this.handleClickOutside = this.handleClickOutside.bind(this)
+      this.handleEscKey = this.handleEscKey.bind(this)
     } catch (e) {
       console.error("[navigation#initialize]", e)
       // Fail gracefully - ensure basic functionality
@@ -32,8 +33,9 @@ export default class extends Controller {
   }
 
   disconnect() {
-    // Clean up event listener
+    // Clean up event listeners
     document.removeEventListener('click', this.handleClickOutside)
+    document.removeEventListener('keydown', this.handleEscKey)
   }
 
   toggleMenu(event) {
@@ -43,14 +45,16 @@ export default class extends Controller {
     if (this.isExpanded) {
       this.menuTarget.classList.remove("hidden")
       this.toggleTarget.textContent = "×"
-      // Add click listener to document after a small delay to avoid immediate trigger
+      // Add event listeners to document after a small delay to avoid immediate trigger
       setTimeout(() => {
         document.addEventListener('click', this.handleClickOutside)
+        document.addEventListener('keydown', this.handleEscKey)
       }, 0)
     } else {
       this.menuTarget.classList.add("hidden")
       this.toggleTarget.textContent = "+"
       document.removeEventListener('click', this.handleClickOutside)
+      document.removeEventListener('keydown', this.handleEscKey)
     }
   }
 
@@ -61,12 +65,20 @@ export default class extends Controller {
     }
   }
 
+  handleEscKey(event) {
+    // Close menu when ESC key is pressed
+    if (event.key === 'Escape') {
+      this.closeMenu()
+    }
+  }
+
   closeMenu() {
     if (this.isExpanded) {
       this.isExpanded = false
       this.menuTarget.classList.add("hidden")
       this.toggleTarget.textContent = "+"
       document.removeEventListener('click', this.handleClickOutside)
+      document.removeEventListener('keydown', this.handleEscKey)
     }
   }
 

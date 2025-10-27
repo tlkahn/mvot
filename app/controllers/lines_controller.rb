@@ -6,6 +6,8 @@ class LinesController < ApplicationController
   def index
     if params[:chapter].present?
       # Filter by specific chapter, excluding lines without locus
+      # NOTE: Regex pattern expects ASCII-only work abbreviations in locus (e.g., "SS 1.1" not "ŚS 1.1")
+      # MarkdownImporter should use ASCII characters only for book abbreviations in verse numberings
       chapter_num = params[:chapter].to_i
 
       # Convert to Devanagari numeral for matching
