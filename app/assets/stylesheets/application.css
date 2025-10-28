@@ -1368,7 +1368,7 @@ body.modal-open .theme-toggle {
   position: fixed;
   top: 180px;
   left: 16px;
-  z-index: 999;
+  z-index: 9999;
   background: rgba(255,255,255,.95);
   border: 1px solid var(--rule);
   border-radius: 12px;
