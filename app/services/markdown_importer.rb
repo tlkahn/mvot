@@ -46,66 +46,90 @@ class MarkdownImporter
 
   def parse_markdown
     items = []
-    lines = @markdown_text.lines
-
     current_work = nil
     current_section = nil
     block_id = 0
 
-    log_info "Parsing markdown with #{lines.count} total lines"
+    log_info "Parsing markdown with commonmarker"
 
-    lines.each do |line|
-      line = line.strip
-      next if line.empty?
+    # Parse markdown into AST
+    doc = Commonmarker.parse(@markdown_text, options: { parse: { smart: true } })
 
-      # Skip YAML frontmatter
-      next if line.start_with?("---")
+    # Walk through the document tree
+    doc.walk do |node|
+      case node.type
+      when :heading
+        header_text = extract_text(node).strip
 
-      # Parse top-level header: # Work Name (single hash = work title)
-      if line =~ /^#\s+(.+)$/
-        current_work = $1.strip
-        current_section = nil
-        block_id += 1
-        log_info "Found work title: #{current_work}"
-        next
+        case node.header_level
+        when 1
+          # Top-level header: # Work Name
+          current_work = header_text
+          current_section = nil
+          block_id += 1
+          log_info "Found work title: #{current_work}"
+
+        when 3
+          # Section header: ### Work Name, Section Title
+          block_id += 1
+          parts = header_text.split(",", 2).map(&:strip)
+          current_work = parts[0]
+          current_section = parts[1] if parts.length > 1
+          log_info "Found header: work=#{current_work}, section=#{current_section}"
+
+        # Level 2 headers are ignored (can be used for other purposes)
+        end
+
+      when :paragraph
+        next if current_work.nil?
+
+        # Extract paragraph text
+        text = extract_text(node).strip
+        next if text.empty?
+
+        # Skip YAML frontmatter markers
+        next if text == "---"
+
+        # Parse line with optional locus
+        # Format: "text // locus.reference" or just "text"
+        if text.include?("//")
+          line_text, locus = text.split("//", 2).map(&:strip)
+        else
+          line_text = text
+          locus = nil
+        end
+
+        items << {
+          work_name: current_work,
+          section_title: current_section,
+          text: line_text,
+          locus: locus,
+          block_id: block_id
+        }
       end
-
-      # Skip ## headers (could be used for other purposes in the future)
-      next if line.match?(/^##\s+/)
-
-      # Parse header: ### Work Name, Section Title (exactly 3 hashes)
-      if line =~ /^###\s+(.+)$/
-        block_id += 1
-        header_text = $1.strip
-        parts = header_text.split(",", 2).map(&:strip)
-        current_work = parts[0]
-        current_section = parts[1] if parts.length > 1
-        log_info "Found header: work=#{current_work}, section=#{current_section}"
-        next
-      end
-
-      next if current_work.nil?
-
-      # Parse line with optional locus
-      # Format: "text // locus.reference" or just "text"
-      if line.include?("//")
-        text, locus = line.split("//", 2).map(&:strip)
-      else
-        text = line
-        locus = nil
-      end
-
-      items << {
-        work_name: current_work,
-        section_title: current_section,
-        text: text,
-        locus: locus,
-        block_id: block_id
-      }
     end
 
     log_info "Parsed #{items.count} items"
     items
+  end
+
+  # Helper method to extract text from a node and its children
+  def extract_text(node)
+    text = ""
+    node.each do |child|
+      case child.type
+      when :text
+        text += child.string_content
+      when :code
+        text += child.string_content
+      when :softbreak, :linebreak
+        text += " "
+      when :emph, :strong
+        # Recursively extract text from emphasis/strong nodes
+        text += extract_text(child)
+      end
+    end
+    text
   end
 
   def attach_anchors!(items)

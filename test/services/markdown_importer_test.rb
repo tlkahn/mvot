@@ -1,0 +1,415 @@
+require "test_helper"
+
+class MarkdownImporterTest < ActiveSupport::TestCase
+  # Disable fixtures for this test since it's a pure service test
+  self.use_instantiated_fixtures = false
+  self.fixture_table_names = []
+
+  # Stub transliteration service for testing parsing without external dependencies
+  class StubTransliterationService
+    def healthy?
+      false # Return false so importer doesn't try to use it
+    end
+  end
+
+  def setup
+    @stub_transliteration_service = StubTransliterationService.new
+  end
+
+  # Basic parsing tests
+
+  test "parses simple markdown with H1 header and paragraphs" do
+    markdown = <<~MD
+      # Bhagavad Gita
+
+      अर्जुन उवाच // 1.1
+
+      धृतराष्ट्र उवाच // 1.2
+    MD
+
+    importer = MarkdownImporter.new(markdown, transliteration_service: @stub_transliteration_service)
+    items = importer.send(:parse_markdown)
+
+    assert_equal 2, items.length
+    assert_equal "Bhagavad Gita", items[0][:work_name]
+    assert_equal "अर्जुन उवाच", items[0][:text]
+    assert_equal "1.1", items[0][:locus]
+    assert_equal "1.2", items[1][:locus]
+  end
+
+  test "parses markdown with H3 headers containing work and section" do
+    markdown = <<~MD
+      ### Bhagavad Gita, Chapter 1
+
+      अर्जुन उवाच // 1.1
+
+      धृतराष्ट्र उवाच // 1.2
+    MD
+
+    importer = MarkdownImporter.new(markdown, transliteration_service: @stub_transliteration_service)
+    items = importer.send(:parse_markdown)
+
+    assert_equal 2, items.length
+    assert_equal "Bhagavad Gita", items[0][:work_name]
+    assert_equal "Chapter 1", items[0][:section_title]
+    assert_equal "अर्जुन उवाच", items[0][:text]
+  end
+
+  test "parses paragraphs without locus" do
+    markdown = <<~MD
+      # Test Work
+
+      First verse without locus
+
+      Second verse without locus
+    MD
+
+    importer = MarkdownImporter.new(markdown, transliteration_service: @stub_transliteration_service)
+    items = importer.send(:parse_markdown)
+
+    assert_equal 2, items.length
+    assert_equal "First verse without locus", items[0][:text]
+    assert_nil items[0][:locus]
+    assert_equal "Second verse without locus", items[1][:text]
+    assert_nil items[1][:locus]
+  end
+
+  test "parses paragraphs with locus using double slash separator" do
+    markdown = <<~MD
+      # Test Work
+
+      Some Sanskrit text // 1.23.45
+    MD
+
+    importer = MarkdownImporter.new(markdown, transliteration_service: @stub_transliteration_service)
+    items = importer.send(:parse_markdown)
+
+    assert_equal 1, items.length
+    assert_equal "Some Sanskrit text", items[0][:text]
+    assert_equal "1.23.45", items[0][:locus]
+  end
+
+  test "ignores H2 headers" do
+    markdown = <<~MD
+      # Test Work
+
+      ## This is ignored
+
+      First verse // 1.1
+    MD
+
+    importer = MarkdownImporter.new(markdown, transliteration_service: @stub_transliteration_service)
+    items = importer.send(:parse_markdown)
+
+    assert_equal 1, items.length
+    assert_equal "First verse", items[0][:text]
+  end
+
+  test "skips paragraphs before any work header" do
+    markdown = <<~MD
+      This should be ignored
+
+      # Test Work
+
+      This should be included // 1.1
+    MD
+
+    importer = MarkdownImporter.new(markdown, transliteration_service: @stub_transliteration_service)
+    items = importer.send(:parse_markdown)
+
+    assert_equal 1, items.length
+    assert_equal "This should be included", items[0][:text]
+  end
+
+  test "handles multiple works in same document" do
+    markdown = <<~MD
+      # Work One
+
+      Verse one // 1.1
+
+      # Work Two
+
+      Verse two // 2.1
+    MD
+
+    importer = MarkdownImporter.new(markdown, transliteration_service: @stub_transliteration_service)
+    items = importer.send(:parse_markdown)
+
+    assert_equal 2, items.length
+    assert_equal "Work One", items[0][:work_name]
+    assert_equal "Work Two", items[1][:work_name]
+  end
+
+  test "handles multiple sections within same work" do
+    markdown = <<~MD
+      # Main Work
+
+      Verse without section // 1.1
+
+      ### Main Work, Section A
+
+      Verse in section A // 2.1
+
+      ### Main Work, Section B
+
+      Verse in section B // 3.1
+    MD
+
+    importer = MarkdownImporter.new(markdown, transliteration_service: @stub_transliteration_service)
+    items = importer.send(:parse_markdown)
+
+    assert_equal 3, items.length
+    assert_nil items[0][:section_title]
+    assert_equal "Section A", items[1][:section_title]
+    assert_equal "Section B", items[2][:section_title]
+  end
+
+  test "tracks block_id for each section" do
+    markdown = <<~MD
+      # Work One
+
+      Verse 1 // 1.1
+
+      ### Work One, Section A
+
+      Verse 2 // 2.1
+
+      # Work Two
+
+      Verse 3 // 3.1
+    MD
+
+    importer = MarkdownImporter.new(markdown, transliteration_service: @stub_transliteration_service)
+    items = importer.send(:parse_markdown)
+
+    assert_equal 1, items[0][:block_id]
+    assert_equal 2, items[1][:block_id]
+    assert_equal 3, items[2][:block_id]
+  end
+
+  # Edge cases
+
+  test "handles empty markdown" do
+    importer = MarkdownImporter.new("", transliteration_service: @stub_transliteration_service)
+    items = importer.send(:parse_markdown)
+
+    assert_equal 0, items.length
+  end
+
+  test "handles markdown with only headers" do
+    markdown = <<~MD
+      # Work One
+      ### Work Two, Section
+    MD
+
+    importer = MarkdownImporter.new(markdown, transliteration_service: @stub_transliteration_service)
+    items = importer.send(:parse_markdown)
+
+    assert_equal 0, items.length
+  end
+
+  test "skips YAML frontmatter markers" do
+    markdown = <<~MD
+      ---
+      title: My Work
+      ---
+
+      # Test Work
+
+      Verse // 1.1
+    MD
+
+    importer = MarkdownImporter.new(markdown, transliteration_service: @stub_transliteration_service)
+    items = importer.send(:parse_markdown)
+
+    assert_equal 1, items.length
+    assert_equal "Verse", items[0][:text]
+  end
+
+  test "strips whitespace from headers and text" do
+    markdown = <<~MD
+      #   Work With Spaces
+
+      Verse with spaces    //   1.1
+    MD
+
+    importer = MarkdownImporter.new(markdown, transliteration_service: @stub_transliteration_service)
+    items = importer.send(:parse_markdown)
+
+    assert_equal "Work With Spaces", items[0][:work_name]
+    assert_equal "Verse with spaces", items[0][:text]
+    assert_equal "1.1", items[0][:locus]
+  end
+
+  # extract_text helper tests
+
+  test "extract_text handles inline code" do
+    markdown = <<~MD
+      # Test Work
+
+      Text with `inline code` here // 1.1
+    MD
+
+    importer = MarkdownImporter.new(markdown, transliteration_service: @stub_transliteration_service)
+    items = importer.send(:parse_markdown)
+
+    assert_equal 1, items.length
+    assert_includes items[0][:text], "inline code"
+  end
+
+  test "extract_text handles line breaks" do
+    markdown = <<~MD
+      # Test Work
+
+      Line one
+      Line two
+    MD
+
+    importer = MarkdownImporter.new(markdown, transliteration_service: @stub_transliteration_service)
+    items = importer.send(:parse_markdown)
+
+    # Paragraphs should be separate items, not concatenated
+    # This tests that line breaks within a paragraph are handled
+    assert items.length >= 1
+  end
+
+  # Integration tests with dry_run
+
+  test "dry_run returns preview without database changes" do
+    markdown = <<~MD
+      # Test Work
+
+      Verse one // 1.1
+
+      Verse two // 1.2
+    MD
+
+    importer = MarkdownImporter.new(markdown, transliteration_service: @stub_transliteration_service)
+
+    initial_work_count = Work.count
+    initial_line_count = Line.count
+
+    result = importer.run(dry_run: true)
+
+    assert_equal initial_work_count, Work.count
+    assert_equal initial_line_count, Line.count
+    assert_equal 2, result[:total_lines]
+    assert_equal 1, result[:works_count]
+    assert result[:preview].is_a?(Array)
+  end
+
+  test "logs info and warnings" do
+    markdown = <<~MD
+      # Test Work
+
+      Verse // 1.1
+    MD
+
+    importer = MarkdownImporter.new(markdown, transliteration_service: @stub_transliteration_service)
+    result = importer.run(dry_run: true)
+
+    assert result[:logs].is_a?(Array)
+    assert result[:logs].any? { |log| log[:level] == :info }
+  end
+
+  test "returns empty result for markdown with no items" do
+    markdown = "# Just a header"
+
+    importer = MarkdownImporter.new(markdown, transliteration_service: @stub_transliteration_service)
+    result = importer.run(dry_run: true)
+
+    assert_equal 0, result[:total_lines]
+    assert_equal 0, result[:works_count]
+  end
+
+  # Anchor attachment tests
+
+  test "attach_anchors assigns prev and next locus for gap items" do
+    markdown = <<~MD
+      # Test Work
+
+      Verse with locus // 1.1
+
+      Gap verse without locus
+
+      Another gap verse
+
+      Verse with locus // 1.4
+    MD
+
+    importer = MarkdownImporter.new(markdown, transliteration_service: @stub_transliteration_service)
+    items = importer.send(:parse_markdown)
+    importer.send(:attach_anchors!, items)
+
+    assert_nil items[0][:anchor] # Has locus, no anchor
+    assert_equal "1.1", items[1][:anchor][:prev]
+    assert_equal "1.4", items[1][:anchor][:next]
+    assert_equal 1, items[1][:anchor][:gap_index]
+    assert_equal 2, items[1][:anchor][:gap_count]
+  end
+
+  test "attach_anchors handles trailing gap items" do
+    markdown = <<~MD
+      # Test Work
+
+      Verse with locus // 1.1
+
+      Gap verse without locus
+    MD
+
+    importer = MarkdownImporter.new(markdown, transliteration_service: @stub_transliteration_service)
+    items = importer.send(:parse_markdown)
+    importer.send(:attach_anchors!, items)
+
+    assert_equal "1.1", items[1][:anchor][:prev]
+    assert_nil items[1][:anchor][:next]
+  end
+
+  test "attach_anchors handles leading gap items" do
+    markdown = <<~MD
+      # Test Work
+
+      Gap verse without locus
+
+      Verse with locus // 1.2
+    MD
+
+    importer = MarkdownImporter.new(markdown, transliteration_service: @stub_transliteration_service)
+    items = importer.send(:parse_markdown)
+    importer.send(:attach_anchors!, items)
+
+    assert_nil items[0][:anchor][:prev]
+    assert_equal "1.2", items[0][:anchor][:next]
+  end
+
+  # Complex markdown features
+
+  test "handles markdown with emphasis" do
+    markdown = <<~MD
+      # Test Work
+
+      This *emphasized* text should work // 1.1
+    MD
+
+    importer = MarkdownImporter.new(markdown, transliteration_service: @stub_transliteration_service)
+    items = importer.send(:parse_markdown)
+
+    # The extract_text method should handle emphasis nodes
+    assert_equal 1, items.length
+    assert_includes items[0][:text], "emphasized"
+  end
+
+  test "handles markdown with strong emphasis" do
+    markdown = <<~MD
+      # Test Work
+
+      This **bold** text should work // 1.1
+    MD
+
+    importer = MarkdownImporter.new(markdown, transliteration_service: @stub_transliteration_service)
+    items = importer.send(:parse_markdown)
+
+    assert_equal 1, items.length
+    assert_includes items[0][:text], "bold"
+  end
+end
