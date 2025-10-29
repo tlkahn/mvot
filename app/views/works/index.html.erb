@@ -9,10 +9,7 @@
 
 <div class="works-container">
   <header class="works-header">
-    <h1 class="works-title">A Sanskrit Library</h1>
-    <div style="margin-bottom: 10px;">
-      <%= link_to "Edit All Works", edit_all_works_path %>
-    </div>
+    <h1 class="works-title"><%= link_to "A Sanskrit Library", edit_all_works_path %></h1>
     <% if @filtered_subcategory.present? %>
       <div class="filter-notice">
         Showing works in: <strong><%= @filtered_subcategory %></strong>

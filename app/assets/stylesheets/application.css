@@ -1,44 +1,4 @@
-:root {
-  --bg: #fbf8f2;
-  --ink: #2a211c;
-  --ink-muted: #5d524c;
-  --accent: #b88a3b;
-  --rule: #e6dccf;
-}
-
-/* Night theme - zen & elegant */
-:root[data-theme="night"] {
-  --bg: #1a1614;
-  --ink: #e8dfd6;
-  --ink-muted: #a89888;
-  --accent: #d4a574;
-  --rule: #2d2622;
-}
-
-/* FOUC Prevention: Hide content until Turbo loads */
-html[data-turbo-preview="true"] body {
-  visibility: hidden;
-}
-
-html, body {
-  background: var(--bg);
-  color: var(--ink);
-  font-family: ui-serif, Garamond, serif;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-}
-
-@font-face {
-  font-family: "Sanskrit 2003";
-  src: url("Sanskrit2003.otf") format("opentype");
-}
-
-.devanagari {
-  font-family: "Sanskrit 2003", serif;
-  font-feature-settings: "locl","liga","clig","kern","mark","mkmk";
-  line-height: 1.9;
-  letter-spacing: 0;
-}
+@import "global.css";
 
 .lines-page .header {
   display: flex;
