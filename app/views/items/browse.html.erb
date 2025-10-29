@@ -3,10 +3,13 @@
     <%= raw @combined_html %>
   </div>
 <% else %>
-  <div class="alert alert-warning">
-    <p>No content available for "<%= params[:lemma] %>"</p>
-    <% if flash[:alert] %>
-      <p><%= flash[:alert] %></p>
-    <% end %>
+  <div class="alert alert-warning" data-controller="flash">
+    <div>
+      <p>No content available for "<%= params[:lemma] %>"</p>
+      <% if flash[:alert] %>
+        <p><%= flash[:alert] %></p>
+      <% end %>
+    </div>
+    <button class="close-btn" data-action="click->flash#dismiss" aria-label="Dismiss alert">&times;</button>
   </div>
 <% end %>

@@ -1,5 +1,19 @@
 <% content_for :title, "Edit All Works" %>
 
+<% if notice %>
+  <div class="notice-banner" data-controller="flash">
+    <span><%= notice %></span>
+    <button class="close-btn" data-action="click->flash#dismiss" aria-label="Dismiss notice">&times;</button>
+  </div>
+<% end %>
+
+<% if alert %>
+  <div class="alert alert-warning" data-controller="flash">
+    <span><%= alert %></span>
+    <button class="close-btn" data-action="click->flash#dismiss" aria-label="Dismiss alert">&times;</button>
+  </div>
+<% end %>
+
 <h1>Edit All Works</h1>
 
 <%= form_with url: update_all_works_path, method: :patch do |form| %>

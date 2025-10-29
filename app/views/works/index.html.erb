@@ -1,8 +1,9 @@
 <% content_for :title, "Works" %>
 
 <% if notice %>
-  <div class="notice-banner">
-    <%= notice %>
+  <div class="notice-banner" data-controller="flash">
+    <span><%= notice %></span>
+    <button class="close-btn" data-action="click->flash#dismiss" aria-label="Dismiss notice">&times;</button>
   </div>
 <% end %>
 
