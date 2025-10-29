@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_10_19_070844) do
+ActiveRecord::Schema[8.0].define(version: 2025_10_29_090731) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -106,6 +106,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_10_19_070844) do
     t.string "category"
     t.string "subcategory"
     t.jsonb "meta", default: {}, null: false
+    t.boolean "on_display", default: true, null: false
     t.index ["category", "subcategory"], name: "index_works_on_category_and_subcategory"
     t.index ["category"], name: "index_works_on_category"
     t.index ["lines_count"], name: "index_works_on_lines_count"

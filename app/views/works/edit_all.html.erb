@@ -24,6 +24,7 @@
         <th>Slug</th>
         <th>Category</th>
         <th>Subcategory</th>
+        <th>On Display</th>
       </tr>
     </thead>
     <tbody>
@@ -42,6 +43,10 @@
           </td>
           <td>
             <%= text_field_tag "works[#{work.id}][subcategory]", work.subcategory, size: 20 %>
+          </td>
+          <td>
+            <%= hidden_field_tag "works[#{work.id}][on_display]", "0" %>
+            <%= check_box_tag "works[#{work.id}][on_display]", "1", work.on_display %>
           </td>
         </tr>
       <% end %>
