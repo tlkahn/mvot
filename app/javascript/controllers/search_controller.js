@@ -301,8 +301,12 @@ export default class extends Controller {
   }
 
   showResultsIfAvailable() {
-    // If there are results already rendered, show them
-    if (this.resultsTarget.innerHTML.trim() !== "" || this.emptyTarget.classList.contains("hidden") === false) {
+    // Only show overlay if there are actual results and the input has content
+    const hasInputValue = this.inputTarget.value.trim().length > 0
+    const hasResults = this.resultsTarget.innerHTML.trim() !== ""
+    const hasEmptyState = !this.emptyTarget.classList.contains("hidden")
+
+    if (hasInputValue && (hasResults || hasEmptyState)) {
       this.showOverlay()
     }
   }
