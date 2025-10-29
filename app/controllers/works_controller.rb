@@ -26,6 +26,35 @@ class WorksController < ApplicationController
   def edit
   end
 
+  # GET /works/edit_all
+  def edit_all
+    @works = Work.order(:category, :subcategory, :name)
+  end
+
+  # PATCH /works/update_all
+  def update_all
+    works_params = params.fetch(:works, {})
+    success_count = 0
+    error_count = 0
+
+    works_params.each do |id, attributes|
+      work = Work.find(id)
+      if work.update(attributes.permit(:name, :slug, :category, :subcategory, :meta))
+        success_count += 1
+      else
+        error_count += 1
+      end
+    end
+
+    respond_to do |format|
+      if error_count.zero?
+        format.html { redirect_to works_path, notice: "Successfully updated #{success_count} work(s)." }
+      else
+        format.html { redirect_to edit_all_works_path, alert: "Updated #{success_count} work(s), but #{error_count} failed." }
+      end
+    end
+  end
+
   # POST /works or /works.json
   def create
     @work = Work.new(work_params)

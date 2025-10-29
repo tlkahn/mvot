@@ -77,7 +77,7 @@ class MarkdownImporter
           current_section = parts[1] if parts.length > 1
           log_info "Found header: work=#{current_work}, section=#{current_section}"
 
-        # Level 2 headers are ignored (can be used for other purposes)
+          # Level 2 headers are ignored (can be used for other purposes)
         end
 
       when :paragraph

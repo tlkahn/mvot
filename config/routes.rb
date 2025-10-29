@@ -1,5 +1,10 @@
 Rails.application.routes.draw do
-  resources :works
+  resources :works do
+    collection do
+      get :edit_all
+      patch :update_all
+    end
+  end
   resources :items
   resources :originals
   resources :works do

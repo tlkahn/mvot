@@ -1,0 +1,46 @@
+<% content_for :title, "Edit All Works" %>
+
+<h1>Edit All Works</h1>
+
+<%= form_with url: update_all_works_path, method: :patch do |form| %>
+  <table>
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Slug</th>
+        <th>Category</th>
+        <th>Subcategory</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @works.each do |work| %>
+        <tr>
+          <td>
+            <%= text_field_tag "works[#{work.id}][name]", work.name, size: 30 %>
+          </td>
+          <td>
+            <%= text_field_tag "works[#{work.id}][slug]", work.slug, size: 20 %>
+          </td>
+          <td>
+            <%= select_tag "works[#{work.id}][category]",
+                options_for_select(Work::CATEGORIES, work.category),
+                include_blank: true %>
+          </td>
+          <td>
+            <%= text_field_tag "works[#{work.id}][subcategory]", work.subcategory, size: 20 %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+
+  <div style="margin-top: 20px;">
+    <%= form.submit "Update All Works" %>
+  </div>
+<% end %>
+
+<br>
+
+<div>
+  <%= link_to "Back to works", works_path %>
+</div>
