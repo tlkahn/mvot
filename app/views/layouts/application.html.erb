@@ -40,7 +40,9 @@
       <% end %>
 
       <div class="header-right">
-        <%= render "search/search_bar" %>
+        <% if premium_user? || admin? %>
+          <%= render "search/search_bar" %>
+        <% end %>
 
         <nav>
           <% if logged_in? %>
