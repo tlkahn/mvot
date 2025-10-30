@@ -221,6 +221,11 @@ html, body {
     padding: 12px 16px;
   }
 
+  .logo-container {
+    display: flex;
+    justify-content: center;
+  }
+
   .app-header .logo-link {
     text-align: center;
   }
