@@ -30,36 +30,49 @@
       <div class="logo-container">
         <%= link_to "MVOT", root_path, class: "logo-link" %>
       </div>
-      <nav>
-        <% if logged_in? %>
-          <div class="user-menu" data-controller="user-menu">
-            <button class="user-menu-toggle" data-action="click->user-menu#toggle" aria-expanded="false" aria-haspopup="true">
-              <span class="user-email"><%= current_user.email %></span>
-              <span class="user-role">
+
+      <% if @work.present? %>
+        <nav class="breadcrumb-nav">
+          <%= link_to "Works", works_path, class: "nav-link" %>
+          <span class="nav-separator">›</span>
+          <span class="nav-current"><%= @work.name %></span>
+        </nav>
+      <% end %>
+
+      <div class="header-right">
+        <%= render "search/search_bar" %>
+
+        <nav>
+          <% if logged_in? %>
+            <div class="user-menu" data-controller="user-menu">
+              <button class="user-menu-toggle" data-action="click->user-menu#toggle" aria-expanded="false" aria-haspopup="true">
+                <span class="user-email"><%= current_user.email %></span>
+                <span class="user-role">
+                  <% if admin? %>
+                    Admin
+                  <% elsif premium_user? %>
+                    Premium
+                  <% else %>
+                    Guest
+                  <% end %>
+                </span>
+                <span class="dropdown-arrow">▼</span>
+              </button>
+              <div class="user-menu-dropdown" data-user-menu-target="dropdown">
                 <% if admin? %>
-                  Admin
-                <% elsif premium_user? %>
-                  Premium
-                <% else %>
-                  Guest
+                  <%= link_to "Manage Users", admin_users_path %>
+                  <div class="menu-divider"></div>
                 <% end %>
-              </span>
-              <span class="dropdown-arrow">▼</span>
-            </button>
-            <div class="user-menu-dropdown" data-user-menu-target="dropdown">
-              <% if admin? %>
-                <%= link_to "Manage Users", admin_users_path %>
-                <div class="menu-divider"></div>
-              <% end %>
-              <%= link_to "Change Password", edit_password_path %>
-              <%= button_to "Logout", logout_path, method: :delete, form: { data: { turbo: "false" } } %>
+                <%= link_to "Change Password", edit_password_path %>
+                <%= button_to "Logout", logout_path, method: :delete, form: { data: { turbo: "false" } } %>
+              </div>
             </div>
-          </div>
-        <% else %>
-          <%= link_to "Login", login_path %>
-          <%= link_to "Sign Up", signup_path %>
-        <% end %>
-      </nav>
+          <% else %>
+            <%= link_to "Login", login_path %>
+            <%= link_to "Sign Up", signup_path %>
+          <% end %>
+        </nav>
+      </div>
     </header>
 
     <% if notice.present? %>
@@ -97,6 +110,10 @@
             <span>▶</span>
             <span class="nav-menu-label">Meta</span>
           </button>
+
+          <div class="nav-menu-divider"></div>
+
+          <%= yield :script_selector %>
 
           <div class="nav-menu-divider"></div>
 
