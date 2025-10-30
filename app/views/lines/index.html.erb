@@ -33,7 +33,7 @@
   <div class="header">
     <h1><%= @work.name %></h1>
     <% if @guest_limited %>
-      <div style="background: #fff3cd; border: 1px solid #ffc107; color: #856404; padding: 10px; margin-top: 10px; border-radius: 4px;">
+      <div class="guest-preview-notice">
         You're viewing a preview (first <%= Work::GUEST_LINE_PREVIEW_LIMIT %> lines). <%= link_to "Sign up", signup_path %> to access all content.
       </div>
     <% end %>
