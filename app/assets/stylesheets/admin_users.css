@@ -1,0 +1,40 @@
+/* Admin User Forms */
+
+.admin-user-form-container {
+  max-width: 500px;
+  margin: 50px auto;
+  padding: 20px;
+}
+
+.admin-user-form-errors {
+  color: red;
+  margin-bottom: 20px;
+}
+
+.admin-user-form-group {
+  margin-bottom: 15px;
+}
+
+.admin-user-form-group label {
+  display: block;
+  margin-bottom: 5px;
+}
+
+.admin-user-form-group input[type="email"],
+.admin-user-form-group select {
+  width: 100%;
+  padding: 8px;
+}
+
+.admin-user-form-group small {
+  color: #666;
+}
+
+.admin-user-form-submit {
+  padding: 10px 20px;
+  cursor: pointer;
+}
+
+.admin-user-form-links {
+  margin-top: 20px;
+}
