@@ -122,8 +122,8 @@ class WorksController < ApplicationController
       # Premium users can see free and premium works
       return if premium_user? && (@work.free? || @work.premium?)
 
-      # Guests can only see free works
-      return if guest? && @work.free?
+      # Verified and guest users can only see free works
+      return if @work.free?
 
       # Otherwise, redirect with an error
       redirect_to root_path, alert: "You don't have permission to view this work."

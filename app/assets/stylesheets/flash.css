@@ -2,12 +2,12 @@
 
 /* Notice (success) banner */
 .notice-banner {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
+  background: linear-gradient(135deg, #d1e7dd 0%, #badbcc 100%);
+  color: #0f5132;
   padding: 1rem 1.5rem;
-  border-radius: 8px;
+  border-radius: 10px;
   margin: 10px 20px 2rem 20px;
-  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.2);
+  box-shadow: 0 2px 8px rgba(25, 135, 84, 0.15);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -17,12 +17,12 @@
 
 /* Alert (error) banner */
 .alert-banner {
-  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
-  color: white;
+  background: linear-gradient(135deg, #f8d7da 0%, #f1aeb5 100%);
+  color: #842029;
   padding: 1rem 1.5rem;
-  border-radius: 8px;
+  border-radius: 10px;
   margin: 10px 20px 2rem 20px;
-  box-shadow: 0 2px 8px rgba(239, 68, 68, 0.2);
+  box-shadow: 0 2px 8px rgba(220, 53, 69, 0.15);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -31,11 +31,10 @@
 }
 
 /* Close button for banners */
-.notice-banner .close-btn,
-.alert-banner .close-btn {
+.notice-banner .close-btn {
   background: transparent;
   border: none;
-  color: white;
+  color: #0f5132;
   font-size: 1.75rem;
   line-height: 1;
   cursor: pointer;
@@ -48,12 +47,31 @@
   border-radius: 4px;
   transition: all 0.2s ease;
   flex-shrink: 0;
-  opacity: 0.8;
+  opacity: 0.6;
+}
+
+.alert-banner .close-btn {
+  background: transparent;
+  border: none;
+  color: #842029;
+  font-size: 1.75rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0;
+  width: 1.5rem;
+  height: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+  opacity: 0.6;
 }
 
 .notice-banner .close-btn:hover,
 .alert-banner .close-btn:hover {
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(0, 0, 0, 0.05);
   opacity: 1;
   transform: scale(1.1);
 }
@@ -65,13 +83,23 @@
 
 /* Night theme for flash messages */
 :root[data-theme="night"] .notice-banner {
-  background: linear-gradient(135deg, #5a4fcf 0%, #6b4a9e 100%);
-  box-shadow: 0 2px 8px rgba(90, 79, 207, 0.3);
+  background: linear-gradient(135deg, #1e3a2e 0%, #18302a 100%);
+  color: #a3cfbb;
+  box-shadow: 0 2px 8px rgba(20, 108, 67, 0.2);
 }
 
 :root[data-theme="night"] .alert-banner {
-  background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
-  box-shadow: 0 2px 8px rgba(220, 38, 38, 0.3);
+  background: linear-gradient(135deg, #3d2428 0%, #2d1a1e 100%);
+  color: #e5a3ab;
+  box-shadow: 0 2px 8px rgba(176, 42, 55, 0.2);
+}
+
+:root[data-theme="night"] .notice-banner .close-btn {
+  color: #a3cfbb;
+}
+
+:root[data-theme="night"] .alert-banner .close-btn {
+  color: #e5a3ab;
 }
 
 /* Mobile responsive */

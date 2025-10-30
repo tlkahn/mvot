@@ -179,8 +179,8 @@ class LinesController < ApplicationController
       # Premium users can access free and premium works
       return if premium_user? && (@work.free? || @work.premium?)
 
-      # Guests can only access free works
-      return if guest? && @work.free?
+      # Verified and guest users can only access free works
+      return if @work.free?
 
       # Otherwise, deny access
       redirect_to root_path, alert: "You don't have permission to view this content."
