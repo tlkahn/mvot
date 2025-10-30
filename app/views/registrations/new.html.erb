@@ -1,0 +1,40 @@
+<div class="container" style="max-width: 500px; margin: 50px auto; padding: 20px;">
+  <h1>Sign Up</h1>
+
+  <%= form_with model: @user, url: signup_path, method: :post, local: true do |form| %>
+    <% if @user.errors.any? %>
+      <div style="color: red; margin-bottom: 20px;">
+        <h3><%= pluralize(@user.errors.count, "error") %> prohibited this user from being saved:</h3>
+        <ul>
+          <% @user.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <div style="margin-bottom: 15px;">
+      <%= form.label :email, style: "display: block; margin-bottom: 5px;" %>
+      <%= form.email_field :email, required: true, autofocus: true, style: "width: 100%; padding: 8px;" %>
+    </div>
+
+    <div style="margin-bottom: 15px;">
+      <%= form.label :password, style: "display: block; margin-bottom: 5px;" %>
+      <%= form.password_field :password, required: true, style: "width: 100%; padding: 8px;" %>
+      <small style="color: #666;">Minimum 6 characters</small>
+    </div>
+
+    <div style="margin-bottom: 15px;">
+      <%= form.label :password_confirmation, "Confirm Password", style: "display: block; margin-bottom: 5px;" %>
+      <%= form.password_field :password_confirmation, required: true, style: "width: 100%; padding: 8px;" %>
+    </div>
+
+    <div style="margin-bottom: 15px;">
+      <%= form.submit "Sign Up", style: "padding: 10px 20px; cursor: pointer;" %>
+    </div>
+  <% end %>
+
+  <p style="margin-top: 20px;">
+    Already have an account? <%= link_to "Log in", login_path %>
+  </p>
+</div>

@@ -20,9 +20,19 @@ Rails.application.routes.draw do
   get "/search", to: "search#index", as: :search
   post "/search/analyze", to: "search#analyze", as: :analyze_search
 
+  # Authentication routes
+  get "/signup", to: "registrations#new", as: :signup
+  post "/signup", to: "registrations#create"
+  get "/login", to: "sessions#new", as: :login
+  post "/login", to: "sessions#create"
+  delete "/logout", to: "sessions#destroy", as: :logout
+  get "/password/edit", to: "passwords#edit", as: :edit_password
+  patch "/password", to: "passwords#update", as: :update_password
+
   # Admin routes
   namespace :admin do
     resources :markdown_imports, only: [ :new, :create ]
+    resources :users, only: [ :index, :edit, :update ]
   end
 
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html

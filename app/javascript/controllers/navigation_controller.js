@@ -110,26 +110,38 @@ export default class extends Controller {
       // Ensure chapters is always an array
       const chapters = Array.isArray(this.availableChaptersValue) ? this.availableChaptersValue : []
 
-      if (!this.hasChapterNavTarget || !this.hasWorkIdValue || chapters.length === 0) {
-        return
+      // Always show the navigation menu (it contains theme toggle, meta toggle, etc.)
+      if (this.hasChapterNavTarget) {
+        this.chapterNavTarget.classList.remove("hidden")
       }
 
-      // Show chapter navigation
-      this.chapterNavTarget.classList.remove("hidden")
+      // Only proceed with chapter button logic if we have work and chapters
+      if (!this.hasWorkIdValue || chapters.length === 0) {
+        // Disable chapter navigation buttons if no chapters
+        if (this.hasPrevBtnTarget) {
+          this.prevBtnTarget.disabled = true
+          this.prevBtnTarget.classList.add("disabled")
+        }
+        if (this.hasNextBtnTarget) {
+          this.nextBtnTarget.disabled = true
+          this.nextBtnTarget.classList.add("disabled")
+        }
+        return
+      }
 
       const currentChapter = this.currentChapterValue || null
       const currentIndex = currentChapter ? chapters.indexOf(currentChapter) : -1
 
-    // Enable/disable prev button
-    if (this.hasPrevBtnTarget) {
-      if (currentIndex > 0) {
-        this.prevBtnTarget.disabled = false
-        this.prevBtnTarget.classList.remove("disabled")
-      } else {
-        this.prevBtnTarget.disabled = true
-        this.prevBtnTarget.classList.add("disabled")
+      // Enable/disable prev button
+      if (this.hasPrevBtnTarget) {
+        if (currentIndex > 0) {
+          this.prevBtnTarget.disabled = false
+          this.prevBtnTarget.classList.remove("disabled")
+        } else {
+          this.prevBtnTarget.disabled = true
+          this.prevBtnTarget.classList.add("disabled")
+        }
       }
-    }
 
       // Enable/disable next button
       if (this.hasNextBtnTarget) {
@@ -143,9 +155,9 @@ export default class extends Controller {
       }
     } catch (e) {
       console.error("[navigation#updateChapterNav]", e)
-      // Fail gracefully - hide chapter nav if there's an error
+      // Fail gracefully - but still show the nav menu
       if (this.hasChapterNavTarget) {
-        this.chapterNavTarget.classList.add("hidden")
+        this.chapterNavTarget.classList.remove("hidden")
       }
     }
   }

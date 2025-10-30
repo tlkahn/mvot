@@ -1,9 +1,20 @@
 class WorksController < ApplicationController
   before_action :set_work, only: %i[ show edit update destroy ]
+  before_action :require_admin!, only: %i[ new create edit update destroy edit_all update_all ]
+  before_action :check_work_visibility, only: %i[ show ]
 
   # GET /works or /works.json
   def index
-    works = Work.where(on_display: true).order(:category, :subcategory, :name)
+    # Guests see only free works, premium users see free + premium, admins see all
+    works = if admin?
+      Work.all
+    elsif premium_user?
+      Work.where(visibility: [ :free, :premium ])
+    else
+      Work.where(visibility: :free)
+    end
+
+    works = works.order(:category, :subcategory, :name)
 
     if params[:subcategory].present?
       works = works.where(subcategory: params[:subcategory])
@@ -39,7 +50,7 @@ class WorksController < ApplicationController
 
     works_params.each do |id, attributes|
       work = Work.find(id)
-      if work.update(attributes.permit(:name, :slug, :category, :subcategory, :meta, :on_display))
+      if work.update(attributes.permit(:name, :slug, :category, :subcategory, :meta, :visibility))
         success_count += 1
       else
         error_count += 1
@@ -101,6 +112,20 @@ class WorksController < ApplicationController
 
     # Only allow a list of trusted parameters through.
     def work_params
-      params.expect(work: [ :name, :slug, :category, :subcategory, :meta ])
+      params.expect(work: [ :name, :slug, :category, :subcategory, :meta, :visibility ])
+    end
+
+    def check_work_visibility
+      # Admins can see all works
+      return if admin?
+
+      # Premium users can see free and premium works
+      return if premium_user? && (@work.free? || @work.premium?)
+
+      # Guests can only see free works
+      return if guest? && @work.free?
+
+      # Otherwise, redirect with an error
+      redirect_to root_path, alert: "You don't have permission to view this work."
     end
 end

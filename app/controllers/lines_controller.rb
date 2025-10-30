@@ -1,6 +1,8 @@
 class LinesController < ApplicationController
   before_action :set_line, only: %i[ show edit update destroy ]
   before_action :set_work, only: %i[index new create]
+  before_action :require_admin!, only: %i[ new create edit update destroy ingest ]
+  before_action :check_work_and_line_access, only: %i[ index show ]
 
   # GET /lines or /lines.json
   def index
@@ -22,6 +24,12 @@ class LinesController < ApplicationController
     else
       # Show all lines
       @lines = @work.lines.includes(originals: :items).order(id: :asc)
+    end
+
+    # Apply guest line limit (first N lines of free works only)
+    if guest? && @work.free?
+      @lines = @lines.limit(Work::GUEST_LINE_PREVIEW_LIMIT)
+      @guest_limited = true
     end
 
     # Get available chapters for navigation
@@ -145,12 +153,37 @@ class LinesController < ApplicationController
 
   private
     def set_work
-      @work = Work.find(params[:work_id])
+      if params[:work_id]
+        @work = Work.find(params[:work_id])
+      elsif params[:id]
+        @line = Line.find(params[:id])
+        @work = @line.work
+      end
     end
 
     # Use callbacks to share common setup or constraints between actions.
     def set_line
       @line = Line.find(params.expect(:id))
+      @work = @line.work
+    end
+
+    def check_work_and_line_access
+      # Set work if not already set (for show action)
+      @work ||= @line&.work
+
+      return unless @work
+
+      # Admins can access everything
+      return if admin?
+
+      # Premium users can access free and premium works
+      return if premium_user? && (@work.free? || @work.premium?)
+
+      # Guests can only access free works
+      return if guest? && @work.free?
+
+      # Otherwise, deny access
+      redirect_to root_path, alert: "You don't have permission to view this content."
     end
 
     # Only allow a list of trusted parameters through.

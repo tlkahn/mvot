@@ -9,11 +9,22 @@
 
 <div class="works-container">
   <header class="works-header">
-    <h1 class="works-title"><%= link_to "A Sanskrit Library", edit_all_works_path %></h1>
+    <h1 class="works-title">
+      <% if admin? %>
+        <%= link_to "A Sanskrit Library", edit_all_works_path %>
+      <% else %>
+        A Sanskrit Library
+      <% end %>
+    </h1>
     <% if @filtered_subcategory.present? %>
       <div class="filter-notice">
         Showing works in: <strong><%= @filtered_subcategory %></strong>
         <%= link_to "Clear filter", works_path, class: "clear-filter" %>
+      </div>
+    <% end %>
+    <% if guest? %>
+      <div class="filter-notice" style="background: #fff3cd; border-color: #ffc107; color: #856404;">
+        You're viewing as a guest. <%= link_to "Sign up", signup_path %> for full access to all works.
       </div>
     <% end %>
   </header>

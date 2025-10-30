@@ -8,8 +8,38 @@
 #     MovieGenre.find_or_create_by!(name: genre_name)
 #   end
 
+# Create sample users
+puts "Creating sample users..."
+admin = User.find_or_create_by!(email: "admin@example.com") do |user|
+  user.password = "password123"
+  user.password_confirmation = "password123"
+  user.role = :admin
+end
+puts "Created admin user: #{admin.email}"
+
+premium = User.find_or_create_by!(email: "premium@example.com") do |user|
+  user.password = "password123"
+  user.password_confirmation = "password123"
+  user.role = :premium_user
+end
+puts "Created premium user: #{premium.email}"
+
+guest_user = User.find_or_create_by!(email: "guest@example.com") do |user|
+  user.password = "password123"
+  user.password_confirmation = "password123"
+  user.role = :guest
+end
+puts "Created guest user: #{guest_user.email}"
+
+# Create sample works with different visibility levels
+puts "\nCreating sample works..."
 Work.destroy_all
-w = Work.create!(name: "Mālinīvijayottaratantra", slug: "mvot")
+w = Work.create!(name: "Mālinīvijayottaratantra", slug: "mvot", visibility: :free)
+puts "Created free work: #{w.name}"
+
+# You can add more works with different visibility:
+# premium_work = Work.create!(name: "Premium Work Example", slug: "premium", visibility: :premium)
+# hidden_work = Work.create!(name: "Hidden Work Example", slug: "hidden", visibility: :hidden)
 
 line = w.lines.create!(
   raw_line: "जगदर्णवमग्नानां तारकं तारकान्तकम्।",

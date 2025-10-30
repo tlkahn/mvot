@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_10_29_090731) do
+ActiveRecord::Schema[8.0].define(version: 2025_10_30_000023) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -97,6 +97,15 @@ ActiveRecord::Schema[8.0].define(version: 2025_10_29_090731) do
     t.index ["text_hash"], name: "index_sanskrit_fragments_on_text_hash", unique: true
   end
 
+  create_table "users", force: :cascade do |t|
+    t.string "email", null: false
+    t.string "password_digest", null: false
+    t.integer "role", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["email"], name: "index_users_on_email", unique: true
+  end
+
   create_table "works", force: :cascade do |t|
     t.string "name"
     t.string "slug"
@@ -106,7 +115,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_10_29_090731) do
     t.string "category"
     t.string "subcategory"
     t.jsonb "meta", default: {}, null: false
-    t.boolean "on_display", default: true, null: false
+    t.integer "visibility", default: 0, null: false
     t.index ["category", "subcategory"], name: "index_works_on_category_and_subcategory"
     t.index ["category"], name: "index_works_on_category"
     t.index ["lines_count"], name: "index_works_on_lines_count"

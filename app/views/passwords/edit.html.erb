@@ -1,0 +1,40 @@
+<div class="container" style="max-width: 500px; margin: 50px auto; padding: 20px;">
+  <h1>Change Password</h1>
+
+  <%= form_with model: current_user, url: update_password_path, method: :patch, local: true do |form| %>
+    <% if current_user.errors.any? %>
+      <div style="color: red; margin-bottom: 20px;">
+        <h3><%= pluralize(current_user.errors.count, "error") %> prohibited password update:</h3>
+        <ul>
+          <% current_user.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <div style="margin-bottom: 15px;">
+      <%= label_tag :current_password, "Current Password", style: "display: block; margin-bottom: 5px;" %>
+      <%= password_field_tag :current_password, nil, required: true, style: "width: 100%; padding: 8px;" %>
+    </div>
+
+    <div style="margin-bottom: 15px;">
+      <%= form.label :password, "New Password", style: "display: block; margin-bottom: 5px;" %>
+      <%= form.password_field :password, required: true, style: "width: 100%; padding: 8px;" %>
+      <small style="color: #666;">Minimum 6 characters</small>
+    </div>
+
+    <div style="margin-bottom: 15px;">
+      <%= form.label :password_confirmation, "Confirm New Password", style: "display: block; margin-bottom: 5px;" %>
+      <%= form.password_field :password_confirmation, required: true, style: "width: 100%; padding: 8px;" %>
+    </div>
+
+    <div style="margin-bottom: 15px;">
+      <%= form.submit "Update Password", style: "padding: 10px 20px; cursor: pointer;" %>
+    </div>
+  <% end %>
+
+  <p style="margin-top: 20px;">
+    <%= link_to "Back to Home", root_path %>
+  </p>
+</div>

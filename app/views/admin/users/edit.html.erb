@@ -1,0 +1,41 @@
+<div class="container" style="max-width: 500px; margin: 50px auto; padding: 20px;">
+  <h1>Edit User</h1>
+
+  <%= form_with model: @user, url: admin_user_path(@user), method: :patch, local: true do |form| %>
+    <% if @user.errors.any? %>
+      <div style="color: red; margin-bottom: 20px;">
+        <h3><%= pluralize(@user.errors.count, "error") %> prohibited this user from being saved:</h3>
+        <ul>
+          <% @user.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <div style="margin-bottom: 15px;">
+      <%= form.label :email, style: "display: block; margin-bottom: 5px;" %>
+      <%= form.email_field :email, required: true, style: "width: 100%; padding: 8px;" %>
+    </div>
+
+    <div style="margin-bottom: 15px;">
+      <%= form.label :role, style: "display: block; margin-bottom: 5px;" %>
+      <%= form.select :role,
+          User.roles.keys.map { |role| [role.humanize, role] },
+          {},
+          { style: "width: 100%; padding: 8px;" } %>
+      <small style="color: #666;">
+        Guest: Free works only (first 10 lines) | Premium: All works (read-only) | Admin: Full access
+      </small>
+    </div>
+
+    <div style="margin-bottom: 15px;">
+      <%= form.submit "Update User", style: "padding: 10px 20px; cursor: pointer;" %>
+    </div>
+  <% end %>
+
+  <p style="margin-top: 20px;">
+    <%= link_to "Back to Users", admin_users_path %> |
+    <%= link_to "Back to Home", root_path %>
+  </p>
+</div>

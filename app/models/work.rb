@@ -3,6 +3,8 @@ class Work < ApplicationRecord
   validates :name, presence: true
   validates :slug, uniqueness: true, allow_blank: true
 
+  enum :visibility, { free: 0, premium: 1, hidden: 2 }, default: :free
+
   CATEGORIES = [
     "Veda",
     "Epics",
@@ -15,6 +17,9 @@ class Work < ApplicationRecord
   ].freeze
 
   validates :category, inclusion: { in: CATEGORIES, allow_nil: true }
+
+  # Guest users can see first N lines of free works
+  GUEST_LINE_PREVIEW_LIMIT = 10
 
   def subsection
     meta["subsection"]

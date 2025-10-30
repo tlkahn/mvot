@@ -26,6 +26,46 @@
   </head>
 
   <body>
+    <header style="background: var(--bg-secondary, #f5f5f5); padding: 10px 20px; border-bottom: 1px solid var(--border, #ddd); display: flex; justify-content: space-between; align-items: center;">
+      <div>
+        <%= link_to "MVOT", root_path, style: "font-weight: bold; text-decoration: none; color: var(--text-primary);" %>
+      </div>
+      <nav style="display: flex; gap: 15px; align-items: center;">
+        <% if logged_in? %>
+          <span style="color: var(--text-secondary, #666);">
+            <%= current_user.email %>
+            <% if admin? %>
+              (Admin)
+            <% elsif premium_user? %>
+              (Premium)
+            <% else %>
+              (Guest)
+            <% end %>
+          </span>
+          <% if admin? %>
+            <%= link_to "Manage Users", admin_users_path, style: "text-decoration: none;" %>
+          <% end %>
+          <%= link_to "Change Password", edit_password_path, style: "text-decoration: none;" %>
+          <%= button_to "Logout", logout_path, method: :delete, style: "background: none; border: none; color: var(--link-color); cursor: pointer; text-decoration: underline; padding: 0; font-size: inherit;" %>
+        <% else %>
+          <%= link_to "Login", login_path, style: "text-decoration: none;" %>
+          <%= link_to "Sign Up", signup_path, style: "text-decoration: none;" %>
+        <% end %>
+      </nav>
+    </header>
+
+    <% if notice.present? %>
+      <div style="background: #d4edda; color: #155724; padding: 10px 20px; border: 1px solid #c3e6cb; margin: 10px 20px;">
+        <%= notice %>
+      </div>
+    <% end %>
+
+    <% if alert.present? %>
+      <div style="background: #f8d7da; color: #721c24; padding: 10px 20px; border: 1px solid #f5c6cb; margin: 10px 20px;">
+        <%= alert %>
+      </div>
+    <% end %>
+
     <div data-controller="navigation"
          data-navigation-work-id-value="<%= @work&.id || 0 %>"
          data-navigation-current-chapter-value="<%= @current_chapter || 0 %>"
