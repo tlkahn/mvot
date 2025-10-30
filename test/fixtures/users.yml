@@ -1,11 +1,13 @@
 # Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
 
 one:
-  email: MyString
+  email: user1@example.com
   password_digest: MyString
   role: 1
+  email_verified: true
 
 two:
-  email: MyString
+  email: user2@example.com
   password_digest: MyString
-  role: 1
+  role: 2
+  email_verified: true

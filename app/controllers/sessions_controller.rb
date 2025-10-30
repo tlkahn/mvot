@@ -7,8 +7,13 @@ class SessionsController < ApplicationController
     user = User.find_by(email: params[:email])
 
     if user&.authenticate(params[:password])
-      session[:user_id] = user.id
-      redirect_to root_path, notice: "Logged in successfully!"
+      if user.email_verified?
+        session[:user_id] = user.id
+        redirect_to root_path, notice: "Logged in successfully!"
+      else
+        flash.now[:alert] = "Please verify your email address before logging in. Check your inbox for the verification link."
+        render :new, status: :unprocessable_entity
+      end
     else
       flash.now[:alert] = "Invalid email or password."
       render :new, status: :unprocessable_entity

@@ -14,6 +14,7 @@ admin = User.find_or_create_by!(email: "admin@example.com") do |user|
   user.password = "password123"
   user.password_confirmation = "password123"
   user.role = :admin
+  user.email_verified = true
 end
 puts "Created admin user: #{admin.email}"
 
@@ -21,13 +22,23 @@ premium = User.find_or_create_by!(email: "premium@example.com") do |user|
   user.password = "password123"
   user.password_confirmation = "password123"
   user.role = :premium_user
+  user.email_verified = true
 end
 puts "Created premium user: #{premium.email}"
+
+verified_user = User.find_or_create_by!(email: "verified@example.com") do |user|
+  user.password = "password123"
+  user.password_confirmation = "password123"
+  user.role = :verified
+  user.email_verified = true
+end
+puts "Created verified user: #{verified_user.email}"
 
 guest_user = User.find_or_create_by!(email: "guest@example.com") do |user|
   user.password = "password123"
   user.password_confirmation = "password123"
   user.role = :guest
+  user.email_verified = false
 end
 puts "Created guest user: #{guest_user.email}"
 

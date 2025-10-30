@@ -6,6 +6,7 @@
       <tr style="background: var(--bg-secondary, #f5f5f5); border-bottom: 2px solid var(--border, #ddd);">
         <th style="padding: 10px; text-align: left;">Email</th>
         <th style="padding: 10px; text-align: left;">Role</th>
+        <th style="padding: 10px; text-align: left;">Verified</th>
         <th style="padding: 10px; text-align: left;">Created At</th>
         <th style="padding: 10px; text-align: left;">Actions</th>
       </tr>
@@ -16,8 +17,13 @@
           <td style="padding: 10px;"><%= user.email %></td>
           <td style="padding: 10px;">
             <span style="padding: 3px 8px; border-radius: 3px; font-size: 0.85em;
-                         background: <%= user.admin? ? '#ffeaa7' : (user.premium_user? ? '#74b9ff' : '#dfe6e9') %>;">
+                         background: <%= user.admin? ? '#ffeaa7' : (user.premium_user? ? '#74b9ff' : (user.verified? ? '#55efc4' : '#dfe6e9')) %>;">
               <%= user.role.humanize %>
+            </span>
+          </td>
+          <td style="padding: 10px;">
+            <span style="color: <%= user.email_verified? ? '#00b894' : '#d63031' %>;">
+              <%= user.email_verified? ? '✓ Yes' : '✗ No' %>
             </span>
           </td>
           <td style="padding: 10px;"><%= user.created_at.strftime("%Y-%m-%d") %></td>

@@ -5,4 +5,11 @@ class UserMailer < ApplicationMailer
 
     mail to: @user.email, subject: "Password Reset Request"
   end
+
+  def email_verification(user)
+    @user = user
+    @verification_url = verify_email_url(@user.email_verification_token)
+
+    mail to: @user.email, subject: "Please Verify Your Email Address"
+  end
 end

@@ -7,8 +7,9 @@ class RegistrationsController < ApplicationController
     @user = User.new(user_params)
 
     if @user.save
-      session[:user_id] = @user.id
-      redirect_to root_path, notice: "Account created successfully!"
+      @user.generate_email_verification_token!
+      UserMailer.email_verification(@user).deliver_later
+      redirect_to login_path, notice: "Account created! Please check your email to verify your account."
     else
       render :new, status: :unprocessable_entity
     end

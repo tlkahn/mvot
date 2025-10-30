@@ -29,6 +29,10 @@ Rails.application.routes.draw do
   get "/password/edit", to: "passwords#edit", as: :edit_password
   patch "/password", to: "passwords#update", as: :update_password
 
+  # Email verification routes
+  get "/verify_email/:token", to: "email_verifications#show", as: :verify_email
+  post "/resend_verification", to: "email_verifications#resend", as: :resend_verification
+
   # Admin routes
   namespace :admin do
     resources :markdown_imports, only: [ :new, :create ]
