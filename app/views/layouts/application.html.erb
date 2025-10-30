@@ -26,30 +26,38 @@
   </head>
 
   <body>
-    <header style="background: var(--bg-secondary, #f5f5f5); padding: 10px 20px; border-bottom: 1px solid var(--border, #ddd); display: flex; justify-content: space-between; align-items: center;">
+    <header class="app-header">
       <div>
-        <%= link_to "MVOT", root_path, style: "font-weight: bold; text-decoration: none; color: var(--text-primary);" %>
+        <%= link_to "MVOT", root_path, class: "logo-link" %>
       </div>
-      <nav style="display: flex; gap: 15px; align-items: center;">
+      <nav>
         <% if logged_in? %>
-          <span style="color: var(--text-secondary, #666);">
-            <%= current_user.email %>
-            <% if admin? %>
-              (Admin)
-            <% elsif premium_user? %>
-              (Premium)
-            <% else %>
-              (Guest)
-            <% end %>
-          </span>
-          <% if admin? %>
-            <%= link_to "Manage Users", admin_users_path, style: "text-decoration: none;" %>
-          <% end %>
-          <%= link_to "Change Password", edit_password_path, style: "text-decoration: none;" %>
-          <%= button_to "Logout", logout_path, method: :delete, style: "background: none; border: none; color: var(--link-color); cursor: pointer; text-decoration: underline; padding: 0; font-size: inherit;" %>
+          <div class="user-menu" data-controller="user-menu">
+            <button class="user-menu-toggle" data-action="click->user-menu#toggle" aria-expanded="false" aria-haspopup="true">
+              <span class="user-email"><%= current_user.email %></span>
+              <span class="user-role">
+                <% if admin? %>
+                  Admin
+                <% elsif premium_user? %>
+                  Premium
+                <% else %>
+                  Guest
+                <% end %>
+              </span>
+              <span class="dropdown-arrow">▼</span>
+            </button>
+            <div class="user-menu-dropdown" data-user-menu-target="dropdown">
+              <% if admin? %>
+                <%= link_to "Manage Users", admin_users_path %>
+                <div class="menu-divider"></div>
+              <% end %>
+              <%= link_to "Change Password", edit_password_path %>
+              <%= button_to "Logout", logout_path, method: :delete, form: { data: { turbo: "false" } } %>
+            </div>
+          </div>
         <% else %>
-          <%= link_to "Login", login_path, style: "text-decoration: none;" %>
-          <%= link_to "Sign Up", signup_path, style: "text-decoration: none;" %>
+          <%= link_to "Login", login_path %>
+          <%= link_to "Sign Up", signup_path %>
         <% end %>
       </nav>
     </header>
