@@ -32,8 +32,16 @@ Rails.application.routes.draw do
   # Admin routes
   namespace :admin do
     resources :markdown_imports, only: [ :new, :create ]
-    resources :users, only: [ :index, :edit, :update ]
+    resources :users, only: [ :index, :edit, :update ] do
+      member do
+        post :reset_password
+      end
+    end
   end
+
+  # Password reset routes (user-facing)
+  get "/password_reset/:token/edit", to: "password_resets#edit", as: :edit_user_password_reset
+  patch "/password_reset/:token", to: "password_resets#update", as: :update_user_password_reset
 
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 

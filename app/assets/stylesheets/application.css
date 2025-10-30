@@ -1,4 +1,5 @@
 @import "global.css";
+@import "flash.css";
 
 .lines-page .header {
   display: flex;
@@ -1530,59 +1531,6 @@ body.modal-open .theme-toggle {
   .apparatus-lemma .devanagari {
     font-size: 1.15rem;
   }
-}
-
-/* Alert Banners */
-.alert {
-  padding: 1rem 1.5rem;
-  border-radius: 8px;
-  margin-bottom: 2rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 1rem;
-  transition: opacity 0.3s ease;
-}
-
-.alert-warning {
-  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-  color: white;
-  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.2);
-}
-
-.alert .close-btn {
-  background: transparent;
-  border: none;
-  color: white;
-  font-size: 1.75rem;
-  line-height: 1;
-  cursor: pointer;
-  padding: 0;
-  width: 1.5rem;
-  height: 1.5rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 4px;
-  transition: all 0.2s ease;
-  flex-shrink: 0;
-  opacity: 0.8;
-}
-
-.alert .close-btn:hover {
-  background: rgba(255, 255, 255, 0.2);
-  opacity: 1;
-  transform: scale(1.1);
-}
-
-.alert .close-btn:active {
-  transform: scale(0.95);
-}
-
-/* Night theme for alerts */
-:root[data-theme="night"] .alert-warning {
-  background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
-  box-shadow: 0 2px 8px rgba(217, 119, 6, 0.3);
 }
 
 @import "works.css";

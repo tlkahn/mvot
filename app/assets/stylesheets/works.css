@@ -1,46 +1,4 @@
 /* Works Index Page Styles */
-.notice-banner {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
-  padding: 1rem 1.5rem;
-  border-radius: 8px;
-  margin-bottom: 2rem;
-  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.2);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  transition: opacity 0.3s ease;
-}
-
-.notice-banner .close-btn {
-  background: transparent;
-  border: none;
-  color: white;
-  font-size: 1.75rem;
-  line-height: 1;
-  cursor: pointer;
-  padding: 0;
-  width: 1.5rem;
-  height: 1.5rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 4px;
-  transition: all 0.2s ease;
-  flex-shrink: 0;
-  opacity: 0.8;
-}
-
-.notice-banner .close-btn:hover {
-  background: rgba(255, 255, 255, 0.2);
-  opacity: 1;
-  transform: scale(1.1);
-}
-
-.notice-banner .close-btn:active {
-  transform: scale(0.95);
-}
 
 .works-container {
   max-width: 1200px;
@@ -279,11 +237,6 @@
 }
 
 /* Night theme for Works Index */
-:root[data-theme="night"] .notice-banner {
-  background: linear-gradient(135deg, #5a4fcf 0%, #6b4a9e 100%);
-  box-shadow: 0 2px 8px rgba(90, 79, 207, 0.3);
-}
-
 :root[data-theme="night"] .works-header {
   border-bottom-color: #2d2622;
 }

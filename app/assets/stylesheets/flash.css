@@ -1,0 +1,84 @@
+/* Flash Message Styles - Shared across all pages */
+
+/* Notice (success) banner */
+.notice-banner {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 1rem 1.5rem;
+  border-radius: 8px;
+  margin: 10px 20px 2rem 20px;
+  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.2);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  transition: opacity 0.3s ease;
+}
+
+/* Alert (error) banner */
+.alert-banner {
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  color: white;
+  padding: 1rem 1.5rem;
+  border-radius: 8px;
+  margin: 10px 20px 2rem 20px;
+  box-shadow: 0 2px 8px rgba(239, 68, 68, 0.2);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  transition: opacity 0.3s ease;
+}
+
+/* Close button for banners */
+.notice-banner .close-btn,
+.alert-banner .close-btn {
+  background: transparent;
+  border: none;
+  color: white;
+  font-size: 1.75rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0;
+  width: 1.5rem;
+  height: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+  opacity: 0.8;
+}
+
+.notice-banner .close-btn:hover,
+.alert-banner .close-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+  opacity: 1;
+  transform: scale(1.1);
+}
+
+.notice-banner .close-btn:active,
+.alert-banner .close-btn:active {
+  transform: scale(0.95);
+}
+
+/* Night theme for flash messages */
+:root[data-theme="night"] .notice-banner {
+  background: linear-gradient(135deg, #5a4fcf 0%, #6b4a9e 100%);
+  box-shadow: 0 2px 8px rgba(90, 79, 207, 0.3);
+}
+
+:root[data-theme="night"] .alert-banner {
+  background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+  box-shadow: 0 2px 8px rgba(220, 38, 38, 0.3);
+}
+
+/* Mobile responsive */
+@media (max-width: 768px) {
+  .notice-banner,
+  .alert-banner {
+    margin: 8px 12px 1.5rem 12px;
+    padding: 0.875rem 1.25rem;
+  }
+}

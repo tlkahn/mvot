@@ -60,15 +60,17 @@ Rails.application.configure do
   # config.action_mailer.raise_delivery_errors = false
 
   # Set host to be used by links generated in mailer templates.
-  config.action_mailer.default_url_options = { host: "openfilm.net", port: 3000, protocol: "http" }
+  config.action_mailer.default_url_options = { host: "yogavac.com", protocol: "https" }
 
   # Specify outgoing SMTP server. Remember to add smtp/* credentials via rails credentials:edit.
+  # config.action_mailer.delivery_method = :smtp
   # config.action_mailer.smtp_settings = {
   #   user_name: Rails.application.credentials.dig(:smtp, :user_name),
   #   password: Rails.application.credentials.dig(:smtp, :password),
   #   address: "smtp.example.com",
   #   port: 587,
-  #   authentication: :plain
+  #   authentication: :plain,
+  #   enable_starttls_auto: true
   # }
 
   # Enable locale fallbacks for I18n (makes lookups for any locale fall back to
@@ -83,8 +85,8 @@ Rails.application.configure do
 
   # Enable DNS rebinding protection and other `Host` header attacks.
   config.hosts = [
-    "openfilm.net",
-    "www.openfilm.net"
+    "yogavac.com",
+    "www.yogavac.com"
   ]
 
   # Skip DNS rebinding protection for the default health check endpoint.

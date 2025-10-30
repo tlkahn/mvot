@@ -34,6 +34,12 @@
     </div>
   <% end %>
 
+  <div class="admin-user-form-group" style="margin-top: 2rem; padding-top: 2rem; border-top: 1px solid #ddd;">
+    <h3>Password Reset</h3>
+    <p>Send a password reset email to this user.</p>
+    <%= button_to "Send Password Reset Email", reset_password_admin_user_path(@user), method: :post, class: "admin-user-form-submit", style: "background-color: #dc3545;" %>
+  </div>
+
   <p class="admin-user-form-links">
     <%= link_to "Back to Users", admin_users_path %> |
     <%= link_to "Back to Home", root_path %>

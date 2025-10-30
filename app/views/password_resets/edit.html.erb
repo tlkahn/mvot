@@ -1,0 +1,30 @@
+<div class="admin-user-form-container">
+  <h1>Reset Password</h1>
+
+  <%= form_with model: @user, url: update_user_password_reset_path(params[:token]), method: :patch, local: true do |form| %>
+    <% if @user.errors.any? %>
+      <div class="admin-user-form-errors">
+        <h3><%= pluralize(@user.errors.count, "error") %> prohibited this password from being changed:</h3>
+        <ul>
+          <% @user.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <div class="admin-user-form-group">
+      <%= form.label :password, "New Password" %>
+      <%= form.password_field :password, required: true %>
+    </div>
+
+    <div class="admin-user-form-group">
+      <%= form.label :password_confirmation, "Confirm New Password" %>
+      <%= form.password_field :password_confirmation, required: true %>
+    </div>
+
+    <div class="admin-user-form-group">
+      <%= form.submit "Reset Password", class: "admin-user-form-submit" %>
+    </div>
+  <% end %>
+</div>

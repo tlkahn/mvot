@@ -3,7 +3,7 @@
     <%= raw @combined_html %>
   </div>
 <% else %>
-  <div class="alert alert-warning" data-controller="flash">
+  <div class="alert-banner" data-controller="flash">
     <div>
       <p>No content available for "<%= params[:lemma] %>"</p>
       <% if flash[:alert] %>
