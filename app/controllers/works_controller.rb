@@ -3,7 +3,7 @@ class WorksController < ApplicationController
 
   # GET /works or /works.json
   def index
-    works = Work.where(on_display: true).order(:category, :subcategory, :name)
+    works = Work.where.not(visibility: :hidden).order(:category, :subcategory, :name)
 
     if params[:subcategory].present?
       works = works.where(subcategory: params[:subcategory])
@@ -39,7 +39,7 @@ class WorksController < ApplicationController
 
     works_params.each do |id, attributes|
       work = Work.find(id)
-      if work.update(attributes.permit(:name, :slug, :category, :subcategory, :meta, :on_display))
+      if work.update(attributes.permit(:name, :slug, :category, :subcategory, :meta, :visibility))
         success_count += 1
       else
         error_count += 1
@@ -101,6 +101,6 @@ class WorksController < ApplicationController
 
     # Only allow a list of trusted parameters through.
     def work_params
-      params.expect(work: [ :name, :slug, :category, :subcategory, :meta ])
+      params.expect(work: [ :name, :slug, :category, :subcategory, :meta, :visibility ])
     end
 end
