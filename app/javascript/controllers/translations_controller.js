@@ -25,4 +25,11 @@ export default class extends Controller {
       translationField.remove()
     }
   }
+
+  handleTranslationWorkChange(event) {
+    if (event.target.value === 'new') {
+      // Navigate to new translation work form in the same window
+      window.location.href = '/translation_works/new'
+    }
+  }
 }

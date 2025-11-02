@@ -9,12 +9,19 @@
   <div class="translation-fields-grid">
     <div class="form-group">
       <%= form.label :translation_work_id, "Translation Work", class: "form-label" %>
-      <%= form.collection_select :translation_work_id,
+      <select class="form-control"
+              name="<%= form.object_name %>[translation_work_id]"
+              id="<%= form.object_name.gsub(/\[|\]/, '_') %>_translation_work_id"
+              data-action="change->translations#handleTranslationWorkChange">
+        <option value="">Select a translation work (optional)</option>
+        <option value="new">➕ Create new translation work...</option>
+        <%= options_from_collection_for_select(
           TranslationWork.ordered_by_importance,
           :id,
           :display_name,
-          { include_blank: "Select a translation work (optional)", selected: form.object.translation_work_id },
-          class: "form-control" %>
+          form.object.translation_work_id
+        ) %>
+      </select>
       <div class="field-help">Select the translation work (translator, publication, language)</div>
     </div>
 
