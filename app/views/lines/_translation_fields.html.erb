@@ -1,6 +1,7 @@
 <div class="translation-fields" data-translations-target="translation">
   <div class="translation-fields-header">
     <strong>Translation <%= form.object.new_record? ? '(New)' : "##{form.index + 1}" %></strong>
+    <%= form.hidden_field :id %>
     <%= form.hidden_field :_destroy %>
     <button type="button" class="btn-link btn-danger" data-action="click->translations#removeTranslation">Remove</button>
   </div>
