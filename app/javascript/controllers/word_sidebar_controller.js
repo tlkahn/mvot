@@ -42,7 +42,7 @@ export default class extends Controller {
   }
 
   renderContent() {
-    const { id, form, pos, gram, gloss, iast, notes, notesHtml } = this.currentItem || {}
+    const { id, form, lemma, pos, gram, gloss, iast, notes, notesHtml } = this.currentItem || {}
     const hasId = id && id !== ""
 
     // Update header title
@@ -60,8 +60,8 @@ export default class extends Controller {
           <div class="word-entry">
             <div class="word-form">
               <strong class="mono">${this.escape(form)}</strong>
-              ${iast ? `→ <a href="#" data-action="click->word-sidebar#showWordModal"
-                   data-iast="${this.escape(iast)}" class="iast-link">${this.escape(iast)}</a>` : ''}
+              ${lemma ? `→ <a href="#" data-action="click->word-sidebar#showWordModal"
+                   data-iast="${this.escape(iast)}" class="iast-link">${this.escape(lemma)}</a>` : ''}
             </div>
             <div class="word-pos">
               <label class="edit-label">POS:</label>
@@ -92,8 +92,8 @@ export default class extends Controller {
           <div class="word-entry">
             <div class="word-form">
               <strong class="mono">${this.escape(form)}</strong>
-              ${iast ? `→ <a href="#" data-action="click->word-sidebar#showWordModal"
-                   data-iast="${this.escape(iast)}" class="iast-link">${this.escape(iast)}</a>` : ''}
+              ${lemma ? `→ <a href="#" data-action="click->word-sidebar#showWordModal"
+                   data-iast="${this.escape(iast)}" class="iast-link">${this.escape(lemma)}</a>` : ''}
             </div>
             <div class="word-pos"><em>${this.escape(pos)}${gram ? '; ' + this.escape(gram) : ''}</em></div>
             <div class="word-gloss">${this.escape(gloss)}</div>
