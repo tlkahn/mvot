@@ -24,7 +24,7 @@
         <th>Slug</th>
         <th>Category</th>
         <th>Subcategory</th>
-        <th>On Display</th>
+        <th>Visibility</th>
       </tr>
     </thead>
     <tbody>
@@ -45,8 +45,8 @@
             <%= text_field_tag "works[#{work.id}][subcategory]", work.subcategory, size: 20 %>
           </td>
           <td>
-            <%= hidden_field_tag "works[#{work.id}][on_display]", "0" %>
-            <%= check_box_tag "works[#{work.id}][on_display]", "1", work.on_display %>
+            <%= select_tag "works[#{work.id}][visibility]",
+                options_for_select([['Free', 'free'], ['Premium', 'premium'], ['Hidden', 'hidden']], work.visibility) %>
           </td>
         </tr>
       <% end %>
