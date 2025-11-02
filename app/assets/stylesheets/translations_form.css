@@ -59,6 +59,16 @@
   display: grid;
   grid-template-columns: 1fr;
   gap: 16px;
+  min-width: 0; /* Allow grid items to shrink below their content size */
+}
+
+.translation-fields-grid .form-group {
+  min-width: 0; /* Prevent overflow from grid item */
+}
+
+.translation-fields-grid .form-control {
+  max-width: 100%; /* Constrain form controls to container width */
+  box-sizing: border-box; /* Include padding and border in width calculation */
 }
 
 .btn-danger {
