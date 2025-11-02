@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_11_02_061854) do
+ActiveRecord::Schema[8.0].define(version: 2025_11_02_084108) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -116,16 +116,11 @@ ActiveRecord::Schema[8.0].define(version: 2025_11_02_061854) do
   create_table "translations", force: :cascade do |t|
     t.bigint "line_id", null: false
     t.text "content", null: false
-    t.string "language", default: "en", null: false
-    t.string "author"
-    t.string "source"
-    t.jsonb "meta", default: {}, null: false
     t.integer "display_order", default: 0
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "translation_work_id"
     t.index ["line_id", "display_order"], name: "index_translations_on_line_id_and_display_order"
-    t.index ["line_id", "language"], name: "index_translations_on_line_id_and_language"
     t.index ["line_id"], name: "index_translations_on_line_id"
     t.index ["translation_work_id", "line_id"], name: "index_translations_on_translation_work_id_and_line_id"
     t.index ["translation_work_id"], name: "index_translations_on_translation_work_id"

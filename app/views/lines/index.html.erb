@@ -153,12 +153,13 @@
                     <% line.translations.ordered.each do |translation| %>
                       <div class="translation-item">
                         <div class="translation-meta">
-                          <span class="translation-language"><%= translation.language_name %></span>
-                          <% if translation.author.present? %>
-                            <span class="translation-author"><%= translation.author %></span>
-                          <% end %>
-                          <% if translation.source.present? %>
-                            <span class="translation-source"><%= translation.source %></span>
+                          <% if translation.translation_work.present? %>
+                            <% if translation.translation_work.translator.present? %>
+                              <span class="translation-author"><%= translation.translation_work.translator %></span>
+                            <% end %>
+                            <% if translation.translation_work.publication.present? %>
+                              <span class="translation-source"><%= translation.translation_work.publication %></span>
+                            <% end %>
                           <% end %>
                         </div>
                         <div class="translation-content">
