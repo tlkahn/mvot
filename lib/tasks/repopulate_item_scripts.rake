@@ -25,7 +25,7 @@
 
 namespace :data do
   desc "Repopulate script fields (iast, sharada) for items using form instead of lemma"
-  task :repopulate_item_scripts, [:line_ids] => :environment do |_t, args|
+  task :repopulate_item_scripts, [ :line_ids ] => :environment do |_t, args|
     puts "=== Repopulating Item Script Fields ==="
     puts "This will clear and repopulate iast, sharada, etc. for all items"
     puts
@@ -44,7 +44,7 @@ namespace :data do
 
     # Get lines to process
     if args[:line_ids].present?
-      line_ids = args[:line_ids].split(',').map(&:to_i)
+      line_ids = args[:line_ids].split(",").map(&:to_i)
       lines = Line.where(id: line_ids).includes(originals: :items)
       puts "Processing #{lines.count} specific lines (IDs: #{line_ids.join(', ')})"
     else
