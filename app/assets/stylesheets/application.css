@@ -33,6 +33,7 @@ body.lines-index {
   margin-inline: auto;
   cursor: pointer;
   box-sizing: border-box;
+  padding: 1em;
 }
 
 .line-header {

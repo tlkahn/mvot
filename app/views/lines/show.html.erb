@@ -28,11 +28,7 @@
   </div>
 
   <div data-line-card-target="details">
-    <% if @line.translation_en.present? %>
-      <p data-line-card-target="translation"><%= markdown(@line.translation_en) %></p>
-    <% else %>
-      <p data-line-card-target="translation"></p>
-    <% end %>
+    <%= render "lines/translations", line: @line %>
     <% if @line.critical_apparatus.present? %>
       <div class="critical-apparatus-container">
         <%= render_critical_apparatus_from_markdown(@line) %>

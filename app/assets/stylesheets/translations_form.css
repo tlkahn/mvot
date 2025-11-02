@@ -157,7 +157,8 @@
 }
 
 .translations-list {
-  margin-top: 12px;
+  margin: 12px;
+  padding-bottom: 10px;
   display: flex;
   flex-direction: column;
   gap: 16px;

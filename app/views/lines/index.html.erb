@@ -132,45 +132,7 @@
 
           <!-- translation stays here; sidebar is for per-word details -->
           <div data-line-card-target="details" data-meta>
-            <div class="translation-container">
-              <div data-line-card-target="translation">
-                <% if line.translation_en.present? %>
-                  <%= markdown(line.translation_en) %>
-                <% end %>
-              </div>
-
-              <% if line.translations.any? %>
-                <div class="translations-section">
-                  <button class="translations-toggle-btn"
-                          data-action="click->line-card#toggleTranslations click->line-card#stop"
-                          data-line-card-target="translationsToggle"
-                          aria-expanded="false">
-                    <span class="toggle-icon">▶</span>
-                    <span class="toggle-text">Show <%= pluralize(line.translations.count, 'translation') %></span>
-                  </button>
-
-                  <div class="translations-list hidden" data-line-card-target="translationsList">
-                    <% line.translations.ordered.each do |translation| %>
-                      <div class="translation-item">
-                        <div class="translation-meta">
-                          <% if translation.translation_work.present? %>
-                            <% if translation.translation_work.translator.present? %>
-                              <span class="translation-author"><%= translation.translation_work.translator %></span>
-                            <% end %>
-                            <% if translation.translation_work.publication.present? %>
-                              <span class="translation-source"><%= translation.translation_work.publication %></span>
-                            <% end %>
-                          <% end %>
-                        </div>
-                        <div class="translation-content">
-                          <%= markdown(translation.content) %>
-                        </div>
-                      </div>
-                    <% end %>
-                  </div>
-                </div>
-              <% end %>
-            </div>
+            <%= render "lines/translations", line: line %>
             <% if line.critical_apparatus.present? %>
               <hr class="section-divider">
               <div class="critical-apparatus-container" data-line-card-target="criticalApparatus">
