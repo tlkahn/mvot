@@ -17,12 +17,8 @@
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icon.png">
 
-    <%# Includes all stylesheet files in app/assets/stylesheets - loads before JS %>
+    <%# Includes all stylesheet files in app/assets/stylesheets %>
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
-
-    <%# JavaScript loads after CSS to prevent FOUC %>
-    <%= javascript_importmap_tags %>
-    <script src="https://cdn.jsdelivr.net/npm/sanscript@0.0.2/index.min.js"></script>
   </head>
 
   <body>
@@ -68,5 +64,9 @@
       </div>
     </div>
     <%= yield %>
+
+    <%# JavaScript loads at end of body to prevent layout forcing %>
+    <%= javascript_importmap_tags %>
+    <script src="https://cdn.jsdelivr.net/npm/sanscript@0.0.2/index.min.js"></script>
   </body>
 </html>

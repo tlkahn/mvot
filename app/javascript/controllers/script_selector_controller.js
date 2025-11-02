@@ -9,21 +9,24 @@ export default class extends Controller {
   }
 
   connect() {
-    // Load saved preference or use default
-    const saved = localStorage.getItem("preferredScript") || this.defaultScriptValue
+    // Defer initialization to avoid forcing layout before page is fully loaded
+    requestAnimationFrame(() => {
+      // Load saved preference or use default
+      const saved = localStorage.getItem("preferredScript") || this.defaultScriptValue
 
-    // Initialize card classes before setting active script
-    const lineCards = document.querySelectorAll("[data-controller~='line-card']")
-    lineCards.forEach(card => {
-      // Only add devanagari class if it's the selected script
-      if (saved !== "devanagari" && card.classList.contains("devanagari")) {
-        card.classList.remove("devanagari")
-      } else if (saved === "devanagari" && !card.classList.contains("devanagari")) {
-        card.classList.add("devanagari")
-      }
+      // Initialize card classes before setting active script
+      const lineCards = document.querySelectorAll("[data-controller~='line-card']")
+      lineCards.forEach(card => {
+        // Only add devanagari class if it's the selected script
+        if (saved !== "devanagari" && card.classList.contains("devanagari")) {
+          card.classList.remove("devanagari")
+        } else if (saved === "devanagari" && !card.classList.contains("devanagari")) {
+          card.classList.add("devanagari")
+        }
+      })
+
+      this.setActiveScript(saved)
     })
-
-    this.setActiveScript(saved)
   }
 
   selectScript(event) {

@@ -169,7 +169,7 @@ export default class extends Controller {
     try {
       // Convert from IAST to Devanagari
       const devanagari = Sanscript.t(query, 'iast', 'devanagari')
-      console.log(`Converted IAST "${query}" to Devanagari "${devanagari}"`)
+      // console.log(`Converted IAST "${query}" to Devanagari "${devanagari}"`)
       return devanagari
     } catch (error) {
       console.error('Error converting IAST to Devanagari:', error)
