@@ -1,0 +1,76 @@
+<% content_for :title, @translation_work.display_name %>
+
+<% if notice %>
+  <div class="notice-banner" data-controller="flash">
+    <span><%= notice %></span>
+    <button class="close-btn" data-action="click->flash#dismiss" aria-label="Dismiss notice">&times;</button>
+  </div>
+<% end %>
+
+<div class="container">
+  <header class="page-header">
+    <h1><%= @translation_work.display_name %></h1>
+    <div class="actions">
+      <%= link_to "Edit", edit_translation_work_path(@translation_work), class: "btn btn-primary" %>
+      <%= link_to "Back to List", translation_works_path, class: "btn btn-secondary" %>
+    </div>
+  </header>
+
+  <div class="details-section">
+    <dl class="details-list">
+      <dt>Work:</dt>
+      <dd>
+        <% if @translation_work.work %>
+          <%= link_to @translation_work.work.name, @translation_work.work %>
+        <% else %>
+          General (applies to all works)
+        <% end %>
+      </dd>
+
+      <dt>Language:</dt>
+      <dd><%= @translation_work.language_name %></dd>
+
+      <dt>Translator:</dt>
+      <dd><%= @translation_work.translator || "—" %></dd>
+
+      <dt>Publication:</dt>
+      <dd><%= @translation_work.publication || "—" %></dd>
+
+      <dt>Importance:</dt>
+      <dd><%= @translation_work.importance %></dd>
+
+      <dt>Number of Translations:</dt>
+      <dd><%= @translation_work.translations.count %></dd>
+
+      <% if @translation_work.meta.present? && @translation_work.meta != {} %>
+        <dt>Metadata:</dt>
+        <dd><pre><%= JSON.pretty_generate(@translation_work.meta) %></pre></dd>
+      <% end %>
+
+      <dt>Created:</dt>
+      <dd><%= @translation_work.created_at.strftime("%B %d, %Y") %></dd>
+
+      <dt>Last Updated:</dt>
+      <dd><%= @translation_work.updated_at.strftime("%B %d, %Y") %></dd>
+    </dl>
+  </div>
+
+  <% if @translation_work.translations.any? %>
+    <div class="related-section">
+      <h2>Translations Using This Work</h2>
+      <ul class="translations-list">
+        <% @translation_work.translations.includes(:line).each do |translation| %>
+          <li>
+            <%= link_to "Line ##{translation.line_id}", line_path(translation.line) %>:
+            <%= truncate(translation.content, length: 100) %>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="danger-zone">
+    <%= button_to "Delete Translation Work", @translation_work, method: :delete, class: "btn btn-danger",
+        data: { turbo_confirm: "Are you sure? This will fail if translations are using this work." } %>
+  </div>
+</div>

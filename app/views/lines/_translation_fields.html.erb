@@ -7,26 +7,19 @@
 
   <div class="translation-fields-grid">
     <div class="form-group">
+      <%= form.label :translation_work_id, "Translation Work", class: "form-label" %>
+      <%= form.collection_select :translation_work_id,
+          TranslationWork.ordered_by_importance,
+          :id,
+          :display_name,
+          { include_blank: "Select a translation work (optional)", selected: form.object.translation_work_id },
+          class: "form-control" %>
+      <div class="field-help">Select the translation work (translator, publication, language)</div>
+    </div>
+
+    <div class="form-group">
       <%= form.label :content, "Translation Text", class: "form-label" %>
       <%= form.text_area :content, rows: 3, class: "form-control", required: true %>
-    </div>
-
-    <div class="form-group">
-      <%= form.label :language, class: "form-label" %>
-      <%= form.select :language,
-          options_for_select(Translation::LANGUAGES.invert, form.object.language || 'en'),
-          {},
-          class: "form-control" %>
-    </div>
-
-    <div class="form-group">
-      <%= form.label :author, "Translator/Author", class: "form-label" %>
-      <%= form.text_field :author, class: "form-control", placeholder: "e.g., Smith 1990" %>
-    </div>
-
-    <div class="form-group">
-      <%= form.label :source, "Publication/Source", class: "form-label" %>
-      <%= form.text_field :source, class: "form-control", placeholder: "e.g., Complete Sanskrit Translation" %>
     </div>
 
     <div class="form-group">

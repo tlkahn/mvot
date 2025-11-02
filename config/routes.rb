@@ -1,4 +1,5 @@
 Rails.application.routes.draw do
+  resources :translation_works
   resources :works do
     collection do
       get :edit_all

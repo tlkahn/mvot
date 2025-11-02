@@ -1,0 +1,15 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  language: MyString
+  translator: MyString
+  publication: MyString
+  importance: 1
+  meta: 
+
+two:
+  language: MyString
+  translator: MyString
+  publication: MyString
+  importance: 1
+  meta: 

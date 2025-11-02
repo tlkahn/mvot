@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_11_02_023338) do
+ActiveRecord::Schema[8.0].define(version: 2025_11_02_061854) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -98,6 +98,21 @@ ActiveRecord::Schema[8.0].define(version: 2025_11_02_023338) do
     t.index ["text_hash"], name: "index_sanskrit_fragments_on_text_hash", unique: true
   end
 
+  create_table "translation_works", force: :cascade do |t|
+    t.string "language", null: false
+    t.string "translator"
+    t.string "publication"
+    t.integer "importance", default: 0
+    t.jsonb "meta", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "work_id"
+    t.index ["importance"], name: "index_translation_works_on_importance"
+    t.index ["language"], name: "index_translation_works_on_language"
+    t.index ["work_id", "language"], name: "index_translation_works_on_work_id_and_language"
+    t.index ["work_id"], name: "index_translation_works_on_work_id"
+  end
+
   create_table "translations", force: :cascade do |t|
     t.bigint "line_id", null: false
     t.text "content", null: false
@@ -108,9 +123,12 @@ ActiveRecord::Schema[8.0].define(version: 2025_11_02_023338) do
     t.integer "display_order", default: 0
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "translation_work_id"
     t.index ["line_id", "display_order"], name: "index_translations_on_line_id_and_display_order"
     t.index ["line_id", "language"], name: "index_translations_on_line_id_and_language"
     t.index ["line_id"], name: "index_translations_on_line_id"
+    t.index ["translation_work_id", "line_id"], name: "index_translations_on_translation_work_id_and_line_id"
+    t.index ["translation_work_id"], name: "index_translations_on_translation_work_id"
   end
 
   create_table "users", force: :cascade do |t|
@@ -148,5 +166,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_11_02_023338) do
   add_foreign_key "items", "originals", on_delete: :cascade
   add_foreign_key "lines", "works"
   add_foreign_key "originals", "lines", on_delete: :cascade
+  add_foreign_key "translation_works", "works"
   add_foreign_key "translations", "lines"
+  add_foreign_key "translations", "translation_works"
 end

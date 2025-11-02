@@ -1,0 +1,59 @@
+<%= form_with(model: translation_work) do |form| %>
+  <% if translation_work.errors.any? %>
+    <div class="error-messages">
+      <h2><%= pluralize(translation_work.errors.count, "error") %> prohibited this translation work from being saved:</h2>
+      <ul>
+        <% translation_work.errors.each do |error| %>
+          <li><%= error.full_message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="form-group">
+    <%= form.label :work_id, "Work (Optional)", class: "form-label" %>
+    <%= form.collection_select :work_id,
+        Work.order(:name),
+        :id,
+        :name,
+        { include_blank: "All Works / General" },
+        class: "form-control" %>
+    <div class="field-help">Optionally associate this translation work with a specific Sanskrit work</div>
+  </div>
+
+  <div class="form-group">
+    <%= form.label :language, class: "form-label" %>
+    <%= form.select :language,
+        options_for_select(TranslationWork::LANGUAGES.invert, translation_work.language || 'en'),
+        {},
+        class: "form-control",
+        required: true %>
+  </div>
+
+  <div class="form-group">
+    <%= form.label :translator, "Translator/Author", class: "form-label" %>
+    <%= form.text_field :translator, class: "form-control", placeholder: "e.g., John Smith" %>
+  </div>
+
+  <div class="form-group">
+    <%= form.label :publication, "Publication/Source", class: "form-label" %>
+    <%= form.text_field :publication, class: "form-control", placeholder: "e.g., Complete Sanskrit Translations (1990)" %>
+  </div>
+
+  <div class="form-group">
+    <%= form.label :importance, class: "form-label" %>
+    <%= form.number_field :importance, class: "form-control", value: translation_work.importance || 0 %>
+    <div class="field-help">Higher numbers appear first in dropdowns</div>
+  </div>
+
+  <div class="form-group">
+    <%= form.label :meta, "Metadata (JSON)", class: "form-label" %>
+    <%= form.text_area :meta, rows: 4, class: "form-control", placeholder: '{"notes": "Additional information"}' %>
+    <div class="field-help">Optional JSON metadata for additional information</div>
+  </div>
+
+  <div class="form-actions">
+    <%= form.submit class: "btn btn-primary" %>
+    <%= link_to "Cancel", translation_works_path, class: "btn btn-secondary" %>
+  </div>
+<% end %>

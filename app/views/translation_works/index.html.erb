@@ -1,0 +1,56 @@
+<% content_for :title, "Translation Works" %>
+
+<% if notice %>
+  <div class="notice-banner" data-controller="flash">
+    <span><%= notice %></span>
+    <button class="close-btn" data-action="click->flash#dismiss" aria-label="Dismiss notice">&times;</button>
+  </div>
+<% end %>
+
+<div class="works-container">
+  <header class="works-header">
+    <h1 class="works-title">Translation Works</h1>
+    <div class="header-actions">
+      <%= link_to "Back to Works", works_path, class: "btn btn-secondary" %>
+      <%= link_to "New Translation Work", new_translation_work_path, class: "btn btn-primary" %>
+    </div>
+  </header>
+
+  <div class="translation-works-list">
+    <% if @translation_works.any? %>
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Work</th>
+            <th>Language</th>
+            <th>Translator</th>
+            <th>Publication</th>
+            <th>Importance</th>
+            <th>Translations Count</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @translation_works.each do |translation_work| %>
+            <tr>
+              <td><%= translation_work.work&.name || "General" %></td>
+              <td><%= translation_work.language_name %></td>
+              <td><%= translation_work.translator %></td>
+              <td><%= translation_work.publication %></td>
+              <td><%= translation_work.importance %></td>
+              <td><%= translation_work.translations.size %></td>
+              <td>
+                <%= link_to "Show", translation_work, class: "btn btn-sm" %>
+                <%= link_to "Edit", edit_translation_work_path(translation_work), class: "btn btn-sm" %>
+                <%= button_to "Delete", translation_work, method: :delete, class: "btn btn-sm btn-danger",
+                    data: { turbo_confirm: "Are you sure? This will fail if translations are using this work." } %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <p class="empty-state">No translation works yet. <%= link_to "Create one", new_translation_work_path %> to get started.</p>
+    <% end %>
+  </div>
+</div>
