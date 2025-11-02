@@ -1,0 +1,20 @@
+<!-- Ambuda-style word sidebar -->
+<aside id="word-sidebar"
+       class="word-sidebar"
+       data-controller="word-sidebar"
+       data-action="click->word-sidebar#stop word:show@window->word-sidebar#show keydown@window->word-sidebar#handleKeydown resize@window->word-sidebar#handleResize"
+       aria-live="polite">
+  <div class="word-sidebar-header">
+    <strong data-word-sidebar-target="headerTitle">Details</strong>
+    <button class="btn-link" data-action="click->word-sidebar#clear" aria-label="Close">×</button>
+  </div>
+  <div class="word-sidebar-body" data-word-sidebar-target="content">
+    <div class="empty">Click a word to see details.</div>
+  </div>
+</aside>
+
+<!-- backdrop for small screens -->
+<div id="word-backdrop"
+     class="word-backdrop hidden"
+     data-word-sidebar-target="backdrop"
+     data-action="click->word-sidebar#clear"></div>

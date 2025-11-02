@@ -1,47 +1,58 @@
 <p><strong>Work:</strong> <%= @line.work.name %> <% if @line.locus.present? %>• <%= @line.locus %><% end %></p>
 
-<div class="line-card" data-controller="line-card" data-line-card-ingest-url-value="<%= ingest_line_path(@line) %>" tabindex="0">
-  <div data-line-card-target="original" class="orig-text" data-action="click->line-card#toggleView">
-    <p><%= @line.raw_line %></p>
-  </div>
+<div class="columns">
+  <main class="lines-column">
+    <div class="line-card" data-controller="line-card" data-line-card-ingest-url-value="<%= ingest_line_path(@line) %>" tabindex="0">
+      <%= render "lines/action_buttons", line: @line %>
 
-  <div data-line-card-target="decomp" class="decomp-text hidden" data-action="click->line-card#toggleView">
-    <p>
-      <% @line.originals.each_with_index do |o, gi| %>
-        <% o.items.each_with_index do |it, ii| %>
-          <% if ii > 0 %><span class="hyphen">-</span><% end %>
-          <a href="#"
-             class="token"
-             data-line-card-target="token"
-             data-action="click->line-card#showItemDetails"
-             data-form="<%= h(it.form) %>"
-             data-lemma="<%= h(it.lemma) %>"
-             data-iast="<%= h(it.iast) %>"
-             data-pos="<%= h(it.pos) %>"
-             data-gram="<%= h(it.gram) %>"
-             data-gloss="<%= h(it.gloss) %>"><%= it.form %></a>
-        <% end %>
-        <% if gi < @line.originals.size - 1 %> <span>&nbsp;</span> <% end %>
-      <% end %>
-    </p>
-    <p><button type="button" data-action="click->line-card#showOriginal">Original</button></p>
-  </div>
-
-  <div data-line-card-target="details">
-    <%= render "lines/translations", line: @line %>
-    <% if @line.critical_apparatus.present? %>
-      <div class="critical-apparatus-container">
-        <%= render_critical_apparatus_from_markdown(@line) %>
+      <div data-line-card-target="original" class="orig-text" data-action="click->line-card#toggleView">
+        <p><%= @line.raw_line %></p>
       </div>
-    <% end %>
-  </div>
 
-  <div class="edit-actions">
-    <%= link_to "← Back to chapter", work_lines_path(@line.work, chapter: @line.chapter), class: "btn btn-secondary" %>
-    <%= link_to edit_line_path(@line), class: "btn btn-outline" do %>
-      <%= edit_icon_svg %> Edit line
-    <% end %>
-    <%= link_to "← Prev", line_path(@line.id - 1), class: "btn btn-outline" %>
-    <%= link_to "Next →", line_path(@line.id + 1), class: "btn btn-outline" %>
-  </div>
+      <div data-line-card-target="decomp" class="decomp-text hidden" data-action="click->line-card#toggleView">
+        <p>
+          <% @line.originals.each_with_index do |o, gi| %>
+            <% o.items.each_with_index do |it, ii| %>
+              <% if ii > 0 %><span class="hyphen">-</span><% end %>
+              <a href="#"
+                 class="token"
+                 data-line-card-target="token"
+                 data-action="click->line-card#showItemDetails click->line-card#stop"
+                 data-id="<%= it.id %>"
+                 data-form="<%= h(it.form) %>"
+                 data-lemma="<%= h(it.lemma) %>"
+                 data-iast="<%= h(it.iast) %>"
+                 data-pos="<%= h(it.pos) %>"
+                 data-gram="<%= h(it.gram) %>"
+                 data-gloss="<%= h(it.gloss) %>"
+                 data-notes="<%= h(it.notes) %>"
+                 data-notes-html="<%= h(markdown(it.notes)) %>"><%= it.form %></a>
+            <% end %>
+            <% if gi < @line.originals.size - 1 %> <span>&nbsp;</span> <% end %>
+          <% end %>
+        </p>
+        <p><button type="button" data-action="click->line-card#showOriginal">Original</button></p>
+      </div>
+
+      <div data-line-card-target="details">
+        <%= render "lines/translations", line: @line %>
+        <% if @line.critical_apparatus.present? %>
+          <div class="critical-apparatus-container">
+            <%= render_critical_apparatus_from_markdown(@line) %>
+          </div>
+        <% end %>
+      </div>
+
+      <div class="edit-actions">
+        <%= link_to "← Back to chapter", work_lines_path(@line.work, chapter: @line.chapter), class: "btn btn-secondary" %>
+        <%= link_to edit_line_path(@line), class: "btn btn-outline" do %>
+          <%= edit_icon_svg %> Edit line
+        <% end %>
+        <%= link_to "← Prev", line_path(@line.id - 1), class: "btn btn-outline" %>
+        <%= link_to "Next →", line_path(@line.id + 1), class: "btn btn-outline" %>
+      </div>
+    </div>
+  </main>
+
+  <%= render "shared/word_sidebar" %>
 </div>

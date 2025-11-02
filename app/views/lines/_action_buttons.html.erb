@@ -1,0 +1,12 @@
+<!-- action buttons -->
+<div class="line-actions" data-line-card-target="actions">
+  <% if line.translation_en.present? %>
+    <button class="translation-toggle action-btn"
+            data-action="click->line-card#toggleTranslation click->line-card#toggleCriticalApparatus click->line-card#stop"
+            data-line-card-target="translationToggle"
+            aria-pressed="true">△</button>
+  <% end %>
+  <%= link_to edit_icon_svg, edit_line_path(line), class: "edit-btn action-btn", title: "Edit line" %>
+  <button class="peek-hide close-btn action-btn"
+          data-action="click->line-card#hidePeek click->line-card#showOriginal">×</button>
+</div>
