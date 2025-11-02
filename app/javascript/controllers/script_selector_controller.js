@@ -11,6 +11,18 @@ export default class extends Controller {
   connect() {
     // Load saved preference or use default
     const saved = localStorage.getItem("preferredScript") || this.defaultScriptValue
+
+    // Initialize card classes before setting active script
+    const lineCards = document.querySelectorAll("[data-controller~='line-card']")
+    lineCards.forEach(card => {
+      // Only add devanagari class if it's the selected script
+      if (saved !== "devanagari" && card.classList.contains("devanagari")) {
+        card.classList.remove("devanagari")
+      } else if (saved === "devanagari" && !card.classList.contains("devanagari")) {
+        card.classList.add("devanagari")
+      }
+    })
+
     this.setActiveScript(saved)
   }
 
@@ -18,6 +30,11 @@ export default class extends Controller {
     const scriptKey = event.currentTarget.dataset.scriptKey
     this.setActiveScript(scriptKey)
     localStorage.setItem("preferredScript", scriptKey)
+
+    // Dispatch custom event for other controllers to listen to
+    window.dispatchEvent(new CustomEvent('script:changed', {
+      detail: { script: scriptKey }
+    }))
   }
 
   setActiveScript(scriptKey) {
@@ -40,6 +57,9 @@ export default class extends Controller {
     const lineCards = document.querySelectorAll("[data-controller~='line-card']")
 
     lineCards.forEach(card => {
+      // Update card-level class for font styling
+      card.classList.toggle("devanagari", scriptKey === "devanagari")
+
       // Update original line text
       const originalTarget = card.querySelector("[data-line-card-target='original']")
       if (originalTarget) {

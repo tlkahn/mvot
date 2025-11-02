@@ -9,12 +9,35 @@ export default class extends Controller {
     this.debounceDelay = 300 // milliseconds
     this.currentQuery = ""
 
+    // Get current script preference for proper font rendering
+    this.currentScript = localStorage.getItem("preferredScript") || "devanagari"
+
     // Restore search state from sessionStorage
     this.restoreSearchState()
 
     // Add click outside listener
     this.handleClickOutside = this.handleClickOutside.bind(this)
     document.addEventListener('click', this.handleClickOutside)
+
+    // Listen for script changes from script selector
+    this.handleScriptChange = this.handleScriptChange.bind(this)
+    window.addEventListener('script:changed', this.handleScriptChange)
+
+    // Listen for script changes from other tabs
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'preferredScript') {
+        this.currentScript = e.newValue || "devanagari"
+      }
+    })
+  }
+
+  handleScriptChange(event) {
+    this.currentScript = event.detail.script
+    // If there are search results visible, re-render them with the new script
+    if (this.currentQuery && this.resultsTarget.innerHTML) {
+      // Re-fetch and re-render results to update font styling
+      this.performSearch()
+    }
   }
 
   disconnect() {
@@ -23,6 +46,9 @@ export default class extends Controller {
 
     // Remove click outside listener
     document.removeEventListener('click', this.handleClickOutside)
+
+    // Remove script change listener
+    window.removeEventListener('script:changed', this.handleScriptChange)
   }
 
   saveSearchState() {
@@ -177,9 +203,10 @@ export default class extends Controller {
 
     // Verses
     if (data.verses.length > 0) {
+      const devanagariClass = this.currentScript === "devanagari" ? "devanagari" : ""
       html += this.renderCategory("📜", "Verses", data.verses.length, data.verses.map(verse => `
         <a href="${verse.url}" class="search-result-item" data-action="click->search#hideOverlay">
-          <div class="result-main devanagari">${this.highlightText(verse.text)}</div>
+          <div class="result-main ${devanagariClass}">${this.highlightText(verse.text)}</div>
           ${verse.iast ? `<div class="result-meta mono">${this.highlightText(verse.iast)}</div>` : ''}
           <div class="result-meta">
             <strong>${this.highlightText(verse.work_name)}</strong>
@@ -192,9 +219,10 @@ export default class extends Controller {
 
     // Word Definitions
     if (data.word_definitions.length > 0) {
+      const devanagariClass = this.currentScript === "devanagari" ? "devanagari" : ""
       html += this.renderCategory("📖", "Word Definitions", data.word_definitions.length, data.word_definitions.map(word => `
         <a href="${word.url}" class="search-result-item" data-action="click->search#hideOverlay">
-          <div class="result-main devanagari">${this.highlightText(word.lemma)}</div>
+          <div class="result-main ${devanagariClass}">${this.highlightText(word.lemma)}</div>
           ${word.iast ? `<div class="result-meta mono">${this.highlightText(word.iast)}</div>` : ''}
         </a>
       `).join(''))
@@ -202,9 +230,10 @@ export default class extends Controller {
 
     // Word Usages
     if (data.word_usages.length > 0) {
+      const devanagariClass = this.currentScript === "devanagari" ? "devanagari" : ""
       html += this.renderCategory("🔍", "Word Usages", data.word_usages.length, data.word_usages.map(usage => `
         <a href="${usage.url}" class="search-result-item" data-action="click->search#hideOverlay">
-          <div class="result-main devanagari">${this.highlightText(usage.text)}</div>
+          <div class="result-main ${devanagariClass}">${this.highlightText(usage.text)}</div>
           <div class="result-meta">
             <strong>${this.highlightText(usage.work_name)}</strong>
             ${usage.locus ? `<span>• ${this.escapeHtml(usage.locus)}</span>` : ''}
@@ -213,7 +242,7 @@ export default class extends Controller {
           ${usage.matching_words && usage.matching_words.length > 0 ? `
             <div class="result-matches">
               ${usage.matching_words.slice(0, 3).map(word => `
-                <span class="match-pill devanagari" title="${this.escapeHtml(word.gloss)}">${this.escapeHtml(word.form)}</span>
+                <span class="match-pill ${devanagariClass}" title="${this.escapeHtml(word.gloss)}">${this.escapeHtml(word.form)}</span>
               `).join('')}
             </div>
           ` : ''}
@@ -223,10 +252,11 @@ export default class extends Controller {
 
     // Translations
     if (data.translations.length > 0) {
+      const devanagariClass = this.currentScript === "devanagari" ? "devanagari" : ""
       html += this.renderCategory("💬", "Translations", data.translations.length, data.translations.map(trans => `
         <a href="${trans.url}" class="search-result-item" data-action="click->search#hideOverlay">
           <div class="result-translation">${this.highlightText(trans.translation)}</div>
-          <div class="result-main devanagari">${this.highlightText(trans.text)}</div>
+          <div class="result-main ${devanagariClass}">${this.highlightText(trans.text)}</div>
           <div class="result-meta">
             <strong>${this.highlightText(trans.work_name)}</strong>
             ${trans.locus ? `<span>• ${this.escapeHtml(trans.locus)}</span>` : ''}
@@ -438,10 +468,12 @@ export default class extends Controller {
         <div class="category-results">
     `
 
+    const devanagariClass = this.currentScript === "devanagari" ? "devanagari" : ""
+
     analysis.forEach((group, idx) => {
       html += `
         <div class="search-result-item analysis-group">
-          <div class="result-main devanagari">${this.escapeHtml(group.original)}</div>
+          <div class="result-main ${devanagariClass}">${this.escapeHtml(group.original)}</div>
           <div class="analysis-items">
       `
 
@@ -454,7 +486,7 @@ export default class extends Controller {
 
         html += `
           <div class="analysis-item">
-            <div class="item-form devanagari">${this.escapeHtml(item.form)}</div>
+            <div class="item-form ${devanagariClass}">${this.escapeHtml(item.form)}</div>
             <div class="item-details">
               <span class="item-lemma">${this.escapeHtml(item.lemma)}</span>
               ${iast ? `→ <a href="#" data-action="click->word-sidebar#showWordModal"
