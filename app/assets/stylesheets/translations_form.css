@@ -1,0 +1,254 @@
+/* Translations Form Section */
+.form-section {
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  padding: 20px;
+  background: rgba(251, 248, 242, 0.4);
+  margin: 16px 0;
+}
+
+.form-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--rule);
+}
+
+.form-section-header h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 1.1rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.translation-fields {
+  border: 2px solid var(--rule);
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 16px;
+  background: var(--bg);
+  transition: all 0.2s ease;
+}
+
+.translation-fields:hover {
+  border-color: var(--accent);
+  box-shadow: 0 2px 8px rgba(184, 138, 59, 0.1);
+}
+
+.translation-fields-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.translation-fields-header strong {
+  color: var(--accent);
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.translation-fields-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+.btn-danger {
+  color: #dc2626;
+}
+
+.btn-danger:hover {
+  color: #b91c1c;
+  text-decoration: underline;
+}
+
+.btn-sm {
+  padding: 6px 12px;
+  font-size: 0.8rem;
+}
+
+/* Night theme */
+:root[data-theme="night"] .form-section {
+  background: rgba(30, 26, 23, 0.4);
+  border-color: #2d2622;
+}
+
+:root[data-theme="night"] .translation-fields {
+  background: #1f1b18;
+  border-color: #2d2622;
+}
+
+:root[data-theme="night"] .translation-fields:hover {
+  border-color: var(--accent);
+  box-shadow: 0 2px 8px rgba(212, 165, 116, 0.15);
+}
+
+/* Mobile responsive */
+@media (max-width: 600px) {
+  .form-section {
+    padding: 16px;
+  }
+
+  .form-section-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .form-section-header .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .translation-fields {
+    padding: 12px;
+  }
+}
+
+/* Translations Display in Line Card */
+.translations-section {
+  margin-top: 16px;
+  border-top: 1px solid var(--rule);
+  padding-top: 12px;
+}
+
+.translations-toggle-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  border: none;
+  color: var(--accent);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 8px 12px;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+  width: 100%;
+  text-align: left;
+}
+
+.translations-toggle-btn:hover {
+  background: rgba(184, 138, 59, 0.1);
+}
+
+.toggle-icon {
+  font-size: 0.8rem;
+  transition: transform 0.2s ease;
+}
+
+.translations-list {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.translations-list.hidden {
+  display: none;
+}
+
+.translation-item {
+  padding: 12px 16px;
+  background: rgba(251, 248, 242, 0.5);
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px;
+  transition: all 0.2s ease;
+}
+
+.translation-item:hover {
+  background: rgba(251, 248, 242, 0.8);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+.translation-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 0.85rem;
+}
+
+.translation-language {
+  background: var(--accent);
+  color: white;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.translation-author,
+.translation-source {
+  color: var(--ink-muted);
+  font-style: italic;
+}
+
+.translation-author::before {
+  content: "• ";
+  color: var(--accent);
+}
+
+.translation-content {
+  color: var(--ink);
+  line-height: 1.6;
+  font-size: 0.95rem;
+}
+
+.translation-content p {
+  margin: 0.5em 0;
+}
+
+.translation-content p:first-child {
+  margin-top: 0;
+}
+
+.translation-content p:last-child {
+  margin-bottom: 0;
+}
+
+/* Night theme for translations display */
+:root[data-theme="night"] .translations-section {
+  border-top-color: #2d2622;
+}
+
+:root[data-theme="night"] .translation-item {
+  background: rgba(30, 26, 23, 0.5);
+  border-color: #2d2622;
+}
+
+:root[data-theme="night"] .translation-item:hover {
+  background: rgba(35, 30, 27, 0.7);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+:root[data-theme="night"] .translations-toggle-btn:hover {
+  background: rgba(212, 165, 116, 0.15);
+}
+
+/* Mobile responsive for translations display */
+@media (max-width: 600px) {
+  .translation-item {
+    padding: 10px 12px;
+  }
+
+  .translation-meta {
+    font-size: 0.8rem;
+  }
+
+  .translation-content {
+    font-size: 0.9rem;
+  }
+}

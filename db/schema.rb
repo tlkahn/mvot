@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_10_30_020941) do
+ActiveRecord::Schema[8.0].define(version: 2025_11_02_023338) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -64,6 +64,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_10_30_020941) do
     t.text "critical_apparatus"
     t.jsonb "critical_apparatus_data", default: {}, null: false
     t.text "sharada"
+    t.integer "translations_count", default: 0, null: false
     t.index ["created_at"], name: "index_lines_on_created_at"
     t.index ["critical_apparatus_data"], name: "index_lines_on_critical_apparatus_data", using: :gin
     t.index ["originals_count"], name: "index_lines_on_originals_count"
@@ -95,6 +96,21 @@ ActiveRecord::Schema[8.0].define(version: 2025_10_30_020941) do
     t.datetime "updated_at", null: false
     t.index ["analysis_data"], name: "index_sanskrit_fragments_on_analysis_data", using: :gin
     t.index ["text_hash"], name: "index_sanskrit_fragments_on_text_hash", unique: true
+  end
+
+  create_table "translations", force: :cascade do |t|
+    t.bigint "line_id", null: false
+    t.text "content", null: false
+    t.string "language", default: "en", null: false
+    t.string "author"
+    t.string "source"
+    t.jsonb "meta", default: {}, null: false
+    t.integer "display_order", default: 0
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["line_id", "display_order"], name: "index_translations_on_line_id_and_display_order"
+    t.index ["line_id", "language"], name: "index_translations_on_line_id_and_language"
+    t.index ["line_id"], name: "index_translations_on_line_id"
   end
 
   create_table "users", force: :cascade do |t|
@@ -132,4 +148,5 @@ ActiveRecord::Schema[8.0].define(version: 2025_10_30_020941) do
   add_foreign_key "items", "originals", on_delete: :cascade
   add_foreign_key "lines", "works"
   add_foreign_key "originals", "lines", on_delete: :cascade
+  add_foreign_key "translations", "lines"
 end

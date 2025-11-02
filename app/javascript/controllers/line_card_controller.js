@@ -2,7 +2,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["original", "decomp", "details", "translation", "token", "mask", "translationToggle", "actions", "criticalApparatus"]
+  static targets = ["original", "decomp", "details", "translation", "token", "mask", "translationToggle", "actions", "criticalApparatus", "translationsToggle", "translationsList"]
   static values  = { lineId: Number, ingestUrl: String }
 
   connect() {
@@ -241,6 +241,27 @@ export default class extends Controller {
       this.criticalApparatusTarget.classList.remove("hidden")
     } else {
       this.criticalApparatusTarget.classList.add("hidden")
+    }
+  }
+
+  toggleTranslations(e) {
+    if (e) { e.preventDefault(); e.stopPropagation() }
+    if (!this.hasTranslationsListTarget || !this.hasTranslationsToggleTarget) return
+
+    const isHidden = this.translationsListTarget.classList.contains("hidden")
+    const toggleIcon = this.translationsToggleTarget.querySelector('.toggle-icon')
+    const toggleText = this.translationsToggleTarget.querySelector('.toggle-text')
+
+    if (isHidden) {
+      this.translationsListTarget.classList.remove("hidden")
+      this.translationsToggleTarget.setAttribute("aria-expanded", "true")
+      if (toggleIcon) toggleIcon.textContent = "▼"
+      if (toggleText) toggleText.textContent = toggleText.textContent.replace("Show", "Hide")
+    } else {
+      this.translationsListTarget.classList.add("hidden")
+      this.translationsToggleTarget.setAttribute("aria-expanded", "false")
+      if (toggleIcon) toggleIcon.textContent = "▶"
+      if (toggleText) toggleText.textContent = toggleText.textContent.replace("Hide", "Show")
     }
   }
 }

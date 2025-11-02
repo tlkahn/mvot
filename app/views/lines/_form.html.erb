@@ -23,9 +23,28 @@
   </div>
 
   <div class="form-group">
-    <%= form.label :translation_en, "English Translation", class: "form-label" %>
+    <%= form.label :translation_en, "English Translation (Legacy)", class: "form-label" %>
     <%= form.text_area :translation_en, rows: 3, class: "form-control" %>
-    <div class="field-help">English translation of the text</div>
+    <div class="field-help">Original single translation field (use Translations section below for multiple translations)</div>
+  </div>
+
+  <div class="form-section" data-controller="translations">
+    <div class="form-section-header">
+      <h3>Translations</h3>
+      <button type="button" class="btn btn-secondary btn-sm" data-action="click->translations#addTranslation">+ Add Translation</button>
+    </div>
+
+    <div data-translations-target="container">
+      <%= form.fields_for :translations do |translation_form| %>
+        <%= render 'translation_fields', form: translation_form %>
+      <% end %>
+    </div>
+
+    <template data-translations-target="template">
+      <%= form.fields_for :translations, Translation.new, child_index: 'NEW_RECORD' do |translation_form| %>
+        <%= render 'translation_fields', form: translation_form %>
+      <% end %>
+    </template>
   </div>
 
   <div class="form-group">

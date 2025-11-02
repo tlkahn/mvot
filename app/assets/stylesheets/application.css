@@ -1588,6 +1588,7 @@ body.modal-open .theme-toggle {
 @import "works.css";
 @import "word_sidebar.css";
 @import "filter_notice.css";
+@import "translations_form.css";
 
 /* Lines Page Header - Fixed positioned */
 .lines-page-header {

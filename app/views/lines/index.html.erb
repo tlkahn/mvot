@@ -138,6 +138,37 @@
                   <%= markdown(line.translation_en) %>
                 <% end %>
               </div>
+
+              <% if line.translations.any? %>
+                <div class="translations-section">
+                  <button class="translations-toggle-btn"
+                          data-action="click->line-card#toggleTranslations click->line-card#stop"
+                          data-line-card-target="translationsToggle"
+                          aria-expanded="false">
+                    <span class="toggle-icon">▶</span>
+                    <span class="toggle-text">Show <%= pluralize(line.translations.count, 'translation') %></span>
+                  </button>
+
+                  <div class="translations-list hidden" data-line-card-target="translationsList">
+                    <% line.translations.ordered.each do |translation| %>
+                      <div class="translation-item">
+                        <div class="translation-meta">
+                          <span class="translation-language"><%= translation.language_name %></span>
+                          <% if translation.author.present? %>
+                            <span class="translation-author"><%= translation.author %></span>
+                          <% end %>
+                          <% if translation.source.present? %>
+                            <span class="translation-source"><%= translation.source %></span>
+                          <% end %>
+                        </div>
+                        <div class="translation-content">
+                          <%= markdown(translation.content) %>
+                        </div>
+                      </div>
+                    <% end %>
+                  </div>
+                </div>
+              <% end %>
             </div>
             <% if line.critical_apparatus.present? %>
               <hr class="section-divider">

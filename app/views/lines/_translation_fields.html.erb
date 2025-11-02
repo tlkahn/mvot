@@ -1,0 +1,38 @@
+<div class="translation-fields" data-translations-target="translation">
+  <div class="translation-fields-header">
+    <strong>Translation <%= form.object.new_record? ? '(New)' : "##{form.index + 1}" %></strong>
+    <%= form.hidden_field :_destroy %>
+    <button type="button" class="btn-link btn-danger" data-action="click->translations#removeTranslation">Remove</button>
+  </div>
+
+  <div class="translation-fields-grid">
+    <div class="form-group">
+      <%= form.label :content, "Translation Text", class: "form-label" %>
+      <%= form.text_area :content, rows: 3, class: "form-control", required: true %>
+    </div>
+
+    <div class="form-group">
+      <%= form.label :language, class: "form-label" %>
+      <%= form.select :language,
+          options_for_select(Translation::LANGUAGES.invert, form.object.language || 'en'),
+          {},
+          class: "form-control" %>
+    </div>
+
+    <div class="form-group">
+      <%= form.label :author, "Translator/Author", class: "form-label" %>
+      <%= form.text_field :author, class: "form-control", placeholder: "e.g., Smith 1990" %>
+    </div>
+
+    <div class="form-group">
+      <%= form.label :source, "Publication/Source", class: "form-label" %>
+      <%= form.text_field :source, class: "form-control", placeholder: "e.g., Complete Sanskrit Translation" %>
+    </div>
+
+    <div class="form-group">
+      <%= form.label :display_order, "Display Order", class: "form-label" %>
+      <%= form.number_field :display_order, class: "form-control", value: form.object.display_order || 0 %>
+      <div class="field-help">Lower numbers appear first</div>
+    </div>
+  </div>
+</div>

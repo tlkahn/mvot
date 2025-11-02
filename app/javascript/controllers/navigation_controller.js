@@ -110,11 +110,11 @@ export default class extends Controller {
       // Ensure chapters is always an array
       const chapters = Array.isArray(this.availableChaptersValue) ? this.availableChaptersValue : []
 
-      if (!this.hasChapterNavTarget || !this.hasWorkIdValue || chapters.length === 0) {
+      if (!this.hasChapterNavTarget) {
         return
       }
 
-      // Show chapter navigation
+      // Always show the navigation items (Theme, Meta, Top buttons are always useful)
       this.chapterNavTarget.classList.remove("hidden")
 
       const currentChapter = this.currentChapterValue || null

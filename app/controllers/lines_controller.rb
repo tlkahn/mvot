@@ -13,7 +13,7 @@ class LinesController < ApplicationController
       # Convert to Devanagari numeral for matching
       devanagari_chapter = convert_to_devanagari(chapter_num)
 
-      @lines = @work.lines.includes(originals: :items)
+      @lines = @work.lines.includes(:translations, originals: :items)
                      .where("locus ~ ? OR locus ~ ?",
                             "^\\w+ #{chapter_num}[,.]",
                             "^\\w+ #{devanagari_chapter}[,.]")
@@ -21,7 +21,7 @@ class LinesController < ApplicationController
       @current_chapter = chapter_num
     else
       # Show all lines
-      @lines = @work.lines.includes(originals: :items).order(id: :asc)
+      @lines = @work.lines.includes(:translations, originals: :items).order(id: :asc)
     end
 
     # Get available chapters for navigation
@@ -102,6 +102,8 @@ class LinesController < ApplicationController
 
   # GET /lines/1/edit
   def edit
+    # Eager load translations for the form
+    @line = Line.includes(:translations).find(params[:id])
   end
 
   # POST /lines or /lines.json
@@ -155,7 +157,10 @@ class LinesController < ApplicationController
 
     # Only allow a list of trusted parameters through.
     def line_params
-      params.require(:line).permit(:locus, :raw_line, :translation_en, :critical_apparatus, :meta)
+      params.require(:line).permit(
+        :locus, :raw_line, :translation_en, :critical_apparatus, :meta,
+        translations_attributes: [:id, :content, :language, :author, :source, :display_order, :_destroy]
+      )
     end
 
     # Build decomposed HTML from parsed analysis payload

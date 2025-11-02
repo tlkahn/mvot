@@ -3,6 +3,8 @@ require "rbai"
 class Line < ApplicationRecord
   belongs_to :work, counter_cache: true
   has_many :originals, -> { order(:seq) }, dependent: :destroy
+  has_many :translations, dependent: :destroy
+  accepts_nested_attributes_for :translations, allow_destroy: true, reject_if: :all_blank
   validates :raw_line, presence: true
   validate :validate_critical_apparatus_schema
   before_validation :parse_critical_apparatus_markdown
