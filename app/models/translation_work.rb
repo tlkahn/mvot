@@ -4,16 +4,8 @@ class TranslationWork < ApplicationRecord
 
   validates :language, presence: true
 
-  # Common language codes - same as Translation::LANGUAGES
-  LANGUAGES = {
-    "en" => "English",
-    "sa" => "Sanskrit",
-    "de" => "German",
-    "fr" => "French",
-    "es" => "Spanish",
-    "it" => "Italian",
-    "hi" => "Hindi"
-  }.freeze
+  # Load languages from centralized config
+  LANGUAGES = YAML.load_file(Rails.root.join("config/languages.yml")).transform_keys(&:to_s).freeze
 
   scope :ordered_by_importance, -> { order(importance: :desc, translator: :asc) }
   scope :by_language, ->(lang) { where(language: lang) }

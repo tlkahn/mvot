@@ -11,16 +11,8 @@ class Translation < ApplicationRecord
   scope :ordered, -> { order(:display_order, :created_at) }
   scope :by_language, ->(lang) { where(language: lang) }
 
-  # Common language codes
-  LANGUAGES = {
-    "en" => "English",
-    "sa" => "Sanskrit",
-    "de" => "German",
-    "fr" => "French",
-    "es" => "Spanish",
-    "it" => "Italian",
-    "hi" => "Hindi"
-  }.freeze
+  # Load languages from centralized config
+  LANGUAGES = YAML.load_file(Rails.root.join("config/languages.yml")).transform_keys(&:to_s).freeze
 
   def language_name
     LANGUAGES[language] || language

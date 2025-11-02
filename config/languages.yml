@@ -1,0 +1,13 @@
+# Supported languages for translations
+# Language code => Language name mapping
+en: English
+sa: Sanskrit
+de: German
+fr: French
+es: Spanish
+it: Italian
+hi: Hindi
+zh-Hans: Simplified Chinese
+zh-Hant: Traditional Chinese
+ja: Japanese
+bo: Tibetan
