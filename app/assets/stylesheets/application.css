@@ -1,5 +1,3 @@
-@import "global.css";
-
 .lines-page .header {
   display: flex;
   justify-content: center;
@@ -1585,10 +1583,8 @@ body.modal-open .theme-toggle {
   box-shadow: 0 2px 8px rgba(217, 119, 6, 0.3);
 }
 
-@import "works.css";
-@import "word_sidebar.css";
-@import "filter_notice.css";
-@import "translations_form.css";
+/* Note: All CSS files in this directory are automatically loaded by Propshaft
+   via stylesheet_link_tag :app in the layout. No need for @import statements. */
 
 /* Lines Page Header - Fixed positioned */
 .lines-page-header {
