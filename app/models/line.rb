@@ -195,16 +195,16 @@ class Line < ApplicationRecord
   end
 
   def populate_item_script_fields(item, service)
-    # Transliterate lemma (which is in Devanagari) to all configured script fields
+    # Transliterate form (which is in Devanagari) to all configured script fields
     ITEM_SCRIPT_FIELDS.each do |field_name, target_script|
       next if item.send(field_name).present?
 
       begin
-        transliterated = service.transliterate(item.lemma, from: "Devanagari", to: target_script)
+        transliterated = service.transliterate(item.form, from: "Devanagari", to: target_script)
         item.update_column(field_name, transliterated)
-        Rails.logger.info "Populated #{field_name} for item #{item.id} (lemma: #{item.lemma}): #{transliterated}"
+        Rails.logger.info "Populated #{field_name} for item #{item.id} (form: #{item.form}): #{transliterated}"
       rescue TransliterationService::TransliterationError => e
-        Rails.logger.warn "Failed to transliterate item #{item.id} lemma to #{target_script}: #{e.message}"
+        Rails.logger.warn "Failed to transliterate item #{item.id} form to #{target_script}: #{e.message}"
       end
     end
   end
