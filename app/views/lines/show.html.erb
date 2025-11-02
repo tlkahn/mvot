@@ -1,6 +1,6 @@
 <p><strong>Work:</strong> <%= @line.work.name %> <% if @line.locus.present? %>• <%= @line.locus %><% end %></p>
 
-<div class="line-card" data-controller="line-card" tabindex="0">
+<div class="line-card" data-controller="line-card" data-line-card-ingest-url-value="<%= ingest_line_path(@line) %>" tabindex="0">
   <div data-line-card-target="original" class="orig-text" data-action="click->line-card#toggleView">
     <p><%= @line.raw_line %></p>
   </div>
