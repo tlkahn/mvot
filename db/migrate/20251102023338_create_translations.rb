@@ -12,8 +12,8 @@ class CreateTranslations < ActiveRecord::Migration[8.0]
       t.timestamps
     end
 
-    add_index :translations, [:line_id, :language]
-    add_index :translations, [:line_id, :display_order]
+    add_index :translations, [ :line_id, :language ]
+    add_index :translations, [ :line_id, :display_order ]
 
     # Add counter cache to lines table
     add_column :lines, :translations_count, :integer, default: 0, null: false

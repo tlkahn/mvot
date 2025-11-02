@@ -10,13 +10,13 @@ class Translation < ApplicationRecord
 
   # Common language codes
   LANGUAGES = {
-    'en' => 'English',
-    'sa' => 'Sanskrit',
-    'de' => 'German',
-    'fr' => 'French',
-    'es' => 'Spanish',
-    'it' => 'Italian',
-    'hi' => 'Hindi'
+    "en" => "English",
+    "sa" => "Sanskrit",
+    "de" => "German",
+    "fr" => "French",
+    "es" => "Spanish",
+    "it" => "Italian",
+    "hi" => "Hindi"
   }.freeze
 
   def language_name

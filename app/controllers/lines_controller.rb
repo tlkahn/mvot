@@ -159,7 +159,7 @@ class LinesController < ApplicationController
     def line_params
       params.require(:line).permit(
         :locus, :raw_line, :translation_en, :critical_apparatus, :meta,
-        translations_attributes: [:id, :content, :language, :author, :source, :display_order, :_destroy]
+        translations_attributes: [ :id, :content, :language, :author, :source, :display_order, :_destroy ]
       )
     end
 
