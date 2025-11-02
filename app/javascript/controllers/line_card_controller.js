@@ -17,6 +17,9 @@ export default class extends Controller {
     this.handleItemUpdateBinding = this.handleItemUpdate.bind(this)
     window.addEventListener('keydown', this.handleEscapeBinding)
     window.addEventListener('item:updated', this.handleItemUpdateBinding)
+
+    // Restore translations toggle state from localStorage
+    this.restoreTranslationsState()
   }
 
   disconnect() {
@@ -257,11 +260,30 @@ export default class extends Controller {
       this.translationsToggleTarget.setAttribute("aria-expanded", "true")
       if (toggleIcon) toggleIcon.textContent = "▼"
       if (toggleText) toggleText.textContent = toggleText.textContent.replace("Show", "Hide")
+      // Save expanded state to localStorage
+      localStorage.setItem('translationsExpanded', 'true')
     } else {
       this.translationsListTarget.classList.add("hidden")
       this.translationsToggleTarget.setAttribute("aria-expanded", "false")
       if (toggleIcon) toggleIcon.textContent = "▶"
       if (toggleText) toggleText.textContent = toggleText.textContent.replace("Hide", "Show")
+      // Save collapsed state to localStorage
+      localStorage.setItem('translationsExpanded', 'false')
+    }
+  }
+
+  restoreTranslationsState() {
+    if (!this.hasTranslationsListTarget || !this.hasTranslationsToggleTarget) return
+
+    const isExpanded = localStorage.getItem('translationsExpanded') === 'true'
+    const toggleIcon = this.translationsToggleTarget.querySelector('.toggle-icon')
+    const toggleText = this.translationsToggleTarget.querySelector('.toggle-text')
+
+    if (isExpanded) {
+      this.translationsListTarget.classList.remove("hidden")
+      this.translationsToggleTarget.setAttribute("aria-expanded", "true")
+      if (toggleIcon) toggleIcon.textContent = "▼"
+      if (toggleText) toggleText.textContent = toggleText.textContent.replace("Show", "Hide")
     }
   }
 }
