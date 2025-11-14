@@ -33,8 +33,20 @@ html, body {
   src: url("Sanskrit2003.otf") format("opentype");
 }
 
+@font-face {
+  font-family: "Satisar Sharada";
+  src: url("Sharada.ttf") format("truetype");
+}
+
 .devanagari {
   font-family: "Sanskrit 2003", serif;
+  font-feature-settings: "locl","liga","clig","kern","mark","mkmk";
+  line-height: 1.9;
+  letter-spacing: 0;
+}
+
+.sharada {
+  font-family: "Satisar Sharada", serif;
   font-feature-settings: "locl","liga","clig","kern","mark","mkmk";
   line-height: 1.9;
   letter-spacing: 0;

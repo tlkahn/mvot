@@ -23,6 +23,13 @@ export default class extends Controller {
         } else if (saved === "devanagari" && !card.classList.contains("devanagari")) {
           card.classList.add("devanagari")
         }
+
+        // Only add sharada class if it's the selected script
+        if (saved !== "sharada" && card.classList.contains("sharada")) {
+          card.classList.remove("sharada")
+        } else if (saved === "sharada" && !card.classList.contains("sharada")) {
+          card.classList.add("sharada")
+        }
       })
 
       this.setActiveScript(saved)
@@ -62,6 +69,7 @@ export default class extends Controller {
     lineCards.forEach(card => {
       // Update card-level class for font styling
       card.classList.toggle("devanagari", scriptKey === "devanagari")
+      card.classList.toggle("sharada", scriptKey === "sharada")
 
       // Update original line text
       const originalTarget = card.querySelector("[data-line-card-target='original']")

@@ -745,6 +745,12 @@ body.modal-open .theme-toggle {
   line-height: 1.6;
 }
 
+.form-control.sharada {
+  font-family: "Satisar Sharada", serif;
+  font-size: 1.25rem;
+  line-height: 1.6;
+}
+
 .form-control.mono {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: .9rem;
