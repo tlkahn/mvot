@@ -61,7 +61,7 @@ export default class extends Controller {
             <div class="word-form">
               <strong class="mono">${this.escape(form)}</strong>
               ${lemma ? `→ <a href="#" data-action="click->word-sidebar#showWordModal"
-                   data-iast="${this.escape(iast)}" class="iast-link">${this.escape(lemma)}</a>` : ''}
+                   data-lemma="${this.escape(lemma)}" class="iast-link">${this.escape(lemma)}</a>` : ''}
             </div>
             <div class="word-pos">
               <label class="edit-label">POS:</label>
@@ -93,7 +93,7 @@ export default class extends Controller {
             <div class="word-form">
               <strong class="mono">${this.escape(form)}</strong>
               ${lemma ? `→ <a href="#" data-action="click->word-sidebar#showWordModal"
-                   data-iast="${this.escape(iast)}" class="iast-link">${this.escape(lemma)}</a>` : ''}
+                   data-lemma="${this.escape(lemma)}" class="iast-link">${this.escape(lemma)}</a>` : ''}
             </div>
             <div class="word-pos"><em>${this.escape(pos)}${gram ? '; ' + this.escape(gram) : ''}</em></div>
             <div class="word-gloss">${this.escape(gloss)}</div>
@@ -203,11 +203,15 @@ export default class extends Controller {
 
   async showWordModal(e) {
     e.preventDefault()
-    const iast = e.currentTarget?.dataset?.iast || ""
+    const lemma = e.currentTarget?.dataset?.lemma || ""
+    if (!lemma) {
+      console.error("No lemma provided for word modal")
+      return
+    }
     this.ensureModalInBody()
     this.openModal("Loading…")
     try {
-      const resp = await fetch(`/words/${encodeURIComponent(iast)}`, { headers: { Accept: "text/html" } })
+      const resp = await fetch(`/words/${encodeURIComponent(lemma)}`, { headers: { Accept: "text/html" } })
       if (!resp.ok) throw new Error(String(resp.status))
       this.modalBodyEl.innerHTML = await resp.text()
     } catch {
