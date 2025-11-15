@@ -2,20 +2,20 @@
 # Import PostgreSQL production data to local SQLite database
 # Usage: ruby lib/scripts/import_postgres_to_sqlite.rb
 
-require 'sequel'
-require 'fileutils'
+require "sequel"
+require "fileutils"
 
 # Configuration
-PG_HOST = ENV['PG_HOST'] || 'localhost'
-PG_DATABASE = ENV['PG_DATABASE'] || 'mvot_production'
-PG_USERNAME = ENV['PG_USERNAME'] || 'mvot'
-PG_PASSWORD = ENV['PG_PASSWORD'] || ENV['MVOT_DATABASE_PASSWORD']
+PG_HOST = ENV["PG_HOST"] || "localhost"
+PG_DATABASE = ENV["PG_DATABASE"] || "mvot_production"
+PG_USERNAME = ENV["PG_USERNAME"] || "mvot"
+PG_PASSWORD = ENV["PG_PASSWORD"] || ENV["MVOT_DATABASE_PASSWORD"]
 
-SQLITE_PATH = ENV['SQLITE_PATH'] || 'storage/development.sqlite3'
+SQLITE_PATH = ENV["SQLITE_PATH"] || "storage/development.sqlite3"
 
 puts "Connecting to PostgreSQL database..."
 source_db = Sequel.connect(
-  adapter: 'postgres',
+  adapter: "postgres",
   host: PG_HOST,
   database: PG_DATABASE,
   user: PG_USERNAME,
@@ -26,7 +26,7 @@ puts "Connecting to SQLite database..."
 target_db = Sequel.connect("sqlite://#{SQLITE_PATH}")
 
 # Get list of tables to copy (excluding Rails internal tables)
-tables = source_db.tables - [:ar_internal_metadata, :schema_migrations]
+tables = source_db.tables - [ :ar_internal_metadata, :schema_migrations ]
 
 puts "\nTables to import: #{tables.join(', ')}"
 puts "\nStarting import...\n"

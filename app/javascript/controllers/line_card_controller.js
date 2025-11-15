@@ -121,6 +121,32 @@ export default class extends Controller {
     }
   }
 
+  async reanalyze(e) {
+    if (e) { e.preventDefault(); e.stopPropagation() }
+
+    if (!confirm("Re-analyze this verse? This will delete existing analysis and fetch new data from the AI.")) {
+      return
+    }
+
+    this.showLoadingMask()
+    try {
+      const url = new URL(this.ingestUrlValue, window.location.origin)
+      url.searchParams.set('force', 'true')
+
+      const resp = await fetch(url, {
+        method: "POST",
+        headers: { "X-CSRF-Token": this.csrfToken(), "Accept": "text/html" }
+      })
+      if (!resp.ok) throw new Error(String(resp.status))
+      this.decompTarget.innerHTML = await resp.text()
+      this.decompTarget.dataset.loaded = "true"
+    } catch (err) {
+      this.decompTarget.innerHTML = `<div class="error">Failed to re-analyze.</div>`
+    } finally {
+      this.hideLoadingMask()
+    }
+  }
+
   stop(e) { e.stopPropagation() }
 
   showLoadingMask() {

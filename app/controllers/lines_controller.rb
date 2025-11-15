@@ -44,10 +44,18 @@ class LinesController < ApplicationController
 
   def ingest
     @line = Line.find(params[:id])
+    force_reanalyze = params[:force] == "true"
+
     Rails.logger.info "=== LinesController#ingest called for Line object with id #{@line.id} ==="
     Rails.logger.info "Line has originals: #{@line.originals.exists?}"
+    Rails.logger.info "Force re-analyze: #{force_reanalyze}"
 
-    unless @line.originals.exists?
+    if force_reanalyze || !@line.originals.exists?
+      if force_reanalyze
+        Rails.logger.info "Force re-analysis: destroying existing originals and items"
+        @line.originals.destroy_all
+      end
+
       Rails.logger.info "Calling analyze_and_ingest! (includes item script population)"
       @line.analyze_and_ingest!   # populate originals/items from remote, then populate item scripts
 
