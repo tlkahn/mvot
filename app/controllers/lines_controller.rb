@@ -72,13 +72,17 @@ class LinesController < ApplicationController
   end
 
   # POST /lines/analyze_text
-  # Analyze arbitrary Sanskrit text and return decomposed HTML
+  # Analyze arbitrary Sanskrit text and return decomposed HTML or JSON
   # Uses cached analysis from SanskritFragment if available
+  # Supports both HTML and JSON responses via content negotiation
   def analyze_text
     text = params[:text]
 
     if text.blank?
-      render plain: "No text provided", status: :bad_request
+      respond_to do |format|
+        format.html { render plain: "No text provided", status: :bad_request }
+        format.json { render json: { error: "No text provided" }, status: :bad_request }
+      end
       return
     end
 
@@ -86,16 +90,31 @@ class LinesController < ApplicationController
     fragment = SanskritFragment.find_or_analyze(text)
 
     if fragment.nil? || fragment.analysis_data.blank?
-      render plain: "Analysis failed", status: :unprocessable_entity
+      respond_to do |format|
+        format.html { render plain: "Analysis failed", status: :unprocessable_entity }
+        format.json { render json: { error: "Analysis failed" }, status: :unprocessable_entity }
+      end
       return
     end
 
-    # Build HTML from cached analysis data
-    html = build_decomposed_html(fragment.analysis_data)
-
-    render html: html.html_safe
+    respond_to do |format|
+      format.html do
+        # Build HTML from cached analysis data
+        html = build_decomposed_html(fragment.analysis_data)
+        render html: html.html_safe
+      end
+      format.json do
+        render json: {
+          text: fragment.text,
+          analysis: fragment.analysis_data
+        }
+      end
+    end
   rescue StandardError => e
-    render plain: "Analysis failed: #{e.message}", status: :unprocessable_entity
+    respond_to do |format|
+      format.html { render plain: "Analysis failed: #{e.message}", status: :unprocessable_entity }
+      format.json { render json: { error: "Analysis failed: #{e.message}" }, status: :unprocessable_entity }
+    end
   end
 
   # GET /lines/1 or /lines/1.json
