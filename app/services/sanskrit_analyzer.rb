@@ -162,14 +162,14 @@ class SanskritAnalyzer
             "form": "जगत्",
             "lemma": "जगत्",
             "pos": "noun",
-            "gram": "neuter noun",
+            "gram": "neuter",
             "gloss": "world; universe; all that exists"
           },
           {
             "form": "अर्णव",
             "lemma": "अर्णव",
             "pos": "noun",
-            "gram": "masculine noun",
+            "gram": "masculine",
             "gloss": "ocean; sea; vast expanse of water"
           },
           {
@@ -195,7 +195,7 @@ class SanskritAnalyzer
             "form": "तारकं",
             "lemma": "तारक",
             "pos": "noun",
-            "gram": "neuter noun; accusative singular",
+            "gram": "neuter, singular, accusative",
             "gloss": "savior; deliverer; one who enables crossing over"
           }
         ]
@@ -207,14 +207,14 @@ class SanskritAnalyzer
             "form": "तारक",
             "lemma": "तारक",
             "pos": "noun",
-            "gram": "masculine noun",
+            "gram": "masculine",
             "gloss": "Tāraka (name of a demon); also means savior"
           },
           {
             "form": "अन्तकम्",
             "lemma": "अन्तक",
             "pos": "noun",
-            "gram": "neuter noun; accusative singular",
+            "gram": "neuter, singular, accusative",
             "gloss": "destroyer; ender; killer"
           }
         ]
