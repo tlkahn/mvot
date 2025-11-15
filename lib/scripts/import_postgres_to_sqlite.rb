@@ -1,7 +1,8 @@
 #!/usr/bin/env ruby
 # Import PostgreSQL production data to local SQLite database
 # Usage: ruby lib/scripts/import_postgres_to_sqlite.rb
-
+=begin
+# currently not being used
 require "sequel"
 require "fileutils"
 
@@ -75,3 +76,4 @@ end
 puts "\n✓ Import completed successfully!"
 puts "\nTo use this database, ensure your config/database.yml points to:"
 puts "  #{SQLITE_PATH}"
+=end
