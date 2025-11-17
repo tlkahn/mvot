@@ -74,14 +74,21 @@
                  data-controller="line-script-selector"
                  data-line-script-selector-scripts-value="<%= Line::SCRIPT_FIELDS.to_json %>"
                  data-action="click->line-card#stop">
-              <select class="line-script-dropdown"
-                      data-line-script-selector-target="dropdown"
-                      data-action="change->line-script-selector#selectScript click->line-card#stop"
-                      aria-label="Select script for this line">
-                <% Line::SCRIPT_FIELDS.each do |key, config| %>
-                  <option value="<%= key %>" <%= 'selected' if key == :devanagari %>><%= config[:label] %></option>
-                <% end %>
-              </select>
+              <%
+                script_chars = { devanagari: 'द', iast: 'I', sharada: '𑆯' }
+                Line::SCRIPT_FIELDS.each do |key, config|
+              %>
+                <label class="line-script-radio-label" title="<%= config[:label] %>">
+                  <input type="radio"
+                         name="line-script-<%= line.id %>"
+                         value="<%= key %>"
+                         data-line-script-selector-target="radio"
+                         data-action="change->line-script-selector#selectScript click->line-card#stop"
+                         <%= 'checked' if key == :devanagari %>
+                         class="line-script-radio">
+                  <span class="line-script-label-text"><%= script_chars[key] %></span>
+                </label>
+              <% end %>
             </div>
           </div>
 

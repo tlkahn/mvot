@@ -2,19 +2,22 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["dropdown"]
+  static targets = ["radio"]
   static values = {
     scripts: Object
   }
 
   connect() {
-    // Listen for global script changes to sync this dropdown
+    // Listen for global script changes to sync the radio buttons
     this.handleGlobalScriptChange = this.handleGlobalScriptChange.bind(this)
     window.addEventListener('script:changed', this.handleGlobalScriptChange)
 
     // Initialize from localStorage or default
     const saved = localStorage.getItem("preferredScript") || "devanagari"
-    this.dropdownTarget.value = saved
+    const radioToCheck = this.radioTargets.find(r => r.value === saved)
+    if (radioToCheck) {
+      radioToCheck.checked = true
+    }
   }
 
   disconnect() {
@@ -32,8 +35,11 @@ export default class extends Controller {
   handleGlobalScriptChange(event) {
     const scriptKey = event.detail.script
 
-    // Sync the dropdown to match global selection
-    this.dropdownTarget.value = scriptKey
+    // Sync the radio buttons to match global selection
+    const radioToCheck = this.radioTargets.find(r => r.value === scriptKey)
+    if (radioToCheck) {
+      radioToCheck.checked = true
+    }
 
     // Update this line card
     this.updateLineCard(scriptKey)
