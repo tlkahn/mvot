@@ -60,12 +60,29 @@
 
           <!-- header -->
           <div class="line-header" data-meta>
-            <strong><%= line.work.name %></strong>
-            <% if line.locus.present? %>
-              <span>• <%= line.locus %></span>
-            <% elsif line.meta["anchor"].present? %>
-              <span><%= "• #{line.meta["anchor"]["prev"]}–#{line.meta["anchor"]["next"]} [#{line.meta["anchor"]["gap_index"]}/#{line.meta["anchor"]["gap_count"]}]" %></span>
-            <% end %>
+            <div class="line-header-info">
+              <strong><%= line.work.name %></strong>
+              <% if line.locus.present? %>
+                <span>• <%= line.locus %></span>
+              <% elsif line.meta["anchor"].present? %>
+                <span><%= "• #{line.meta["anchor"]["prev"]}–#{line.meta["anchor"]["next"]} [#{line.meta["anchor"]["gap_index"]}/#{line.meta["anchor"]["gap_count"]}]" %></span>
+              <% end %>
+            </div>
+
+            <!-- Per-line script selector -->
+            <div class="line-script-selector"
+                 data-controller="line-script-selector"
+                 data-line-script-selector-scripts-value="<%= Line::SCRIPT_FIELDS.to_json %>"
+                 data-action="click->line-card#stop">
+              <select class="line-script-dropdown"
+                      data-line-script-selector-target="dropdown"
+                      data-action="change->line-script-selector#selectScript click->line-card#stop"
+                      aria-label="Select script for this line">
+                <% Line::SCRIPT_FIELDS.each do |key, config| %>
+                  <option value="<%= key %>" <%= 'selected' if key == :devanagari %>><%= config[:label] %></option>
+                <% end %>
+              </select>
+            </div>
           </div>
 
           <%= render "lines/action_buttons", line: line %>
