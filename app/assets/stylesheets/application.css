@@ -37,24 +37,25 @@ body.lines-index {
 }
 
 .line-header {
-  display: flex;
-  gap: 10px;
-  align-items: baseline;
   margin-bottom: 6px;
   color: var(--ink-muted);
   font-size: .95rem;
-  justify-content: space-between;
+  padding-right: 130px; /* Reserve space for action buttons */
+}
+
+.line-header-content {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
 .line-header-info {
   display: flex;
   gap: 10px;
   align-items: baseline;
-  flex: 1;
 }
 
 .line-script-selector {
-  flex-shrink: 0;
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -64,12 +65,10 @@ body.lines-index {
   display: flex;
   align-items: center;
   gap: 0.25rem;
-  padding: 0.25rem 0.5rem;
   font-size: 0.75rem;
   font-weight: 500;
   color: var(--ink);
   background: rgba(255, 255, 255, 0.5);
-  border: 1px solid var(--rule);
   border-radius: 4px;
   cursor: pointer;
   transition: all 0.2s ease;
