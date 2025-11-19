@@ -1,0 +1,243 @@
+<% content_for :title, @manuscript.title || "Manuscript" %>
+
+<% if notice %>
+  <div class="notice-banner" data-controller="flash">
+    <span><%= notice %></span>
+    <button class="close-btn" data-action="click->flash#dismiss" aria-label="Dismiss notice">&times;</button>
+  </div>
+<% end %>
+
+<div class="manuscript-detail">
+  <header class="detail-header">
+    <div class="title-section">
+      <h1 class="detail-title"><%= @manuscript.title || "Untitled Manuscript" %></h1>
+      <% if @manuscript.condition.present? %>
+        <span class="badge badge-<%= @manuscript.condition %> badge-lg">
+          <%= @manuscript.condition.titleize %>
+        </span>
+      <% end %>
+    </div>
+    <div class="header-actions">
+      <%= link_to "Edit", edit_manuscript_path(@manuscript), class: "btn btn-primary" %>
+      <%= button_to "Delete", @manuscript, method: :delete, data: { turbo_confirm: "Are you sure?" }, class: "btn btn-danger" %>
+    </div>
+  </header>
+
+  <nav class="detail-nav">
+    <%= link_to "← Back to #{@manuscript.work.name}", work_manuscripts_path(@manuscript.work) %>
+    <span>•</span>
+    <%= link_to "View Work", @manuscript.work %>
+  </nav>
+
+  <div class="detail-sections">
+    <!-- Work Information -->
+    <section class="detail-section">
+      <h2 class="section-title">Work</h2>
+      <div class="section-content">
+        <div class="info-row">
+          <span class="info-label">Title:</span>
+          <span class="info-value"><%= link_to @manuscript.work.name, @manuscript.work %></span>
+        </div>
+        <% if @manuscript.work.category.present? %>
+          <div class="info-row">
+            <span class="info-label">Category:</span>
+            <span class="info-value"><%= @manuscript.work.category %></span>
+          </div>
+        <% end %>
+      </div>
+    </section>
+
+    <!-- Identifiers -->
+    <% if @manuscript.identifiers.present? && @manuscript.identifiers["items"].present? %>
+      <section class="detail-section">
+        <h2 class="section-title">Identifiers</h2>
+        <div class="section-content">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Type</th>
+                <th>Value</th>
+                <th>Source</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% @manuscript.identifiers["items"].each do |identifier| %>
+                <tr>
+                  <td><%= identifier["type"] %></td>
+                  <td><code><%= identifier["value"] %></code></td>
+                  <td><%= identifier["source"] || "—" %></td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    <% end %>
+
+    <!-- Physical Characteristics -->
+    <section class="detail-section">
+      <h2 class="section-title">Physical Characteristics</h2>
+      <div class="section-content">
+        <div class="info-grid">
+          <% if @manuscript.folios_count.present? %>
+            <div class="info-row">
+              <span class="info-label">Folios:</span>
+              <span class="info-value"><%= @manuscript.folios_count %></span>
+            </div>
+          <% end %>
+          <% if @manuscript.pages_count.present? %>
+            <div class="info-row">
+              <span class="info-label">Pages:</span>
+              <span class="info-value"><%= @manuscript.pages_count %></span>
+            </div>
+          <% end %>
+          <% if @manuscript.completeness.present? %>
+            <div class="info-row">
+              <span class="info-label">Completeness:</span>
+              <span class="info-value"><%= @manuscript.completeness.titleize %></span>
+            </div>
+          <% end %>
+          <% if @manuscript.material.present? %>
+            <div class="info-row">
+              <span class="info-label">Material:</span>
+              <span class="info-value"><%= @manuscript.material %></span>
+            </div>
+          <% end %>
+          <% if @manuscript.physical_attributes.present? && @manuscript.physical_attributes["size"].present? %>
+            <div class="info-row">
+              <span class="info-label">Size:</span>
+              <span class="info-value"><%= @manuscript.physical_attributes["size"] %></span>
+            </div>
+          <% end %>
+          <% if @manuscript.physical_attributes.present? && @manuscript.physical_attributes["color"].present? %>
+            <div class="info-row">
+              <span class="info-label">Color:</span>
+              <span class="info-value"><%= @manuscript.physical_attributes["color"] %></span>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </section>
+
+    <!-- Institution Information -->
+    <% if @manuscript.institution_info.present? && @manuscript.institution_info.any? %>
+      <section class="detail-section">
+        <h2 class="section-title">Institution</h2>
+        <div class="section-content">
+          <% if @manuscript.institution_info["name"].present? %>
+            <div class="info-row">
+              <span class="info-label">Name:</span>
+              <span class="info-value"><%= @manuscript.institution_info["name"] %></span>
+            </div>
+          <% end %>
+          <% if @manuscript.institution_info["location"].present? %>
+            <div class="info-row">
+              <span class="info-label">Location:</span>
+              <span class="info-value"><%= @manuscript.institution_info["location"] %></span>
+            </div>
+          <% end %>
+          <% if @manuscript.institution_info["communication_address"].present? %>
+            <div class="info-row">
+              <span class="info-label">Address:</span>
+              <span class="info-value"><%= @manuscript.institution_info["communication_address"] %></span>
+            </div>
+          <% end %>
+          <% if @manuscript.institution_info["collection_type"].present? %>
+            <div class="info-row">
+              <span class="info-label">Collection Type:</span>
+              <span class="info-value"><%= @manuscript.institution_info["collection_type"] %></span>
+            </div>
+          <% end %>
+        </div>
+      </section>
+    <% end %>
+
+    <!-- Content Notes -->
+    <% if @manuscript.content_notes.present? && @manuscript.content_notes.any? %>
+      <section class="detail-section">
+        <h2 class="section-title">Content Notes</h2>
+        <div class="section-content">
+          <% if @manuscript.content_notes["subject"].present? %>
+            <div class="info-row">
+              <span class="info-label">Subject:</span>
+              <span class="info-value"><%= @manuscript.content_notes["subject"] %></span>
+            </div>
+          <% end %>
+          <% if @manuscript.content_notes["author"].present? %>
+            <div class="info-row">
+              <span class="info-label">Author:</span>
+              <span class="info-value"><%= @manuscript.content_notes["author"] %></span>
+            </div>
+          <% end %>
+          <% if @manuscript.content_notes["commentary"].present? %>
+            <div class="info-row">
+              <span class="info-label">Commentary:</span>
+              <span class="info-value"><%= @manuscript.content_notes["commentary"] %></span>
+            </div>
+          <% end %>
+          <% if @manuscript.content_notes["commentator"].present? %>
+            <div class="info-row">
+              <span class="info-label">Commentator:</span>
+              <span class="info-value"><%= @manuscript.content_notes["commentator"] %></span>
+            </div>
+          <% end %>
+          <% if @manuscript.content_notes["remarks"].present? %>
+            <div class="info-row">
+              <span class="info-label">Remarks:</span>
+              <span class="info-value"><%= @manuscript.content_notes["remarks"] %></span>
+            </div>
+          <% end %>
+        </div>
+      </section>
+    <% end %>
+
+    <!-- Preservation Notes -->
+    <% if @manuscript.preservation_notes.present? && @manuscript.preservation_notes.any? %>
+      <section class="detail-section">
+        <h2 class="section-title">Preservation</h2>
+        <div class="section-content">
+          <% if @manuscript.preservation_notes["cataloging_source"].present? %>
+            <div class="info-row">
+              <span class="info-label">Cataloging Source:</span>
+              <span class="info-value"><%= @manuscript.preservation_notes["cataloging_source"] %></span>
+            </div>
+          <% end %>
+          <% if @manuscript.preservation_notes["date_of_manuscript"].present? %>
+            <div class="info-row">
+              <span class="info-label">Date:</span>
+              <span class="info-value"><%= @manuscript.preservation_notes["date_of_manuscript"] %></span>
+            </div>
+          <% end %>
+          <% if @manuscript.preservation_notes["condition_details"].present? %>
+            <div class="info-row">
+              <span class="info-label">Condition Details:</span>
+              <div class="info-value">
+                <ul class="condition-list">
+                  <% @manuscript.preservation_notes["condition_details"].each do |key, value| %>
+                    <% if value == true %>
+                      <li class="condition-warning"><%= key.humanize %></li>
+                    <% end %>
+                  <% end %>
+                </ul>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </section>
+    <% end %>
+
+    <!-- Raw JSON Data (for debugging/advanced users) -->
+    <details class="detail-section">
+      <summary class="section-title">Raw Data (JSON)</summary>
+      <div class="section-content">
+        <pre class="json-display"><%= JSON.pretty_generate({
+          identifiers: @manuscript.identifiers,
+          physical_attributes: @manuscript.physical_attributes,
+          institution_info: @manuscript.institution_info,
+          content_notes: @manuscript.content_notes,
+          preservation_notes: @manuscript.preservation_notes
+        }) %></pre>
+      </div>
+    </details>
+  </div>
+</div>

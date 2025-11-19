@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_11_02_084108) do
+ActiveRecord::Schema[8.0].define(version: 2025_11_19_013437) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -71,6 +71,25 @@ ActiveRecord::Schema[8.0].define(version: 2025_11_02_084108) do
     t.index ["raw_line"], name: "index_lines_on_raw_line", opclass: :gin_trgm_ops, using: :gin
     t.index ["work_id", "id"], name: "index_lines_on_work_id_and_id"
     t.index ["work_id"], name: "index_lines_on_work_id"
+  end
+
+  create_table "manuscripts", force: :cascade do |t|
+    t.bigint "work_id", null: false
+    t.string "title"
+    t.integer "folios_count"
+    t.integer "pages_count"
+    t.string "completeness"
+    t.string "condition"
+    t.string "material"
+    t.jsonb "identifiers", default: {}
+    t.jsonb "physical_attributes", default: {}
+    t.jsonb "institution_info", default: {}
+    t.jsonb "content_notes", default: {}
+    t.jsonb "preservation_notes", default: {}
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["identifiers"], name: "index_manuscripts_on_identifiers", using: :gin
+    t.index ["work_id"], name: "index_manuscripts_on_work_id"
   end
 
   create_table "originals", force: :cascade do |t|
@@ -160,6 +179,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_11_02_084108) do
 
   add_foreign_key "items", "originals", on_delete: :cascade
   add_foreign_key "lines", "works"
+  add_foreign_key "manuscripts", "works"
   add_foreign_key "originals", "lines", on_delete: :cascade
   add_foreign_key "translation_works", "works"
   add_foreign_key "translations", "lines"

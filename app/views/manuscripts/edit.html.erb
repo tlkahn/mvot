@@ -1,0 +1,10 @@
+<% content_for :title, "Edit Manuscript - #{@manuscript.title}" %>
+
+<div class="form-container">
+  <header class="form-header">
+    <h1>Edit Manuscript</h1>
+    <p class="form-subtitle"><%= @manuscript.work.name %></p>
+  </header>
+
+  <%= render "form", manuscript: @manuscript %>
+</div>

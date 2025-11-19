@@ -1,0 +1,110 @@
+<% content_for :title, @work.present? ? "Manuscripts - #{@work.name}" : "Manuscripts" %>
+
+<% if notice %>
+  <div class="notice-banner" data-controller="flash">
+    <span><%= notice %></span>
+    <button class="close-btn" data-action="click->flash#dismiss" aria-label="Dismiss notice">&times;</button>
+  </div>
+<% end %>
+
+<div class="manuscripts-container">
+  <header class="manuscripts-header">
+    <h1 class="manuscripts-title">
+      <% if @work.present? %>
+        Manuscripts of <%= @work.name %>
+      <% else %>
+        All Manuscripts
+      <% end %>
+    </h1>
+    <div class="header-actions">
+      <% if @work.present? %>
+        <%= link_to "New Manuscript", new_work_manuscript_path(@work), class: "btn btn-primary" %>
+        <%= link_to "Back to Work", @work, class: "btn btn-secondary" %>
+      <% else %>
+        <%= link_to "All Works", works_path, class: "btn btn-secondary" %>
+      <% end %>
+    </div>
+  </header>
+
+  <% if @manuscripts.any? %>
+    <div class="manuscripts-grid">
+      <% @manuscripts.each do |manuscript| %>
+        <article class="manuscript-card">
+          <div class="manuscript-header">
+            <h2 class="manuscript-title">
+              <%= link_to manuscript.title || "Untitled", manuscript, class: "manuscript-link" %>
+            </h2>
+            <% if manuscript.condition.present? %>
+              <span class="badge badge-<%= manuscript.condition %>">
+                <%= manuscript.condition.titleize %>
+              </span>
+            <% end %>
+          </div>
+
+          <div class="manuscript-body">
+            <% unless @work.present? %>
+              <div class="manuscript-work">
+                <strong>Work:</strong> <%= link_to manuscript.work.name, manuscript.work %>
+              </div>
+            <% end %>
+
+            <% if manuscript.identifiers.present? && manuscript.identifiers["items"].present? %>
+              <div class="manuscript-identifiers">
+                <strong>Identifiers:</strong>
+                <% manuscript.identifiers["items"].first(2).each do |identifier| %>
+                  <span class="identifier-tag">
+                    <%= identifier["type"] %>: <%= identifier["value"] %>
+                  </span>
+                <% end %>
+                <% if manuscript.identifiers["items"].length > 2 %>
+                  <span class="identifier-more">+<%= manuscript.identifiers["items"].length - 2 %> more</span>
+                <% end %>
+              </div>
+            <% end %>
+
+            <div class="manuscript-metadata">
+              <% if manuscript.folios_count.present? %>
+                <span class="metadata-item">
+                  <strong>Folios:</strong> <%= manuscript.folios_count %>
+                </span>
+              <% end %>
+              <% if manuscript.pages_count.present? %>
+                <span class="metadata-item">
+                  <strong>Pages:</strong> <%= manuscript.pages_count %>
+                </span>
+              <% end %>
+              <% if manuscript.completeness.present? %>
+                <span class="metadata-item">
+                  <strong>Status:</strong> <%= manuscript.completeness.titleize %>
+                </span>
+              <% end %>
+              <% if manuscript.material.present? %>
+                <span class="metadata-item">
+                  <strong>Material:</strong> <%= manuscript.material %>
+                </span>
+              <% end %>
+            </div>
+
+            <% if manuscript.institution_info.present? && manuscript.institution_info["name"].present? %>
+              <div class="manuscript-institution">
+                <strong>Institution:</strong> <%= manuscript.institution_info["name"] %>
+              </div>
+            <% end %>
+          </div>
+
+          <div class="manuscript-actions">
+            <%= link_to "View", manuscript, class: "btn btn-sm btn-secondary" %>
+            <%= link_to "Edit", edit_manuscript_path(manuscript), class: "btn btn-sm btn-secondary" %>
+          </div>
+        </article>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="empty-state">
+      <p>No manuscripts found.</p>
+      <% if @work.present? %>
+        <%= link_to "Add the first manuscript", new_work_manuscript_path(@work), class: "btn btn-primary" %>
+      <% end %>
+    </div>
+  <% end %>
+</div>

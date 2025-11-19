@@ -10,6 +10,7 @@ Rails.application.routes.draw do
   resources :originals
   resources :works do
     resources :lines, shallow: true
+    resources :manuscripts, shallow: true
   end
   resources :lines do
     post :ingest, on: :member  # POST /lines/:id/ingest

@@ -8,6 +8,7 @@
 </p>
 <p>
   <%= link_to "All lines", work_lines_path(@work, chapter: 1) %> •
+  <%= link_to "Manuscripts (#{@work.manuscripts.count})", work_manuscripts_path(@work) %> •
   <%= link_to "Edit work", edit_work_path(@work) %> •
   <%= link_to "Back to works", works_path %>
 </p>

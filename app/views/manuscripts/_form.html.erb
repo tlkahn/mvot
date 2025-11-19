@@ -1,0 +1,141 @@
+<%= form_with(model: manuscript, url: manuscript.persisted? ? manuscript_path(manuscript) : work_manuscripts_path(manuscript.work)) do |form| %>
+  <% if manuscript.errors.any? %>
+    <div class="error-messages">
+      <h2><%= pluralize(manuscript.errors.count, "error") %> prohibited this manuscript from being saved:</h2>
+      <ul>
+        <% manuscript.errors.each do |error| %>
+          <li><%= error.full_message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="form-section">
+    <h3 class="form-section-title">Basic Information</h3>
+
+    <div class="form-group">
+      <%= form.label :title, class: "form-label" %>
+      <%= form.text_field :title, class: "form-input", placeholder: "e.g., vijnanabhairava" %>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <%= form.label :folios_count, "Number of Folios", class: "form-label" %>
+        <%= form.number_field :folios_count, class: "form-input", min: 0 %>
+      </div>
+
+      <div class="form-group">
+        <%= form.label :pages_count, "Number of Pages", class: "form-label" %>
+        <%= form.number_field :pages_count, class: "form-input", min: 0 %>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <%= form.label :completeness, class: "form-label" %>
+        <%= form.select :completeness,
+            options_for_select([["Complete", "complete"], ["Incomplete", "incomplete"]], manuscript.completeness),
+            { include_blank: "Select..." },
+            class: "form-select" %>
+      </div>
+
+      <div class="form-group">
+        <%= form.label :condition, class: "form-label" %>
+        <%= form.select :condition,
+            options_for_select([["Good", "good"], ["Fair", "fair"], ["Poor", "poor"]], manuscript.condition),
+            { include_blank: "Select..." },
+            class: "form-select" %>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <%= form.label :material, class: "form-label" %>
+      <%= form.text_field :material, class: "form-input", placeholder: "e.g., Paper, Palm-leaf, Birch-bark" %>
+    </div>
+  </div>
+
+  <div class="form-section">
+    <h3 class="form-section-title">Identifiers <span class="form-help">(JSON format)</span></h3>
+    <div class="form-group">
+      <%= form.label :identifiers, class: "form-label" %>
+      <%= form.text_area :identifiers,
+          value: manuscript.identifiers.present? ? JSON.pretty_generate(manuscript.identifiers) : '{"items": []}',
+          class: "form-textarea font-mono",
+          rows: 8,
+          placeholder: '{"items": [{"type": "accession", "value": "807", "source": "Library Name"}]}' %>
+      <p class="form-hint">
+        Format: <code>{"items": [{"type": "TYPE", "value": "VALUE", "source": "SOURCE"}]}</code><br>
+        Common types: nmm_record, accession, siglum, bundle
+      </p>
+    </div>
+  </div>
+
+  <div class="form-section">
+    <h3 class="form-section-title">Physical Attributes <span class="form-help">(JSON format)</span></h3>
+    <div class="form-group">
+      <%= form.label :physical_attributes, class: "form-label" %>
+      <%= form.text_area :physical_attributes,
+          value: manuscript.physical_attributes.present? ? JSON.pretty_generate(manuscript.physical_attributes) : '{}',
+          class: "form-textarea font-mono",
+          rows: 6,
+          placeholder: '{"size": "17×10 cm", "color": "cream", "missing_portions": false, "illustrations": false}' %>
+      <p class="form-hint">
+        Fields: size, color, missing_portions, illustrations
+      </p>
+    </div>
+  </div>
+
+  <div class="form-section">
+    <h3 class="form-section-title">Institution Information <span class="form-help">(JSON format)</span></h3>
+    <div class="form-group">
+      <%= form.label :institution_info, class: "form-label" %>
+      <%= form.text_area :institution_info,
+          value: manuscript.institution_info.present? ? JSON.pretty_generate(manuscript.institution_info) : '{}',
+          class: "form-textarea font-mono",
+          rows: 6,
+          placeholder: '{"name": "Library Name", "location": "City, Country", "collection_type": "institutional"}' %>
+      <p class="form-hint">
+        Fields: name, location, communication_address, collection_type
+      </p>
+    </div>
+  </div>
+
+  <div class="form-section">
+    <h3 class="form-section-title">Content Notes <span class="form-help">(JSON format)</span></h3>
+    <div class="form-group">
+      <%= form.label :content_notes, class: "form-label" %>
+      <%= form.text_area :content_notes,
+          value: manuscript.content_notes.present? ? JSON.pretty_generate(manuscript.content_notes) : '{}',
+          class: "form-textarea font-mono",
+          rows: 6,
+          placeholder: '{"subject": "Saiva", "author": "", "remarks": "good handwriting"}' %>
+      <p class="form-hint">
+        Fields: subject, author, commentary, commentator, keywords, remarks
+      </p>
+    </div>
+  </div>
+
+  <div class="form-section">
+    <h3 class="form-section-title">Preservation Notes <span class="form-help">(JSON format)</span></h3>
+    <div class="form-group">
+      <%= form.label :preservation_notes, class: "form-label" %>
+      <%= form.text_area :preservation_notes,
+          value: manuscript.preservation_notes.present? ? JSON.pretty_generate(manuscript.preservation_notes) : '{}',
+          class: "form-textarea font-mono",
+          rows: 6,
+          placeholder: '{"cataloging_source": "Descriptive", "condition_details": {"brittle": false, "worm_eaten": false}}' %>
+      <p class="form-hint">
+        Fields: cataloging_source, date_of_manuscript, condition_details
+      </p>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <%= form.submit class: "btn btn-primary" %>
+    <% if manuscript.persisted? %>
+      <%= link_to "Cancel", manuscript, class: "btn btn-secondary" %>
+    <% else %>
+      <%= link_to "Cancel", work_manuscripts_path(manuscript.work), class: "btn btn-secondary" %>
+    <% end %>
+  </div>
+<% end %>
