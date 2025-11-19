@@ -61,7 +61,7 @@ reading1 = Reading.find_or_create_by(
   r.pdf_link = {
     "url" => "skim:///Users/toeinriver/Downloads/Vijñānabhairava/807_Vigyan_Bhairava_SharadaManuscript.pdf",
     "page" => 1,
-    "point" => [455, 515]
+    "point" => [ 455, 515 ]
   }
 end
 
@@ -111,7 +111,7 @@ reading2 = Reading.find_or_create_by(
   r.collation_data = {
     "variant_type" => "orthographic",
     "significance" => "minor",
-    "agreement_group" => ["N2"]
+    "agreement_group" => [ "N2" ]
   }
 end
 

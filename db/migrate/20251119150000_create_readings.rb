@@ -28,9 +28,9 @@ class CreateReadings < ActiveRecord::Migration[8.0]
     end
 
     # Indexes
-    add_index :readings, [:line_id, :lemma_text, :lemma_occurrence, :manuscript_id],
+    add_index :readings, [ :line_id, :lemma_text, :lemma_occurrence, :manuscript_id ],
               name: "index_readings_on_line_lemma_occurrence_ms"
-    add_index :readings, [:manuscript_id, :line_id]
+    add_index :readings, [ :manuscript_id, :line_id ]
     add_index :readings, :reading_text, using: :gin, opclass: :gin_trgm_ops
     add_index :readings, :lemma_text, using: :gin, opclass: :gin_trgm_ops
     add_index :readings, :certainty

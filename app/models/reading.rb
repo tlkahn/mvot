@@ -80,7 +80,7 @@ class Reading < ApplicationRecord
     self.pdf_link = {
       "url" => url,
       "page" => page,
-      "point" => (x && y) ? [x, y] : nil
+      "point" => (x && y) ? [ x, y ] : nil
     }.compact
   end
 
