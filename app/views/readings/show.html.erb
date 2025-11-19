@@ -109,12 +109,25 @@
           <div class="info-row">
             <span class="label">PDF Link:</span>
             <span class="value">
-              <a href="<%= @reading.skim_url %>" class="pdf-link-primary">Open in Skim</a>
+              <a href="<%= @reading.skim_url %>">Open in Skim</a>
               <% if @reading.pdf_link["page"] %>
-                (Page <%= @reading.pdf_link["page"] %>)
+                (Page <%= @reading.pdf_link["page"] + 1%>)
               <% end %>
             </span>
           </div>
+        </div>
+      </section>
+    <% end %>
+
+    <!-- Editorial Notes -->
+    <% if @reading.editorial_notes.present? %>
+      <section class="reading-section">
+        <h2>Editorial Notes</h2>
+        <div class="editorial-notes">
+          <%= Commonmarker.to_html(@reading.editorial_notes, options: {
+            parse: { smart: true },
+            render: { unsafe: true }
+          }).html_safe %>
         </div>
       </section>
     <% end %>

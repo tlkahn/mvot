@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_11_19_150000) do
+ActiveRecord::Schema[8.0].define(version: 2025_11_19_150001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -125,6 +125,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_11_19_150000) do
     t.jsonb "pdf_link", default: {}
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.text "editorial_notes"
     t.index ["certainty"], name: "index_readings_on_certainty"
     t.index ["collation_data"], name: "index_readings_on_collation_data", using: :gin
     t.index ["lemma_text"], name: "index_readings_on_lemma_text", opclass: :gin_trgm_ops, using: :gin
