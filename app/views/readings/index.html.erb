@@ -20,58 +20,37 @@
 
   <% if @readings.any? %>
     <div class="readings-list">
-      <% @readings.group_by(&:lemma_text).each do |lemma, readings| %>
-        <div class="reading-group">
-          <h3 class="lemma-heading">
-            <%= lemma %>
-            <span class="lemma-count">(<%= readings.size %> <%= "variant".pluralize(readings.size) %>)</span>
-          </h3>
-
-          <table class="readings-table">
-            <thead>
-              <tr>
-                <th>Lemma</th>
-                <th>Siglum</th>
-                <th>Reading</th>
-                <th>Manuscript</th>
-                <th>Certainty</th>
-                <th>Folio</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              <% readings.each do |reading| %>
-                <% lemma_color_class = lemma_highlight_color_class(reading.lemma_text, @readings.map(&:lemma_text).uniq) %>
-                <tr>
-                  <td class="reading-lemma">
-                    <span class="lemma-highlight <%= lemma_color_class %>">
-                      <%= reading.lemma_text %>
-                    </span>
-                  </td>
-                  <td class="reading-siglum"><%= reading.siglum %></td>
-                  <td class="reading-text">
-                    <%= reading.reading_text %><%= reading.certainty_symbol %>
-                    <% if reading.skim_url.present? %>
-                      <a href="<%= reading.skim_url %>" class="pdf-link" title="Open in Skim">📄</a>
-                    <% end %>
-                  </td>
-                  <td class="manuscript-info">
-                    <%= link_to reading.manuscript.title || reading.manuscript.primary_identifier, reading.manuscript %>
-                  </td>
-                  <td>
-                    <span class="badge badge-<%= reading.certainty %>"><%= reading.certainty %></span>
-                  </td>
-                  <td class="folio-ref"><%= reading.folio_reference %></td>
-                  <td class="actions">
-                    <%= link_to "View", reading %>
-                    <%= link_to "Edit", edit_reading_path(reading) %>
-                  </td>
-                </tr>
-              <% end %>
-            </tbody>
-          </table>
-        </div>
-      <% end %>
+      <table class="readings-table">
+        <thead>
+          <tr>
+            <th>Siglum</th>
+            <th>Lemma</th>
+            <th>Reading</th>
+            <th>Folio</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @readings.each do |reading| %>
+            <% lemma_color_class = lemma_highlight_color_class(reading.lemma_text, @readings.map(&:lemma_text).uniq) %>
+            <tr>
+              <td class="reading-siglum"><%= reading.siglum %></td>
+              <td class="reading-lemma">
+                <span class="lemma-highlight <%= lemma_color_class %>">
+                  <%= reading.lemma_text %>
+                </span>
+              </td>
+              <td class="reading-text">
+                <% if reading.skim_url.present? %>
+                  <a href="<%= reading.skim_url %>" class="pdf-link"><%= reading.reading_text %><%= reading.certainty_symbol %></a>
+                <% else %>
+                  <%= reading.reading_text %><%= reading.certainty_symbol %>
+                <% end %>
+              </td>
+              <td class="folio-ref"><%= reading.folio_reference %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
     </div>
   <% else %>
     <div class="empty-state">
