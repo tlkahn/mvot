@@ -17,7 +17,7 @@ require "optparse"
 
 class SkimNotesImporter
   # Color for variant readings annotations in Skim [r, g, b, a] where magenta is [1, 0, 1, 1]
-  VARIANT_COLOR = [1.0, 0.0, 1.0, 1.0].freeze
+  VARIANT_COLOR = [ 1.0, 0.0, 1.0, 1.0 ].freeze
 
   attr_reader :xml_path, :manuscript_id, :work_id, :dry_run
 
@@ -181,15 +181,15 @@ class SkimNotesImporter
         # Parse YAML frontmatter
         begin
           frontmatter = YAML.safe_load(frontmatter_yaml)
-          return [frontmatter, editorial_notes]
+          return [ frontmatter, editorial_notes ]
         rescue => e
           puts "    Error parsing YAML: #{e.message}"
-          return [nil, nil]
+          return [ nil, nil ]
         end
       end
     end
 
-    [nil, nil]
+    [ nil, nil ]
   end
 
   def build_reading_attributes(frontmatter, editorial_notes, page_index, bounds)
@@ -337,7 +337,7 @@ class SkimNotesImporter
       width = match[3].to_f
       height = match[4].to_f
       # Return [x, y + height]
-      [x, y + height]
+      [ x, y + height ]
     else
       nil
     end
