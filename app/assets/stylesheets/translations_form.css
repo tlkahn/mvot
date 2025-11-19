@@ -71,15 +71,6 @@
   box-sizing: border-box; /* Include padding and border in width calculation */
 }
 
-.btn-danger {
-  color: #dc2626;
-}
-
-.btn-danger:hover {
-  color: #b91c1c;
-  text-decoration: underline;
-}
-
 .btn-sm {
   padding: 6px 12px;
   font-size: 0.8rem;

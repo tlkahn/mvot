@@ -62,9 +62,8 @@
           <div class="line-header" data-meta>
             <div class="line-header-content">
               <div class="line-header-info">
-                <strong><%= line.work.name %></strong>
                 <% if line.locus.present? %>
-                  <span>• <%= line.locus %></span>
+                  <span><%= line.locus %></span>
                 <% elsif line.meta["anchor"].present? %>
                   <span><%= "• #{line.meta["anchor"]["prev"]}–#{line.meta["anchor"]["next"]} [#{line.meta["anchor"]["gap_index"]}/#{line.meta["anchor"]["gap_count"]}]" %></span>
                 <% end %>
