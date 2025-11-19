@@ -53,6 +53,33 @@ body.lines-index {
   display: flex;
   gap: 10px;
   align-items: baseline;
+  flex-wrap: wrap;
+}
+
+.readings-count-badge {
+  display: inline-block;
+  padding: 0.2rem 0.5rem;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  background: rgba(184, 138, 59, 0.15);
+  color: var(--accent);
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.readings-count-badge:hover {
+  background: rgba(184, 138, 59, 0.25);
+  transform: translateY(-1px);
+}
+
+:root[data-theme="night"] .readings-count-badge {
+  background: rgba(212, 165, 116, 0.2);
+  color: var(--accent);
+}
+
+:root[data-theme="night"] .readings-count-badge:hover {
+  background: rgba(212, 165, 116, 0.3);
 }
 
 .line-script-selector {

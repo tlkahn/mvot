@@ -13,7 +13,7 @@ class LinesController < ApplicationController
       # Convert to Devanagari numeral for matching
       devanagari_chapter = convert_to_devanagari(chapter_num)
 
-      @lines = @work.lines.includes(:translations, originals: :items)
+      @lines = @work.lines.includes(:translations, :readings, originals: :items)
                      .where("locus ~ ? OR locus ~ ?",
                             "^\\w+ #{chapter_num}[,.]",
                             "^\\w+ #{devanagari_chapter}[,.]")
@@ -21,7 +21,12 @@ class LinesController < ApplicationController
       @current_chapter = chapter_num
     else
       # Show all lines
-      @lines = @work.lines.includes(:translations, originals: :items).order(id: :asc)
+      @lines = @work.lines.includes(:translations, :readings, originals: :items).order(id: :asc)
+    end
+
+    # Precompute readings counts for all lines (since readings are eager loaded)
+    @readings_counts = @lines.each_with_object({}) do |line, hash|
+      hash[line.id] = line.readings.size
     end
 
     # Get available chapters for navigation

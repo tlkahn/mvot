@@ -67,6 +67,12 @@
                 <% elsif line.meta["anchor"].present? %>
                   <span><%= "• #{line.meta["anchor"]["prev"]}–#{line.meta["anchor"]["next"]} [#{line.meta["anchor"]["gap_index"]}/#{line.meta["anchor"]["gap_count"]}]" %></span>
                 <% end %>
+                <% readings_count = @readings_counts[line.id] || 0 %>
+                <% if readings_count > 0 %>
+                  <%= link_to line_readings_path(line), class: "readings-count-badge badge", data: { action: "click->line-card#stop" } do %>
+                    <%= readings_count %> <%= readings_count == 1 ? "variant" : "variants" %>
+                  <% end %>
+                <% end %>
               </div>
 
               <!-- Per-line script selector -->
