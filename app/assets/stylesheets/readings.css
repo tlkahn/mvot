@@ -33,7 +33,35 @@
   font-style: italic;
   color: var(--ink-muted);
   margin: 0;
+  line-height: 1.8;
 }
+
+.lemma-highlight {
+  font-weight: 500;
+  transition: all 0.2s;
+  display: inline-block;
+  padding: 0.125rem 0.25rem;
+  border-radius: 3px;
+}
+
+.lemma-highlight:hover {
+  transform: scale(1.05);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+/* Lemma color classes */
+.lemma-color-0 { background-color: #FFE5B4; } /* Peach */
+.lemma-color-1 { background-color: #B4E5FF; } /* Light Blue */
+.lemma-color-2 { background-color: #D4FFB4; } /* Light Green */
+.lemma-color-3 { background-color: #FFB4E5; } /* Pink */
+.lemma-color-4 { background-color: #FFD4B4; } /* Light Orange */
+.lemma-color-5 { background-color: #E5B4FF; } /* Lavender */
+.lemma-color-6 { background-color: #B4FFD4; } /* Mint */
+.lemma-color-7 { background-color: #FFB4B4; } /* Light Red */
+.lemma-color-8 { background-color: #FFFCB4; } /* Light Yellow */
+.lemma-color-9 { background-color: #B4D4FF; } /* Sky Blue */
+.lemma-color-10 { background-color: #FFB4D4; } /* Rose */
+.lemma-color-11 { background-color: #D4B4FF; } /* Purple */
 
 .readings-actions {
   margin-bottom: 1.5rem;
@@ -91,6 +119,14 @@
 
 .readings-table tbody tr:hover {
   background: var(--bg-hover, #f9f9f9);
+}
+
+.reading-lemma {
+  white-space: nowrap;
+}
+
+.reading-lemma .lemma-highlight {
+  padding: 0.125rem 0.375rem;
 }
 
 .reading-siglum {
