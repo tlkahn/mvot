@@ -951,7 +951,7 @@ body.modal-open .theme-toggle {
 
 /* Critical Apparatus Styles */
 .critical-apparatus-container {
-  font-family: ui-serif, Garamond, serif;
+  font-family: SFabio, serif;
   color: var(--ink);
   margin-top: 16px;
 }

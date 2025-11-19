@@ -1,0 +1,136 @@
+<%= form_with(model: @reading, url: @reading.persisted? ? reading_path(@reading) : line_readings_path(@line), local: true, class: "reading-form") do |form| %>
+  <% if @reading.errors.any? %>
+    <div class="error-messages">
+      <h2><%= pluralize(@reading.errors.count, "error") %> prohibited this reading from being saved:</h2>
+      <ul>
+        <% @reading.errors.each do |error| %>
+          <li><%= error.full_message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="form-section">
+    <h3>Basic Information</h3>
+
+    <div class="form-field">
+      <%= form.label :manuscript_id, "Manuscript" %>
+      <%= form.collection_select :manuscript_id,
+            Manuscript.order(:title),
+            :id,
+            ->(m) { m.title || m.primary_identifier || "Manuscript #{m.id}" },
+            { prompt: "Select a manuscript" },
+            { class: "form-select" } %>
+    </div>
+
+    <div class="form-field">
+      <%= form.label :lemma_text, "Lemma (base text)" %>
+      <%= form.text_area :lemma_text, rows: 2, class: "form-input devanagari",
+            placeholder: "The text in the critical edition that this reading varies from" %>
+    </div>
+
+    <div class="form-field">
+      <%= form.label :reading_text, "Variant Reading" %>
+      <%= form.text_area :reading_text, rows: 2, class: "form-input devanagari",
+            placeholder: "What this manuscript actually has" %>
+    </div>
+
+    <div class="form-field">
+      <%= form.label :lemma_occurrence, "Lemma Occurrence (optional)" %>
+      <%= form.number_field :lemma_occurrence, class: "form-input",
+            placeholder: "Only needed if lemma appears multiple times (0-indexed)" %>
+      <small class="field-hint">Leave blank if lemma appears only once in the line</small>
+    </div>
+
+    <div class="form-field">
+      <%= form.label :certainty %>
+      <%= form.select :certainty,
+            Reading.certainties.keys.map { |c| [c.humanize, c] },
+            {},
+            { class: "form-select" } %>
+    </div>
+
+    <div class="form-field">
+      <%= form.label :witness_type %>
+      <%= form.select :witness_type,
+            Reading.witness_types.keys.map { |w| [w.humanize, w] },
+            {},
+            { class: "form-select" } %>
+    </div>
+
+    <div class="form-field">
+      <%= form.label :folio_reference, "Folio Reference" %>
+      <%= form.text_field :folio_reference, class: "form-input",
+            placeholder: "e.g., 12r, 45v-46r" %>
+    </div>
+  </div>
+
+  <div class="form-section">
+    <h3>Scripts (JSONB)</h3>
+    <div class="form-field">
+      <%= form.label :scripts, "Alternative Scripts" %>
+      <%= form.text_area :scripts, rows: 4, class: "form-input monospace",
+            value: @reading.scripts.present? ? JSON.pretty_generate(@reading.scripts) : "",
+            placeholder: '{"iast": "...", "sharada": "..."}' %>
+      <small class="field-hint">JSON format: script name → text</small>
+    </div>
+  </div>
+
+  <div class="form-section">
+    <h3>Context & Features (JSONB)</h3>
+
+    <div class="form-field">
+      <%= form.label :lemma_context, "Lemma Context" %>
+      <%= form.text_area :lemma_context, rows: 4, class: "form-input monospace",
+            value: @reading.lemma_context.present? ? JSON.pretty_generate(@reading.lemma_context) : "",
+            placeholder: '{"preceding_text": "...", "following_text": "...", "pada_position": "1a"}' %>
+    </div>
+
+    <div class="form-field">
+      <%= form.label :textual_features, "Textual Features (TEI)" %>
+      <%= form.text_area :textual_features, rows: 4, class: "form-input monospace",
+            value: @reading.textual_features.present? ? JSON.pretty_generate(@reading.textual_features) : "",
+            placeholder: '{"hand": "first_hand", "resp": "scribe", "type": "orthographic"}' %>
+    </div>
+
+    <div class="form-field">
+      <%= form.label :apparatus_notes, "Apparatus Notes" %>
+      <%= form.text_area :apparatus_notes, rows: 6, class: "form-input monospace",
+            value: @reading.apparatus_notes.present? ? JSON.pretty_generate(@reading.apparatus_notes) : "",
+            placeholder: '{"paleographic_notes": "...", "scribal_corrections": {...}}' %>
+    </div>
+
+    <div class="form-field">
+      <%= form.label :collation_data, "Collation Data" %>
+      <%= form.text_area :collation_data, rows: 4, class: "form-input monospace",
+            value: @reading.collation_data.present? ? JSON.pretty_generate(@reading.collation_data) : "",
+            placeholder: '{"variant_type": "orthographic", "agreement_group": ["S1", "S2"]}' %>
+    </div>
+  </div>
+
+  <div class="form-section">
+    <h3>PDF Link (JSONB)</h3>
+    <div class="form-field">
+      <%= form.label :pdf_link, "Skim PDF Link" %>
+      <%= form.text_area :pdf_link, rows: 4, class: "form-input monospace",
+            value: @reading.pdf_link.present? ? JSON.pretty_generate(@reading.pdf_link) : "",
+            placeholder: '{"url": "skim:///path/to/file.pdf", "page": 1, "point": [455, 515]}' %>
+      <small class="field-hint">Format: {url: "skim://...", page: N, point: [x, y]}</small>
+    </div>
+  </div>
+
+  <div class="form-section">
+    <h3>Images (JSONB)</h3>
+    <div class="form-field">
+      <%= form.label :images, "Image Links" %>
+      <%= form.text_area :images, rows: 4, class: "form-input monospace",
+            value: @reading.images.present? ? JSON.pretty_generate(@reading.images) : "",
+            placeholder: '{"urls": ["https://..."], "iiif_manifest": "https://..."}' %>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <%= form.submit "Save Reading", class: "btn btn-primary" %>
+    <%= link_to "Cancel", @reading.persisted? ? @reading : @line, class: "btn btn-secondary" %>
+  </div>
+<% end %>

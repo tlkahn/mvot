@@ -1,0 +1,10 @@
+<div class="reading-edit">
+  <h1>Editing Reading</h1>
+
+  <div class="reading-context">
+    <p><strong>Line:</strong> <%= link_to @reading.line.locus, @reading.line %></p>
+    <p><strong>Manuscript:</strong> <%= link_to @reading.manuscript.title || @reading.manuscript.primary_identifier, @reading.manuscript %></p>
+  </div>
+
+  <%= render "form", reading: @reading %>
+</div>

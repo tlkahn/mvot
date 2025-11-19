@@ -14,6 +14,7 @@ Rails.application.routes.draw do
   end
   resources :lines do
     post :ingest, on: :member  # POST /lines/:id/ingest
+    resources :readings, shallow: true
     collection do
       post :analyze_text  # POST /lines/analyze_text
     end

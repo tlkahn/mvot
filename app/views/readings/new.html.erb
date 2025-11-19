@@ -1,0 +1,12 @@
+<div class="reading-new">
+  <h1>New Reading for Line <%= @line.locus %></h1>
+
+  <div class="line-context">
+    <p><strong>Line Text:</strong> <%= @line.raw_line %></p>
+    <% if @line.iast.present? %>
+      <p><strong>IAST:</strong> <%= @line.iast %></p>
+    <% end %>
+  </div>
+
+  <%= render "form", reading: @reading %>
+</div>

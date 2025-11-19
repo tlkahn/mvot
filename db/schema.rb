@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_11_19_013437) do
+ActiveRecord::Schema[8.0].define(version: 2025_11_19_150000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -107,6 +107,35 @@ ActiveRecord::Schema[8.0].define(version: 2025_11_19_013437) do
     t.index ["line_id"], name: "index_originals_on_line_id"
   end
 
+  create_table "readings", force: :cascade do |t|
+    t.bigint "manuscript_id", null: false
+    t.bigint "line_id", null: false
+    t.text "lemma_text", null: false
+    t.text "reading_text", null: false
+    t.integer "lemma_occurrence"
+    t.string "certainty", default: "certain", null: false
+    t.string "witness_type", default: "primary", null: false
+    t.string "folio_reference"
+    t.jsonb "scripts", default: {}
+    t.jsonb "lemma_context", default: {}
+    t.jsonb "textual_features", default: {}
+    t.jsonb "apparatus_notes", default: {}
+    t.jsonb "collation_data", default: {}
+    t.jsonb "images", default: {}
+    t.jsonb "pdf_link", default: {}
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["certainty"], name: "index_readings_on_certainty"
+    t.index ["collation_data"], name: "index_readings_on_collation_data", using: :gin
+    t.index ["lemma_text"], name: "index_readings_on_lemma_text", opclass: :gin_trgm_ops, using: :gin
+    t.index ["line_id", "lemma_text", "lemma_occurrence", "manuscript_id"], name: "index_readings_on_line_lemma_occurrence_ms"
+    t.index ["line_id"], name: "index_readings_on_line_id"
+    t.index ["manuscript_id", "line_id"], name: "index_readings_on_manuscript_id_and_line_id"
+    t.index ["manuscript_id"], name: "index_readings_on_manuscript_id"
+    t.index ["reading_text"], name: "index_readings_on_reading_text", opclass: :gin_trgm_ops, using: :gin
+    t.index ["witness_type"], name: "index_readings_on_witness_type"
+  end
+
   create_table "sanskrit_fragments", force: :cascade do |t|
     t.text "text", null: false
     t.string "text_hash", null: false
@@ -181,6 +210,8 @@ ActiveRecord::Schema[8.0].define(version: 2025_11_19_013437) do
   add_foreign_key "lines", "works"
   add_foreign_key "manuscripts", "works"
   add_foreign_key "originals", "lines", on_delete: :cascade
+  add_foreign_key "readings", "lines"
+  add_foreign_key "readings", "manuscripts"
   add_foreign_key "translation_works", "works"
   add_foreign_key "translations", "lines"
   add_foreign_key "translations", "translation_works"

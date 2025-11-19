@@ -1,0 +1,37 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+# Example orthographic variant
+orthographic_variant:
+  manuscript: vijnanabhairava_manuscript
+  line: one
+  lemma_text: श्रुतं
+  reading_text: श्रुतम्
+  lemma_occurrence:
+  certainty: certain
+  witness_type: primary
+  folio_reference: 1r
+  scripts: '{"iast": "śrutam", "lemma_iast": "śrutaṃ"}'
+  lemma_context: '{"preceding_text": "देव ", "following_text": " मया"}'
+  textual_features: '{"type": "orthographic"}'
+  apparatus_notes: '{}'
+  collation_data: '{"variant_type": "orthographic", "significance": "minor"}'
+  images: '{}'
+  pdf_link: '{"url": "skim:///Users/toeinriver/Downloads/Vijñānabhairava/807_Vigyan_Bhairava_SharadaManuscript.pdf", "page": 1, "point": [455, 515]}'
+
+# Example corrected reading
+corrected_reading:
+  manuscript: vijnanabhairava_manuscript
+  line: one
+  lemma_text: सर्वं
+  reading_text: सर्वम्
+  lemma_occurrence:
+  certainty: probable
+  witness_type: corrected
+  folio_reference: 1r
+  scripts: '{"iast": "sarvam", "lemma_iast": "sarvaṃ"}'
+  lemma_context: '{"preceding_text": "मया ", "following_text": " रुद्र"}'
+  textual_features: '{"hand": "corrector", "resp": "later_hand", "type": "orthographic"}'
+  apparatus_notes: '{"scribal_corrections": {"original": "सर्वम्", "corrected": "सर्वं", "correction_type": "later"}, "paleographic_notes": "Correction in darker ink"}'
+  collation_data: '{"variant_type": "orthographic", "significance": "minor"}'
+  images: '{}'
+  pdf_link: '{}'

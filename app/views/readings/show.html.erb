@@ -1,0 +1,159 @@
+<div class="reading-show">
+  <h1>Reading Details</h1>
+
+  <div class="reading-header">
+    <div class="apparatus-display">
+      <span class="lemma-text"><%= @reading.lemma_text %>]</span>
+      <span class="reading-entry"><%= @reading.apparatus_entry %></span>
+    </div>
+  </div>
+
+  <div class="reading-sections">
+    <!-- Line Context -->
+    <section class="reading-section">
+      <h2>Line Context</h2>
+      <div class="info-grid">
+        <div class="info-row">
+          <span class="label">Line:</span>
+          <span class="value">
+            <%= link_to @reading.line.locus, @reading.line %>
+          </span>
+        </div>
+        <div class="info-row">
+          <span class="label">Full Text:</span>
+          <span class="value devanagari"><%= @reading.line.raw_line %></span>
+        </div>
+        <% if @reading.line.iast.present? %>
+          <div class="info-row">
+            <span class="label">IAST:</span>
+            <span class="value"><%= @reading.line.iast %></span>
+          </div>
+        <% end %>
+        <% if @reading.lemma_occurrence.present? %>
+          <div class="info-row">
+            <span class="label">Lemma Occurrence:</span>
+            <span class="value"><%= @reading.lemma_occurrence %> (0-indexed)</span>
+          </div>
+        <% end %>
+      </div>
+    </section>
+
+    <!-- Manuscript Information -->
+    <section class="reading-section">
+      <h2>Manuscript</h2>
+      <div class="info-grid">
+        <div class="info-row">
+          <span class="label">Manuscript:</span>
+          <span class="value">
+            <%= link_to @reading.manuscript.title || @reading.manuscript.primary_identifier, @reading.manuscript %>
+          </span>
+        </div>
+        <div class="info-row">
+          <span class="label">Siglum:</span>
+          <span class="value"><%= @reading.siglum %></span>
+        </div>
+        <% if @reading.folio_reference.present? %>
+          <div class="info-row">
+            <span class="label">Folio:</span>
+            <span class="value"><%= @reading.folio_reference %></span>
+          </div>
+        <% end %>
+      </div>
+    </section>
+
+    <!-- Reading Data -->
+    <section class="reading-section">
+      <h2>Reading</h2>
+      <div class="info-grid">
+        <div class="info-row">
+          <span class="label">Lemma:</span>
+          <span class="value devanagari"><%= @reading.lemma_text %></span>
+        </div>
+        <div class="info-row">
+          <span class="label">Variant:</span>
+          <span class="value devanagari"><%= @reading.reading_text %><%= @reading.certainty_symbol %></span>
+        </div>
+        <div class="info-row">
+          <span class="label">Certainty:</span>
+          <span class="value">
+            <span class="badge badge-<%= @reading.certainty %>"><%= @reading.certainty %></span>
+          </span>
+        </div>
+        <div class="info-row">
+          <span class="label">Witness Type:</span>
+          <span class="value"><%= @reading.witness_type.humanize %></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Scripts -->
+    <% if @reading.scripts.present? && @reading.scripts != {} %>
+      <section class="reading-section">
+        <h2>Scripts</h2>
+        <div class="info-grid">
+          <% @reading.scripts.each do |script, text| %>
+            <div class="info-row">
+              <span class="label"><%= script.to_s.titleize %>:</span>
+              <span class="value"><%= text %></span>
+            </div>
+          <% end %>
+        </div>
+      </section>
+    <% end %>
+
+    <!-- PDF Link -->
+    <% if @reading.skim_url.present? %>
+      <section class="reading-section">
+        <h2>Manuscript Image</h2>
+        <div class="info-grid">
+          <div class="info-row">
+            <span class="label">PDF Link:</span>
+            <span class="value">
+              <a href="<%= @reading.skim_url %>" class="pdf-link-primary">Open in Skim</a>
+              <% if @reading.pdf_link["page"] %>
+                (Page <%= @reading.pdf_link["page"] %>)
+              <% end %>
+            </span>
+          </div>
+        </div>
+      </section>
+    <% end %>
+
+    <!-- Textual Features -->
+    <% if @reading.textual_features.present? && @reading.textual_features != {} %>
+      <section class="reading-section">
+        <h2>Textual Features</h2>
+        <div class="json-display">
+          <pre><%= JSON.pretty_generate(@reading.textual_features) %></pre>
+        </div>
+      </section>
+    <% end %>
+
+    <!-- Apparatus Notes -->
+    <% if @reading.apparatus_notes.present? && @reading.apparatus_notes != {} %>
+      <section class="reading-section">
+        <h2>Apparatus Notes</h2>
+        <div class="json-display">
+          <pre><%= JSON.pretty_generate(@reading.apparatus_notes) %></pre>
+        </div>
+      </section>
+    <% end %>
+
+    <!-- Collation Data -->
+    <% if @reading.collation_data.present? && @reading.collation_data != {} %>
+      <section class="reading-section">
+        <h2>Collation Data</h2>
+        <div class="json-display">
+          <pre><%= JSON.pretty_generate(@reading.collation_data) %></pre>
+        </div>
+      </section>
+    <% end %>
+  </div>
+
+  <div class="reading-actions">
+    <%= link_to "Edit", edit_reading_path(@reading), class: "btn btn-primary" %>
+    <%= link_to "Back to Line", @reading.line, class: "btn btn-secondary" %>
+    <%= button_to "Delete", @reading, method: :delete, class: "btn btn-danger",
+                  form: { data: { turbo_confirm: "Are you sure?" } } %>
+  </div>
+</div>
