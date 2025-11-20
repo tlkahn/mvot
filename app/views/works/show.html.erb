@@ -9,6 +9,7 @@
 <p>
   <%= link_to "All lines", work_lines_path(@work, chapter: 1) %> •
   <%= link_to "Manuscripts (#{@work.manuscripts.count})", work_manuscripts_path(@work) %> •
+  <%= link_to "Export LaTeX", export_latex_work_path(@work), class: "export-link" %> •
   <%= link_to "Edit work", edit_work_path(@work) %> •
   <%= link_to "Back to works", works_path %>
 </p>

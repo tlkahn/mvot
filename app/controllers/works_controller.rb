@@ -1,5 +1,5 @@
 class WorksController < ApplicationController
-  before_action :set_work, only: %i[ show edit update destroy ]
+  before_action :set_work, only: %i[ show edit update destroy export_latex ]
 
   # GET /works or /works.json
   def index
@@ -91,6 +91,27 @@ class WorksController < ApplicationController
       format.html { redirect_to works_path, notice: "Work was successfully destroyed.", status: :see_other }
       format.json { head :no_content }
     end
+  end
+
+  # GET /works/1/export_latex
+  def export_latex
+    # Get export options from params with defaults
+    options = {
+      script: params[:script]&.to_sym || :iast,
+      include_apparatus: params[:include_apparatus] != "false",
+      include_notes: params[:include_notes] != "false",
+      include_translations: params[:include_translations] != "false"
+    }
+
+    # Create exporter and generate LaTeX
+    exporter = LatexExporter.new(@work, options)
+    latex_content = exporter.export
+
+    # Send as downloadable file
+    send_data latex_content,
+              filename: "#{@work.slug || @work.name.parameterize}.tex",
+              type: "application/x-tex",
+              disposition: "attachment"
   end
 
   private

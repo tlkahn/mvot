@@ -238,6 +238,7 @@ GEM
       bigdecimal (>= 3.0)
       ostruct (>= 0.2)
     ostruct (0.6.3)
+    pandoc-ruby (2.1.10)
     parallel (1.27.0)
     parser (3.3.9.0)
       ast (~> 2.4.1)
@@ -441,6 +442,7 @@ DEPENDENCIES
   kamal
   kaminari
   oj (~> 3.16)
+  pandoc-ruby
   pg (~> 1.1)
   propshaft
   puma (>= 5.0)

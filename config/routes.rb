@@ -1,6 +1,9 @@
 Rails.application.routes.draw do
   resources :translation_works
   resources :works do
+    member do
+      get :export_latex
+    end
     collection do
       get :edit_all
       patch :update_all
@@ -13,7 +16,10 @@ Rails.application.routes.draw do
     resources :manuscripts, shallow: true
   end
   resources :lines do
-    post :ingest, on: :member  # POST /lines/:id/ingest
+    member do
+      get :export_latex
+      post :ingest  # POST /lines/:id/ingest
+    end
     resources :readings, shallow: true
     collection do
       post :analyze_text  # POST /lines/analyze_text

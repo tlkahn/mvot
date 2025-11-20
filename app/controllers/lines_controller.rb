@@ -1,5 +1,5 @@
 class LinesController < ApplicationController
-  before_action :set_line, only: %i[ show edit update destroy ]
+  before_action :set_line, only: %i[ show edit update destroy export_latex ]
   before_action :set_work, only: %i[index new create]
 
   # GET /lines or /lines.json
@@ -175,6 +175,34 @@ class LinesController < ApplicationController
       format.html { redirect_to work_lines_path(work), notice: "Line was successfully destroyed." }
       format.json { head :no_content }
     end
+  end
+
+  # GET /lines/1/export_latex
+  def export_latex
+    # Get export options from params with defaults
+    options = {
+      script: params[:script]&.to_sym || :iast,
+      include_apparatus: params[:include_apparatus] != "false",
+      include_notes: params[:include_notes] != "false",
+      include_translations: params[:include_translations] != "false"
+    }
+
+    # Create exporter and generate LaTeX
+    exporter = LatexExporter.new(@line, options)
+    latex_content = exporter.export
+
+    # Generate filename based on locus or ID
+    filename = if @line.locus.present?
+                 @line.locus.parameterize
+               else
+                 "line-#{@line.id}"
+               end
+
+    # Send as downloadable file
+    send_data latex_content,
+              filename: "#{filename}.tex",
+              type: "application/x-tex",
+              disposition: "attachment"
   end
 
   private

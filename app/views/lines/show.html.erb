@@ -45,6 +45,7 @@
 
       <div class="edit-actions">
         <%= link_to "← Back to chapter", work_lines_path(@line.work, chapter: @line.chapter), class: "btn btn-secondary" %>
+        <%= link_to "Export LaTeX", export_latex_line_path(@line), class: "btn btn-outline export-link" %>
         <%= link_to edit_line_path(@line), class: "btn btn-outline" do %>
           <%= edit_icon_svg %> Edit line
         <% end %>
