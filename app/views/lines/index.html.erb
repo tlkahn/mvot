@@ -138,7 +138,7 @@
                        data-gram="<%= h(it.gram) %>"
                        data-gloss="<%= h(it.gloss) %>"
                        data-notes="<%= h(it.notes) %>"
-                       data-notes-html="<%= markdown(it.notes).gsub('"', '&quot;') %>"
+                       data-notes-html="<%= ERB::Util.html_escape_once(markdown(it.notes)) %>"
                        >
                        <%= it.form %></a>
                   <% end %>

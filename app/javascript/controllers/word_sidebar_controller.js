@@ -102,6 +102,26 @@ export default class extends Controller {
         </div>
       `
     }
+
+    // Set up handlers for custom protocol links (obsidian://, etc.)
+    this.setupCustomProtocolHandlers()
+  }
+
+  setupCustomProtocolHandlers() {
+    // Find all links in the markdown content
+    const markdownLinks = this.contentTarget.querySelectorAll('.markdown-content a')
+    markdownLinks.forEach(link => {
+      const href = link.getAttribute('href')
+      // Check if it's a custom protocol (has :// but not http:// or https://)
+      if (href && href.includes('://') && !href.startsWith('http://') && !href.startsWith('https://')) {
+        link.addEventListener('click', (e) => {
+          e.preventDefault()
+          e.stopPropagation()
+          // Use window.location.href to trigger the custom protocol
+          window.location.href = href
+        })
+      }
+    })
   }
 
   enterEditMode(e) {
