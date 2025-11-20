@@ -11,6 +11,13 @@ export default class extends Controller {
   connect() {
     // Defer initialization to avoid forcing layout before page is fully loaded
     requestAnimationFrame(() => {
+      // Save the current scroll position and target element before making changes
+      const hash = window.location.hash
+      let targetElement = null
+      if (hash) {
+        targetElement = document.querySelector(hash)
+      }
+
       // Load saved preference or use default
       const saved = localStorage.getItem("preferredScript") || this.defaultScriptValue
 
@@ -33,6 +40,13 @@ export default class extends Controller {
       })
 
       this.setActiveScript(saved)
+
+      // Restore scroll position to the target element after script changes
+      if (targetElement) {
+        requestAnimationFrame(() => {
+          targetElement.scrollIntoView({ behavior: 'instant', block: 'center' })
+        })
+      }
     })
   }
 
