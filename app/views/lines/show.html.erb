@@ -26,7 +26,7 @@
                  data-gram="<%= h(it.gram) %>"
                  data-gloss="<%= h(it.gloss) %>"
                  data-notes="<%= h(it.notes) %>"
-                 data-notes-html="<%= h(markdown(it.notes)) %>"><%= it.form %></a>
+                 data-notes-html="<%= markdown(it.notes).gsub('"', '&quot;') %>"><%= it.form %></a>
             <% end %>
             <% if gi < @line.originals.size - 1 %> <span>&nbsp;</span> <% end %>
           <% end %>
