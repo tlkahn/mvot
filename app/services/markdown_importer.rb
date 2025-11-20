@@ -70,12 +70,10 @@ class MarkdownImporter
           log_info "Found work title: #{current_work}"
 
         when 3
-          # Section header: ### Work Name, Section Title
+          # Section header: ### Section Title
           block_id += 1
-          parts = header_text.split(",", 2).map(&:strip)
-          current_work = parts[0]
-          current_section = parts[1] if parts.length > 1
-          log_info "Found header: work=#{current_work}, section=#{current_section}"
+          current_section = header_text
+          log_info "Found section: #{current_section} (work: #{current_work})"
 
           # Level 2 headers are ignored (can be used for other purposes)
         end
