@@ -74,7 +74,7 @@ module ReadingsHelper
     return lemma_text if lemma_text == reading_text
 
     # Use Diff::LCS for character-level diff
-    require 'diff/lcs'
+    require "diff/lcs"
 
     lemma_chars = lemma_text.chars
     reading_chars = reading_text.chars
@@ -85,19 +85,19 @@ module ReadingsHelper
 
     diffs.each do |change|
       case change.action
-      when '='
+      when "="
         # Unchanged character
-        result << content_tag(:span, change.old_element, class: 'diff-unchanged')
-      when '-'
+        result << content_tag(:span, change.old_element, class: "diff-unchanged")
+      when "-"
         # Deleted character (in lemma but not in reading)
-        result << content_tag(:span, change.old_element, class: 'diff-deleted')
-      when '+'
+        result << content_tag(:span, change.old_element, class: "diff-deleted")
+      when "+"
         # Added character (in reading but not in lemma)
-        result << content_tag(:span, change.new_element, class: 'diff-added')
-      when '!'
+        result << content_tag(:span, change.new_element, class: "diff-added")
+      when "!"
         # Changed character
-        result << content_tag(:span, change.old_element, class: 'diff-deleted')
-        result << content_tag(:span, change.new_element, class: 'diff-added')
+        result << content_tag(:span, change.old_element, class: "diff-deleted")
+        result << content_tag(:span, change.new_element, class: "diff-added")
       end
     end
 
