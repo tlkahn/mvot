@@ -44,10 +44,12 @@
             <span class="nav-menu-label">Meta</span>
           </button>
 
-          <a href="<%= export_pdf_work_path(@work) %>" class="nav-menu-item" aria-label="Export PDF">
-            <span>📄</span>
-            <span class="nav-menu-label">PDF</span>
-          </a>
+          <% if @work.present? %>
+            <a href="<%= export_pdf_work_path(@work) %>" class="nav-menu-item" aria-label="Export PDF">
+              <span>📄</span>
+              <span class="nav-menu-label">PDF</span>
+            </a>
+          <% end %>
 
           <div class="nav-menu-divider"></div>
 

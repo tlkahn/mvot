@@ -20,6 +20,7 @@
             <th>Lemma</th>
             <th>Reading</th>
             <th>Diff</th>
+            <th>Editorial Notes</th>
           </tr>
         </thead>
         <tbody>
@@ -43,6 +44,13 @@
               </td>
               <td class="reading-diff">
                 <%= text_diff(reading.lemma_text, reading.reading_text) %>
+              </td>
+              <td class="reading-editorial-notes">
+                <% if reading.editorial_notes.present? %>
+                  <div class="editorial-notes-content">
+                    <%= markdown(reading.editorial_notes) %>
+                  </div>
+                <% end %>
               </td>
             </tr>
           <% end %>

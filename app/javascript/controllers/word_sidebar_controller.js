@@ -128,10 +128,10 @@ export default class extends Controller {
     const glossInput = this.contentTarget.querySelector('[data-word-sidebar-target="glossInput"]')
     const notesInput = this.contentTarget.querySelector('[data-word-sidebar-target="notesInput"]')
 
-    const updatedPos = posInput?.value || this.currentItem.pos
-    const updatedGram = gramInput?.value || this.currentItem.gram
-    const updatedGloss = glossInput?.value || this.currentItem.gloss
-    const updatedNotes = notesInput?.value || this.currentItem.notes
+    const updatedPos = posInput ? posInput.value : this.currentItem.pos
+    const updatedGram = gramInput ? gramInput.value : this.currentItem.gram
+    const updatedGloss = glossInput ? glossInput.value : this.currentItem.gloss
+    const updatedNotes = notesInput ? notesInput.value : this.currentItem.notes
 
     try {
       const response = await fetch(`/items/${id}`, {
