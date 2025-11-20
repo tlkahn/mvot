@@ -193,12 +193,15 @@ class LatexExporterTest < ActiveSupport::TestCase
   end
 
   test "merges apparatus from both readings and critical_apparatus_data" do
-    # Create a reading using a word in the line
+    # Update line to include text that will have variants
+    @line.update!(iast: "śrīdevī uvāca vidyā")
+
+    # Create a variant reading using a word in the line
     reading = Reading.create!(
       line: @line,
       manuscript: @manuscript,
       lemma_text: "uvāca",
-      reading_text: "uvāca",
+      reading_text: "ūce",
       certainty: :certain,
       witness_type: :primary
     )
@@ -285,6 +288,7 @@ class LatexExporterTest < ActiveSupport::TestCase
     latex = exporter.export
 
     assert_includes latex, "\\def\\conj"
+    assert_includes latex, "\\def\\vlg"
     assert_includes latex, "\\def\\lem"
   end
 
@@ -318,7 +322,7 @@ class LatexExporterTest < ActiveSupport::TestCase
       identifiers: { "items" => [ { "type" => "siglum", "value" => "2" } ] }
     )
 
-    # Base reading (adopted in text)
+    # Reading 1: MS1 supports the adopted reading (lemma)
     Reading.create!(
       line: line,
       manuscript: ms1,
@@ -328,7 +332,7 @@ class LatexExporterTest < ActiveSupport::TestCase
       witness_type: :primary
     )
 
-    # Variant reading
+    # Reading 2: MS2 has a variant reading
     Reading.create!(
       line: line,
       manuscript: ms2,
@@ -344,9 +348,43 @@ class LatexExporterTest < ActiveSupport::TestCase
     # Should include \kk command definition
     assert_includes latex, "\\newcommand{\\kk}"
 
-    # Should format apparatus as: vidyānubhava\kk\lem \N1, vidyāyābhava\kk\ \N2
-    # Note: Using \var{lemma\kk\lem \N1, variant\kk\ \N2} format
-    assert_match /vidyānubhava\\kk\\lem\s+\\N1/, latex
+    # Should format apparatus as: vidyānubhava\var{vidyānubhava\kk\lem \N1, vidyāyābhava\kk\ \N2}
+    # The lemma appears in text, then in \var{} with its supporting MS and the variant
+    assert_match /vidyānubhava\\var\{vidyānubhava\\kk\\lem\s+\\N1/, latex
     assert_match /vidyāyābhava\\kk\\\s+\\N2/, latex
+  end
+
+  test "formats apparatus with vulgate marker when no manuscript supports lemma" do
+    # Set up line
+    line = Line.create!(
+      work: @work,
+      raw_line: "kiṃ rūpaṃ tattvato deva",
+      iast: "kiṃ rūpaṃ tattvato deva",
+      locus: "1.2"
+    )
+
+    # Create manuscript
+    ms = Manuscript.create!(
+      work: @work,
+      title: "MS 617",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "S. 617" } ] }
+    )
+
+    # All readings are variants - none support the adopted text
+    Reading.create!(
+      line: line,
+      manuscript: ms,
+      lemma_text: "rūpaṃ tattvato",
+      reading_text: "rupaṃ tatvato",
+      certainty: :certain,
+      witness_type: :primary
+    )
+
+    exporter = LatexExporter.new(line, script: :iast, include_apparatus: true)
+    latex = exporter.export
+
+    # Should format apparatus with \vlg for the lemma: rūpaṃ tattvato\var{rūpaṃ tattvato\kk\lem \vlg, rupaṃ tatvato\kk\ \NS617}
+    assert_match /rūpaṃ tattvato\\var\{rūpaṃ tattvato\\kk\\lem\s+\\vlg/, latex
+    assert_match /rupaṃ tatvato\\kk\\\s+\\NS617/, latex
   end
 end

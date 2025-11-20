@@ -112,6 +112,7 @@ class LatexExporter
 
       % Custom commands for critical apparatus
       \\def\\conj{\\textrm{\\textit{conj.}}\\xspace}
+      \\def\\vlg{\\textrm{\\textit{vlg.}}\\xspace}
       \\def\\lem{\\thinspace\\textrm{]\\kern-.2475em]}\\hskip.5em plus .1em minus .1em\\xspace}
       \\newcommand{\\kk}{\\textrm{°}}
 
@@ -239,23 +240,47 @@ class LatexExporter
 
     # Group readings by lemma_text and lemma_occurrence
     readings.group_by { |r| [ r.lemma_text, r.lemma_occurrence ] }.each do |(lemma_text, _occurrence), grouped_readings|
-      # Find the base reading (the one that matches the text)
-      # For now, we'll use the first reading as base - this could be enhanced
-      # to check against the actual line text or use an "adopted" flag
-      base_reading = grouped_readings.first
-      other_readings = grouped_readings[1..]
+      # Separate readings into supporters and variants
+      # lemma_text = the adopted/vulgate reading (appears in main text)
+      # reading_text = what the manuscript actually says
+      supporting_mss = []
+      variant_readings = []
+
+      grouped_readings.each do |reading|
+        if reading.reading_text == reading.lemma_text
+          # This manuscript supports the adopted reading (lemma)
+          supporting_mss << reading
+        else
+          # This manuscript has a variant reading
+          variant_readings << reading
+        end
+      end
+
+      # Only create apparatus entry if there are variants
+      next if variant_readings.empty?
 
       variants = []
 
-      # Add base reading with its sigla
-      variants << {
-        text: base_reading.lemma_text,
-        sigla: format_siglum(base_reading),
-        type: :lemma
-      }
+      # Add adopted reading with its supporting manuscript sigla
+      if supporting_mss.any?
+        # List all manuscripts that support the lemma
+        supporting_sigla = supporting_mss.map { |r| format_siglum(r) }.join(", ")
+        variants << {
+          text: lemma_text,
+          sigla: supporting_sigla,
+          type: :lemma
+        }
+      else
+        # No manuscripts support the lemma - mark as vulgate
+        variants << {
+          text: lemma_text,
+          sigla: "vlg",
+          type: :lemma
+        }
+      end
 
-      # Add other readings as variants
-      other_readings.each do |reading|
+      # Add variant readings
+      variant_readings.each do |reading|
         variants << {
           text: reading.reading_text,
           sigla: format_siglum(reading),
@@ -392,7 +417,7 @@ class LatexExporter
   end
 
   # Format variants into LaTeX critical apparatus notation
-  # Expected format: \kk\lem \N1, variant1\kk\ \N2
+  # Expected format: \kk\lem \vlg, variant1\kk\ \N617
   def format_variants(variants)
     parts = []
 
@@ -400,24 +425,38 @@ class LatexExporter
     lemma_variant = variants.find { |v| v[:type] == :lemma }
 
     if lemma_variant
-      parts << "\\kk\\lem \\N#{sanitize_siglum(lemma_variant[:sigla])}"
+      # Format the lemma's sigla
+      sigla_formatted = format_siglum_for_apparatus(lemma_variant[:sigla])
+      parts << "\\kk\\lem #{sigla_formatted}"
     end
 
     # Add other variants
     variants.reject { |v| v[:type] == :lemma }.each do |variant|
       variant_text = escape_latex(variant[:text])
+      sigla_formatted = format_siglum_for_apparatus(variant[:sigla])
 
       case variant[:type]
       when :conjecture
         parts << "#{variant_text} \\conj"
-      when :external
-        parts << "#{variant_text}\\kk\\ \\N#{sanitize_siglum(variant[:sigla])}"
       else
-        parts << "#{variant_text}\\kk\\ \\N#{sanitize_siglum(variant[:sigla])}"
+        parts << "#{variant_text}\\kk\\ #{sigla_formatted}"
       end
     end
 
     parts.join(", ")
+  end
+
+  # Format siglum for apparatus - handles special sigla like vlg, conj
+  def format_siglum_for_apparatus(sigla)
+    case sigla.to_s.downcase
+    when "vlg", "vulg", "vg"
+      "\\vlg"
+    when "conj", "conj."
+      "\\conj"
+    else
+      # Regular manuscript siglum - use command
+      "\\N#{sanitize_siglum(sigla)}"
+    end
   end
 
   # Sanitize siglum for use in LaTeX command names
