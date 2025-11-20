@@ -153,6 +153,39 @@
 
           <hr class="section-divider">
 
+          <!-- word-by-word analysis view -->
+          <% if has_originals %>
+            <div class="word-by-word-container" data-line-card-target="wordByWord" data-meta>
+              <% line.originals.each_with_index do |original, oi| %>
+                <% original.items.each_with_index do |item, ii| %>
+                  <span class="word-entry <%= 'word-entry--has-notes' if item.notes.present? %>">
+                    <a href="#"
+                       class="word-entry-form"
+                       data-line-card-target="token"
+                       data-action="click->line-card#showItemDetails click->line-card#stop"
+                       data-id="<%= item.id %>"
+                       data-form="<%= h(item.form) %>"
+                       data-lemma="<%= h(item.lemma) %>"
+                       data-pos="<%= h(item.pos) %>"
+                       data-iast="<%= h(item.iast) %>"
+                       data-sharada="<%= h(item.sharada) %>"
+                       data-gram="<%= h(item.gram) %>"
+                       data-gloss="<%= h(item.gloss) %>"
+                       data-notes="<%= h(item.notes) %>"
+                       data-notes-html="<%= ERB::Util.html_escape_once(markdown(item.notes)) %>">
+                      <%= item.form %>
+                    </a>
+                    <%= item.lemma %> <%= item.pos %>.
+                    <% if item.gram.present? %><%= item.gram %>.<% end %>
+                    "<%= item.gloss %>"
+                  </span><% if ii < original.items.size - 1 %>-<% end %><% if oi < line.originals.size - 1 && ii == original.items.size - 1 %>; <% end %>
+                <% end %>
+              <% end %>
+            </div>
+
+            <hr class="section-divider">
+          <% end %>
+
           <!-- translation stays here; sidebar is for per-word details -->
           <div data-line-card-target="details" data-meta>
             <%= render "lines/translations", line: line %>
