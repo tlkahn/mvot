@@ -70,7 +70,7 @@
                 <% readings_count = @readings_counts[line.id] || 0 %>
                 <% if readings_count > 0 %>
                   <%= link_to line_readings_path(line), class: "readings-count-badge badge", data: { action: "click->line-card#stop" } do %>
-                    <%= readings_count %> <%= readings_count == 1 ? "variant" : "variants" %>
+                    <%= readings_count %> var
                   <% end %>
                 <% end %>
               </div>

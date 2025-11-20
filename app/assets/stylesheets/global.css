@@ -23,7 +23,7 @@ html[data-turbo-preview="true"] body {
 html, body {
   background: var(--bg);
   color: var(--ink);
-  font-family: SFabio, serif;
+  font-family: Times, serif;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
 }

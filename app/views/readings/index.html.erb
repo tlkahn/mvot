@@ -11,13 +11,6 @@
     <h1>All Readings</h1>
   <% end %>
 
-  <div class="readings-actions">
-    <% if @line %>
-      <%= link_to "New Reading", new_line_reading_path(@line), class: "btn btn-primary" %>
-      <%= link_to "Back to Line", @line, class: "btn btn-secondary" %>
-    <% end %>
-  </div>
-
   <% if @readings.any? %>
     <div class="readings-list">
       <table class="readings-table">
@@ -26,6 +19,7 @@
             <th>Siglum</th>
             <th>Lemma</th>
             <th>Reading</th>
+            <th>Diff</th>
             <th>Folio</th>
           </tr>
         </thead>
@@ -45,6 +39,9 @@
                 <% else %>
                   <%= reading.reading_text %><%= reading.certainty_symbol %>
                 <% end %>
+              </td>
+              <td class="reading-diff">
+                <%= text_diff(reading.lemma_text, reading.reading_text) %>
               </td>
               <td class="folio-ref"><%= reading.folio_reference %></td>
             </tr>

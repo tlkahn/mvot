@@ -70,6 +70,7 @@ gem "oj", "~> 3.16"
 gem "commonmarker"
 gem "kaminari"
 gem "json-schema"
+gem "diff-lcs"
 
 gem "rbai", git: "https://github.com/tlkahn/rbai"
 gem "sanskrit_web_scraper",
