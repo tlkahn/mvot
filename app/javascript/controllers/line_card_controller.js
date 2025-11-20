@@ -121,6 +121,61 @@ export default class extends Controller {
     }
   }
 
+  async copyRawLine(e) {
+    if (e) { e.preventDefault(); e.stopPropagation() }
+
+    // Capture button reference before async operations
+    const button = e ? e.currentTarget : null
+    if (!button) return
+
+    // Get the raw line text from the original target's paragraph
+    const paragraph = this.originalTarget.querySelector('p')
+    if (!paragraph) return
+
+    // Determine the currently active script for this line
+    // First, check if there's a per-line script selector with a checked radio button
+    let preferredScript = null
+    const lineScriptSelector = this.element.querySelector('.line-script-selector')
+    if (lineScriptSelector) {
+      const checkedRadio = lineScriptSelector.querySelector('input[type="radio"]:checked')
+      if (checkedRadio) {
+        preferredScript = checkedRadio.value
+      }
+    }
+
+    // Fall back to global preference from localStorage
+    if (!preferredScript) {
+      preferredScript = localStorage.getItem("preferredScript") || "devanagari"
+    }
+
+    // Get text in the currently active script
+    let rawLine = ""
+    switch(preferredScript) {
+      case "iast":
+        rawLine = paragraph.dataset.iast || paragraph.dataset.devanagari || paragraph.textContent
+        break
+      case "sharada":
+        rawLine = paragraph.dataset.sharada || paragraph.dataset.devanagari || paragraph.textContent
+        break
+      default: // devanagari
+        rawLine = paragraph.dataset.devanagari || paragraph.textContent
+    }
+
+    const originalText = button.textContent
+
+    try {
+      await navigator.clipboard.writeText(rawLine)
+      // Visual feedback - briefly change button text
+      button.textContent = '✓'
+      setTimeout(() => {
+        button.textContent = originalText
+      }, 1000)
+    } catch (err) {
+      console.error('Failed to copy text:', err)
+      alert('Failed to copy to clipboard')
+    }
+  }
+
   async reanalyze(e) {
     if (e) { e.preventDefault(); e.stopPropagation() }
 
