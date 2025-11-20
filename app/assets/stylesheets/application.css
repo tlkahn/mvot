@@ -216,6 +216,16 @@ body.lines-index {
   box-shadow: inset 0 -2px 0 rgba(184,138,59,.25);
 }
 
+.token--has-notes {
+  background: linear-gradient(to bottom, transparent 70%, rgba(184,138,59,.15) 70%);
+}
+
+.token--has-notes:hover,
+.token--has-notes:focus {
+  background: #f1ecdf;
+  box-shadow: inset 0 -2px 0 rgba(184,138,59,.45);
+}
+
 .hidden { display: none; }
 
 .controls {
@@ -1237,6 +1247,16 @@ body.modal-open .theme-toggle {
 :root[data-theme="night"] .token:focus {
   background: #2a2420;
   box-shadow: inset 0 -2px 0 rgba(212,165,116,.35);
+}
+
+:root[data-theme="night"] .token--has-notes {
+  background: linear-gradient(to bottom, transparent 70%, rgba(212,165,116,.2) 70%);
+}
+
+:root[data-theme="night"] .token--has-notes:hover,
+:root[data-theme="night"] .token--has-notes:focus {
+  background: #2a2420;
+  box-shadow: inset 0 -2px 0 rgba(212,165,116,.5);
 }
 
 :root[data-theme="night"] .action-btn {

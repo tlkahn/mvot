@@ -126,7 +126,7 @@
                       <span class="hyphen">-</span>
                     <% end %>
                     <a href="#"
-                       class="token"
+                       class="token <%= 'token--has-notes' if it.notes.present? %>"
                        data-line-card-target="token"
                        data-action="click->line-card#showItemDetails click->line-card#stop"
                        data-id="<%= it.id %>"
