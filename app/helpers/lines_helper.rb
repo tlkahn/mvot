@@ -32,4 +32,9 @@ module LinesHelper
       {}
     end
   end
+
+  # Check if line has any items with notes
+  def line_has_notes?(line)
+    line.originals.any? { |o| o.items.any? { |item| item.notes.present? } }
+  end
 end

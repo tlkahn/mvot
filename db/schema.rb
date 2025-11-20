@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_11_19_150001) do
+ActiveRecord::Schema[8.0].define(version: 2025_11_20_085145) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -96,8 +96,6 @@ ActiveRecord::Schema[8.0].define(version: 2025_11_19_150001) do
     t.bigint "line_id", null: false
     t.text "original", null: false
     t.integer "seq", null: false
-    t.integer "start_char"
-    t.integer "end_char"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "items_count", default: 0, null: false
