@@ -26,9 +26,7 @@ class Reading < ApplicationRecord
 
   # Generate siglum for this reading (MS identifier + witness type marker)
   def siglum
-    base = manuscript.find_identifier("siglum")&.dig("value") ||
-           manuscript.primary_identifier ||
-           "MS#{manuscript.id}"
+    base = manuscript.siglum
 
     case witness_type
     when "corrected"

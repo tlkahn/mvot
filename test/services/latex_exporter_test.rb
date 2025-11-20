@@ -103,7 +103,7 @@ class LatexExporterTest < ActiveSupport::TestCase
 
   test "escapes special LaTeX characters" do
     @line.update!(translation_en: "Text with & % $ # _ { } ~ ^")
-    exporter = LatexExporter.new(@line)
+    exporter = LatexExporter.new(@line, include_translations: true)
     latex = exporter.export
 
     # Since translation goes through pandoc, it may handle escaping differently
@@ -348,10 +348,11 @@ class LatexExporterTest < ActiveSupport::TestCase
     # Should include \kk command definition
     assert_includes latex, "\\newcommand{\\kk}"
 
-    # Should format apparatus as: vidyānubhava\var{vidyānubhava\kk\lem \N1, vidyāyābhava\kk\ \N2}
+    # Should format apparatus as: vidyānubhava\var{vidyānubhava\kk\lem \one, vidyāyābhava\kk\ \two}
     # The lemma appears in text, then in \var{} with its supporting MS and the variant
-    assert_match /vidyānubhava\\var\{vidyānubhava\\kk\\lem\s+\\N1/, latex
-    assert_match /vidyāyābhava\\kk\\\s+\\N2/, latex
+    # Siglum "1" becomes \one, "2" becomes \two
+    assert_match /vidyānubhava\\var\{vidyānubhava\\kk\\lem\s+\\one/, latex
+    assert_match /vidyāyābhava\\kk\\\s+\\two/, latex
   end
 
   test "formats apparatus with vulgate marker when no manuscript supports lemma" do
@@ -383,8 +384,9 @@ class LatexExporterTest < ActiveSupport::TestCase
     exporter = LatexExporter.new(line, script: :iast, include_apparatus: true)
     latex = exporter.export
 
-    # Should format apparatus with \vlg for the lemma: rūpaṃ tattvato\var{rūpaṃ tattvato\kk\lem \vlg, rupaṃ tatvato\kk\ \NS617}
+    # Should format apparatus with \vlg for the lemma: rūpaṃ tattvato\var{rūpaṃ tattvato\kk\lem \vlg, rupaṃ tatvato\kk\ \Ssixoneseven}
+    # Siglum "S. 617" sanitizes to "S617" and becomes \Ssixoneseven
     assert_match /rūpaṃ tattvato\\var\{rūpaṃ tattvato\\kk\\lem\s+\\vlg/, latex
-    assert_match /rupaṃ tatvato\\kk\\\s+\\NS617/, latex
+    assert_match /rupaṃ tatvato\\kk\\\s+\\Ssixoneseven/, latex
   end
 end

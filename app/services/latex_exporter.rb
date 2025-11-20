@@ -104,8 +104,11 @@ class LatexExporter
       \\usepackage[nofamiliar,series]{reledmac}
       \\usepackage{fontspec}
       \\usepackage{polyglossia}
+      \\usepackage{xspace}
       \\setdefaultlanguage{english}
       \\setotherlanguage{sanskrit}
+
+      \\Xnolemmaseparator[C]
 
       % Sanskrit font setup
       \\newfontfamily\\devanagarifont{Noto Sans Devanagari}[Script=Devanagari]
@@ -113,8 +116,10 @@ class LatexExporter
       % Custom commands for critical apparatus
       \\def\\conj{\\textrm{\\textit{conj.}}\\xspace}
       \\def\\vlg{\\textrm{\\textit{vlg.}}\\xspace}
-      \\def\\lem{\\thinspace\\textrm{]\\kern-.2475em]}\\hskip.5em plus .1em minus .1em\\xspace}
+      \\def\\lem{\\textrm{]}\\hskip.5em plus .1em minus .1em\\xspace}
       \\newcommand{\\kk}{\\textrm{°}}
+      \\newcommand{\\var}[1]{\\edtext{}{\\Cfootnote{#1}}}
+      \\newcommand{\\footnoteB}[1]{\\footnote{#1}}
 
       % Manuscript siglum commands
 #{manuscript_commands}
@@ -274,10 +279,9 @@ class LatexExporter
       # Add adopted reading with its supporting manuscript sigla
       if supporting_mss.any?
         # List all manuscripts that support the lemma
-        supporting_sigla = supporting_mss.map { |r| format_siglum(r) }.join(", ")
         variants << {
           text: lemma_text,
-          sigla: supporting_sigla,
+          readings: supporting_mss,
           type: :lemma
         }
       else
@@ -293,7 +297,7 @@ class LatexExporter
       variant_readings.each do |reading|
         variants << {
           text: reading.reading_text,
-          sigla: format_siglum(reading),
+          readings: [ reading ],
           type: :variant
         }
       end
@@ -344,90 +348,56 @@ class LatexExporter
     apparatus
   end
 
-  # Collect all unique manuscript sigla from lines for command generation
+  # Collect all unique manuscripts from lines for command generation
   def collect_all_sigla(lines)
-    sigla = Set.new
+    manuscripts = Set.new
 
     lines.each do |line|
-      # Collect from readings
+      # Collect manuscripts from readings
       line.readings.each do |reading|
-        sigla.add(sanitize_siglum(reading.siglum))
-      end
-
-      # Collect from critical_apparatus_data
-      if line.critical_apparatus_data.present?
-        variants = line.critical_apparatus_data["variants"] || []
-        variants.each do |variant|
-          siglum = variant.dig("source", "siglum") || variant.dig("source", "label")
-          sigla.add(sanitize_siglum(siglum)) if siglum.present?
-        end
+        manuscripts.add(reading.manuscript)
       end
     end
 
-    sigla.to_a.sort
+    manuscripts.to_a.sort_by(&:id)
   end
 
-  # Generate LaTeX command definitions for manuscript sigla
-  # Converts siglum to command like \None, \Ntwo, etc.
-  def generate_manuscript_commands(sigla)
-    return "" if sigla.empty?
+  # Generate LaTeX command definitions for manuscripts
+  # Uses manuscript.latex_alias and manuscript.latex_display
+  def generate_manuscript_commands(manuscripts)
+    return "" if manuscripts.empty?
 
-    commands = sigla.map do |siglum|
-      command_name = siglum_to_command_name(siglum)
-      display_text = siglum_to_display_text(siglum)
-      "      \\newcommand\\#{command_name}{#{display_text}}"
+    commands = manuscripts.map do |manuscript|
+      alias_name = manuscript.latex_alias
+      display_text = manuscript.latex_display
+      next if alias_name.blank? || display_text.blank?
+
+      "      \\newcommand{\\#{alias_name}}{#{display_text}}"
     end
 
-    commands.join("\n")
+    commands.compact.join("\n")
   end
 
-  # Convert siglum to LaTeX command name (e.g., "1" => "None", "2" => "Ntwo")
-  def siglum_to_command_name(siglum)
-    # Map common patterns
-    case siglum.downcase
-    when "1"
-      "None"
-    when "2"
-      "Ntwo"
-    when "3"
-      "Nthree"
-    when "4"
-      "Nfour"
-    when "5"
-      "Nfive"
-    else
-      # For other sigla, use N + alphanumeric version
-      "N#{siglum.gsub(/[^a-zA-Z0-9]/, '')}"
-    end
-  end
-
-  # Convert siglum to display text with subscript formatting
-  def siglum_to_display_text(siglum)
-    # Extract base and subscript (e.g., "N1" => "N", "1")
-    if siglum =~ /^([A-Z]+)(\d+)$/i
-      base = $1.upcase
-      subscript = $2
-      "\\textrm{\\textsc{#{base}\\lower.2em\\hbox{\\scriptsize{\\textsc{#{subscript}}}}}}"
-    elsif siglum =~ /^(\d+)$/
-      # Just a number - use N as base
-      subscript = $1
-      "\\textrm{\\textsc{N\\lower.2em\\hbox{\\scriptsize{\\textsc{#{subscript}}}}}}"
-    else
-      # Complex siglum - just use textsc
-      "\\textrm{\\textsc{#{siglum}}}"
-    end
-  end
-
-  # Format siglum for a reading
+  # Format siglum for a reading (returns the raw siglum string with certainty marker)
   def format_siglum(reading)
-    base = reading.siglum
+    base = reading.manuscript.siglum
     certainty = reading.certainty_symbol
+
+    # Add witness type marker if not primary
+    case reading.witness_type
+    when "corrected"
+      base = "#{base}²"  # Superscript 2 indicates correction
+    when "marginal"
+      base = "#{base}ᵐ"  # Superscript m for marginal
+    when "interlinear"
+      base = "#{base}ⁱ"  # Superscript i for interlinear
+    end
 
     "#{base}#{certainty}"
   end
 
   # Format variants into LaTeX critical apparatus notation
-  # Expected format: \kk\lem \vlg, variant1\kk\ \N617
+  # Expected format: \kk\lem \vlg, variant1\kk\ \NSsix
   def format_variants(variants)
     parts = []
 
@@ -436,27 +406,67 @@ class LatexExporter
 
     if lemma_variant
       # Format the lemma's sigla
-      sigla_formatted = format_siglum_for_apparatus(lemma_variant[:sigla])
+      if lemma_variant[:sigla] == "vlg"
+        sigla_formatted = "\\vlg"
+      elsif lemma_variant[:readings]
+        # Format readings using manuscript LaTeX aliases
+        sigla_formatted = format_readings_for_apparatus(lemma_variant[:readings])
+      else
+        sigla_formatted = "\\vlg"
+      end
       parts << "\\kk\\lem #{sigla_formatted}"
     end
 
     # Add other variants
     variants.reject { |v| v[:type] == :lemma }.each do |variant|
       variant_text = escape_latex(variant[:text])
-      sigla_formatted = format_siglum_for_apparatus(variant[:sigla])
 
       case variant[:type]
       when :conjecture
         parts << "#{variant_text} \\conj"
-      else
+      when :external
+        # External source with custom siglum
+        sigla_formatted = format_siglum_for_apparatus(variant[:sigla])
         parts << "#{variant_text}\\kk\\ #{sigla_formatted}"
+      else
+        # Regular variant reading
+        if variant[:readings]
+          sigla_formatted = format_readings_for_apparatus(variant[:readings])
+          parts << "#{variant_text}\\kk\\ #{sigla_formatted}"
+        end
       end
     end
 
     parts.join(", ")
   end
 
+  # Format an array of readings into LaTeX sigla
+  def format_readings_for_apparatus(readings)
+    readings.map do |reading|
+      manuscript = reading.manuscript
+      alias_name = manuscript.latex_alias
+
+      # Build the full siglum with witness type markers
+      base_cmd = "\\#{alias_name}"
+
+      # Add witness type marker if not primary
+      case reading.witness_type
+      when "corrected"
+        base_cmd = "#{base_cmd}²"
+      when "marginal"
+        base_cmd = "#{base_cmd}ᵐ"
+      when "interlinear"
+        base_cmd = "#{base_cmd}ⁱ"
+      end
+
+      # Add certainty marker
+      certainty = reading.certainty_symbol
+      "#{base_cmd}#{certainty}"
+    end.join(", ")
+  end
+
   # Format siglum for apparatus - handles special sigla like vlg, conj
+  # This is only used for external sources from critical_apparatus_data
   def format_siglum_for_apparatus(sigla)
     case sigla.to_s.downcase
     when "vlg", "vulg", "vg"
@@ -464,15 +474,9 @@ class LatexExporter
     when "conj", "conj."
       "\\conj"
     else
-      # Regular manuscript siglum - use command
-      "\\N#{sanitize_siglum(sigla)}"
+      # For external sources, just output as text
+      "\\textrm{\\textsc{#{sigla}}}"
     end
-  end
-
-  # Sanitize siglum for use in LaTeX command names
-  # Remove special characters, spaces, etc.
-  def sanitize_siglum(siglum)
-    siglum.to_s.gsub(/[^a-zA-Z0-9]/, "")
   end
 
   # Escape special LaTeX characters
