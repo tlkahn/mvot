@@ -3,6 +3,7 @@ Rails.application.routes.draw do
   resources :works do
     member do
       get :export_latex
+      get :export_pdf
     end
     collection do
       get :edit_all

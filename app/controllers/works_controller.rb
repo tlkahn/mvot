@@ -1,5 +1,5 @@
 class WorksController < ApplicationController
-  before_action :set_work, only: %i[ show edit update destroy export_latex ]
+  before_action :set_work, only: %i[ show edit update destroy export_latex export_pdf ]
 
   # GET /works or /works.json
   def index
@@ -111,6 +111,77 @@ class WorksController < ApplicationController
               filename: "#{@work.slug || @work.name.parameterize}.tex",
               type: "application/x-tex",
               disposition: "attachment"
+  end
+
+  # GET /works/1/export_pdf
+  def export_pdf
+    # Get export options from params with defaults
+    options = {}
+    options[:script] = params[:script].to_sym if params[:script].present?
+    options[:include_apparatus] = params[:include_apparatus] == "true" if params[:include_apparatus].present?
+    options[:include_notes] = params[:include_notes] == "true" if params[:include_notes].present?
+    options[:include_translations] = params[:include_translations] == "true" if params[:include_translations].present?
+
+    # Create exporter and generate LaTeX
+    exporter = LatexExporter.new(@work, options)
+    latex_content = exporter.export
+
+    # Generate unique filename
+    base_filename = @work.slug || @work.name.parameterize
+    timestamp = Time.current.to_i
+    tex_filename = "#{base_filename}_#{timestamp}.tex"
+    pdf_filename = "#{base_filename}_#{timestamp}.pdf"
+
+    # Ensure tmp directory exists
+    tmp_dir = Rails.root.join("tmp", "latex_exports")
+    FileUtils.mkdir_p(tmp_dir)
+
+    tex_path = tmp_dir.join(tex_filename)
+    pdf_path = tmp_dir.join(pdf_filename)
+
+    begin
+      # Write LaTeX file to tmp directory
+      File.write(tex_path, latex_content)
+
+      # Compile with xelatex (run twice for proper cross-references)
+      # Redirect output to suppress verbose logging
+      2.times do
+        system("xelatex", "-interaction=batchmode", "-halt-on-error", "-output-directory=#{tmp_dir}", tex_path.to_s, out: File::NULL, err: File::NULL)
+      end
+
+      # Check if PDF was generated successfully
+      if File.exist?(pdf_path)
+        # Read PDF into memory before cleanup
+        pdf_data = File.read(pdf_path)
+
+        # Clean up temporary files
+        [ tex_path, pdf_path,
+          tmp_dir.join("#{base_filename}_#{timestamp}.aux"),
+          tmp_dir.join("#{base_filename}_#{timestamp}.log"),
+          tmp_dir.join("#{base_filename}_#{timestamp}.out") ].each do |file|
+          File.delete(file) if File.exist?(file)
+        end
+
+        # Send the PDF file
+        send_data pdf_data,
+                  filename: "#{base_filename}.pdf",
+                  type: "application/pdf",
+                  disposition: "attachment"
+      else
+        # PDF generation failed - check log file for errors
+        log_path = tmp_dir.join("#{base_filename}_#{timestamp}.log")
+        error_msg = if File.exist?(log_path)
+          log_content = File.read(log_path)
+          "Failed to generate PDF. LaTeX compilation error: #{log_content.lines.grep(/^!/).first(5).join("\n")}"
+        else
+          "Failed to generate PDF. Please ensure xelatex is installed and the LaTeX content is valid."
+        end
+
+        render plain: error_msg, status: :internal_server_error
+      end
+    rescue => e
+      render plain: "Error generating PDF: #{e.message}", status: :internal_server_error
+    end
   end
 
   private
