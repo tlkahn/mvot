@@ -86,7 +86,7 @@ class LatexExporter
     latex = []
 
     # Collect all manuscript sigla for command definitions
-    sigla = collect_all_sigla([line])
+    sigla = collect_all_sigla([ line ])
 
     latex << preamble(sigla) if @options[:include_preamble]
     latex << "\\beginnumbering"
@@ -290,11 +290,11 @@ class LatexExporter
       # Determine the type (conjecture, external source, etc.)
       source_label = variant.dig("source", "label")
       type = case source_label
-             when /conj/i
+      when /conj/i
                :conjecture
-             else
+      else
                :external
-             end
+      end
 
       sigla = variant.dig("source", "siglum") || source_label
 

@@ -194,9 +194,9 @@ class LinesController < ApplicationController
     # Generate filename based on locus or ID
     filename = if @line.locus.present?
                  @line.locus.parameterize
-               else
+    else
                  "line-#{@line.id}"
-               end
+    end
 
     # Send as downloadable file
     send_data latex_content,
