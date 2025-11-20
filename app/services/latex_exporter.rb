@@ -37,7 +37,7 @@ class LatexExporter
       include_apparatus: true,        # Include critical apparatus
       include_notes: true,            # Include editorial notes
       include_morphology: false,      # Include morphological annotations
-      include_translations: true,     # Include translations
+      include_translations: false,    # Include translations
       numbering_style: :locus,        # :locus, :sequential, :none
       apparatus_position: :footnote,  # :footnote, :endnote, :margin
       include_preamble: true,         # Include document preamble
@@ -153,7 +153,17 @@ class LatexExporter
       parts << "  \\footnoteB{#{escape_latex(line.translation_en)}}"
     end
 
-    # Editorial notes as footnotes
+    # Editorial notes from readings as footnotes
+    if @options[:include_notes]
+      line.readings.each do |reading|
+        if reading.editorial_notes.present?
+          notes_latex = @markdown_converter.convert(reading.editorial_notes)
+          parts << "  \\footnoteB{#{notes_latex}}" if notes_latex.present?
+        end
+      end
+    end
+
+    # Critical apparatus notes as footnotes (from line.critical_apparatus)
     if @options[:include_notes] && line.critical_apparatus.present?
       notes_latex = @markdown_converter.convert(line.critical_apparatus)
       parts << "  \\footnoteB{#{notes_latex}}" if notes_latex.present?

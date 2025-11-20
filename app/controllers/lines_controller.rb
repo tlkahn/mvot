@@ -180,12 +180,11 @@ class LinesController < ApplicationController
   # GET /lines/1/export_latex
   def export_latex
     # Get export options from params with defaults
-    options = {
-      script: params[:script]&.to_sym || :iast,
-      include_apparatus: params[:include_apparatus] != "false",
-      include_notes: params[:include_notes] != "false",
-      include_translations: params[:include_translations] != "false"
-    }
+    options = {}
+    options[:script] = params[:script].to_sym if params[:script].present?
+    options[:include_apparatus] = params[:include_apparatus] == "true" if params[:include_apparatus].present?
+    options[:include_notes] = params[:include_notes] == "true" if params[:include_notes].present?
+    options[:include_translations] = params[:include_translations] == "true" if params[:include_translations].present?
 
     # Create exporter and generate LaTeX
     exporter = LatexExporter.new(@line, options)
