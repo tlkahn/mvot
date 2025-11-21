@@ -15,16 +15,22 @@ export default class extends Controller {
     }
     this.handleEscapeBinding = this.handleEscape.bind(this)
     this.handleItemUpdateBinding = this.handleItemUpdate.bind(this)
+    this.handlePopStateBinding = this.handlePopState.bind(this)
     window.addEventListener('keydown', this.handleEscapeBinding)
     window.addEventListener('item:updated', this.handleItemUpdateBinding)
+    window.addEventListener('popstate', this.handlePopStateBinding)
 
     // Restore translations toggle state from localStorage
     this.restoreTranslationsState()
+
+    // Check if URL has anchor for this line and expand if needed
+    this.checkAndExpandFromAnchor()
   }
 
   disconnect() {
     window.removeEventListener('keydown', this.handleEscapeBinding)
     window.removeEventListener('item:updated', this.handleItemUpdateBinding)
+    window.removeEventListener('popstate', this.handlePopStateBinding)
   }
 
   handleItemUpdate(e) {
@@ -52,6 +58,28 @@ export default class extends Controller {
 
     this.hidePeek(event)
     this.showOriginal(event)
+  }
+
+  handlePopState(event) {
+    // When user navigates back/forward, check if this line should be expanded
+    this.checkAndExpandFromAnchor()
+  }
+
+  checkAndExpandFromAnchor() {
+    const hash = window.location.hash
+    const expectedAnchor = `#line-${this.lineIdValue}`
+
+    if (hash === expectedAnchor && this.decompTarget.classList.contains("hidden")) {
+      // Expand this line since it matches the URL anchor
+      this.ensureDecompLoaded().then(() => {
+        this.showDecomp()
+        // Scroll to the line
+        this.element.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      })
+    } else if (hash !== expectedAnchor && !this.decompTarget.classList.contains("hidden")) {
+      // Collapse this line since it doesn't match the URL anchor
+      this.showOriginal()
+    }
   }
 
   onGlobalMetaChanged(e) {
@@ -87,7 +115,11 @@ export default class extends Controller {
     const lineId = this.lineIdValue
     const anchor = `#line-${lineId}`
     const newUrl = window.location.pathname + window.location.search + anchor
-    window.history.replaceState({}, '', newUrl)
+
+    // Use pushState to preserve history, allowing proper back/forward navigation
+    // Preserve the current Turbo state
+    const state = window.history.state || {}
+    window.history.pushState(state, '', newUrl)
   }
 
   showOriginal(e) {
