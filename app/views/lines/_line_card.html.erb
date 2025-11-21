@@ -65,8 +65,7 @@
 
   <!-- original -->
   <div data-line-card-target="original"
-       class="orig-text verse"
-       data-action="click->line-card#toggleView">
+       class="orig-text verse">
     <p data-devanagari="<%= h(line.raw_line) %>"
        data-iast="<%= h(line.iast) %>"
        data-sharada="<%= h(line.sharada) %>"><%= line.raw_line %></p>
@@ -78,7 +77,6 @@
   <% has_originals = line.association(:originals).loaded? ? line.originals.any? : line.originals.exists? %>
   <div data-line-card-target="decomp"
     class="decomp-text decomp-text--md verse hidden"
-    data-action="click->line-card#toggleView"
     data-loaded="<%= has_originals ? 'true' : 'false' %>">
     <% if has_originals %>
       <p>
