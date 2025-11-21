@@ -10,10 +10,12 @@ export default class extends Controller {
 
     // Check if this card was just replaced by Turbo Stream after ingestion
     const sessionKey = `line-${this.lineIdValue}-ingested`
+    const scriptSessionKey = `line-${this.lineIdValue}-selected-script`
     const wasJustIngested = sessionStorage.getItem(sessionKey) === "true"
+    const selectedScript = sessionStorage.getItem(scriptSessionKey)
 
     if (wasJustIngested) {
-      // Clear the flag immediately
+      // Clear the ingestion flag immediately
       sessionStorage.removeItem(sessionKey)
 
       // Show decomposed view immediately since that's what user requested
@@ -21,6 +23,13 @@ export default class extends Controller {
       this.decompTarget.classList.remove("hidden")
       if (this.hasActionsTarget) {
         this.actionsTarget.classList.remove("hidden")
+      }
+
+      // Restore the selected script if one was saved
+      if (selectedScript) {
+        sessionStorage.removeItem(scriptSessionKey)
+        // Apply the script to this line card
+        this.applyScript(selectedScript)
       }
     } else {
       // Normal initialization - show original view
@@ -43,6 +52,68 @@ export default class extends Controller {
 
     // Check if URL has anchor for this line and expand if needed
     this.checkAndExpandFromAnchor()
+  }
+
+  applyScript(scriptKey) {
+    // Update card-level class for font styling
+    this.element.classList.toggle("devanagari", scriptKey === "devanagari")
+    this.element.classList.toggle("sharada", scriptKey === "sharada")
+    this.element.classList.remove("iast") // Remove iast class if it exists
+
+    // Find and check the appropriate radio button
+    const lineScriptSelector = this.element.querySelector('.line-script-selector')
+    if (lineScriptSelector) {
+      const radioToCheck = lineScriptSelector.querySelector(`input[value="${scriptKey}"]`)
+      if (radioToCheck) {
+        radioToCheck.checked = true
+      }
+    }
+
+    // Update original line text
+    if (this.hasOriginalTarget) {
+      const paragraph = this.originalTarget.querySelector("p")
+      if (paragraph) {
+        const devanagariText = paragraph.dataset.devanagari || paragraph.textContent
+        const iastText = paragraph.dataset.iast || ""
+        const sharadaText = paragraph.dataset.sharada || ""
+
+        let displayText = ""
+        switch(scriptKey) {
+          case "iast":
+            displayText = iastText || devanagariText
+            break
+          case "sharada":
+            displayText = sharadaText || devanagariText
+            break
+          default: // devanagari
+            displayText = devanagariText
+        }
+
+        paragraph.textContent = displayText
+      }
+    }
+
+    // Update decomposed tokens
+    const tokens = this.element.querySelectorAll("[data-line-card-target='token']")
+    tokens.forEach(token => {
+      const devanagariText = token.dataset.form || token.textContent
+      const iastText = token.dataset.iast || ""
+      const sharadaText = token.dataset.sharada || ""
+
+      let displayText = ""
+      switch(scriptKey) {
+        case "iast":
+          displayText = iastText || devanagariText
+          break
+        case "sharada":
+          displayText = sharadaText || devanagariText
+          break
+        default: // devanagari
+          displayText = devanagariText
+      }
+
+      token.textContent = displayText
+    })
   }
 
   disconnect() {
@@ -166,6 +237,13 @@ export default class extends Controller {
     if (this.decompTarget.dataset.loaded === "true") return
     this.showLoadingMask()
 
+    // Save the currently selected script before replacement
+    const scriptSessionKey = `line-${this.lineIdValue}-selected-script`
+    const currentScript = this.getCurrentScript()
+    if (currentScript) {
+      sessionStorage.setItem(scriptSessionKey, currentScript)
+    }
+
     // Set a flag in sessionStorage to indicate this line was just ingested
     const sessionKey = `line-${this.lineIdValue}-ingested`
     sessionStorage.setItem(sessionKey, "true")
@@ -190,15 +268,34 @@ export default class extends Controller {
       } else {
         // Fallback to old behavior for HTML response
         sessionStorage.removeItem(sessionKey) // Clear the flag if not using turbo stream
+        sessionStorage.removeItem(scriptSessionKey)
         this.decompTarget.innerHTML = await resp.text()
         this.decompTarget.dataset.loaded = "true"
         this.hideLoadingMask()
       }
     } catch (err) {
       sessionStorage.removeItem(sessionKey) // Clear the flag on error
+      sessionStorage.removeItem(scriptSessionKey)
       this.decompTarget.innerHTML = `<div class="error">Failed to load.</div>`
       this.hideLoadingMask()
     }
+  }
+
+  getCurrentScript() {
+    // Check for selected radio button in per-line script selector
+    const lineScriptSelector = this.element.querySelector('.line-script-selector')
+    if (lineScriptSelector) {
+      const checkedRadio = lineScriptSelector.querySelector('input[type="radio"]:checked')
+      if (checkedRadio) {
+        return checkedRadio.value
+      }
+    }
+    // Fall back to checking the card's class
+    if (this.element.classList.contains("sharada")) return "sharada"
+    if (this.element.classList.contains("iast")) return "iast"
+    if (this.element.classList.contains("devanagari")) return "devanagari"
+
+    return "iast"
   }
 
   async copyRawLine(e) {
@@ -265,6 +362,13 @@ export default class extends Controller {
 
     this.showLoadingMask()
 
+    // Save the currently selected script before replacement
+    const scriptSessionKey = `line-${this.lineIdValue}-selected-script`
+    const currentScript = this.getCurrentScript()
+    if (currentScript) {
+      sessionStorage.setItem(scriptSessionKey, currentScript)
+    }
+
     // Set a flag in sessionStorage to indicate this line was just ingested
     const sessionKey = `line-${this.lineIdValue}-ingested`
     sessionStorage.setItem(sessionKey, "true")
@@ -291,12 +395,14 @@ export default class extends Controller {
       } else {
         // Fallback to old behavior for HTML response
         sessionStorage.removeItem(sessionKey)
+        sessionStorage.removeItem(scriptSessionKey)
         this.decompTarget.innerHTML = await resp.text()
         this.decompTarget.dataset.loaded = "true"
         this.hideLoadingMask()
       }
     } catch (err) {
       sessionStorage.removeItem(sessionKey)
+      sessionStorage.removeItem(scriptSessionKey)
       this.decompTarget.innerHTML = `<div class="error">Failed to re-analyze.</div>`
       this.hideLoadingMask()
     }
