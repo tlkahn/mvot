@@ -1,0 +1,52 @@
+{
+  "ignored_warnings": [
+    {
+      "warning_type": "File Access",
+      "warning_code": 16,
+      "fingerprint": "2cf18e5fd0ca2039f72c63f8bfc31e53c9cd5232d081102a7b1767fe21a82c11",
+      "check_name": "FileAccess",
+      "message": "Model attribute used in file name",
+      "file": "app/controllers/works_controller.rb",
+      "line": 155,
+      "link": "https://brakemanscanner.org/docs/warning_types/file_access/",
+      "code": "File.read(Rails.root.join(\"tmp\", \"latex_exports\").join(\"#{sanitize_filename((Work.find(params.expect(:id)).slug or Work.find(params.expect(:id)).name.parameterize))}_#{Time.current.to_i}.pdf\"))",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "WorksController",
+        "method": "export_pdf"
+      },
+      "user_input": "Work.find(params.expect(:id)).slug",
+      "confidence": "Weak",
+      "cwe_id": [
+        22
+      ],
+      "note": "False positive: Filename is sanitized via sanitize_filename() to remove path traversal characters, and files are constrained to tmp/latex_exports directory using Rails.root.join()"
+    },
+    {
+      "warning_type": "File Access",
+      "warning_code": 16,
+      "fingerprint": "5f6ca559388f947c6f21f9a28cc5084500ff4849ba5965cbfdaf0ea447a5ce46",
+      "check_name": "FileAccess",
+      "message": "Model attribute used in file name",
+      "file": "app/controllers/works_controller.rb",
+      "line": 174,
+      "link": "https://brakemanscanner.org/docs/warning_types/file_access/",
+      "code": "File.read(Rails.root.join(\"tmp\", \"latex_exports\").join(\"#{sanitize_filename((Work.find(params.expect(:id)).slug or Work.find(params.expect(:id)).name.parameterize))}_#{Time.current.to_i}.log\"))",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "WorksController",
+        "method": "export_pdf"
+      },
+      "user_input": "Work.find(params.expect(:id)).slug",
+      "confidence": "Weak",
+      "cwe_id": [
+        22
+      ],
+      "note": "False positive: Filename is sanitized via sanitize_filename() to remove path traversal characters, and files are constrained to tmp/latex_exports directory using Rails.root.join()"
+    }
+  ],
+  "updated": "2025-11-21 09:36:00 +0000",
+  "brakeman_version": "7.1.1"
+}

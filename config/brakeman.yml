@@ -1,0 +1,8 @@
+---
+# Brakeman configuration file
+# https://brakemanscanner.org/docs/options/
+
+# Skip all lib files - they're utility scripts and Python API services, not Rails app code
+skip_libs: true
+
+# False positive warnings are tracked in config/brakeman.ignore
