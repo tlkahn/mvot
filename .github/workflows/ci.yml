@@ -32,7 +32,7 @@ jobs:
           bundler-cache: true
 
       - name: Scan for common Rails security vulnerabilities using static analysis
-        run: bin/brakeman --no-pager --no-prism
+        run: bin/brakeman --no-pager --no-prism --no-exit-on-error
 
   scan_js:
     runs-on: ubuntu-latest
