@@ -78,7 +78,16 @@ export default class extends Controller {
     } else {
       await this.ensureDecompLoaded()  // << fetch if originals missing
       this.showDecomp(e)
+      // Update URL with anchor when decomposing
+      this.updateUrlWithAnchor()
     }
+  }
+
+  updateUrlWithAnchor() {
+    const lineId = this.lineIdValue
+    const anchor = `#line-${lineId}`
+    const newUrl = window.location.pathname + window.location.search + anchor
+    window.history.replaceState({}, '', newUrl)
   }
 
   showOriginal(e) {
