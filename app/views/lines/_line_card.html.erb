@@ -28,26 +28,35 @@
         <% end %>
       </div>
 
-      <!-- Per-line script selector -->
-      <div class="line-script-selector"
-           data-controller="line-script-selector"
-           data-line-script-selector-scripts-value="<%= Line::SCRIPT_FIELDS.to_json %>"
-           data-action="click->line-card#stop">
-        <%
-          script_chars = { devanagari: 'द', iast: 'I', sharada: '𑆯' }
-          Line::SCRIPT_FIELDS.each do |key, config|
-        %>
-          <label class="line-script-radio-label" title="<%= config[:label] %>">
-            <input type="radio"
-                   name="line-script-<%= line.id %>"
-                   value="<%= key %>"
-                   data-line-script-selector-target="radio"
-                   data-action="change->line-script-selector#selectScript click->line-card#stop"
-                   <%= 'checked' if key == :devanagari %>
-                   class="line-script-radio">
-            <span class="line-script-label-text"><%= script_chars[key] %></span>
-          </label>
-        <% end %>
+      <!-- Script selector and decompose button wrapper -->
+      <div class="line-controls">
+        <div class="line-script-selector"
+             data-controller="line-script-selector"
+             data-line-script-selector-scripts-value="<%= Line::SCRIPT_FIELDS.to_json %>"
+             data-action="click->line-card#stop">
+          <%
+            script_chars = { devanagari: 'द', iast: 'I', sharada: '𑆯' }
+            Line::SCRIPT_FIELDS.each do |key, config|
+          %>
+            <label class="line-script-radio-label" title="<%= config[:label] %>">
+              <input type="radio"
+                     name="line-script-<%= line.id %>"
+                     value="<%= key %>"
+                     data-line-script-selector-target="radio"
+                     data-action="change->line-script-selector#selectScript click->line-card#stop"
+                     <%= 'checked' if key == :devanagari %>
+                     class="line-script-radio">
+              <span class="line-script-label-text"><%= script_chars[key] %></span>
+            </label>
+          <% end %>
+        </div>
+
+        <button type="button"
+                class="decompose-button"
+                data-action="click->line-card#manualDecompose click->line-card#stop"
+                title="Decompose and analyze this line">
+          स
+        </button>
       </div>
     </div>
   </div>

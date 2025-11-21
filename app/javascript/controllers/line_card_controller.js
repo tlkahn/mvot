@@ -50,8 +50,8 @@ export default class extends Controller {
     // Restore translations toggle state from localStorage
     this.restoreTranslationsState()
 
-    // Check if URL has anchor for this line and expand if needed
-    this.checkAndExpandFromAnchor()
+    // Check if URL has anchor for this line and scroll to it (but don't auto-expand)
+    this.checkAndScrollToAnchor()
   }
 
   applyScript(scriptKey) {
@@ -150,24 +150,17 @@ export default class extends Controller {
   }
 
   handlePopState(event) {
-    // When user navigates back/forward, check if this line should be expanded
-    this.checkAndExpandFromAnchor()
+    // When user navigates back/forward, scroll to anchor if present (but don't auto-expand)
+    this.checkAndScrollToAnchor()
   }
 
-  checkAndExpandFromAnchor() {
+  checkAndScrollToAnchor() {
     const hash = window.location.hash
     const expectedAnchor = `#line-${this.lineIdValue}`
 
-    if (hash === expectedAnchor && this.decompTarget.classList.contains("hidden")) {
-      // Expand this line since it matches the URL anchor
-      this.ensureDecompLoaded().then(() => {
-        this.showDecomp()
-        // Scroll to the line
-        this.element.scrollIntoView({ behavior: 'smooth', block: 'center' })
-      })
-    } else if (hash !== expectedAnchor && !this.decompTarget.classList.contains("hidden")) {
-      // Collapse this line since it doesn't match the URL anchor
-      this.showOriginal()
+    if (hash === expectedAnchor) {
+      // Just scroll to the line without automatically expanding it
+      this.element.scrollIntoView({ behavior: 'smooth', block: 'center' })
     }
   }
 
@@ -179,6 +172,17 @@ export default class extends Controller {
     } else {
       this.showTranslation() // restore translation
     }
+  }
+
+  // Manual decompose button handler
+  async manualDecompose(e) {
+    if (e) { e.preventDefault(); e.stopPropagation() }
+
+    this.peekMeta()
+    await this.ensureDecompLoaded()  // fetch if originals missing
+    this.showDecomp(e)
+    // Update URL with anchor when decomposing
+    this.updateUrlWithAnchor()
   }
 
   // Toggle original <-> decomposed; also "peek" meta for this line if meta is globally hidden
