@@ -2448,3 +2448,60 @@ body.modal-open .theme-toggle {
   color: #4ade80;
   background: rgba(74, 222, 128, 0.2);
 }
+
+/* Translation inline editor */
+.translation-editor {
+  margin-top: 0.5rem;
+}
+
+.translation-textarea {
+  width: 100%;
+  min-height: 80px;
+  padding: 0.75rem;
+  border: 2px solid var(--accent);
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 1rem;
+  line-height: 1.5;
+  resize: vertical;
+  background: rgba(255, 255, 255, 0.95);
+  color: var(--ink);
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 8px rgba(184, 138, 59, 0.15);
+}
+
+.translation-textarea:focus {
+  outline: none;
+  border-color: #a67a35;
+  box-shadow: 0 4px 12px rgba(184, 138, 59, 0.25);
+}
+
+.translation-editor-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.editor-hint {
+  font-size: 0.875rem;
+  color: var(--ink-muted);
+  margin-left: auto;
+}
+
+.btn-sm {
+  padding: 0.4rem 0.8rem;
+  font-size: 0.875rem;
+}
+
+/* Night theme for translation editor */
+:root[data-theme="night"] .translation-textarea {
+  background: rgba(30, 26, 23, 0.95);
+  border-color: rgba(212, 165, 116, 0.5);
+  color: var(--ink);
+}
+
+:root[data-theme="night"] .translation-textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 4px 12px rgba(212, 165, 116, 0.2);
+}

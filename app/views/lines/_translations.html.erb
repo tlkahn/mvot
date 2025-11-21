@@ -1,8 +1,24 @@
 <div class="translation-container">
-  <div data-line-card-target="translation">
+  <div data-line-card-target="translation" data-translation-editor-target="display">
     <% if line.translation_en.present? %>
       <%= markdown(line.translation_en) %>
     <% end %>
+  </div>
+
+  <div class="translation-editor hidden" data-translation-editor-target="editor">
+    <textarea class="translation-textarea"
+              data-translation-editor-target="textarea"
+              data-action="input->translation-editor#resizeTextarea keydown->translation-editor#handleKeydown"
+              placeholder="Enter translation..."></textarea>
+    <div class="translation-editor-actions">
+      <button class="btn btn-primary btn-sm"
+              data-translation-editor-target="saveButton"
+              data-action="click->translation-editor#save">Save</button>
+      <button class="btn btn-secondary btn-sm"
+              data-translation-editor-target="cancelButton"
+              data-action="click->translation-editor#cancel">Cancel</button>
+      <span class="editor-hint">Cmd/Ctrl+Enter to save, Esc to cancel</span>
+    </div>
   </div>
 
   <% if line.translations.any? %>
