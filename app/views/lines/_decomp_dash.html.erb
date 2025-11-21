@@ -5,6 +5,7 @@
       <% if ii > 0 %><span class="hyphen">-</span><% end %>
       <a href="#"
          class="token <%= 'token--has-notes' if it.notes.present? %>"
+         data-line-card-target="token"
          data-action="click->line-card#showItemDetails click->line-card#stop"
          data-id="<%= it.id %>"
          data-form="<%= h(it.form) %>"
@@ -13,6 +14,7 @@
          data-gram="<%= h(it.gram) %>"
          data-gloss="<%= h(it.gloss) %>"
          data-iast="<%= h(it.iast) %>"
+         data-sharada="<%= h(it.sharada) %>"
          data-notes="<%= h(it.notes) %>"
          data-notes-html="<%= ERB::Util.html_escape_once(markdown(it.notes)) %>"
          >

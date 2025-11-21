@@ -7,12 +7,30 @@ export default class extends Controller {
 
   connect() {
     this.translationHTML = this.hasTranslationTarget ? this.translationTarget.innerHTML : ""
-    // Don't call showOriginal() here as it triggers showTranslation() which clears content
-    this.originalTarget.classList.remove("hidden")
-    this.decompTarget.classList.add("hidden")
-    if (this.hasActionsTarget) {
-      this.actionsTarget.classList.add("hidden")
+
+    // Check if this card was just replaced by Turbo Stream after ingestion
+    const sessionKey = `line-${this.lineIdValue}-ingested`
+    const wasJustIngested = sessionStorage.getItem(sessionKey) === "true"
+
+    if (wasJustIngested) {
+      // Clear the flag immediately
+      sessionStorage.removeItem(sessionKey)
+
+      // Show decomposed view immediately since that's what user requested
+      this.originalTarget.classList.add("hidden")
+      this.decompTarget.classList.remove("hidden")
+      if (this.hasActionsTarget) {
+        this.actionsTarget.classList.remove("hidden")
+      }
+    } else {
+      // Normal initialization - show original view
+      this.originalTarget.classList.remove("hidden")
+      this.decompTarget.classList.add("hidden")
+      if (this.hasActionsTarget) {
+        this.actionsTarget.classList.add("hidden")
+      }
     }
+
     this.handleEscapeBinding = this.handleEscape.bind(this)
     this.handleItemUpdateBinding = this.handleItemUpdate.bind(this)
     this.handlePopStateBinding = this.handlePopState.bind(this)
@@ -147,17 +165,38 @@ export default class extends Controller {
   async ensureDecompLoaded() {
     if (this.decompTarget.dataset.loaded === "true") return
     this.showLoadingMask()
+
+    // Set a flag in sessionStorage to indicate this line was just ingested
+    const sessionKey = `line-${this.lineIdValue}-ingested`
+    sessionStorage.setItem(sessionKey, "true")
+
     try {
       const resp = await fetch(this.ingestUrlValue, {
         method: "POST",
-        headers: { "X-CSRF-Token": this.csrfToken(), "Accept": "text/html" }
+        headers: {
+          "X-CSRF-Token": this.csrfToken(),
+          "Accept": "text/vnd.turbo-stream.html, text/html"
+        }
       })
       if (!resp.ok) throw new Error(String(resp.status))
-      this.decompTarget.innerHTML = await resp.text()
-      this.decompTarget.dataset.loaded = "true"
+
+      const contentType = resp.headers.get("content-type")
+      if (contentType && contentType.includes("turbo-stream")) {
+        // Turbo will handle the replacement automatically
+        // After replacement, the connect() method of the new controller will be called
+        // and it will check the sessionStorage flag
+        const text = await resp.text()
+        document.body.insertAdjacentHTML('beforeend', text)
+      } else {
+        // Fallback to old behavior for HTML response
+        sessionStorage.removeItem(sessionKey) // Clear the flag if not using turbo stream
+        this.decompTarget.innerHTML = await resp.text()
+        this.decompTarget.dataset.loaded = "true"
+        this.hideLoadingMask()
+      }
     } catch (err) {
+      sessionStorage.removeItem(sessionKey) // Clear the flag on error
       this.decompTarget.innerHTML = `<div class="error">Failed to load.</div>`
-    } finally {
       this.hideLoadingMask()
     }
   }
@@ -225,20 +264,40 @@ export default class extends Controller {
     }
 
     this.showLoadingMask()
+
+    // Set a flag in sessionStorage to indicate this line was just ingested
+    const sessionKey = `line-${this.lineIdValue}-ingested`
+    sessionStorage.setItem(sessionKey, "true")
+
     try {
       const url = new URL(this.ingestUrlValue, window.location.origin)
       url.searchParams.set('force', 'true')
 
       const resp = await fetch(url, {
         method: "POST",
-        headers: { "X-CSRF-Token": this.csrfToken(), "Accept": "text/html" }
+        headers: {
+          "X-CSRF-Token": this.csrfToken(),
+          "Accept": "text/vnd.turbo-stream.html, text/html"
+        }
       })
       if (!resp.ok) throw new Error(String(resp.status))
-      this.decompTarget.innerHTML = await resp.text()
-      this.decompTarget.dataset.loaded = "true"
+
+      const contentType = resp.headers.get("content-type")
+      if (contentType && contentType.includes("turbo-stream")) {
+        // Turbo will handle the replacement automatically
+        // After replacement, the connect() method of the new controller will be called
+        const text = await resp.text()
+        document.body.insertAdjacentHTML('beforeend', text)
+      } else {
+        // Fallback to old behavior for HTML response
+        sessionStorage.removeItem(sessionKey)
+        this.decompTarget.innerHTML = await resp.text()
+        this.decompTarget.dataset.loaded = "true"
+        this.hideLoadingMask()
+      }
     } catch (err) {
+      sessionStorage.removeItem(sessionKey)
       this.decompTarget.innerHTML = `<div class="error">Failed to re-analyze.</div>`
-    } finally {
       this.hideLoadingMask()
     }
   }

@@ -1,0 +1,3 @@
+<%= turbo_stream.replace "line-#{@line.id}" do %>
+  <%= render "lines/line_card", line: @line %>
+<% end %>

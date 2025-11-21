@@ -48,7 +48,8 @@ class LinesController < ApplicationController
   end
 
   def ingest
-    @line = Line.find(params[:id])
+    @line = Line.includes(originals: :items).find(params[:id])
+    @work = @line.work
     force_reanalyze = params[:force] == "true"
 
     Rails.logger.info "=== LinesController#ingest called for Line object with id #{@line.id} ==="
@@ -67,13 +68,20 @@ class LinesController < ApplicationController
       Rails.logger.info "Calling populate_missing_scripts! for line-level fields"
       @line.populate_missing_scripts!  # populate line-level IAST and Sharada fields
 
-      Rails.logger.info "Reloading line..."
+      Rails.logger.info "Reloading line with associations..."
       @line.reload
       Rails.logger.info "After reload: line.iast=#{@line.iast.inspect}, line.sharada=#{@line.sharada.inspect}"
     end
 
     Rails.logger.info "=== LinesController#ingest finished for line #{@line.id} ==="
-    render partial: "lines/decomp_dash", locals: { line: @line }
+
+    # Precompute readings count for this line
+    @readings_counts = { @line.id => @line.readings.count }
+
+    respond_to do |format|
+      format.turbo_stream
+      format.html { render partial: "lines/decomp_dash", locals: { line: @line } }
+    end
   end
 
   # POST /lines/analyze_text
