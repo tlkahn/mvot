@@ -8,8 +8,40 @@ vijnanabhairava_manuscript:
   completeness: incomplete
   condition: good
   material: Paper
-  identifiers: '{"items": [{"type": "nmm_record", "value": "DSO 00001 5630", "source": "National Mission for Manuscripts"}, {"type": "accession", "value": "807", "source": "Oriental Research Library"}, {"type": "siglum", "value": "S. 617", "source": null}]}'
-  physical_attributes: '{"size": "17×10 cm", "color": "cream / white", "missing_portions": false, "illustrations": false}'
-  institution_info: '{"name": "Oriental Research Library", "location": "University Campus, Hazratbal, Srinagar", "communication_address": "Department of Libraries and Research, Municipal Complex, Karanagar, Srinagar", "collection_type": "institutional"}'
-  content_notes: '{"subject": "Saiva", "author": null, "commentary": null, "commentator": null, "keywords": [], "remarks": "good round and good handwriting"}'
-  preservation_notes: '{"condition_details": {"bad": false, "brittle": false, "worm_eaten": false, "fungus": false, "stuck": false}, "date_of_manuscript": null, "cataloging_source": "Descriptive"}' 
+  identifiers:
+    items:
+      - type: nmm_record
+        value: DSO 00001 5630
+        source: National Mission for Manuscripts
+      - type: accession
+        value: '807'
+        source: Oriental Research Library
+      - type: siglum
+        value: S. 617
+        source: null
+  physical_attributes:
+    size: 17×10 cm
+    color: cream / white
+    missing_portions: false
+    illustrations: false
+  institution_info:
+    name: Oriental Research Library
+    location: University Campus, Hazratbal, Srinagar
+    communication_address: Department of Libraries and Research, Municipal Complex, Karanagar, Srinagar
+    collection_type: institutional
+  content_notes:
+    subject: Saiva
+    author: null
+    commentary: null
+    commentator: null
+    keywords: []
+    remarks: good round and good handwriting
+  preservation_notes:
+    condition_details:
+      bad: false
+      brittle: false
+      worm_eaten: false
+      fungus: false
+      stuck: false
+    date_of_manuscript: null
+    cataloging_source: Descriptive 
