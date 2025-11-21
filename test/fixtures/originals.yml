@@ -4,12 +4,8 @@ one:
   line: one
   original: MyText
   seq: 1
-  start_char: 1
-  end_char: 1
 
 two:
   line: two
   original: MyText
   seq: 1
-  start_char: 1
-  end_char: 1

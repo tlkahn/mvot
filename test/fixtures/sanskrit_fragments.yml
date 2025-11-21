@@ -2,8 +2,8 @@
 
 one:
   text: MyText
-  text_hash: MyString
+  text_hash: hash_one
 
 two:
   text: MyText
-  text_hash: MyString
+  text_hash: hash_two

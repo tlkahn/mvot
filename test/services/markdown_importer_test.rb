@@ -39,7 +39,9 @@ class MarkdownImporterTest < ActiveSupport::TestCase
 
   test "parses markdown with H3 headers containing work and section" do
     markdown = <<~MD
-      ### Bhagavad Gita, Chapter 1
+      # Bhagavad Gita
+
+      ### Chapter 1
 
       अर्जुन उवाच // 1.1
 
@@ -160,8 +162,8 @@ class MarkdownImporterTest < ActiveSupport::TestCase
 
     assert_equal 3, items.length
     assert_nil items[0][:section_title]
-    assert_equal "Section A", items[1][:section_title]
-    assert_equal "Section B", items[2][:section_title]
+    assert_equal "Main Work, Section A", items[1][:section_title]
+    assert_equal "Main Work, Section B", items[2][:section_title]
   end
 
   test "tracks block_id for each section" do

@@ -2,8 +2,8 @@
 
 one:
   name: MyString
-  slug: MyString
+  slug: work-one
 
 two:
   name: MyString
-  slug: MyString
+  slug: work-two

@@ -5,11 +5,11 @@ one:
   translator: MyString
   publication: MyString
   importance: 1
-  meta: 
+  meta: {}
 
 two:
   language: MyString
   translator: MyString
   publication: MyString
   importance: 1
-  meta: 
+  meta: {} 
