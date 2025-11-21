@@ -101,24 +101,6 @@
       </section>
     <% end %>
 
-    <!-- PDF Link -->
-    <% if @reading.skim_url.present? %>
-      <section class="reading-section">
-        <h2>Manuscript Image</h2>
-        <div class="info-grid">
-          <div class="info-row">
-            <span class="label">PDF Link:</span>
-            <span class="value">
-              <a href="<%= @reading.skim_url %>">Open in Skim</a>
-              <% if @reading.pdf_link["page"] %>
-                (Page <%= @reading.pdf_link["page"] + 1%>)
-              <% end %>
-            </span>
-          </div>
-        </div>
-      </section>
-    <% end %>
-
     <!-- Editorial Notes -->
     <% if @reading.editorial_notes.present? %>
       <section class="reading-section">

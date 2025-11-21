@@ -16,6 +16,7 @@
       <table class="readings-table">
         <thead>
           <tr>
+            <th>ID</th>
             <th>Siglum#Folio</th>
             <th>Lemma</th>
             <th>Reading</th>
@@ -27,6 +28,9 @@
           <% @readings.each do |reading| %>
             <% lemma_color_class = lemma_highlight_color_class(reading.lemma_text, @readings.map(&:lemma_text).uniq) %>
             <tr>
+              <td class="reading-id">
+                <%= link_to reading.id, reading_path(reading) %>
+              </td>
               <td class="reading-siglum-folio">
                 <% if reading.skim_url.present? %>
                   <a href="<%= reading.skim_url %>" class="pdf-link"><%= reading.siglum %>#<%= reading.folio_reference %></a>
