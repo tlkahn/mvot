@@ -199,6 +199,6 @@ class WorksController < ApplicationController
     # Only allows alphanumeric, hyphens, underscores, and dots
     def sanitize_filename(filename)
       # Remove any path separators and keep only safe characters
-      filename.gsub(/[^0-9A-Za-z.\-_]/, '_').gsub(/\.\.+/, '.')
+      filename.gsub(/[^0-9A-Za-z.\-_]/, "_").gsub(/\.\.+/, ".")
     end
 end
