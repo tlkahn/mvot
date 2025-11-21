@@ -406,10 +406,6 @@ body.meta-hidden .line-card.meta-peek .peek-hide { display: inline-block; }
 }
 
 /* Individual button styling */
-.translation-toggle.action-btn {
-  font-size: 12px;
-}
-
 .translation-edit-btn.action-btn {
   font-size: 13px;
   font-weight: 600;
@@ -529,10 +525,6 @@ button[data-action="click->line-card#showOriginal"]::before { content: "×"; fon
     width: 22px;
     height: 22px;
     font-size: 12px;
-  }
-
-  .translation-toggle.action-btn {
-    font-size: 11px;
   }
 
   .translation-edit-btn.action-btn {

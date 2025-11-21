@@ -2,7 +2,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["original", "decomp", "details", "translation", "token", "mask", "translationToggle", "actions", "criticalApparatus", "translationsToggle", "translationsList"]
+  static targets = ["original", "decomp", "details", "translation", "token", "mask", "actions", "criticalApparatus", "translationsToggle", "translationsList"]
   static values  = { lineId: Number, ingestUrl: String }
 
   connect() {
@@ -507,22 +507,6 @@ export default class extends Controller {
 
   escape(s) {
     return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
-  }
-
-  toggleTranslation(e) {
-    if (e) { e.preventDefault(); e.stopPropagation() }
-
-    const isHidden = this.translationTarget.classList.contains("hidden")
-
-    if (isHidden) {
-      this.translationTarget.classList.remove("hidden")
-      this.translationToggleTarget.textContent = "△"
-      this.translationToggleTarget.setAttribute("aria-pressed", "true")
-    } else {
-      this.translationTarget.classList.add("hidden")
-      this.translationToggleTarget.textContent = "▽"
-      this.translationToggleTarget.setAttribute("aria-pressed", "false")
-    }
   }
 
   toggleCriticalApparatus(e) {
