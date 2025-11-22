@@ -43,10 +43,10 @@ module ReadingsHelper
 
           if remaining_text =~ /^(#{full_pattern}\S*)/
             full_match = $1
-            highlights << [match_start, match_start + full_match.length, color_class]
+            highlights << [ match_start, match_start + full_match.length, color_class ]
           else
             # Just highlight the first word if full phrase doesn't match
-            highlights << [match_start, match_data.end(0), color_class]
+            highlights << [ match_start, match_data.end(0), color_class ]
           end
           break
         end
