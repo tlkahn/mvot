@@ -618,6 +618,7 @@
    Dark Mode Support
    ========================================================================== */
 
+<<<<<<< HEAD
 /* ==========================================================================
    Editorial Notes Editor
    ========================================================================== */
@@ -712,4 +713,26 @@
   color: var(--ink-muted);
   margin-left: auto;
   white-space: nowrap;
+}
+
+@media (prefers-color-scheme: dark) {
+  .line-context,
+  .reading-header,
+  .reading-section h2,
+  .readings-table thead,
+  .form-section {
+    background: var(--bg-secondary, #2a2a2a);
+  }
+
+  .json-display {
+    background: var(--bg-code, #1e1e1e);
+  }
+
+  .btn-secondary {
+    background: #3a3a3a;
+  }
+
+  .btn-secondary:hover {
+    background: #4a4a4a;
+  }
 }
