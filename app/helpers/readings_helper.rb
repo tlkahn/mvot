@@ -16,53 +16,54 @@ module ReadingsHelper
       lemma_color_classes[lemma] = lemma_highlight_color_class(lemma, unique_lemmas)
     end
 
-    # Group readings by their lemma text for easier lookup
-    readings_by_lemma = readings.group_by(&:lemma_text)
+    text = line.iast
+    highlights = [] # Array of [start_pos, end_pos, color_class]
 
-    result = line.iast.dup
-
-    # Process each reading and highlight its lemma in the IAST text
-    readings_by_lemma.each do |lemma_text, lemma_readings|
-      # Parse the lemma_text (which may contain multiple words like "sārāt sāra")
+    # Collect all highlight positions first (before modifying the string)
+    readings.each do |reading|
+      lemma_text = reading.lemma_text
       lemma_words = lemma_text.split(/\s+/)
+      first_word = lemma_words.first
+      next if first_word.blank?
 
-      # For each reading with this lemma, find and highlight the occurrence
-      lemma_readings.each do |reading|
-        occurrence = reading.lemma_occurrence || 0
+      occurrence = reading.lemma_occurrence || 0
+      color_class = lemma_color_classes[lemma_text]
 
-        # Find all occurrences of the first lemma word in the result
-        # We'll use the first word to locate the lemma phrase
-        first_word = lemma_words.first
-        next if first_word.blank?
+      # Find all occurrences of the first lemma word
+      current_occurrence = 0
+      scan_pos = 0
 
-        # Find the nth occurrence (0-indexed)
-        current_occurrence = 0
-        result.gsub!(/#{Regexp.escape(first_word)}\S*/) do |match|
-          if current_occurrence == occurrence
-            # Found the right occurrence - now try to match the full lemma phrase
-            match_start = Regexp.last_match.begin(0)
+      while match_data = text.match(/#{Regexp.escape(first_word)}\S*/, scan_pos)
+        if current_occurrence == occurrence
+          match_start = match_data.begin(0)
 
-            # Try to match the full lemma phrase starting from here
-            remaining_text = result[match_start..-1]
-            full_pattern = lemma_words.map { |w| Regexp.escape(w) }.join('\s+')
+          # Try to match the full lemma phrase starting from here
+          remaining_text = text[match_start..-1]
+          full_pattern = lemma_words.map { |w| Regexp.escape(w) }.join('\s+')
 
-            if remaining_text =~ /^(#{full_pattern}\S*)/
-              full_match = $1
-              current_occurrence += 1
-              color_class = lemma_color_classes[lemma_text]
-              "<span class=\"lemma-highlight #{color_class}\">#{full_match}</span>"
-            else
-              # Just highlight the first word if full phrase doesn't match
-              current_occurrence += 1
-              color_class = lemma_color_classes[lemma_text]
-              "<span class=\"lemma-highlight #{color_class}\">#{match}</span>"
-            end
+          if remaining_text =~ /^(#{full_pattern}\S*)/
+            full_match = $1
+            highlights << [match_start, match_start + full_match.length, color_class]
           else
-            current_occurrence += 1
-            match # Don't highlight this occurrence
+            # Just highlight the first word if full phrase doesn't match
+            highlights << [match_start, match_data.end(0), color_class]
           end
+          break
         end
+
+        current_occurrence += 1
+        scan_pos = match_data.end(0)
       end
+    end
+
+    # Sort highlights by start position (descending) so we can apply them back-to-front
+    # This prevents earlier insertions from affecting later positions
+    highlights.sort_by! { |h| -h[0] }
+
+    result = text.dup
+    highlights.each do |start_pos, end_pos, color_class|
+      original_text = result[start_pos...end_pos]
+      result[start_pos...end_pos] = "<span class=\"lemma-highlight #{color_class}\">#{original_text}</span>"
     end
 
     result.html_safe
