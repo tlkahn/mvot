@@ -71,14 +71,28 @@ export default class extends Controller {
       this.editorialNotesValue = newContent
 
       // Update the display with the new markdown-rendered content
-      this.displayTarget.innerHTML = this.escapeAndFormatMarkdown(newContent)
+      // Find or create the content container, preserving the edit button
+      let contentContainer = this.displayTarget.querySelector('.editorial-notes-content')
+
+      if (newContent.trim()) {
+        if (!contentContainer) {
+          contentContainer = document.createElement('div')
+          contentContainer.className = 'editorial-notes-content'
+          // Insert before the edit button
+          const editButton = this.displayTarget.querySelector('.editorial-notes-edit-btn')
+          this.displayTarget.insertBefore(contentContainer, editButton)
+        }
+        contentContainer.innerHTML = this.escapeAndFormatMarkdown(newContent)
+      } else {
+        // Remove content container if empty
+        if (contentContainer) {
+          contentContainer.remove()
+        }
+      }
 
       // Hide editor, show display
       this.editorTarget.classList.add("hidden")
       this.displayTarget.classList.remove("hidden")
-
-      // Show success feedback
-      this.showFeedback("✓ Saved")
 
     } catch (error) {
       console.error("Failed to save editorial notes:", error)
@@ -89,6 +103,9 @@ export default class extends Controller {
       this.cancelButtonTarget.disabled = false
       this.saveButtonTarget.textContent = "Save"
     }
+
+    // Show success feedback after buttons are re-enabled
+    this.showFeedback("✓ Saved")
   }
 
   resizeTextarea(e) {
