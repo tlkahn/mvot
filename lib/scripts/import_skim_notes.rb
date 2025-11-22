@@ -210,7 +210,7 @@ class SkimNotesImporter
 
     # Extract required fields
     lemma_text = frontmatter["lemma"]
-    reading_text = frontmatter["variant"] || frontmatter["reading"]
+    reading_text = frontmatter["var"] || frontmatter["variant"] || frontmatter["reading"]
 
     unless lemma_text && reading_text
       puts "    Missing required fields: lemma=#{lemma_text.inspect}, variant/reading=#{reading_text.inspect}"
@@ -249,7 +249,7 @@ class SkimNotesImporter
     end
 
     # Add any additional metadata to collation_data
-    metadata = frontmatter.except("loc", "folio", "lemma", "variant", "reading",
+    metadata = frontmatter.except("loc", "folio", "lemma", "var", "variant", "reading",
                                    "certainty", "witness_type", "lemma_occurrence")
     if metadata.present?
       attrs[:collation_data] = metadata
