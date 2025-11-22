@@ -79,7 +79,7 @@ class ReadingsController < ApplicationController
       :manuscript_id, :lemma_text, :reading_text, :lemma_occurrence,
       :certainty, :witness_type, :folio_reference,
       :scripts, :lemma_context, :textual_features, :apparatus_notes,
-      :collation_data, :images, :pdf_link
+      :collation_data, :images, :pdf_link, :editorial_notes
     ])
   end
 end

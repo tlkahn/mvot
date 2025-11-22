@@ -73,7 +73,7 @@ class ManuscriptsController < ApplicationController
     end
 
     def manuscript_params
-      params.expect(manuscript: [
+      permitted = params.expect(manuscript: [
         :title,
         :folios_count,
         :pages_count,
@@ -86,5 +86,18 @@ class ManuscriptsController < ApplicationController
         :content_notes,
         :preservation_notes
       ])
+
+      # Parse JSON strings from form textareas into proper hashes
+      %i[identifiers physical_attributes institution_info content_notes preservation_notes].each do |json_field|
+        if permitted[json_field].is_a?(String)
+          begin
+            permitted[json_field] = JSON.parse(permitted[json_field])
+          rescue JSON::ParserError
+            # Leave as-is if invalid JSON, let validation handle it
+          end
+        end
+      end
+
+      permitted
     end
 end

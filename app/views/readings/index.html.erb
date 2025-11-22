@@ -33,9 +33,9 @@
               </td>
               <td class="reading-siglum-folio">
                 <% if reading.skim_url.present? %>
-                  <a href="<%= reading.skim_url %>" class="pdf-link"><%= reading.siglum %>#<%= reading.folio_reference %></a>
+                  <a href="<%= reading.skim_url %>" class="pdf-link"><%= reading.siglum %></a>
                 <% else %>
-                  <%= reading.siglum %>#<%= reading.folio_reference %>
+                  <%= reading.siglum %>
                 <% end %>
               </td>
               <td class="reading-lemma">
@@ -49,12 +49,38 @@
               <td class="reading-diff">
                 <%= text_diff(reading.lemma_text, reading.reading_text) %>
               </td>
-              <td class="reading-editorial-notes">
-                <% if reading.editorial_notes.present? %>
-                  <div class="editorial-notes-content">
-                    <%= markdown(reading.editorial_notes) %>
+              <td class="reading-editorial-notes"
+                  data-controller="editorial-notes-editor"
+                  data-editorial-notes-editor-reading-id-value="<%= reading.id %>"
+                  data-editorial-notes-editor-editorial-notes-value="<%= h(reading.editorial_notes) %>">
+                <div class="editorial-notes-display" data-editorial-notes-editor-target="display">
+                  <% if reading.editorial_notes.present? %>
+                    <div class="editorial-notes-content">
+                      <%= markdown(reading.editorial_notes) %>
+                    </div>
+                  <% end %>
+                  <button class="editorial-notes-edit-btn"
+                          data-action="click->editorial-notes-editor#edit"
+                          title="Edit editorial notes">
+                    ✎
+                  </button>
+                </div>
+
+                <div class="editorial-notes-editor hidden" data-editorial-notes-editor-target="editor">
+                  <textarea class="editorial-notes-textarea"
+                            data-editorial-notes-editor-target="textarea"
+                            data-action="input->editorial-notes-editor#resizeTextarea keydown->editorial-notes-editor#handleKeydown"
+                            placeholder="Enter editorial notes..."></textarea>
+                  <div class="editorial-notes-editor-actions">
+                    <button class="btn btn-primary btn-sm"
+                            data-editorial-notes-editor-target="saveButton"
+                            data-action="click->editorial-notes-editor#save">Save</button>
+                    <button class="btn btn-secondary btn-sm"
+                            data-editorial-notes-editor-target="cancelButton"
+                            data-action="click->editorial-notes-editor#cancel">Cancel</button>
+                    <span class="editor-hint">Cmd/Ctrl+Enter to save, Esc to cancel</span>
                   </div>
-                <% end %>
+                </div>
               </td>
             </tr>
           <% end %>
