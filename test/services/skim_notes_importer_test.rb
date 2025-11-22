@@ -7,8 +7,8 @@ class SkimNotesImporterTest < ActiveSupport::TestCase
     @line_one = lines(:one)
     @line_two = lines(:two)
 
-    # Create a temp directory for test XML files
-    @temp_dir = Rails.root.join("tmp", "test", "skim_notes_import")
+    # Create a unique temp directory for test XML files (to avoid parallel test conflicts)
+    @temp_dir = Rails.root.join("tmp", "test", "skim_notes_import_#{Process.pid}_#{rand(10000)}")
     FileUtils.mkdir_p(@temp_dir)
   end
 
