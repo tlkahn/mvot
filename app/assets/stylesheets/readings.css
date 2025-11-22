@@ -618,6 +618,102 @@
    Dark Mode Support
    ========================================================================== */
 
+/* ==========================================================================
+   Editorial Notes Editor
+   ========================================================================== */
+
+.reading-editorial-notes {
+  position: relative;
+  min-width: 200px;
+}
+
+.editorial-notes-display {
+  position: relative;
+  min-height: 36px;
+  padding: 0.5rem 0;
+}
+
+.editorial-notes-content {
+  line-height: 1.6;
+  color: var(--ink);
+  font-size: 0.9rem;
+}
+
+.editorial-notes-content p {
+  margin: 0 0 0.5rem 0;
+}
+
+.editorial-notes-content p:last-child {
+  margin-bottom: 0;
+}
+
+.editorial-notes-edit-btn {
+  position: absolute;
+  top: 0.25rem;
+  right: 0;
+  padding: 0.25rem 0.5rem;
+  background: transparent;
+  color: var(--ink-muted);
+  border: 1px solid transparent;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.875rem;
+  line-height: 1;
+  opacity: 0;
+  transition: all 0.2s ease;
+}
+
+.reading-editorial-notes:hover .editorial-notes-edit-btn {
+  opacity: 0.6;
+}
+
+.editorial-notes-edit-btn:hover {
+  opacity: 1 !important;
+  color: var(--accent);
+  border-color: var(--accent);
+  background: rgba(184, 138, 59, 0.05);
+}
+
+.editorial-notes-editor {
+  margin-top: 0.5rem;
+}
+
+.editorial-notes-textarea {
+  width: 100%;
+  min-height: 80px;
+  padding: 0.75rem;
+  border: 2px solid var(--accent);
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  resize: vertical;
+  background: rgba(255, 255, 255, 0.95);
+  color: var(--ink);
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 8px rgba(184, 138, 59, 0.15);
+}
+
+.editorial-notes-textarea:focus {
+  outline: none;
+  border-color: #a67a35;
+  box-shadow: 0 4px 12px rgba(184, 138, 59, 0.25);
+}
+
+.editorial-notes-editor-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.editor-hint {
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+  margin-left: auto;
+  white-space: nowrap;
+}
+
 @media (prefers-color-scheme: dark) {
   .line-context,
   .reading-header,
@@ -638,4 +734,20 @@
   .btn-secondary:hover {
     background: #4a4a4a;
   }
+}
+
+/* Night theme for editorial notes editor */
+:root[data-theme="night"] .editorial-notes-textarea {
+  background: rgba(30, 26, 23, 0.95);
+  border-color: rgba(212, 165, 116, 0.5);
+  color: var(--ink);
+}
+
+:root[data-theme="night"] .editorial-notes-textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 4px 12px rgba(212, 165, 116, 0.2);
+}
+
+:root[data-theme="night"] .editorial-notes-edit-btn:hover {
+  background: rgba(212, 165, 116, 0.1);
 }
