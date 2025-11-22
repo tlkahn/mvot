@@ -39,6 +39,7 @@ export default class extends Controller {
     if (e) { e.preventDefault(); e.stopPropagation() }
 
     const newContent = this.textareaTarget.value
+    let saveSucceeded = false
 
     // Disable buttons while saving
     this.saveButtonTarget.disabled = true
@@ -78,8 +79,7 @@ export default class extends Controller {
       this.editorTarget.classList.add("hidden")
       this.displayTarget.classList.remove("hidden")
 
-      // Show success feedback
-      this.showFeedback("✓ Saved")
+      saveSucceeded = true
 
     } catch (error) {
       console.error("Failed to save translation:", error)
@@ -89,6 +89,11 @@ export default class extends Controller {
       this.saveButtonTarget.disabled = false
       this.cancelButtonTarget.disabled = false
       this.saveButtonTarget.textContent = "Save"
+    }
+
+    // Show success feedback AFTER restoring button text in finally block
+    if (saveSucceeded) {
+      this.showFeedback("✓ Saved")
     }
   }
 
