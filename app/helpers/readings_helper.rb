@@ -56,6 +56,19 @@ module ReadingsHelper
       end
     end
 
+    # Remove duplicate highlights (same start/end positions)
+    # Keep the first occurrence of each unique position range
+    seen_positions = Set.new
+    highlights.reject! do |start_pos, end_pos, _color_class|
+      position_key = [ start_pos, end_pos ]
+      if seen_positions.include?(position_key)
+        true # reject this duplicate
+      else
+        seen_positions.add(position_key)
+        false # keep this one
+      end
+    end
+
     # Sort highlights by start position (descending) so we can apply them back-to-front
     # This prevents earlier insertions from affecting later positions
     highlights.sort_by! { |h| -h[0] }
