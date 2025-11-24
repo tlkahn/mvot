@@ -91,8 +91,8 @@ class MarkdownToLatexConverter
     latex = latex.gsub(/\s*\\par\s*/, ' \\par ')
 
     # Remove leading/trailing \par
-    latex = latex.gsub(/^\s*\\par\s*/, '')
-                 .gsub(/\s*\\par\s*$/, '')
+    latex = latex.gsub(/^\s*\\par\s*/, "")
+                 .gsub(/\s*\\par\s*$/, "")
 
     latex
   end
