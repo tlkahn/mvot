@@ -11,7 +11,7 @@ class LatexExporter
     @options = default_options.merge(options)
     @logs = []
     @transliteration_service = TransliterationService.new
-    @markdown_converter = MarkdownToLatexConverter.new
+    @markdown_converter = MarkdownToLatexConverter.new(script: @options[:script])
   end
 
   # Main export method

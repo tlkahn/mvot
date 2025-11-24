@@ -6,6 +6,7 @@ class MarkdownToLatexConverter
   def initialize(options = {})
     @options = default_options.merge(options)
     @logs = []
+    @script = options[:script] || :iast
   end
 
   # Convert markdown text to LaTeX
@@ -54,8 +55,25 @@ class MarkdownToLatexConverter
     # Clean up excessive newlines
     latex = latex.gsub(/\n{3,}/, "\n\n")
 
+    # Wrap script-specific text in appropriate font commands
+    # Always process to handle Sharada in editorial notes
+    latex = wrap_script_text(latex)
+
     # Trim whitespace
     latex.strip
+  end
+
+  # Wrap Devanagari or Sharada text in appropriate font commands
+  def wrap_script_text(latex)
+    # Always wrap Sharada text regardless of script option, since it appears in editorial notes
+    # Wrap Sharada Unicode text (U+11180-U+111DF)
+    latex = latex.gsub(/([\u{11180}-\u{111DF}]+)/) { "\\sharada{#{$1}}" }
+
+    # Always wrap Devanagari text regardless of script option, since it appears in editorial notes
+    # Wrap Devanagari Unicode text (U+0900-U+097F)
+    latex = latex.gsub(/([\u0900-\u097F]+)/) { "{\\devanagarifont #{$1}}" }
+
+    latex
   end
 
   # Escape special LaTeX characters (fallback)
