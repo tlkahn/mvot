@@ -55,7 +55,8 @@ class LatexExporterTest < ActiveSupport::TestCase
     exporter = LatexExporter.new(@work)
     latex = exporter.export
 
-    assert_includes latex, "\\section*{#{@work.name}}"
+    # Should have the work name in the title
+    assert_includes latex, "\\title{\\addfontfeature{LetterSpace=19.0}\\textsc{#{@work.name}}}"
     # Should have multiple \pstart/\pend blocks
     assert_operator latex.scan(/\\pstart/).count, :>=, 1
   end
@@ -90,7 +91,7 @@ class LatexExporterTest < ActiveSupport::TestCase
     exporter = LatexExporter.new(@line, include_translations: true)
     latex = exporter.export
 
-    assert_includes latex, "\\footnoteB{This is a translation.}"
+    assert_includes latex, "\\footnoteB{tr: This is a translation.}"
   end
 
   test "excludes translation when option disabled" do
@@ -891,11 +892,8 @@ class LatexExporterTest < ActiveSupport::TestCase
     exporter = LatexExporter.new(@line, include_notes: true)
     latex = exporter.export
 
-    # Should have testimonial footnote
-    assert_includes latex, "\\footnoteB{custom-word: cf. Reference 1.1}"
-
-    # Should have content footnote with \par
-    assert_match(/\\footnoteB\{custom-word:.*First content paragraph.*\\par.*Second content paragraph/m, latex)
+    # Should have combined testimonial and content footnote with \par between testimonial and content
+    assert_match(/\\footnoteB\{custom-word: cf\. Reference 1\.1:\\par.*First content paragraph.*\\par.*Second content paragraph/m, latex)
   end
 
   test "single paragraph item notes do not include \\par" do
