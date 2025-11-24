@@ -11,6 +11,26 @@
       <%= hidden_field_tag :include_notes, params[:include_notes] || session.dig(:pdf_export_options, :include_notes) %>
 
       <div style="margin-bottom: 20px;">
+        <%= form.label :title, "Document Title", style: "display: block; margin-bottom: 5px; font-weight: bold;" %>
+        <%= form.text_field :title,
+            value: params[:title] || @work.name,
+            style: "width: 100%; padding: 8px; font-size: 14px;" %>
+        <small style="color: #666; display: block; margin-top: 5px;">
+          The title that will appear in the PDF document header.
+        </small>
+      </div>
+
+      <div style="margin-bottom: 20px;">
+        <%= form.label :author, "Author", style: "display: block; margin-bottom: 5px; font-weight: bold;" %>
+        <%= form.text_field :author,
+            value: params[:author] || "Anonymous",
+            style: "width: 100%; padding: 8px; font-size: 14px;" %>
+        <small style="color: #666; display: block; margin-top: 5px;">
+          The author name that will appear in the PDF document.
+        </small>
+      </div>
+
+      <div style="margin-bottom: 20px;">
         <%= form.label :max_line_id, "Maximum Line ID (optional)", style: "display: block; margin-bottom: 5px; font-weight: bold;" %>
         <%= form.number_field :max_line_id,
             placeholder: "Leave blank to include all lines",

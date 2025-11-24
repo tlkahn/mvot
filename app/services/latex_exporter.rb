@@ -42,7 +42,9 @@ class LatexExporter
       apparatus_position: :footnote,  # :footnote, :endnote, :margin
       include_preamble: true,         # Include document preamble
       include_postamble: true,        # Include document postamble
-      max_line_id: nil                # Maximum line ID to include (nil = all lines)
+      max_line_id: nil,               # Maximum line ID to include (nil = all lines)
+      title: nil,                     # Custom document title (nil = use work name)
+      author: nil                     # Custom author name (nil = use "Anonymous")
     }
   end
 
@@ -61,7 +63,6 @@ class LatexExporter
     sigla = collect_all_sigla(lines)
 
     latex << preamble(sigla, work) if @options[:include_preamble]
-    latex << work_header(work)
     latex << "\\beginnumbering"
 
     lines.each do |line|
@@ -115,6 +116,10 @@ class LatexExporter
     manuscript_commands = generate_manuscript_commands(sigla)
     work_name = work&.name || "Untitled Work"
 
+    # Use custom title and author if provided in options
+    document_title = @options[:title] || work_name
+    document_author = @options[:author] || "Anonymous"
+
     <<~LATEX.strip
       \\documentclass{article}
       \\usepackage[nofamiliar,series]{reledmac}
@@ -127,7 +132,7 @@ class LatexExporter
       \\setotherlanguage{sanskrit}
 
       \\setromanfont[SmallCapsFont={SFabiol Small Caps}, ItalicFont={SFabiol Italic}, BoldItalicFont={SFabiol SemiBold Italic}]{SFabiol}
-      \\setmonofont[Scale=MatchLowercase]{MonoLisa}
+      \\setmonofont[Scale=MatchLowercase]{PragmataPro}
 
       \\newfontfamily\\sharadafont[
         Script=Sharada,
@@ -150,6 +155,11 @@ class LatexExporter
       \\renewcommand{\\headrulewidth}{0pt}
       \\renewcommand{\\footrulewidth}{0pt}
 
+      % Add the document title
+      \\title{\\addfontfeature{LetterSpace=19.0}\\textsc{#{escape_latex(document_title)}}}
+      \\author{#{escape_latex(document_author)}}
+      \\date{}
+
       % Custom commands for critical apparatus
       \\def\\conj{\\textrm{\\textit{conj.}}\\xspace}
       \\def\\vlg{\\textrm{\\textit{vlg.}}\\xspace}
@@ -162,12 +172,7 @@ class LatexExporter
 #{manuscript_commands}
 
       \\begin{document}
-    LATEX
-  end
-
-  def work_header(work)
-    <<~LATEX.strip
-      \\section*{#{escape_latex(work.name)}}
+      \\maketitle
     LATEX
   end
 
@@ -192,7 +197,7 @@ class LatexExporter
 
     # Translation footnote
     if @options[:include_translations] && line.translation_en.present?
-      parts << "  \\footnoteB{#{escape_latex(line.translation_en)}}"
+      parts << "  \\footnoteB{tr: #{escape_latex(line.translation_en)}}"
     end
 
     # Editorial notes from readings as footnotes
@@ -200,11 +205,11 @@ class LatexExporter
       line.readings.each do |reading|
         if reading.editorial_notes.present?
           notes_latex = @markdown_converter.convert(reading.editorial_notes, for_footnote: true)
-          # Prefix with lemma text and manuscript siglum
+          # Prefix with reading text and manuscript siglum
           if notes_latex.present?
-            lemma = escape_latex(reading.lemma_text)
+            reading_text = escape_latex(reading.reading_text)
             siglum = escape_latex(reading.manuscript.siglum)
-            prefix = "#{lemma} (#{siglum})"
+            prefix = "#{reading_text} (#{siglum})"
             parts << "  \\footnoteB{#{prefix}: #{notes_latex}}"
           end
         end

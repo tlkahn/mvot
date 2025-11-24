@@ -138,6 +138,8 @@ class WorksController < ApplicationController
     options[:include_notes] = params[:include_notes] == "true" if params[:include_notes].present?
     options[:include_translations] = params[:include_translations] == "true" if params[:include_translations].present?
     options[:max_line_id] = params[:max_line_id].to_i if params[:max_line_id].present? && params[:max_line_id].to_i > 0
+    options[:title] = params[:title] if params[:title].present?
+    options[:author] = params[:author] if params[:author].present?
 
     # Create exporter and generate LaTeX
     exporter = LatexExporter.new(@work, options)
