@@ -644,7 +644,7 @@ class LatexExporterTest < ActiveSupport::TestCase
     refute_includes latex, "\\footnoteB{धर्मित्वात्:"
   end
 
-  test "handles Obsidian links in item notes" do
+  test "removes Obsidian links from item notes" do
     # Create original and item with Obsidian link in markdown
     original = Original.create!(
       line: @line,
@@ -666,13 +666,13 @@ class LatexExporterTest < ActiveSupport::TestCase
     exporter = LatexExporter.new(@line, include_notes: true)
     latex = exporter.export
 
-    # Should include properly formatted hyperlink with Obsidian URL
-    assert_includes latex, "\\href{obsidian://open?vault=Ekuro&file="
-    assert_includes latex, "%E0%A4%A8%E0%A4%BF%E0%A4%B5%E0%A5%83%E0%A4%A4%E0%A5%8D%E0%A4%A4%E0%A4%83"
-    assert_includes latex, "}{PPP}"
+    # Obsidian link should be removed, only link text remains
+    assert_includes latex, "निवृत्तः: PPP"
+    refute_includes latex, "obsidian://"
+    refute_includes latex, "\\href"
   end
 
-  test "handles multiple Obsidian links in same note" do
+  test "removes multiple Obsidian links from same note" do
     # Create item with multiple Obsidian links
     original = Original.create!(
       line: @line,
@@ -694,8 +694,8 @@ class LatexExporterTest < ActiveSupport::TestCase
     exporter = LatexExporter.new(@line, include_notes: true)
     latex = exporter.export
 
-    # Should include both links
-    assert_includes latex, "\\href{obsidian://vault1/file1}{Link1}"
-    assert_includes latex, "\\href{obsidian://vault2/file2}{Link2}"
+    # Obsidian links should be removed, only link texts remain
+    assert_includes latex, "See Link1 and Link2 for details"
+    refute_includes latex, "obsidian://"
   end
 end
