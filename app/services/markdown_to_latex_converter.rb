@@ -55,12 +55,39 @@ class MarkdownToLatexConverter
     # Clean up excessive newlines
     latex = latex.gsub(/\n{3,}/, "\n\n")
 
+    # Fix hyperlinks - pandoc may have mangled special characters in URLs
+    # Convert \href{url}{text} to properly escaped version
+    latex = fix_hyperlinks(latex)
+
     # Wrap script-specific text in appropriate font commands
     # Always process to handle Sharada in editorial notes
     latex = wrap_script_text(latex)
 
     # Trim whitespace
     latex.strip
+  end
+
+  # Fix hyperlinks to properly escape special characters in URLs
+  # Pandoc may escape characters that break LaTeX, but we need to ensure
+  # URLs with %, &, #, etc. are properly handled in \href{} commands
+  def fix_hyperlinks(latex)
+    # Match \href{url}{text} patterns
+    latex.gsub(/\\href\{([^}]+)\}\{([^}]+)\}/) do
+      url = $1
+      text = $2
+
+      # Unescape LaTeX escapes that pandoc may have added to URLs
+      # URLs inside \href{} should not have LaTeX escaping
+      url = url.gsub("\\_", "_")
+               .gsub("\\%", "%")
+               .gsub("\\#", "#")
+               .gsub("\\&", "&")
+               .gsub("\\{", "{")
+               .gsub("\\}", "}")
+
+      # Return properly formatted href
+      "\\href{#{url}}{#{text}}"
+    end
   end
 
   # Wrap Devanagari or Sharada text in appropriate font commands

@@ -643,4 +643,59 @@ class LatexExporterTest < ActiveSupport::TestCase
     assert_includes latex, "\\footnoteB{custom-target: cf. KubjT 4.55}"
     refute_includes latex, "\\footnoteB{धर्मित्वात्:"
   end
+
+  test "handles Obsidian links in item notes" do
+    # Create original and item with Obsidian link in markdown
+    original = Original.create!(
+      line: @line,
+      original: "निवृत्तः",
+      seq: 1
+    )
+
+    item = Item.create!(
+      original: original,
+      seq: 1,
+      form: "निवृत्तः",
+      lemma: "nivṛtta",
+      pos: "adjective",
+      gram: "ppp",
+      gloss: "ceased",
+      notes: "[PPP](obsidian://open?vault=Ekuro&file=%E0%A4%A8%E0%A4%BF%E0%A4%B5%E0%A5%83%E0%A4%A4%E0%A5%8D%E0%A4%A4%E0%A4%83%20and%20PPP)"
+    )
+
+    exporter = LatexExporter.new(@line, include_notes: true)
+    latex = exporter.export
+
+    # Should include properly formatted hyperlink with Obsidian URL
+    assert_includes latex, "\\href{obsidian://open?vault=Ekuro&file="
+    assert_includes latex, "%E0%A4%A8%E0%A4%BF%E0%A4%B5%E0%A5%83%E0%A4%A4%E0%A5%8D%E0%A4%A4%E0%A4%83"
+    assert_includes latex, "}{PPP}"
+  end
+
+  test "handles multiple Obsidian links in same note" do
+    # Create item with multiple Obsidian links
+    original = Original.create!(
+      line: @line,
+      original: "test",
+      seq: 1
+    )
+
+    item = Item.create!(
+      original: original,
+      seq: 1,
+      form: "test",
+      lemma: "test",
+      pos: "noun",
+      gram: "sg",
+      gloss: "test",
+      notes: "See [Link1](obsidian://vault1/file1) and [Link2](obsidian://vault2/file2) for details."
+    )
+
+    exporter = LatexExporter.new(@line, include_notes: true)
+    latex = exporter.export
+
+    # Should include both links
+    assert_includes latex, "\\href{obsidian://vault1/file1}{Link1}"
+    assert_includes latex, "\\href{obsidian://vault2/file2}{Link2}"
+  end
 end
