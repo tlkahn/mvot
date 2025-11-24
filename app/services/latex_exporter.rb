@@ -108,6 +108,13 @@ class LatexExporter
       \\setdefaultlanguage{english}
       \\setotherlanguage{sanskrit}
 
+      \\newfontfamily\\sharadafont[
+        Script=Sharada,
+        Scale=MatchUppercase
+      ]{Satisar Sharada}
+
+      \\newcommand{\\sharada}[1]{{\\sharadafont #1}}
+
       \\Xnolemmaseparator[C]
 
       % Sanskrit font setup
@@ -200,6 +207,8 @@ class LatexExporter
     case @options[:script]
     when :devanagari
       "{\\devanagarifont #{escape_latex(text)}}"
+    when :sharada
+      "\\sharada{#{escape_latex(text)}}"
     else
       escape_latex(text)
     end
@@ -216,12 +225,20 @@ class LatexExporter
     # Insert \var{} commands into the text
     result = format_text(text)
 
-    apparatus.each do |lemma, variants|
+    # Sort lemmas by length (longest first) to avoid nested replacements
+    # This ensures that longer phrases are replaced before their constituent parts
+    sorted_apparatus = apparatus.sort_by { |lemma, _| -lemma.length }
+
+    sorted_apparatus.each do |lemma, variants|
       lemma_escaped = Regexp.escape(lemma)
       variant_text = format_variants(variants)
 
       # Replace lemma with \var{lemma\kk\lem variants}
-      result = result.gsub(/#{lemma_escaped}/, "#{lemma}\\var{#{lemma}#{variant_text}}")
+      # Only replace the first occurrence to avoid nested \var{} commands
+      # The sorting by length ensures we process longer lemmas first
+      result = result.sub(/#{lemma_escaped}/) do |match|
+        "#{match}\\var{#{match}#{variant_text}}"
+      end
     end
 
     result
