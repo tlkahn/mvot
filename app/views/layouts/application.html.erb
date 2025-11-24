@@ -45,18 +45,20 @@
           </button>
 
           <% if @work.present? %>
-            <a href="<%= export_pdf_work_path(@work) %>" class="nav-menu-item" aria-label="Export PDF" data-turbo="false">
-              <span>📄</span>
+            <button class="nav-menu-item"
+                    onclick="window.location.href='<%= export_pdf_work_path(@work) %>'"
+                    aria-label="Export PDF">
+              <span>P</span>
               <span class="nav-menu-label">PDF</span>
-            </a>
+            </button>
           <% end %>
 
           <div class="nav-menu-divider"></div>
 
-          <a href="#top" class="nav-menu-item" data-action="click->navigation#scrollToTop" aria-label="Back to top">
+          <button class="nav-menu-item" data-action="click->navigation#scrollToTop" aria-label="Back to top">
             <span>↑</span>
             <span class="nav-menu-label">Top</span>
-          </a>
+          </button>
 
           <button class="nav-menu-item" data-action="click->navigation#prevChapter" data-navigation-target="prevBtn" aria-label="Previous chapter">
             <span>←</span>
