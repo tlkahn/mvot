@@ -1,5 +1,5 @@
 class WorksController < ApplicationController
-  before_action :set_work, only: %i[ show edit update destroy export_latex export_pdf ]
+  before_action :set_work, only: %i[ show edit update destroy export_latex export_pdf generate_pdf ]
 
   # GET /works or /works.json
   def index
@@ -114,13 +114,30 @@ class WorksController < ApplicationController
   end
 
   # GET /works/1/export_pdf
+  # Displays the export UI with options to download PDF and set line limit
   def export_pdf
+    # Store export options in session for later use
+    session[:pdf_export_options] = {
+      script: params[:script],
+      include_apparatus: params[:include_apparatus],
+      include_notes: params[:include_notes],
+      include_translations: params[:include_translations]
+    }
+
+    # Render the export UI view
+    render :export_pdf
+  end
+
+  # POST /works/1/generate_pdf
+  # Generates and downloads the PDF with specified options
+  def generate_pdf
     # Get export options from params with defaults
     options = {}
     options[:script] = params[:script].to_sym if params[:script].present?
     options[:include_apparatus] = params[:include_apparatus] == "true" if params[:include_apparatus].present?
     options[:include_notes] = params[:include_notes] == "true" if params[:include_notes].present?
     options[:include_translations] = params[:include_translations] == "true" if params[:include_translations].present?
+    options[:max_line_id] = params[:max_line_id].to_i if params[:max_line_id].present? && params[:max_line_id].to_i > 0
 
     # Create exporter and generate LaTeX
     exporter = LatexExporter.new(@work, options)

@@ -1,0 +1,38 @@
+<div style="max-width: 600px; margin: 40px auto; padding: 20px;">
+  <h1>Export PDF: <%= @work.name %></h1>
+
+  <div style="margin-top: 30px;">
+    <h2>Export Options</h2>
+
+    <%= form_with url: generate_pdf_work_path(@work), method: :post, data: { turbo: false } do |form| %>
+      <!-- Preserve original export options from session or params -->
+      <%= hidden_field_tag :script, params[:script] || session.dig(:pdf_export_options, :script) %>
+      <%= hidden_field_tag :include_apparatus, params[:include_apparatus] || session.dig(:pdf_export_options, :include_apparatus) %>
+      <%= hidden_field_tag :include_notes, params[:include_notes] || session.dig(:pdf_export_options, :include_notes) %>
+      <%= hidden_field_tag :include_translations, params[:include_translations] || session.dig(:pdf_export_options, :include_translations) %>
+
+      <div style="margin-bottom: 20px;">
+        <%= form.label :max_line_id, "Maximum Line ID (optional)", style: "display: block; margin-bottom: 5px; font-weight: bold;" %>
+        <%= form.number_field :max_line_id,
+            placeholder: "Leave blank to include all lines",
+            min: 1,
+            max: @work.lines.maximum(:id),
+            style: "width: 100%; padding: 8px; font-size: 14px;" %>
+        <small style="color: #666; display: block; margin-top: 5px;">
+          Enter a line ID to limit the export. Lines with IDs up to and including this value will be included.
+          <br>
+          Total lines in work: <%= @work.lines.count %> (IDs: <%= @work.lines.minimum(:id) %> - <%= @work.lines.maximum(:id) %>)
+        </small>
+      </div>
+
+      <div style="margin-top: 30px;">
+        <%= form.submit "Download PDF",
+            style: "background-color: #0066cc; color: white; padding: 12px 24px; border: none; border-radius: 4px; font-size: 16px; cursor: pointer;" %>
+      </div>
+    <% end %>
+
+    <div style="margin-top: 20px;">
+      <%= link_to "← Back to work", work_path(@work) %>
+    </div>
+  </div>
+</div>

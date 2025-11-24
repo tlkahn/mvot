@@ -41,7 +41,8 @@ class LatexExporter
       numbering_style: :locus,        # :locus, :sequential, :none
       apparatus_position: :footnote,  # :footnote, :endnote, :margin
       include_preamble: true,         # Include document preamble
-      include_postamble: true         # Include document postamble
+      include_postamble: true,        # Include document postamble
+      max_line_id: nil                # Maximum line ID to include (nil = all lines)
     }
   end
 
@@ -50,6 +51,11 @@ class LatexExporter
 
     # Eager load associations to avoid N+1 queries
     lines = work.lines.order(:id).includes(originals: :items, readings: :manuscript)
+
+    # Filter lines by max_line_id if specified
+    if @options[:max_line_id].present? && @options[:max_line_id] > 0
+      lines = lines.where("id <= ?", @options[:max_line_id])
+    end
 
     # Collect all manuscript sigla for command definitions
     sigla = collect_all_sigla(lines)
