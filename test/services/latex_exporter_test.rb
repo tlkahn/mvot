@@ -384,9 +384,263 @@ class LatexExporterTest < ActiveSupport::TestCase
     exporter = LatexExporter.new(line, script: :iast, include_apparatus: true)
     latex = exporter.export
 
-    # Should format apparatus with \vlg for the lemma: rūpaṃ tattvato\var{rūpaṃ tattvato\kk\lem \vlg, rupaṃ tatvato\kk\ \Ssixoneseven}
+    # Should format apparatus with \vlg for the lemma: rūpaṃ tattvato\var{rūpaṃ tattvato\\kk\\lem \vlg, rupaṃ tatvato\kk\ \Ssixoneseven}
     # Siglum "S. 617" sanitizes to "S617" and becomes \Ssixoneseven
     assert_match /rūpaṃ tattvato\\var\{rūpaṃ tattvato\\kk\\lem\s+\\vlg/, latex
     assert_match /rupaṃ tatvato\\kk\\\s+\\Ssixoneseven/, latex
+  end
+
+  test "exports item notes as editorial footnotes using original text" do
+    # Create original and item with notes
+    original = Original.create!(
+      line: @line,
+      original: "uvāca",
+      seq: 1
+    )
+
+    item = Item.create!(
+      original: original,
+      seq: 1,
+      form: "uvāca",
+      lemma: "vac",
+      pos: "verb",
+      gram: "3s.perf",
+      gloss: "said",
+      notes: "This is a simple note about the word."
+    )
+
+    exporter = LatexExporter.new(@line, include_notes: true)
+    latex = exporter.export
+
+    # Should include footnoteB with target text (original) and note content
+    assert_includes latex, "\\footnoteB{uvāca:"
+    assert_includes latex, "simple note about the word"
+  end
+
+  test "exports item notes with frontmatter sv field as target" do
+    # Create original and item with notes containing frontmatter
+    original = Original.create!(
+      line: @line,
+      original: "uvāca",
+      seq: 1
+    )
+
+    item = Item.create!(
+      original: original,
+      seq: 1,
+      form: "uvāca",
+      lemma: "vac",
+      pos: "verb",
+      gram: "3s.perf",
+      gloss: "said",
+      notes: <<~MARKDOWN
+        ---
+        sv: devī
+        ---
+        This note should target 'devī' instead of the original text.
+      MARKDOWN
+    )
+
+    exporter = LatexExporter.new(@line, include_notes: true)
+    latex = exporter.export
+
+    # Should use 'devī' from frontmatter as target, not 'uvāca' from original
+    assert_includes latex, "\\footnoteB{devī:"
+    assert_includes latex, "should target"
+    refute_includes latex, "\\footnoteB{uvāca:"
+  end
+
+  test "exports item notes without frontmatter" do
+    # Create original and item with notes containing no frontmatter
+    original = Original.create!(
+      line: @line,
+      original: "śrīdevī",
+      seq: 1
+    )
+
+    item = Item.create!(
+      original: original,
+      seq: 1,
+      form: "śrīdevī",
+      lemma: "śrīdevī",
+      pos: "noun",
+      gram: "f.sg.nom",
+      gloss: "goddess",
+      notes: "Note without frontmatter."
+    )
+
+    exporter = LatexExporter.new(@line, include_notes: true)
+    latex = exporter.export
+
+    # Should use original text as target
+    assert_includes latex, "\\footnoteB{śrīdevī:"
+    assert_includes latex, "Note without frontmatter"
+  end
+
+  test "skips item notes when include_notes is false" do
+    # Create original and item with notes
+    original = Original.create!(
+      line: @line,
+      original: "uvāca",
+      seq: 1
+    )
+
+    item = Item.create!(
+      original: original,
+      seq: 1,
+      form: "uvāca",
+      lemma: "vac",
+      pos: "verb",
+      gram: "3s.perf",
+      gloss: "said",
+      notes: "This note should not appear."
+    )
+
+    exporter = LatexExporter.new(@line, include_notes: false)
+    latex = exporter.export
+
+    # Should not include the note
+    refute_includes latex, "This note should not appear"
+  end
+
+  test "exports multiple item notes for same line" do
+    # Create two originals with items that have notes
+    original1 = Original.create!(
+      line: @line,
+      original: "śrīdevī",
+      seq: 1
+    )
+
+    Item.create!(
+      original: original1,
+      seq: 1,
+      form: "śrīdevī",
+      lemma: "śrīdevī",
+      pos: "noun",
+      gram: "f.sg.nom",
+      gloss: "goddess",
+      notes: "First note."
+    )
+
+    original2 = Original.create!(
+      line: @line,
+      original: "uvāca",
+      seq: 2
+    )
+
+    Item.create!(
+      original: original2,
+      seq: 1,
+      form: "uvāca",
+      lemma: "vac",
+      pos: "verb",
+      gram: "3s.perf",
+      gloss: "said",
+      notes: "Second note."
+    )
+
+    exporter = LatexExporter.new(@line, include_notes: true)
+    latex = exporter.export
+
+    # Should include both notes
+    assert_includes latex, "\\footnoteB{śrīdevī:"
+    assert_includes latex, "First note"
+    assert_includes latex, "\\footnoteB{uvāca:"
+    assert_includes latex, "Second note"
+  end
+
+  test "exports testimonials from frontmatter testt field" do
+    # Create original and item with testimonials in frontmatter
+    original = Original.create!(
+      line: @line,
+      original: "धर्मित्वात्",
+      seq: 1
+    )
+
+    item = Item.create!(
+      original: original,
+      seq: 1,
+      form: "धर्मित्वात्",
+      lemma: "dharmitvāt",
+      pos: "noun",
+      gram: "abl.sg",
+      gloss: "from having dharma",
+      notes: <<~MARKDOWN
+        ---
+        testt: KubjT 4.55
+        ---
+      MARKDOWN
+    )
+
+    exporter = LatexExporter.new(@line, include_notes: true)
+    latex = exporter.export
+
+    # Should include testimonial footnote with "cf."
+    assert_includes latex, "\\footnoteB{धर्मित्वात्: cf. KubjT 4.55}"
+  end
+
+  test "exports both testimonials and content from item notes" do
+    # Create original and item with both testimonials and content
+    original = Original.create!(
+      line: @line,
+      original: "शक्तिमतोः",
+      seq: 1
+    )
+
+    item = Item.create!(
+      original: original,
+      seq: 1,
+      form: "शक्तिमतोः",
+      lemma: "śaktimat",
+      pos: "noun",
+      gram: "gen.dual",
+      gloss: "of the two possessing power",
+      notes: <<~MARKDOWN
+        ---
+        lemma: śaktiśaktimatoḥ
+        testt: AbhTs 9.24, AbhTs 22.37
+        ---
+        This is additional commentary on the word.
+      MARKDOWN
+    )
+
+    exporter = LatexExporter.new(@line, include_notes: true)
+    latex = exporter.export
+
+    # Should include both testimonial and content footnotes
+    assert_includes latex, "cf. AbhTs 9.24, AbhTs 22.37"
+    assert_includes latex, "additional commentary"
+  end
+
+  test "uses sv field for testimonial target when specified" do
+    # Create original and item with sv in frontmatter
+    original = Original.create!(
+      line: @line,
+      original: "धर्मित्वात्",
+      seq: 1
+    )
+
+    item = Item.create!(
+      original: original,
+      seq: 1,
+      form: "धर्मित्वात्",
+      lemma: "dharmitvāt",
+      pos: "noun",
+      gram: "abl.sg",
+      gloss: "from having dharma",
+      notes: <<~MARKDOWN
+        ---
+        sv: custom-target
+        testt: KubjT 4.55
+        ---
+      MARKDOWN
+    )
+
+    exporter = LatexExporter.new(@line, include_notes: true)
+    latex = exporter.export
+
+    # Should use custom-target instead of original text
+    assert_includes latex, "\\footnoteB{custom-target: cf. KubjT 4.55}"
+    refute_includes latex, "\\footnoteB{धर्मित्वात्:"
   end
 end

@@ -48,14 +48,17 @@ class LatexExporter
   def export_work(work)
     latex = []
 
+    # Eager load associations to avoid N+1 queries
+    lines = work.lines.order(:id).includes(originals: :items, readings: :manuscript)
+
     # Collect all manuscript sigla for command definitions
-    sigla = collect_all_sigla(work.lines)
+    sigla = collect_all_sigla(lines)
 
     latex << preamble(sigla) if @options[:include_preamble]
     latex << work_header(work)
     latex << "\\beginnumbering"
 
-    work.lines.order(:id).each do |line|
+    lines.each do |line|
       latex << format_line(line)
     end
 
@@ -66,6 +69,9 @@ class LatexExporter
 
   def export_lines(lines)
     latex = []
+
+    # Eager load associations to avoid N+1 queries
+    lines = lines.includes(originals: :items, readings: :manuscript) if lines.respond_to?(:includes)
 
     # Collect all manuscript sigla for command definitions
     sigla = collect_all_sigla(lines)
@@ -105,6 +111,7 @@ class LatexExporter
       \\usepackage{fontspec}
       \\usepackage{polyglossia}
       \\usepackage{xspace}
+      \\usepackage{hyperref}
       \\setdefaultlanguage{english}
       \\setotherlanguage{sanskrit}
 
@@ -179,6 +186,40 @@ class LatexExporter
     if @options[:include_notes] && line.critical_apparatus.present?
       notes_latex = @markdown_converter.convert(line.critical_apparatus)
       parts << "  \\footnoteB{#{notes_latex}}" if notes_latex.present?
+    end
+
+    # Item/word notes as editorial notes (from item.notes)
+    # TO-REFACTOR: Testimonials (testt field) should be separated into their own
+    # footnote section or apparatus layer, distinct from editorial notes.
+    # Currently they are mixed with editorial notes for expedience.
+    if @options[:include_notes]
+      line.originals.each do |original|
+        original.items.each do |item|
+          if item.notes.present?
+            frontmatter, note_content = parse_item_note_frontmatter(item.notes)
+
+            # Determine target text for editorial note
+            target_text = if frontmatter && frontmatter["sv"]
+              frontmatter["sv"]
+            else
+              original.original
+            end
+
+            # Convert markdown content to LaTeX
+            if note_content.present?
+              notes_latex = @markdown_converter.convert(note_content)
+              parts << "  \\footnoteB{#{escape_latex(target_text)}: #{notes_latex}}" if notes_latex.present?
+            end
+
+            # Handle testimonials (testt field) even when there's no markdown content
+            # TO-REFACTOR: This should be a separate apparatus layer, not a footnote
+            if frontmatter && frontmatter["testt"].present?
+              testimonials = frontmatter["testt"]
+              parts << "  \\footnoteB{#{escape_latex(target_text)}: cf. #{escape_latex(testimonials)}}"
+            end
+          end
+        end
+      end
     end
 
     parts << "\\pend"
@@ -548,5 +589,35 @@ class LatexExporter
   def log_error(message)
     @logs << { level: :error, message: message }
     Rails.logger.error(message)
+  end
+
+  # Parse frontmatter from item notes (markdown with optional YAML frontmatter)
+  # @param notes [String] The markdown notes with optional frontmatter
+  # @return [Array<Hash, String>] [frontmatter_hash, content_string]
+  def parse_item_note_frontmatter(notes)
+    return [ nil, notes ] if notes.blank?
+
+    # Check if content starts with YAML frontmatter
+    if notes.strip.start_with?("---")
+      parts = notes.split(/^---\s*$/, 3)
+
+      if parts.size >= 2
+        # parts[0] is empty, parts[1] is frontmatter, parts[2] is body (if present)
+        frontmatter_yaml = parts[1].strip
+        content = parts.size >= 3 ? parts[2].strip : ""
+
+        # Parse YAML frontmatter
+        begin
+          frontmatter = YAML.safe_load(frontmatter_yaml)
+          return [ frontmatter, content ]
+        rescue => e
+          log_warn("Failed to parse item note frontmatter: #{e.message}")
+          return [ nil, notes ]
+        end
+      end
+    end
+
+    # No frontmatter found
+    [ nil, notes ]
   end
 end
