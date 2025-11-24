@@ -9,7 +9,6 @@
       <%= hidden_field_tag :script, params[:script] || session.dig(:pdf_export_options, :script) %>
       <%= hidden_field_tag :include_apparatus, params[:include_apparatus] || session.dig(:pdf_export_options, :include_apparatus) %>
       <%= hidden_field_tag :include_notes, params[:include_notes] || session.dig(:pdf_export_options, :include_notes) %>
-      <%= hidden_field_tag :include_translations, params[:include_translations] || session.dig(:pdf_export_options, :include_translations) %>
 
       <div style="margin-bottom: 20px;">
         <%= form.label :max_line_id, "Maximum Line ID (optional)", style: "display: block; margin-bottom: 5px; font-weight: bold;" %>
@@ -23,6 +22,13 @@
           <br>
           Total lines in work: <%= @work.lines.count %> (IDs: <%= @work.lines.minimum(:id) %> - <%= @work.lines.maximum(:id) %>)
         </small>
+      </div>
+
+      <div style="margin-bottom: 20px;">
+        <%= form.check_box :include_translations,
+            { checked: params[:include_translations] || session.dig(:pdf_export_options, :include_translations) },
+            "true", "false" %>
+        <%= form.label :include_translations, "Include translations", style: "margin-left: 5px;" %>
       </div>
 
       <div style="margin-top: 30px;">
