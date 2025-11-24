@@ -216,17 +216,27 @@ class LatexExporter
               transliterate_to_iast(original.original)
             end
 
-            # Convert markdown content to LaTeX
-            if note_content.present?
+            # Handle testimonials (testt field)
+            has_testimonials = frontmatter && frontmatter["testt"].present?
+            has_content = note_content.present?
+
+            if has_testimonials && has_content
+              # If both testimonials and main text exist, create a single testimonial note
+              # Place testimonials before the main text content
+              notes_latex = @markdown_converter.convert(note_content, for_footnote: true)
+              if notes_latex.present?
+                testimonials = escape_latex(frontmatter["testt"])
+                combined_note = "cf. #{testimonials}:\\par #{notes_latex}"
+                parts << "  \\footnoteB{#{escape_latex(target_text)}: #{combined_note}}"
+              end
+            elsif has_content
+              # Only editorial note content, no testimonials
               notes_latex = @markdown_converter.convert(note_content, for_footnote: true)
               parts << "  \\footnoteB{#{escape_latex(target_text)}: #{notes_latex}}" if notes_latex.present?
-            end
-
-            # Handle testimonials (testt field) even when there's no markdown content
-            # TO-REFACTOR: This should be a separate apparatus layer, not a footnote
-            if frontmatter && frontmatter["testt"].present?
-              testimonials = frontmatter["testt"]
-              parts << "  \\footnoteB{#{escape_latex(target_text)}: cf. #{escape_latex(testimonials)}}"
+            elsif has_testimonials
+              # Only testimonials, no editorial content
+              testimonials = escape_latex(frontmatter["testt"])
+              parts << "  \\footnoteB{#{escape_latex(target_text)}: cf. #{testimonials}}"
             end
           end
         end
