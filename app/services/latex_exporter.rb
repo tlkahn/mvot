@@ -176,7 +176,7 @@ class LatexExporter
     if @options[:include_notes]
       line.readings.each do |reading|
         if reading.editorial_notes.present?
-          notes_latex = @markdown_converter.convert(reading.editorial_notes)
+          notes_latex = @markdown_converter.convert(reading.editorial_notes, for_footnote: true)
           # Prefix with lemma text and manuscript siglum
           if notes_latex.present?
             lemma = escape_latex(reading.lemma_text)
@@ -190,7 +190,7 @@ class LatexExporter
 
     # Critical apparatus notes as footnotes (from line.critical_apparatus)
     if @options[:include_notes] && line.critical_apparatus.present?
-      notes_latex = @markdown_converter.convert(line.critical_apparatus)
+      notes_latex = @markdown_converter.convert(line.critical_apparatus, for_footnote: true)
       parts << "  \\footnoteB{#{notes_latex}}" if notes_latex.present?
     end
 
@@ -218,7 +218,7 @@ class LatexExporter
 
             # Convert markdown content to LaTeX
             if note_content.present?
-              notes_latex = @markdown_converter.convert(note_content)
+              notes_latex = @markdown_converter.convert(note_content, for_footnote: true)
               parts << "  \\footnoteB{#{escape_latex(target_text)}: #{notes_latex}}" if notes_latex.present?
             end
 
@@ -553,16 +553,16 @@ class LatexExporter
     return "" if text.nil?
 
     text.to_s
-        .gsub("\\", "\\textbackslash{}")
-        .gsub("&", "\\&")
-        .gsub("%", "\\%")
-        .gsub("$", "\\$")
-        .gsub("#", "\\#")
-        .gsub("_", "\\_")
-        .gsub("{", "\\{")
-        .gsub("}", "\\}")
-        .gsub("~", "\\textasciitilde{}")
-        .gsub("^", "\\textasciicircum{}")
+        .gsub(/\\/, '\textbackslash{}')
+        .gsub(/&/, '\\\&')
+        .gsub(/%/, '\\\%')
+        .gsub(/\$/, '\\\$')
+        .gsub(/#/, '\\\#')
+        .gsub(/_/, '\\\_')
+        .gsub(/\{/, '\\\{')
+        .gsub(/\}/, '\\\}')
+        .gsub(/~/, '\textasciitilde{}')
+        .gsub(/\^/, '\textasciicircum{}')
   end
 
   def transliterate_to_iast(text)

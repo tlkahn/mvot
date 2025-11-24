@@ -701,4 +701,279 @@ class LatexExporterTest < ActiveSupport::TestCase
     assert_includes latex, "See Link1 and Link2 for details"
     refute_includes latex, "obsidian://"
   end
+
+  # Tests for paragraph handling in footnotes (reledmac compatibility)
+
+  test "converts paragraph breaks to \\par in reading editorial notes" do
+    reading = Reading.create!(
+      line: @line,
+      manuscript: @manuscript,
+      lemma_text: "uvāca",
+      reading_text: "ūce",
+      certainty: :certain,
+      witness_type: :primary,
+      editorial_notes: "First paragraph of note.\n\nSecond paragraph of note."
+    )
+
+    exporter = LatexExporter.new(@line, include_notes: true)
+    latex = exporter.export
+
+    # Should include \par between paragraphs in footnote
+    assert_includes latex, "\\par"
+    assert_includes latex, "First paragraph"
+    assert_includes latex, "Second paragraph"
+  end
+
+  test "converts paragraph breaks to \\par in item notes" do
+    original = Original.create!(
+      line: @line,
+      original: "उवाच",
+      seq: 1
+    )
+
+    item = Item.create!(
+      original: original,
+      seq: 1,
+      form: "उवाच",
+      lemma: "vac",
+      pos: "verb",
+      gram: "3s.perf",
+      gloss: "said",
+      iast: "uvāca",
+      notes: "First paragraph about this verb.\n\nSecond paragraph with more details.\n\nThird paragraph."
+    )
+
+    exporter = LatexExporter.new(@line, include_notes: true)
+    latex = exporter.export
+
+    # Should include \par between paragraphs
+    assert_includes latex, "\\par"
+    assert_includes latex, "First paragraph"
+    assert_includes latex, "Second paragraph"
+    assert_includes latex, "Third paragraph"
+
+    # Should have exactly 2 \par for 3 paragraphs
+    # Extract the footnote content
+    footnote_match = latex.match(/\\footnoteB\{uvāca: ([^}]+)\}/)
+    assert_not_nil footnote_match, "Should find footnote with uvāca label"
+
+    footnote_content = footnote_match[1]
+    par_count = footnote_content.scan(/\\par/).length
+    assert_equal 2, par_count, "Should have 2 \\par commands for 3 paragraphs"
+  end
+
+  test "converts paragraph breaks to \\par in critical apparatus notes" do
+    @line.critical_apparatus = "This is the first note paragraph.\n\nThis is the second paragraph."
+    @line.save(validate: false)
+
+    exporter = LatexExporter.new(@line, include_notes: true)
+    latex = exporter.export
+
+    # Should include \par in footnote
+    assert_includes latex, "\\par"
+    assert_includes latex, "first note paragraph"
+    assert_includes latex, "second paragraph"
+  end
+
+  test "does not include leading or trailing \\par in footnotes" do
+    original = Original.create!(
+      line: @line,
+      original: "test",
+      seq: 1
+    )
+
+    item = Item.create!(
+      original: original,
+      seq: 1,
+      form: "test",
+      lemma: "test",
+      pos: "noun",
+      gram: "sg",
+      gloss: "test",
+      notes: "\n\nNote with leading and trailing newlines.\n\n"
+    )
+
+    exporter = LatexExporter.new(@line, include_notes: true)
+    latex = exporter.export
+
+    # Extract footnote content
+    footnote_match = latex.match(/\\footnoteB\{test: ([^}]+)\}/)
+    assert_not_nil footnote_match
+
+    footnote_content = footnote_match[1]
+
+    # Should not start or end with \par
+    refute_match(/^\s*\\par/, footnote_content, "Should not start with \\par")
+    refute_match(/\\par\s*$/, footnote_content, "Should not end with \\par")
+  end
+
+  test "handles complex markdown with paragraphs in item notes" do
+    original = Original.create!(
+      line: @line,
+      original: "देवी",
+      seq: 1
+    )
+
+    item = Item.create!(
+      original: original,
+      seq: 1,
+      form: "देवी",
+      lemma: "devī",
+      pos: "noun",
+      gram: "f.sg.nom",
+      gloss: "goddess",
+      iast: "devī",
+      notes: <<~MARKDOWN
+        This is a note with **bold** and *italic* formatting.
+
+        Second paragraph with a [link](https://example.com).
+
+        Final paragraph with Devanagari: श्री and Sharada: 𑆑.
+      MARKDOWN
+    )
+
+    exporter = LatexExporter.new(@line, include_notes: true)
+    latex = exporter.export
+
+    # Should have formatting
+    assert_includes latex, "\\textbf{bold}"
+    assert_includes latex, "\\emph{italic}"
+
+    # Should have link
+    assert_includes latex, "\\href"
+
+    # Should wrap scripts
+    assert_includes latex, "{\\devanagarifont श्री}"
+    assert_includes latex, "\\sharada{𑆑}"
+
+    # Should have \par between paragraphs
+    assert_includes latex, "\\par"
+
+    # Find the footnote for devī
+    # Note: Extracting exact footnote content with nested braces is complex,
+    # so we just verify that the footnote exists and contains all expected elements
+    assert_match(/\\footnoteB\{devī:.*?bold.*?\}/, latex)
+    assert_match(/\\footnoteB\{devī:.*?italic.*?\}/, latex)
+    assert_match(/\\footnoteB\{devī:.*?example\.com.*?\}/, latex)
+
+    # Verify \par appears multiple times (once for each paragraph break)
+    # In a 3-paragraph note, there should be 2 \par commands
+    par_count = latex.scan(/\\par/).length
+    assert_operator par_count, :>=, 2, "Should have at least 2 \\par commands for multi-paragraph notes"
+  end
+
+  test "handles item notes with frontmatter and paragraphs" do
+    original = Original.create!(
+      line: @line,
+      original: "test",
+      seq: 1
+    )
+
+    item = Item.create!(
+      original: original,
+      seq: 1,
+      form: "test",
+      lemma: "test",
+      pos: "noun",
+      gram: "sg",
+      gloss: "test",
+      notes: <<~MARKDOWN
+        ---
+        sv: custom-word
+        testt: Reference 1.1
+        ---
+        First content paragraph.
+
+        Second content paragraph.
+      MARKDOWN
+    )
+
+    exporter = LatexExporter.new(@line, include_notes: true)
+    latex = exporter.export
+
+    # Should have testimonial footnote
+    assert_includes latex, "\\footnoteB{custom-word: cf. Reference 1.1}"
+
+    # Should have content footnote with \par
+    assert_match(/\\footnoteB\{custom-word:.*First content paragraph.*\\par.*Second content paragraph/m, latex)
+  end
+
+  test "single paragraph item notes do not include \\par" do
+    original = Original.create!(
+      line: @line,
+      original: "test",
+      seq: 1
+    )
+
+    item = Item.create!(
+      original: original,
+      seq: 1,
+      form: "test",
+      lemma: "test",
+      pos: "noun",
+      gram: "sg",
+      gloss: "test",
+      notes: "Just a single paragraph note with no breaks."
+    )
+
+    exporter = LatexExporter.new(@line, include_notes: true)
+    latex = exporter.export
+
+    # Extract footnote
+    footnote_match = latex.match(/\\footnoteB\{test: ([^}]+)\}/)
+    assert_not_nil footnote_match
+
+    footnote_content = footnote_match[1]
+
+    # Should not have \par for single paragraph
+    refute_includes footnote_content, "\\par"
+    assert_includes footnote_content, "single paragraph note"
+  end
+
+  test "multiple item notes each handle paragraphs independently" do
+    original1 = Original.create!(
+      line: @line,
+      original: "word1",
+      seq: 1
+    )
+
+    Item.create!(
+      original: original1,
+      seq: 1,
+      form: "word1",
+      lemma: "word1",
+      pos: "noun",
+      gram: "sg",
+      gloss: "first",
+      notes: "Note 1 paragraph 1.\n\nNote 1 paragraph 2."
+    )
+
+    original2 = Original.create!(
+      line: @line,
+      original: "word2",
+      seq: 2
+    )
+
+    Item.create!(
+      original: original2,
+      seq: 1,
+      form: "word2",
+      lemma: "word2",
+      pos: "noun",
+      gram: "sg",
+      gloss: "second",
+      notes: "Note 2 single paragraph."
+    )
+
+    exporter = LatexExporter.new(@line, include_notes: true)
+    latex = exporter.export
+
+    # First note should have \par
+    assert_match(/\\footnoteB\{word1:.*Note 1 paragraph 1.*\\par.*Note 1 paragraph 2/m, latex)
+
+    # Second note should not have \par
+    footnote2_match = latex.match(/\\footnoteB\{word2: ([^}]+)\}/)
+    assert_not_nil footnote2_match
+    refute_includes footnote2_match[1], "\\par"
+  end
 end

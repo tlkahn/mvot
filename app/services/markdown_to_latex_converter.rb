@@ -11,8 +11,9 @@ class MarkdownToLatexConverter
 
   # Convert markdown text to LaTeX
   # @param markdown [String] The markdown text to convert
+  # @param for_footnote [Boolean] Whether this is for a reledmac footnote (replaces paragraph breaks with \par)
   # @return [String] LaTeX formatted text
-  def convert(markdown)
+  def convert(markdown, for_footnote: false)
     return "" if markdown.blank?
 
     begin
@@ -25,7 +26,7 @@ class MarkdownToLatexConverter
       latex = converter.to_s
 
       # Post-process the LaTeX output
-      latex = post_process(latex)
+      latex = post_process(latex, for_footnote: for_footnote)
 
       log_info("Successfully converted markdown to LaTeX (#{markdown.length} chars -> #{latex.length} chars)")
       latex
@@ -56,7 +57,7 @@ class MarkdownToLatexConverter
   end
 
   # Post-process pandoc output to clean it up
-  def post_process(latex)
+  def post_process(latex, for_footnote: false)
     # Remove document structure that pandoc adds
     latex = latex.gsub(/\\documentclass\{.*?\}/, "")
                  .gsub(/\\begin\{document\}/, "")
@@ -66,12 +67,34 @@ class MarkdownToLatexConverter
     # Clean up excessive newlines
     latex = latex.gsub(/\n{3,}/, "\n\n")
 
+    # For reledmac footnotes, replace paragraph breaks with \par
+    latex = prepare_for_footnote(latex) if for_footnote
+
     # Wrap script-specific text in appropriate font commands
     # Always process to handle Sharada in editorial notes
     latex = wrap_script_text(latex)
 
     # Trim whitespace
     latex.strip
+  end
+
+  # Prepare LaTeX text for use in reledmac footnotes
+  # Replaces paragraph breaks with \par since \Xfootnote commands don't support paragraph breaks
+  def prepare_for_footnote(latex)
+    # Replace double newlines (paragraph breaks) with \par
+    latex = latex.gsub(/\n\n+/, ' \\par ')
+
+    # Remove any existing \par commands that pandoc might have added and normalize them
+    latex = latex.gsub(/\\par\s*/, '\\par ')
+
+    # Clean up extra spaces around \par
+    latex = latex.gsub(/\s*\\par\s*/, ' \\par ')
+
+    # Remove leading/trailing \par
+    latex = latex.gsub(/^\s*\\par\s*/, '')
+                 .gsub(/\s*\\par\s*$/, '')
+
+    latex
   end
 
   # Wrap Devanagari or Sharada text in appropriate font commands
@@ -92,16 +115,16 @@ class MarkdownToLatexConverter
     return "" if text.nil?
 
     text.to_s
-        .gsub("\\", "\\textbackslash{}")
-        .gsub("&", "\\&")
-        .gsub("%", "\\%")
-        .gsub("$", "\\$")
-        .gsub("#", "\\#")
-        .gsub("_", "\\_")
-        .gsub("{", "\\{")
-        .gsub("}", "\\}")
-        .gsub("~", "\\textasciitilde{}")
-        .gsub("^", "\\textasciicircum{}")
+        .gsub(/\\/, '\textbackslash{}')
+        .gsub(/&/, '\\\&')
+        .gsub(/%/, '\\\%')
+        .gsub(/\$/, '\\\$')
+        .gsub(/#/, '\\\#')
+        .gsub(/_/, '\\\_')
+        .gsub(/\{/, '\\\{')
+        .gsub(/\}/, '\\\}')
+        .gsub(/~/, '\textasciitilde{}')
+        .gsub(/\^/, '\textasciicircum{}')
   end
 
   def log_info(message)
