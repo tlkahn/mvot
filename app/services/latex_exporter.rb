@@ -115,6 +115,9 @@ class LatexExporter
       \\setdefaultlanguage{english}
       \\setotherlanguage{sanskrit}
 
+      \\setromanfont[SmallCapsFont={SFabiol Small Caps}, ItalicFont={SFabiol Italic}, BoldItalicFont={SFabiol SemiBold Italic}]{SFabiol}
+      \\setmonofont[Scale=MatchLowercase]{MonoLisa}
+
       \\newfontfamily\\sharadafont[
         Script=Sharada,
         Scale=MatchUppercase

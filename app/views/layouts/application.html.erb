@@ -45,7 +45,7 @@
           </button>
 
           <% if @work.present? %>
-            <a href="<%= export_pdf_work_path(@work) %>" class="nav-menu-item" aria-label="Export PDF">
+            <a href="<%= export_pdf_work_path(@work) %>" class="nav-menu-item" aria-label="Export PDF" data-turbo="false">
               <span>📄</span>
               <span class="nav-menu-label">PDF</span>
             </a>
