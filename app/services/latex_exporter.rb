@@ -60,7 +60,7 @@ class LatexExporter
     # Collect all manuscript sigla for command definitions
     sigla = collect_all_sigla(lines)
 
-    latex << preamble(sigla) if @options[:include_preamble]
+    latex << preamble(sigla, work) if @options[:include_preamble]
     latex << work_header(work)
     latex << "\\beginnumbering"
 
@@ -82,7 +82,10 @@ class LatexExporter
     # Collect all manuscript sigla for command definitions
     sigla = collect_all_sigla(lines)
 
-    latex << preamble(sigla) if @options[:include_preamble]
+    # Get work from first line (all lines should belong to the same work)
+    work = lines.first&.work
+
+    latex << preamble(sigla, work) if @options[:include_preamble]
     latex << "\\beginnumbering"
 
     lines.each do |line|
@@ -100,7 +103,7 @@ class LatexExporter
     # Collect all manuscript sigla for command definitions
     sigla = collect_all_sigla([ line ])
 
-    latex << preamble(sigla) if @options[:include_preamble]
+    latex << preamble(sigla, line.work) if @options[:include_preamble]
     latex << "\\beginnumbering"
     latex << format_line(line)
     latex << "\\endnumbering"
@@ -108,14 +111,16 @@ class LatexExporter
     latex.compact.join("\n\n")
   end
 
-  def preamble(sigla = [])
+  def preamble(sigla = [], work = nil)
     manuscript_commands = generate_manuscript_commands(sigla)
+    work_name = work&.name || "Untitled Work"
 
     <<~LATEX.strip
       \\documentclass{article}
       \\usepackage[nofamiliar,series]{reledmac}
       \\usepackage{fontspec}
       \\usepackage{polyglossia}
+      \\usepackage{fancyhdr}
       \\usepackage{xspace}
       \\usepackage{hyperref}
       \\setdefaultlanguage{english}
@@ -135,6 +140,15 @@ class LatexExporter
 
       % Sanskrit font setup
       \\newfontfamily\\devanagarifont{Noto Sans Devanagari}[Script=Devanagari]
+
+      % Fancy header configuration
+      \\pagestyle{fancy}
+      \\fancyhead{}
+      \\fancyhead[CE]{\\addfontfeature{LetterSpace=13.0}%
+          \\textsc{#{escape_latex(work_name)}}}
+      \\fancyhead[CO]{\\addfontfeature{LetterSpace=13.0}\\textsc{#{escape_latex(work_name)}}}
+      \\renewcommand{\\headrulewidth}{0pt}
+      \\renewcommand{\\footrulewidth}{0pt}
 
       % Custom commands for critical apparatus
       \\def\\conj{\\textrm{\\textit{conj.}}\\xspace}
