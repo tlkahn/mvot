@@ -390,29 +390,30 @@ class LatexExporterTest < ActiveSupport::TestCase
     assert_match /rupaṃ tatvato\\kk\\\s+\\Ssixoneseven/, latex
   end
 
-  test "exports item notes as editorial footnotes using original text" do
+  test "exports item notes as editorial footnotes using IAST" do
     # Create original and item with notes
     original = Original.create!(
       line: @line,
-      original: "uvāca",
+      original: "उवाच",
       seq: 1
     )
 
     item = Item.create!(
       original: original,
       seq: 1,
-      form: "uvāca",
+      form: "उवाच",
       lemma: "vac",
       pos: "verb",
       gram: "3s.perf",
       gloss: "said",
+      iast: "uvāca",
       notes: "This is a simple note about the word."
     )
 
     exporter = LatexExporter.new(@line, include_notes: true)
     latex = exporter.export
 
-    # Should include footnoteB with target text (original) and note content
+    # Should include footnoteB with IAST label (from item.iast) and note content
     assert_includes latex, "\\footnoteB{uvāca:"
     assert_includes latex, "simple note about the word"
   end
@@ -565,6 +566,7 @@ class LatexExporterTest < ActiveSupport::TestCase
       pos: "noun",
       gram: "abl.sg",
       gloss: "from having dharma",
+      iast: "dharmitvāt",
       notes: <<~MARKDOWN
         ---
         testt: KubjT 4.55
@@ -575,8 +577,8 @@ class LatexExporterTest < ActiveSupport::TestCase
     exporter = LatexExporter.new(@line, include_notes: true)
     latex = exporter.export
 
-    # Should include testimonial footnote with "cf."
-    assert_includes latex, "\\footnoteB{धर्मित्वात्: cf. KubjT 4.55}"
+    # Should include testimonial footnote with "cf." and IAST label
+    assert_includes latex, "\\footnoteB{dharmitvāt: cf. KubjT 4.55}"
   end
 
   test "exports both testimonials and content from item notes" do
@@ -660,14 +662,15 @@ class LatexExporterTest < ActiveSupport::TestCase
       pos: "adjective",
       gram: "ppp",
       gloss: "ceased",
+      iast: "nivṛttaḥ",
       notes: "[PPP](obsidian://open?vault=Ekuro&file=%E0%A4%A8%E0%A4%BF%E0%A4%B5%E0%A5%83%E0%A4%A4%E0%A5%8D%E0%A4%A4%E0%A4%83%20and%20PPP)"
     )
 
     exporter = LatexExporter.new(@line, include_notes: true)
     latex = exporter.export
 
-    # Obsidian link should be removed, only link text remains
-    assert_includes latex, "निवृत्तः: PPP"
+    # Obsidian link should be removed, only link text remains with IAST label
+    assert_includes latex, "nivṛttaḥ: PPP"
     refute_includes latex, "obsidian://"
     refute_includes latex, "\\href"
   end

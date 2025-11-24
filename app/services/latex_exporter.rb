@@ -177,7 +177,13 @@ class LatexExporter
       line.readings.each do |reading|
         if reading.editorial_notes.present?
           notes_latex = @markdown_converter.convert(reading.editorial_notes)
-          parts << "  \\footnoteB{#{notes_latex}}" if notes_latex.present?
+          # Prefix with lemma text and manuscript siglum
+          if notes_latex.present?
+            lemma = escape_latex(reading.lemma_text)
+            siglum = escape_latex(reading.manuscript.siglum)
+            prefix = "#{lemma} (#{siglum})"
+            parts << "  \\footnoteB{#{prefix}: #{notes_latex}}"
+          end
         end
       end
     end
@@ -199,10 +205,15 @@ class LatexExporter
             frontmatter, note_content = parse_item_note_frontmatter(item.notes)
 
             # Determine target text for editorial note
+            # Use sv from frontmatter if present, otherwise use item.iast (IAST version of the word)
+            # If item.iast is not available, fall back to transliterating original.original
             target_text = if frontmatter && frontmatter["sv"]
               frontmatter["sv"]
+            elsif item.iast.present?
+              item.iast
             else
-              original.original
+              # Fallback: transliterate Devanagari to IAST
+              transliterate_to_iast(original.original)
             end
 
             # Convert markdown content to LaTeX
