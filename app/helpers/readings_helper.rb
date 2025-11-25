@@ -69,17 +69,53 @@ module ReadingsHelper
       end
     end
 
-    # Sort highlights by start position (descending) so we can apply them back-to-front
-    # This prevents earlier insertions from affecting later positions
-    highlights.sort_by! { |h| -h[0] }
+    # Sort highlights by start position, then by length (longer first for overlaps)
+    highlights.sort_by! { |start_pos, end_pos, _| [ start_pos, -(end_pos - start_pos) ] }
 
-    result = text.dup
+    # Resolve overlapping highlights: keep longer spans, remove fully contained ones
+    resolved_highlights = []
     highlights.each do |start_pos, end_pos, color_class|
-      original_text = result[start_pos...end_pos]
-      result[start_pos...end_pos] = "<span class=\"lemma-highlight #{color_class}\">#{original_text}</span>"
+      # Check if this highlight is contained within any already resolved highlight
+      is_contained = resolved_highlights.any? do |res_start, res_end, _|
+        start_pos >= res_start && end_pos <= res_end
+      end
+
+      unless is_contained
+        # Remove any resolved highlights that would be contained within this one
+        resolved_highlights.reject! do |res_start, res_end, _|
+          res_start >= start_pos && res_end <= end_pos
+        end
+
+        resolved_highlights << [ start_pos, end_pos, color_class ]
+      end
     end
 
-    result.html_safe
+    # Sort resolved highlights by position for building the result
+    resolved_highlights.sort_by! { |h| h[0] }
+
+    # Build result string by walking through the text
+    result = []
+    pos = 0
+
+    resolved_highlights.each do |start_pos, end_pos, color_class|
+      # Add text before this highlight (HTML-escaped)
+      if pos < start_pos
+        result << ERB::Util.html_escape(text[pos...start_pos])
+      end
+
+      # Add highlighted text (HTML-escaped within the span)
+      highlighted_text = ERB::Util.html_escape(text[start_pos...end_pos])
+      result << "<span class=\"lemma-highlight #{color_class}\">#{highlighted_text}</span>"
+
+      pos = end_pos
+    end
+
+    # Add any remaining text after the last highlight
+    if pos < text.length
+      result << ERB::Util.html_escape(text[pos..-1])
+    end
+
+    result.join.html_safe
   end
 
   # Generate a visual diff between lemma and reading text
