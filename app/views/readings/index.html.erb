@@ -1,6 +1,9 @@
 <div class="readings-index">
   <% if @line %>
-    <h1>Readings for <%= link_to "#{@line.locus}", work_lines_path(@line.work, anchor: "line-#{@line.id}") %></h1>
+    <div class="header-with-action">
+      <h1>Readings for <%= link_to "#{@line.locus}", work_lines_path(@line.work, anchor: "line-#{@line.id}") %></h1>
+      <%= link_to "New Reading", new_line_reading_path(@line), class: "btn btn-primary" %>
+    </div>
     <div class="line-context">
       <p class="line-text"><%= @line.raw_line %></p>
       <% if @line.iast.present? %>

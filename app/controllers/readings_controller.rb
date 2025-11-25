@@ -32,7 +32,7 @@ class ReadingsController < ApplicationController
 
     respond_to do |format|
       if @reading.save
-        format.html { redirect_back fallback_location: @reading, notice: "Reading was successfully created." }
+        format.html { redirect_to line_readings_path(@reading.line), notice: "Reading was successfully created." }
         format.json { render :show, status: :created, location: @reading }
       else
         format.html { render :new, status: :unprocessable_entity }
