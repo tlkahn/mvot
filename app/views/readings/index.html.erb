@@ -29,7 +29,7 @@
             <% lemma_color_class = lemma_highlight_color_class(reading.lemma_text, @readings.map(&:lemma_text).uniq) %>
             <tr>
               <td class="reading-id">
-                <%= link_to reading.id, reading_path(reading) %>
+                <%= link_to reading.id, edit_reading_path(reading) %>
               </td>
               <td class="reading-siglum-folio">
                 <% if reading.skim_url.present? %>

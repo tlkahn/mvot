@@ -72,20 +72,17 @@ module ReadingsHelper
     # Sort highlights by start position, then by length (longer first for overlaps)
     highlights.sort_by! { |start_pos, end_pos, _| [ start_pos, -(end_pos - start_pos) ] }
 
-    # Resolve overlapping highlights: keep longer spans, remove fully contained ones
+    # Resolve overlapping highlights by keeping non-overlapping segments
+    # We'll prefer longer highlights over shorter ones when they conflict
     resolved_highlights = []
     highlights.each do |start_pos, end_pos, color_class|
-      # Check if this highlight is contained within any already resolved highlight
-      is_contained = resolved_highlights.any? do |res_start, res_end, _|
-        start_pos >= res_start && end_pos <= res_end
+      # Check if this highlight overlaps with any already resolved highlight
+      overlaps = resolved_highlights.any? do |res_start, res_end, _|
+        # Two ranges overlap if one starts before the other ends
+        start_pos < res_end && end_pos > res_start
       end
 
-      unless is_contained
-        # Remove any resolved highlights that would be contained within this one
-        resolved_highlights.reject! do |res_start, res_end, _|
-          res_start >= start_pos && res_end <= end_pos
-        end
-
+      unless overlaps
         resolved_highlights << [ start_pos, end_pos, color_class ]
       end
     end

@@ -29,8 +29,10 @@ class ReadingsHelperTest < ActionView::TestCase
     assert_no_match(/<span[^>]*<span/, result, "Should not have nested or malformed span tags")
     assert_no_match(/&lt;span/, result, "Should not have escaped span tags")
 
-    # Should highlight both lemmas (partially overlapping is OK)
-    assert_includes result, "lemma-highlight"
+    # Should only keep the first (shorter) highlight when there's a partial overlap
+    # The longer "vā navātmabhedena" should be skipped because it overlaps with "kiṃ vā"
+    assert_includes result, "<span class=\"lemma-highlight lemma-color-0\">kiṃ vā</span>"
+    assert_not_includes result, "vā navātmabhedena</span>"
   end
 
   test "render_iast_with_lemma_highlights handles fully contained highlights" do
