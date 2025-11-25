@@ -7,4 +7,8 @@
   </div>
 
   <%= render "form", reading: @reading %>
+
+  <div class="delete-section">
+    <%= button_to "Delete Reading", reading_path(@reading), method: :delete, data: { turbo_confirm: "Are you sure you want to delete this reading?" }, class: "btn btn-danger" %>
+  </div>
 </div>

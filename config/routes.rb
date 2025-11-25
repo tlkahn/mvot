@@ -13,6 +13,7 @@ Rails.application.routes.draw do
   end
   resources :items
   resources :originals
+  resources :readings, only: [:index]
   resources :works do
     resources :lines, shallow: true
     resources :manuscripts, shallow: true

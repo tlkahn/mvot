@@ -850,6 +850,12 @@ body.modal-open .theme-toggle {
   position: relative;
 }
 
+.translation-container hr {
+  border: none;
+  border-top: 1px solid var(--rule);
+  margin: 1rem 0;
+}
+
 /* Edit page styles */
 .edit-line-page {
   max-width: 800px;

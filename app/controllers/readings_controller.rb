@@ -56,10 +56,11 @@ class ReadingsController < ApplicationController
 
   # DELETE /readings/1 or /readings/1.json
   def destroy
+    line = @reading.line
     @reading.destroy!
 
     respond_to do |format|
-      format.html { redirect_to readings_path, status: :see_other, notice: "Reading was successfully destroyed." }
+      format.html { redirect_to line_readings_path(line), status: :see_other, notice: "Reading was successfully destroyed." }
       format.json { head :no_content }
     end
   end
