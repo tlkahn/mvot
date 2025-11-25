@@ -7,7 +7,7 @@ class ReadingsHelperTest < ActionView::TestCase
 
     reading = Reading.new(lemma_text: "kiṃ <script>alert('xss')</script> vā", lemma_occurrence: 0)
 
-    result = render_iast_with_lemma_highlights(line, [reading])
+    result = render_iast_with_lemma_highlights(line, [ reading ])
 
     # Should escape the < and > characters
     assert_includes result, "&lt;script&gt;"
@@ -23,7 +23,7 @@ class ReadingsHelperTest < ActionView::TestCase
     reading1 = Reading.new(lemma_text: "kiṃ vā", lemma_occurrence: 0)
     reading2 = Reading.new(lemma_text: "vā navātmabhedena", lemma_occurrence: 0)
 
-    result = render_iast_with_lemma_highlights(line, [reading1, reading2])
+    result = render_iast_with_lemma_highlights(line, [ reading1, reading2 ])
 
     # Should have valid HTML without malformed tags
     assert_no_match(/<span[^>]*<span/, result, "Should not have nested or malformed span tags")
@@ -41,7 +41,7 @@ class ReadingsHelperTest < ActionView::TestCase
     reading1 = Reading.new(lemma_text: "navātmabhedena", lemma_occurrence: 0)
     reading2 = Reading.new(lemma_text: "vā navātmabhedena", lemma_occurrence: 0)
 
-    result = render_iast_with_lemma_highlights(line, [reading1, reading2])
+    result = render_iast_with_lemma_highlights(line, [ reading1, reading2 ])
 
     # Should only highlight the longer span, not both
     # Count the number of opening span tags
@@ -64,7 +64,7 @@ class ReadingsHelperTest < ActionView::TestCase
 
     reading = Reading.new(lemma_text: "kiṃ vā", lemma_occurrence: 0)
 
-    result = render_iast_with_lemma_highlights(line, [reading])
+    result = render_iast_with_lemma_highlights(line, [ reading ])
 
     assert_equal "", result
   end
@@ -75,7 +75,7 @@ class ReadingsHelperTest < ActionView::TestCase
 
     reading = Reading.new(lemma_text: "bhedabhinnaṃ vā kiṃ", lemma_occurrence: 0)
 
-    result = render_iast_with_lemma_highlights(line, [reading])
+    result = render_iast_with_lemma_highlights(line, [ reading ])
 
     # Should highlight the full phrase
     assert_includes result, "<span class=\"lemma-highlight"
@@ -83,7 +83,7 @@ class ReadingsHelperTest < ActionView::TestCase
   end
 
   test "lemma_highlight_color_class generates consistent color classes" do
-    unique_lemmas = ["kiṃ vā", "navātmabhedena", "vā navātmabhedena"]
+    unique_lemmas = [ "kiṃ vā", "navātmabhedena", "vā navātmabhedena" ]
 
     color1 = lemma_highlight_color_class("kiṃ vā", unique_lemmas)
     color2 = lemma_highlight_color_class("navātmabhedena", unique_lemmas)
