@@ -687,6 +687,8 @@ class SkimNotesImporterTest < ActiveSupport::TestCase
   def create_full_xml_with_annotations(annotations)
     dicts = annotations.map do |annotation|
       color_array = annotation[:color].map { |c| "<real>#{c}</real>" }.join("\n    ")
+      # XML-escape the contents to handle special characters like [], <, >, &, etc.
+      escaped_contents = CGI.escapeHTML(annotation[:contents].to_s)
       <<~DICT
         <dict>
           <key>color</key>
@@ -694,7 +696,7 @@ class SkimNotesImporterTest < ActiveSupport::TestCase
             #{color_array}
           </array>
           <key>contents</key>
-          <string>#{annotation[:contents]}</string>
+          <string>#{escaped_contents}</string>
           <key>pageIndex</key>
           <integer>#{annotation[:pageIndex] || 0}</integer>
           <key>bounds</key>
