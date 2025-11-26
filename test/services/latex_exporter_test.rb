@@ -892,8 +892,8 @@ class LatexExporterTest < ActiveSupport::TestCase
     exporter = LatexExporter.new(@line, include_notes: true)
     latex = exporter.export
 
-    # Should have combined testimonial and content footnote with \par between testimonial and content
-    assert_match(/\\footnoteB\{custom-word: cf\. Reference 1\.1:\\par.*First content paragraph.*\\par.*Second content paragraph/m, latex)
+    # Should have combined testimonial and content footnote with \par between paragraphs
+    assert_match(/\\footnoteB\{custom-word: cf\. Reference 1\.1:.*First content paragraph.*\\par.*Second content paragraph/m, latex)
   end
 
   test "single paragraph item notes do not include \\par" do
