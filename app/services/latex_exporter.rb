@@ -679,9 +679,8 @@ class LatexExporter
 
     # Add each .bib file as a resource
     bib_files.each do |bib_file|
-      # Use relative path from project root for portability
-      relative_path = Pathname.new(bib_file).relative_path_from(Rails.root)
-      lines << "      \\addbibresource{#{relative_path}}"
+      # Use absolute path so biber can find the file when compiling from tmp directory
+      lines << "      \\addbibresource{#{bib_file}}"
     end
 
     lines.join("\n")

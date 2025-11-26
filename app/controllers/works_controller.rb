@@ -168,8 +168,27 @@ class WorksController < ApplicationController
       # Write LaTeX file to tmp directory
       File.write(tex_path, latex_content)
 
-      # Compile with xelatex (run twice for proper cross-references)
-      # Redirect output to suppress verbose logging
+      # Compile with xelatex and biber for bibliography support
+      # Standard LaTeX + biblatex compilation sequence:
+      # 1. xelatex (first pass - generates initial .aux/.bcf)
+      # 2. xelatex (second pass - generates .bcf with citation keys)
+      # 3. biber (processes bibliography using .bcf)
+      # 4. xelatex (third pass - includes bibliography)
+      # 5. xelatex (fourth pass - resolves all cross-references)
+
+      # First two passes: generate proper .bcf file with citation keys
+      2.times do
+        system("xelatex", "-interaction=batchmode", "-halt-on-error", "-output-directory=#{tmp_dir}", tex_path.to_s, out: File::NULL, err: File::NULL)
+      end
+
+      # Run biber to process bibliography (if bibliography is included)
+      if options[:include_bibliography]
+        # Get the base filename without extension for biber
+        base_name = File.basename(tex_filename, ".tex")
+        system("biber", "--output-directory=#{tmp_dir}", base_name, out: File::NULL, err: File::NULL, chdir: tmp_dir.to_s)
+      end
+
+      # Final passes: include bibliography and resolve references
       2.times do
         system("xelatex", "-interaction=batchmode", "-halt-on-error", "-output-directory=#{tmp_dir}", tex_path.to_s, out: File::NULL, err: File::NULL)
       end
@@ -183,7 +202,11 @@ class WorksController < ApplicationController
         [ tex_path, pdf_path,
           tmp_dir.join("#{base_filename}_#{timestamp}.aux"),
           tmp_dir.join("#{base_filename}_#{timestamp}.log"),
-          tmp_dir.join("#{base_filename}_#{timestamp}.out") ].each do |file|
+          tmp_dir.join("#{base_filename}_#{timestamp}.out"),
+          tmp_dir.join("#{base_filename}_#{timestamp}.bbl"),
+          tmp_dir.join("#{base_filename}_#{timestamp}.bcf"),
+          tmp_dir.join("#{base_filename}_#{timestamp}.blg"),
+          tmp_dir.join("#{base_filename}_#{timestamp}.run.xml") ].each do |file|
           File.delete(file) if File.exist?(file)
         end
 
