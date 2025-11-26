@@ -523,4 +523,230 @@ class MarkdownImporterTest < ActiveSupport::TestCase
     assert_not_nil commentary_log, "Expected to find commentary log message"
     assert_includes commentary_log[:message], "VSpkC 1.1:1"
   end
+
+  # Multi-line verse concatenation tests
+
+  test "concatenates two-line verse into single line" do
+    markdown = <<~MD
+      # Test Work
+
+      yasyonmeṣanimeṣābhyāṃ jagataḥ pralayodayau /
+      taṃ śakticakravibhavaprabhavaṃ śaṃkaraṃ stumaḥ // VSpk 1.1
+    MD
+
+    importer = MarkdownImporter.new(markdown, transliteration_service: @stub_transliteration_service)
+    items = importer.send(:parse_markdown)
+
+    assert_equal 1, items.length
+    assert_equal "yasyonmeṣanimeṣābhyāṃ jagataḥ pralayodayau / taṃ śakticakravibhavaprabhavaṃ śaṃkaraṃ stumaḥ", items[0][:text]
+    assert_equal "VSpk 1.1", items[0][:locus]
+  end
+
+  test "concatenates three-line verse into single line" do
+    markdown = <<~MD
+      # Test Work
+
+      yathoktaṃ rahasyagurubhiḥ /
+      nijanijeṣu padeṣu patantv imāḥ karaṇavṛttaya ullasitā mama /
+      kṣaṇam apīśa manāgapi maiva bhūt tvadvibhedarasakṣatisāhasam // VSpkC 1.6-7:11
+    MD
+
+    importer = MarkdownImporter.new(markdown, transliteration_service: @stub_transliteration_service)
+    items = importer.send(:parse_markdown)
+
+    assert_equal 1, items.length
+    assert_equal "yathoktaṃ rahasyagurubhiḥ / nijanijeṣu padeṣu patantv imāḥ karaṇavṛttaya ullasitā mama / kṣaṇam apīśa manāgapi maiva bhūt tvadvibhedarasakṣatisāhasam", items[0][:text]
+    assert_equal "VSpkC 1.6-7:11", items[0][:locus]
+  end
+
+  test "concatenates multiple multi-line verses correctly" do
+    markdown = <<~MD
+      # Test Work
+
+      Line one first part /
+      Line one second part // 1.1
+
+      Line two first part /
+      Line two second part // 1.2
+    MD
+
+    importer = MarkdownImporter.new(markdown, transliteration_service: @stub_transliteration_service)
+    items = importer.send(:parse_markdown)
+
+    assert_equal 2, items.length
+    # Lines ending with / use space separator, not " / "
+    assert_equal "Line one first part / Line one second part", items[0][:text]
+    assert_equal "1.1", items[0][:locus]
+    assert_equal "Line two first part / Line two second part", items[1][:text]
+    assert_equal "1.2", items[1][:locus]
+  end
+
+  test "handles single-line verses without concatenation" do
+    markdown = <<~MD
+      # Test Work
+
+      Single line verse // 1.1
+    MD
+
+    importer = MarkdownImporter.new(markdown, transliteration_service: @stub_transliteration_service)
+    items = importer.send(:parse_markdown)
+
+    assert_equal 1, items.length
+    assert_equal "Single line verse", items[0][:text]
+    assert_equal "1.1", items[0][:locus]
+  end
+
+  test "concatenation preserves section headers and structure" do
+    markdown = <<~MD
+      # Test Work
+
+      ### Section One
+
+      Multi-line /
+      verse here // 1.1
+
+      ### Section Two
+
+      Another /
+      multi-line verse // 2.1
+    MD
+
+    importer = MarkdownImporter.new(markdown, transliteration_service: @stub_transliteration_service)
+    items = importer.send(:parse_markdown)
+
+    assert_equal 2, items.length
+    assert_equal "Section One", items[0][:section_title]
+    assert_equal "Multi-line / verse here", items[0][:text]
+    assert_equal "Section Two", items[1][:section_title]
+    assert_equal "Another / multi-line verse", items[1][:text]
+  end
+
+  test "concatenation handles verses without locus markers" do
+    markdown = <<~MD
+      # Test Work
+
+      First line
+      Second line
+
+      Third line // 1.1
+    MD
+
+    importer = MarkdownImporter.new(markdown, transliteration_service: @stub_transliteration_service)
+    items = importer.send(:parse_markdown)
+
+    # First two lines should be concatenated as they're together with / separator
+    # Third line should be separate with its locus
+    assert_equal 2, items.length
+    assert_equal "First line / Second line", items[0][:text]
+    assert_nil items[0][:locus]
+    assert_equal "Third line", items[1][:text]
+    assert_equal "1.1", items[1][:locus]
+  end
+
+  test "handles H1, H2, and H3 header hierarchy" do
+    markdown = <<~MD
+      # Vasugupta: Spandakārikā with the commentary by Kṣemarāja
+      ## Text
+      ### Spandakārikā, prathamo niḥṣyandaḥ
+
+      yasyonmeṣanimeṣābhyāṃ jagataḥ pralayodayau /
+      taṃ śakticakravibhavaprabhavaṃ śaṃkaraṃ stumaḥ // VSpk 1.1
+
+      śam upaśāntāśeṣopatāpaparamānandādvayamayasvacaitanyasphārapratyabhijñāpanasvarūpam anugrahaṃ karoti yas tam imaṃ svasvabhāvaṃ śaṃkaraṃ stumas taṃ viśvotkarṣitvena parāmṛśantas tatkḷptakalpitapramātṛpadanimajjanena samāviśāmaḥ tatsamāveśa eva hi jīvanmuktiphala iha prakaraṇa upadeśyaḥ // VSpkC 1.1:1
+
+      bahuvacanam anugrahadṛṣṭikaṭākṣitāśeṣānugrāhyābhedaprathanāya // VSpkC 1.1:2
+    MD
+
+    importer = MarkdownImporter.new(markdown, transliteration_service: @stub_transliteration_service)
+    items = importer.send(:parse_markdown)
+
+    assert_equal 3, items.length
+
+    # Root text
+    assert_equal "Vasugupta: Spandakārikā with the commentary by Kṣemarāja", items[0][:work_name]
+    assert_equal "Spandakārikā, prathamo niḥṣyandaḥ", items[0][:section_title]
+    assert_equal "yasyonmeṣanimeṣābhyāṃ jagataḥ pralayodayau / taṃ śakticakravibhavaprabhavaṃ śaṃkaraṃ stumaḥ", items[0][:text]
+    assert_equal "VSpk 1.1", items[0][:locus]
+
+    # Commentary line 1
+    assert_equal "Vasugupta: Spandakārikā with the commentary by Kṣemarāja", items[1][:work_name]
+    assert_equal "Spandakārikā, prathamo niḥṣyandaḥ", items[1][:section_title]
+    assert_equal "śam upaśāntāśeṣopatāpaparamānandādvayamayasvacaitanyasphārapratyabhijñāpanasvarūpam anugrahaṃ karoti yas tam imaṃ svasvabhāvaṃ śaṃkaraṃ stumas taṃ viśvotkarṣitvena parāmṛśantas tatkḷptakalpitapramātṛpadanimajjanena samāviśāmaḥ tatsamāveśa eva hi jīvanmuktiphala iha prakaraṇa upadeśyaḥ", items[1][:text]
+    assert_equal "VSpkC 1.1:1", items[1][:locus]
+
+    # Commentary line 2
+    assert_equal "Vasugupta: Spandakārikā with the commentary by Kṣemarāja", items[2][:work_name]
+    assert_equal "Spandakārikā, prathamo niḥṣyandaḥ", items[2][:section_title]
+    assert_equal "bahuvacanam anugrahadṛṣṭikaṭākṣitāśeṣānugrāhyābhedaprathanāya", items[2][:text]
+    assert_equal "VSpkC 1.1:2", items[2][:locus]
+  end
+
+  test "debug concatenation of consecutive single-line verses with locus" do
+    markdown = <<~MD
+      # Test Work
+      ### Section
+
+      First verse // 1.1
+      Second verse // 1.2
+      Third verse // 1.3
+    MD
+
+    importer = MarkdownImporter.new(markdown, transliteration_service: @stub_transliteration_service)
+
+    items = importer.send(:parse_markdown)
+
+    assert_equal 3, items.length
+    assert_equal "First verse", items[0][:text]
+    assert_equal "1.1", items[0][:locus]
+    assert_equal "Second verse", items[1][:text]
+    assert_equal "1.2", items[1][:locus]
+    assert_equal "Third verse", items[2][:text]
+    assert_equal "1.3", items[2][:locus]
+  end
+
+  test "handles actual Spandakārikā format with many consecutive commentary lines" do
+    markdown = <<~MD
+      # Vasugupta: Spandakārikā with the commentary by Kṣemarāja
+      ## Text
+      ### Spandakārikā, prathamo niḥṣyandaḥ
+
+      yasyonmeṣanimeṣābhyāṃ jagataḥ pralayodayau /
+      taṃ śakticakravibhavaprabhavaṃ śaṃkaraṃ stumaḥ // VSpk 1.1
+
+      śam upaśāntāśeṣopatāpaparamānandādvayamayasvacaitanyasphārapratyabhijñāpanasvarūpam anugrahaṃ karoti yas tam imaṃ svasvabhāvaṃ śaṃkaraṃ stumas taṃ viśvotkarṣitvena parāmṛśantas tatkḷptakalpitapramātṛpadanimajjanena samāviśāmaḥ tatsamāveśa eva hi jīvanmuktiphala iha prakaraṇa upadeśyaḥ // VSpkC 1.1:1
+      bahuvacanam anugrahadṛṣṭikaṭākṣitāśeṣānugrāhyābhedaprathanāya // VSpkC 1.1:2
+      tam ity anena yad asya asāmānyatvam api dhvanitaṃ tat prathayati yasyety ardhena // VSpkC 1.1:3
+
+      yatra sthitamidaṃ sarvaṃ kāryaṃ yasmāc ca nirgatam /
+      tasyānāvṛtarūpatvān na nirodho'sti kutracit // VSpk 1.2
+    MD
+
+    importer = MarkdownImporter.new(markdown, transliteration_service: @stub_transliteration_service)
+    items = importer.send(:parse_markdown)
+
+    assert_equal 5, items.length
+
+    # Root text VSpk 1.1
+    assert_equal "Vasugupta: Spandakārikā with the commentary by Kṣemarāja", items[0][:work_name]
+    assert_equal "Spandakārikā, prathamo niḥṣyandaḥ", items[0][:section_title]
+    assert_equal "yasyonmeṣanimeṣābhyāṃ jagataḥ pralayodayau / taṃ śakticakravibhavaprabhavaṃ śaṃkaraṃ stumaḥ", items[0][:text]
+    assert_equal "VSpk 1.1", items[0][:locus]
+
+    # Commentary 1.1:1
+    assert_equal "śam upaśāntāśeṣopatāpaparamānandādvayamayasvacaitanyasphārapratyabhijñāpanasvarūpam anugrahaṃ karoti yas tam imaṃ svasvabhāvaṃ śaṃkaraṃ stumas taṃ viśvotkarṣitvena parāmṛśantas tatkḷptakalpitapramātṛpadanimajjanena samāviśāmaḥ tatsamāveśa eva hi jīvanmuktiphala iha prakaraṇa upadeśyaḥ", items[1][:text]
+    assert_equal "VSpkC 1.1:1", items[1][:locus]
+
+    # Commentary 1.1:2
+    assert_equal "bahuvacanam anugrahadṛṣṭikaṭākṣitāśeṣānugrāhyābhedaprathanāya", items[2][:text]
+    assert_equal "VSpkC 1.1:2", items[2][:locus]
+
+    # Commentary 1.1:3
+    assert_equal "tam ity anena yad asya asāmānyatvam api dhvanitaṃ tat prathayati yasyety ardhena", items[3][:text]
+    assert_equal "VSpkC 1.1:3", items[3][:locus]
+
+    # Root text VSpk 1.2
+    assert_includes items[4][:text], "yatra sthitamidaṃ sarvaṃ kāryaṃ"
+    assert_includes items[4][:text], "tasyānāvṛtarūpatvān"
+    assert_equal "VSpk 1.2", items[4][:locus]
+  end
 end

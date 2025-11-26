@@ -54,6 +54,60 @@ class MarkdownImporter
     end
   end
 
+  # Concatenate multi-line verses into single lines
+  # A verse that spans multiple lines ending with "// locus" should be joined
+  def concatenate_verse_lines(text)
+    # Ensure input text is UTF-8 encoded
+    text = text.dup.force_encoding("UTF-8") unless text.encoding == Encoding::UTF_8
+
+    lines = text.split("\n")
+    result = []
+    buffer = []
+
+    lines.each do |line|
+      # Check if this line ends with a locus marker (// followed by reference)
+      if line.strip.match?(/\/\/\s+\S+/)
+        # This line has a locus marker - concatenate buffer with this line
+        buffer << line
+        result << join_verse_lines(buffer)
+        result << "" # Add blank line after each verse to separate paragraphs
+        buffer = []
+      elsif line.strip.empty? || line.strip.start_with?("#")
+        # Empty line or header - flush buffer and add as-is
+        result << join_verse_lines(buffer) unless buffer.empty?
+        buffer = []
+        result << line
+      else
+        # Regular line - add to buffer
+        buffer << line.strip
+      end
+    end
+
+    # Flush any remaining buffer
+    unless buffer.empty?
+      result << join_verse_lines(buffer)
+      result << "" # Add blank line after flushed buffer
+    end
+
+    # Ensure result is UTF-8 encoded
+    result.join("\n").force_encoding("UTF-8")
+  end
+
+  # Join verse lines with appropriate separator
+  # If lines already end with /, just use space; otherwise use " / " as separator
+  def join_verse_lines(lines)
+    return "" if lines.empty?
+
+    lines.map.with_index do |line, index|
+      # For all lines except the last, check if they end with /
+      if index < lines.length - 1
+        line.end_with?("/") ? "#{line} " : "#{line} / "
+      else
+        line
+      end
+    end.join.strip
+  end
+
   def parse_markdown
     items = []
     current_work = nil
@@ -62,8 +116,11 @@ class MarkdownImporter
 
     log_info "Parsing markdown with commonmarker"
 
+    # Preprocess: concatenate multi-line verses before parsing
+    preprocessed_text = concatenate_verse_lines(@markdown_text)
+
     # Parse markdown into AST
-    doc = Commonmarker.parse(@markdown_text, options: { parse: { smart: true } })
+    doc = Commonmarker.parse(preprocessed_text, options: { parse: { smart: true } })
 
     # Walk through the document tree
     doc.walk do |node|
@@ -206,7 +263,7 @@ class MarkdownImporter
           section: item[:section_title],
           locus: item[:locus],
           anchor: anchor_display,
-          text: item[:text].truncate(80)
+          text: item[:text]
         }
         total_lines += 1
       end
