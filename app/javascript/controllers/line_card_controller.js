@@ -3,7 +3,7 @@ import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
   static targets = ["original", "decomp", "details", "translation", "token", "mask", "actions", "criticalApparatus", "translationsToggle", "translationsList"]
-  static values  = { lineId: Number, ingestUrl: String }
+  static values  = { lineId: Number, ingestUrl: String, newReadingUrl: String }
 
   connect() {
     this.translationHTML = this.hasTranslationTarget ? this.translationTarget.innerHTML : ""
@@ -300,6 +300,13 @@ export default class extends Controller {
     if (this.element.classList.contains("devanagari")) return "devanagari"
 
     return "iast"
+  }
+
+  navigateToNewReading(e) {
+    if (e) { e.preventDefault(); e.stopPropagation() }
+    if (this.hasNewReadingUrlValue) {
+      window.location.href = this.newReadingUrlValue
+    }
   }
 
   async copyRawLine(e) {
