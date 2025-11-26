@@ -44,6 +44,16 @@ class MarkdownImporter
     Rails.logger.warn message
   end
 
+  def log_commentary_info(locus)
+    # Extract commentary info for logging
+    if locus.match?(/C\s+([^:]+):(\d+)$/)
+      match = locus.match(/C\s+([^:]+):(\d+)$/)
+      root_ref = match[1]
+      index = match[2]
+      log_info "Found commentary: #{locus} (refers to root #{root_ref.split.first.sub('C', '')} #{root_ref}, index #{index})"
+    end
+  end
+
   def parse_markdown
     items = []
     current_work = nil
@@ -89,9 +99,13 @@ class MarkdownImporter
         next if text == "---"
 
         # Parse line with optional locus
-        # Format: "text // locus.reference" or just "text"
+        # Formats supported:
+        #   "text // locus.reference" (standard)
+        #   "text // VSpk 1.1" (root text)
+        #   "text // VSpkC 1.1:2" (commentary with nested index)
         if text.include?("//")
           line_text, locus = text.split("//", 2).map(&:strip)
+          log_commentary_info(locus) if locus&.match?(/:\d+$/)
         else
           line_text = text
           locus = nil

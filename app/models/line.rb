@@ -106,6 +106,7 @@ class Line < ApplicationRecord
     return nil if locus.blank?
 
     # Extract chapter from locus format like "AbhTs 5.2" -> "5" or "AbhTs १.२" -> "1"
+    # For commentary loci like "VSpkC 1.1:2", extract from root part (1.1)
     # Match either Arabic digits or Devanagari digits
     match = locus.match(/\s([०-९\d]+)\./)
     return nil unless match
@@ -114,6 +115,57 @@ class Line < ApplicationRecord
     # Only transliterate if Devanagari digits are present
     chapter_str = transliterate_devanagari_digits(chapter_str) if chapter_str.match?(/[०-९]/)
     chapter_str.to_i
+  end
+
+  # Check if this line is a commentary (has colon-separated index)
+  # Examples:
+  #   "VSpkC 1.1:2" -> true
+  #   "VSpk 1.1" -> false
+  def commentary?
+    return false if locus.blank?
+    locus.match?(/:\d+$/)
+  end
+
+  # Get the root text locus that this commentary refers to
+  # Examples:
+  #   "VSpkC 1.1:2" -> "VSpk 1.1"
+  #   "AbhTsC 5.2:15" -> "AbhTs 5.2"
+  #   "VSpk 1.1" -> nil (not a commentary)
+  def root_locus
+    return nil unless commentary?
+
+    # Remove the 'C' suffix from the abbreviation and the commentary index
+    locus.sub(/C\s+([^:]+):.*$/, ' \1')
+  end
+
+  # Get the sequential index of this commentary line within its root verse
+  # Examples:
+  #   "VSpkC 1.1:2" -> 2
+  #   "VSpkC 1.1:15" -> 15
+  #   "VSpk 1.1" -> nil (not a commentary)
+  def commentary_index
+    return nil unless commentary?
+    locus.match(/:(\d+)$/)&.[](1)&.to_i
+  end
+
+  # Get the work abbreviation from the locus
+  # Examples:
+  #   "VSpk 1.1" -> "VSpk"
+  #   "VSpkC 1.1:2" -> "VSpkC"
+  #   "AbhTs 5.2" -> "AbhTs"
+  def work_abbreviation
+    return nil if locus.blank?
+    locus.match(/^([^\s]+)/)&.[](1)
+  end
+
+  # Get the verse reference without work abbreviation
+  # Examples:
+  #   "VSpk 1.1" -> "1.1"
+  #   "VSpkC 1.1:2" -> "1.1:2"
+  #   "AbhTs 5.2" -> "5.2"
+  def verse_reference
+    return nil if locus.blank?
+    locus.match(/\s+(.+)$/)&.[](1)
   end
 
   # Convert Devanagari digits (०-९) to Arabic digits (0-9)

@@ -162,7 +162,7 @@ class LatexExporter
 
       % Custom commands for critical apparatus
       \\def\\conj{\\textrm{\\textit{conj.}}\\xspace}
-      \\def\\vlg{\\textrm{\\textit{vlg.}}\\xspace}
+      \\def\\vlg{\\textrm{\\textit{G}}\\xspace}
       \\def\\lem{\\textrm{]}\\hskip.5em plus .1em minus .1em\\xspace}
       \\newcommand{\\kk}{\\textrm{°}}
       \\newcommand{\\var}[1]{\\edtext{}{\\Cfootnote{#1}}}
@@ -266,7 +266,7 @@ class LatexExporter
               notes_latex = @markdown_converter.convert(note_content, for_footnote: true)
               if notes_latex.present?
                 testimonials = escape_latex(frontmatter["testt"])
-                combined_note = "cf. #{testimonials}:\\par #{notes_latex}"
+                combined_note = "cf. #{testimonials}: #{notes_latex}"
                 parts << "  \\footnoteB{#{escape_latex(target_text)}: #{combined_note}}"
               end
             elsif has_content

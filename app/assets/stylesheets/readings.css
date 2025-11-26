@@ -736,3 +736,7 @@
     background: #4a4a4a;
   }
 }
+
+.header-with-action {
+  padding-bottom: 15px;
+}

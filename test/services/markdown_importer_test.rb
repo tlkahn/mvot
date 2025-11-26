@@ -414,4 +414,113 @@ class MarkdownImporterTest < ActiveSupport::TestCase
     assert_equal 1, items.length
     assert_includes items[0][:text], "bold"
   end
+
+  # Commentary locus tests
+
+  test "parses root text locus without commentary index" do
+    markdown = <<~MD
+      # Spandakārikā
+
+      yasyonmeṣanimeṣābhyāṃ jagataḥ pralayodayau // VSpk 1.1
+    MD
+
+    importer = MarkdownImporter.new(markdown, transliteration_service: @stub_transliteration_service)
+    items = importer.send(:parse_markdown)
+
+    assert_equal 1, items.length
+    assert_equal "VSpk 1.1", items[0][:locus]
+    assert_equal "yasyonmeṣanimeṣābhyāṃ jagataḥ pralayodayau", items[0][:text]
+  end
+
+  test "parses commentary locus with nested index" do
+    markdown = <<~MD
+      # Spandakārikā Commentary
+
+      śam upaśāntāśeṣopatāpaparamānandādvayamaya... // VSpkC 1.1:1
+    MD
+
+    importer = MarkdownImporter.new(markdown, transliteration_service: @stub_transliteration_service)
+    items = importer.send(:parse_markdown)
+
+    assert_equal 1, items.length
+    assert_equal "VSpkC 1.1:1", items[0][:locus]
+  end
+
+  test "parses mixed root text and commentary in same document" do
+    markdown = <<~MD
+      # Spandakārikā with Commentary
+
+      ### Prathamo niḥṣyandaḥ
+
+      yasyonmeṣanimeṣābhyāṃ jagataḥ pralayodayau // VSpk 1.1
+
+      śam upaśāntāśeṣopatāpaparamānandādvayamaya... // VSpkC 1.1:1
+
+      bahuvacanam anugrahadṛṣṭikaṭākṣitāśeṣānugrāhyābhedaprathanāya // VSpkC 1.1:2
+
+      na kevalaṃ sakalajagatsargasthitisaṃhārakārī... // VSpk 1.2
+    MD
+
+    importer = MarkdownImporter.new(markdown, transliteration_service: @stub_transliteration_service)
+    items = importer.send(:parse_markdown)
+
+    assert_equal 4, items.length
+    assert_equal "VSpk 1.1", items[0][:locus]
+    assert_equal "VSpkC 1.1:1", items[1][:locus]
+    assert_equal "VSpkC 1.1:2", items[2][:locus]
+    assert_equal "VSpk 1.2", items[3][:locus]
+  end
+
+  test "parses commentary with multi-digit indices" do
+    markdown = <<~MD
+      # Test Commentary
+
+      Commentary line 15 // VSpkC 1.1:15
+
+      Commentary line 100 // VSpkC 1.1:100
+    MD
+
+    importer = MarkdownImporter.new(markdown, transliteration_service: @stub_transliteration_service)
+    items = importer.send(:parse_markdown)
+
+    assert_equal 2, items.length
+    assert_equal "VSpkC 1.1:15", items[0][:locus]
+    assert_equal "VSpkC 1.1:100", items[1][:locus]
+  end
+
+  test "parses different work abbreviations with commentary" do
+    markdown = <<~MD
+      # Abhinavagupta's Commentary
+
+      Root text // AbhTs 5.2
+
+      Commentary line 1 // AbhTsC 5.2:1
+
+      Commentary line 2 // AbhTsC 5.2:2
+    MD
+
+    importer = MarkdownImporter.new(markdown, transliteration_service: @stub_transliteration_service)
+    items = importer.send(:parse_markdown)
+
+    assert_equal 3, items.length
+    assert_equal "AbhTs 5.2", items[0][:locus]
+    assert_equal "AbhTsC 5.2:1", items[1][:locus]
+    assert_equal "AbhTsC 5.2:2", items[2][:locus]
+  end
+
+  test "logs commentary info when importing commentary locus" do
+    markdown = <<~MD
+      # Test Work
+
+      Commentary text // VSpkC 1.1:1
+    MD
+
+    importer = MarkdownImporter.new(markdown, transliteration_service: @stub_transliteration_service)
+    result = importer.run(dry_run: true)
+
+    # Should have logged info about the commentary
+    commentary_log = result[:logs].find { |log| log[:message].include?("Found commentary") }
+    assert_not_nil commentary_log, "Expected to find commentary log message"
+    assert_includes commentary_log[:message], "VSpkC 1.1:1"
+  end
 end
