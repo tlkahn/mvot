@@ -11,11 +11,21 @@ export default class extends Controller {
     // AbortController for canceling pending fetch requests
     this.abortController = null
 
+    // Before the element is replaced by Turbo Stream, save current script selection
+    this.beforeStreamRenderBinding = this.beforeStreamRender.bind(this)
+    document.addEventListener('turbo:before-stream-render', this.beforeStreamRenderBinding)
+
     // Check if this card was just replaced by Turbo Stream after ingestion
     const sessionKey = `line-${this.lineIdValue}-ingested`
     const scriptSessionKey = `line-${this.lineIdValue}-selected-script`
     const wasJustIngested = sessionStorage.getItem(sessionKey) === "true"
     const selectedScript = sessionStorage.getItem(scriptSessionKey)
+
+    console.log('[connect]', {
+      lineId: this.lineIdValue,
+      wasJustIngested: wasJustIngested,
+      selectedScript: selectedScript
+    })
 
     if (wasJustIngested) {
       // Clear the ingestion flag immediately
@@ -25,6 +35,8 @@ export default class extends Controller {
       // This prevents showing an empty decomp view if the request never completed
       const hasContent = this.decompTarget.dataset.loaded === "true"
 
+      console.log('[connect] hasContent:', hasContent)
+
       if (hasContent) {
         this.originalTarget.classList.add("hidden")
         this.decompTarget.classList.remove("hidden")
@@ -32,12 +44,12 @@ export default class extends Controller {
           this.actionsTarget.classList.remove("hidden")
         }
 
-        // Restore the selected script if one was saved
-        if (selectedScript) {
-          sessionStorage.removeItem(scriptSessionKey)
-          // Apply the script to this line card
-          this.applyScript(selectedScript)
-        }
+        // Restore the selected script if one was saved, otherwise use localStorage
+        const scriptToApply = selectedScript || localStorage.getItem("preferredScript") || "devanagari"
+        console.log('[connect] Applying script:', scriptToApply)
+        sessionStorage.removeItem(scriptSessionKey)
+        // Apply the script to this line card
+        this.applyScript(scriptToApply)
       } else {
         // Request never completed successfully, show original view
         this.originalTarget.classList.remove("hidden")
@@ -49,6 +61,22 @@ export default class extends Controller {
         sessionStorage.removeItem(scriptSessionKey)
       }
     } else {
+      // Check if this line already has content loaded
+      // If so, check the radio button state to see if a script was already selected
+      const hasContent = this.decompTarget.dataset.loaded === "true"
+
+      // HACK: The HTML always renders with devanagari checked, but user may have a different
+      // preference in localStorage. Use localStorage as the source of truth.
+      const preferredScript = localStorage.getItem("preferredScript") || "devanagari"
+
+      console.log('[connect] Normal init - hasContent:', hasContent, 'preferredScript:', preferredScript)
+
+      // Always apply the user's preferred script from localStorage
+      if (preferredScript !== 'devanagari') {
+        console.log('[connect] Applying preferred script from localStorage:', preferredScript)
+        this.applyScript(preferredScript)
+      }
+
       // Normal initialization - show original view
       this.originalTarget.classList.remove("hidden")
       this.decompTarget.classList.add("hidden")
@@ -71,7 +99,46 @@ export default class extends Controller {
     this.checkAndScrollToAnchor()
   }
 
+  beforeStreamRender(event) {
+    // The event.target is the <turbo-stream> element
+    const streamElement = event.target
+    const action = streamElement?.getAttribute('action')
+    const target = streamElement?.getAttribute('target')
+
+    // Check if this stream is replacing/updating our line card or decomp
+    const isReplacingCard = (action === 'replace' && target === `line-${this.lineIdValue}`)
+    const isUpdatingDecomp = (action === 'update' && target === `line-${this.lineIdValue}-decomp`)
+
+    if (isReplacingCard || isUpdatingDecomp) {
+      console.log('[beforeStreamRender] MATCH! Event for our line:', {
+        lineId: this.lineIdValue,
+        action: action,
+        target: target,
+        isReplacingCard: isReplacingCard,
+        isUpdatingDecomp: isUpdatingDecomp
+      })
+
+      // Save current script selection before replacement/update
+      const scriptSessionKey = `line-${this.lineIdValue}-selected-script`
+      const currentScript = this.getCurrentScript()
+
+      console.log('[beforeStreamRender] Saving script:', currentScript)
+
+      if (currentScript) {
+        sessionStorage.setItem(scriptSessionKey, currentScript)
+        console.log('[beforeStreamRender] Saved to sessionStorage:', scriptSessionKey, currentScript)
+      }
+
+      // Set flag that this line was just ingested
+      const sessionKey = `line-${this.lineIdValue}-ingested`
+      sessionStorage.setItem(sessionKey, "true")
+      console.log('[beforeStreamRender] Set ingestion flag:', sessionKey)
+    }
+  }
+
   applyScript(scriptKey) {
+    console.log('[applyScript] Called with:', scriptKey)
+
     // Update card-level class for font styling
     this.element.classList.toggle("devanagari", scriptKey === "devanagari")
     this.element.classList.toggle("sharada", scriptKey === "sharada")
@@ -83,6 +150,7 @@ export default class extends Controller {
       const radioToCheck = lineScriptSelector.querySelector(`input[value="${scriptKey}"]`)
       if (radioToCheck) {
         radioToCheck.checked = true
+        console.log('[applyScript] Checked radio button for:', scriptKey)
       }
     }
 
@@ -93,6 +161,12 @@ export default class extends Controller {
         const devanagariText = paragraph.dataset.devanagari || paragraph.textContent
         const iastText = paragraph.dataset.iast || ""
         const sharadaText = paragraph.dataset.sharada || ""
+
+        console.log('[applyScript] Original text data:', {
+          devanagari: devanagariText?.substring(0, 50),
+          iast: iastText?.substring(0, 50),
+          sharada: sharadaText?.substring(0, 50)
+        })
 
         let displayText = ""
         switch(scriptKey) {
@@ -107,6 +181,7 @@ export default class extends Controller {
         }
 
         paragraph.textContent = displayText
+        console.log('[applyScript] Set paragraph text to:', displayText?.substring(0, 50))
       }
     }
 
@@ -143,6 +218,7 @@ export default class extends Controller {
     window.removeEventListener('keydown', this.handleEscapeBinding)
     window.removeEventListener('item:updated', this.handleItemUpdateBinding)
     window.removeEventListener('popstate', this.handlePopStateBinding)
+    document.removeEventListener('turbo:before-stream-render', this.beforeStreamRenderBinding)
   }
 
   handleItemUpdate(e) {

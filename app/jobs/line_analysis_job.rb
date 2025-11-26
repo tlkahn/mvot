@@ -24,7 +24,9 @@ class LineAnalysisJob < ApplicationJob
       line.populate_missing_scripts!  # populate line-level IAST and Sharada fields
 
       Rails.logger.info "Reloading line with associations..."
-      line.reload
+      # Re-fetch from database with associations to get freshly populated script fields (iast, sharada)
+      # since populate_item_scripts! uses update_column which bypasses in-memory objects
+      line = Line.includes(originals: :items).find(line_id)
       Rails.logger.info "After reload: line.iast=#{line.iast.inspect}, line.sharada=#{line.sharada.inspect}"
     end
 
