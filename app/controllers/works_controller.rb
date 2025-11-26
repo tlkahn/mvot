@@ -101,6 +101,9 @@ class WorksController < ApplicationController
     options[:include_apparatus] = params[:include_apparatus] == "true" if params[:include_apparatus].present?
     options[:include_notes] = params[:include_notes] == "true" if params[:include_notes].present?
     options[:include_translations] = params[:include_translations] == "true" if params[:include_translations].present?
+    options[:include_bibliography] = params[:include_bibliography] != "false"  # Default to true
+    options[:bibliography_style] = params[:bibliography_style].to_sym if params[:bibliography_style].present?
+    options[:print_bibliography] = params[:print_bibliography] != "false"  # Default to true
 
     # Create exporter and generate LaTeX
     exporter = LatexExporter.new(@work, options)
@@ -137,6 +140,9 @@ class WorksController < ApplicationController
     options[:include_apparatus] = params[:include_apparatus] == "true" if params[:include_apparatus].present?
     options[:include_notes] = params[:include_notes] == "true" if params[:include_notes].present?
     options[:include_translations] = params[:include_translations] == "true" if params[:include_translations].present?
+    options[:include_bibliography] = params[:include_bibliography] != "false"  # Default to true
+    options[:bibliography_style] = params[:bibliography_style].to_sym if params[:bibliography_style].present?
+    options[:print_bibliography] = params[:print_bibliography] != "false"  # Default to true
     options[:max_line_id] = params[:max_line_id].to_i if params[:max_line_id].present? && params[:max_line_id].to_i > 0
     options[:title] = params[:title] if params[:title].present?
     options[:author] = params[:author] if params[:author].present?
