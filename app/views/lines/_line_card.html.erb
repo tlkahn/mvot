@@ -1,4 +1,5 @@
 <!-- app/views/lines/_line_card.html.erb -->
+<%= turbo_stream_from "line_#{line.id}" %>
 <div id="line-<%= line.id %>" class="line-card devanagari"
      data-controller="line-card translation-editor"
      data-line-card-line-id-value="<%= line.id %>"
@@ -92,9 +93,10 @@
 
   <!-- decomposed (dash-joined) -->
   <% has_originals = line.association(:originals).loaded? ? line.originals.any? : line.originals.exists? %>
-  <div data-line-card-target="decomp"
-    class="decomp-text decomp-text--md verse hidden"
-    data-loaded="<%= has_originals ? 'true' : 'false' %>">
+  <div id="line-<%= line.id %>-decomp"
+       data-line-card-target="decomp"
+       class="decomp-text decomp-text--md verse hidden"
+       data-loaded="<%= has_originals ? 'true' : 'false' %>">
     <% if has_originals %>
       <p>
         <% line.originals.each_with_index do |o, gi| %>

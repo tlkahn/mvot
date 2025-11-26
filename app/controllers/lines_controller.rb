@@ -57,20 +57,13 @@ class LinesController < ApplicationController
     Rails.logger.info "Force re-analyze: #{force_reanalyze}"
 
     if force_reanalyze || !@line.originals.exists?
-      if force_reanalyze
-        Rails.logger.info "Force re-analysis: destroying existing originals and items"
-        @line.originals.destroy_all
-      end
+      # Enqueue background job for long-running LLM analysis
+      Rails.logger.info "Enqueuing LineAnalysisJob for line #{@line.id}"
+      LineAnalysisJob.perform_later(@line.id, force: force_reanalyze)
 
-      Rails.logger.info "Calling analyze_and_ingest! (includes item script population)"
-      @line.analyze_and_ingest!   # populate originals/items from remote, then populate item scripts
-
-      Rails.logger.info "Calling populate_missing_scripts! for line-level fields"
-      @line.populate_missing_scripts!  # populate line-level IAST and Sharada fields
-
-      Rails.logger.info "Reloading line with associations..."
-      @line.reload
-      Rails.logger.info "After reload: line.iast=#{@line.iast.inspect}, line.sharada=#{@line.sharada.inspect}"
+      # Return immediately with a processing message
+      # The job will broadcast the results via Turbo Stream when complete
+      @processing = true
     end
 
     Rails.logger.info "=== LinesController#ingest finished for line #{@line.id} ==="

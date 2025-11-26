@@ -8,6 +8,9 @@ export default class extends Controller {
   connect() {
     this.translationHTML = this.hasTranslationTarget ? this.translationTarget.innerHTML : ""
 
+    // AbortController for canceling pending fetch requests
+    this.abortController = null
+
     // Check if this card was just replaced by Turbo Stream after ingestion
     const sessionKey = `line-${this.lineIdValue}-ingested`
     const scriptSessionKey = `line-${this.lineIdValue}-selected-script`
@@ -18,18 +21,32 @@ export default class extends Controller {
       // Clear the ingestion flag immediately
       sessionStorage.removeItem(sessionKey)
 
-      // Show decomposed view immediately since that's what user requested
-      this.originalTarget.classList.add("hidden")
-      this.decompTarget.classList.remove("hidden")
-      if (this.hasActionsTarget) {
-        this.actionsTarget.classList.remove("hidden")
-      }
+      // Only show decomposed view if we actually have content loaded
+      // This prevents showing an empty decomp view if the request never completed
+      const hasContent = this.decompTarget.dataset.loaded === "true"
 
-      // Restore the selected script if one was saved
-      if (selectedScript) {
+      if (hasContent) {
+        this.originalTarget.classList.add("hidden")
+        this.decompTarget.classList.remove("hidden")
+        if (this.hasActionsTarget) {
+          this.actionsTarget.classList.remove("hidden")
+        }
+
+        // Restore the selected script if one was saved
+        if (selectedScript) {
+          sessionStorage.removeItem(scriptSessionKey)
+          // Apply the script to this line card
+          this.applyScript(selectedScript)
+        }
+      } else {
+        // Request never completed successfully, show original view
+        this.originalTarget.classList.remove("hidden")
+        this.decompTarget.classList.add("hidden")
+        if (this.hasActionsTarget) {
+          this.actionsTarget.classList.add("hidden")
+        }
+        // Clean up the script session key too
         sessionStorage.removeItem(scriptSessionKey)
-        // Apply the script to this line card
-        this.applyScript(selectedScript)
       }
     } else {
       // Normal initialization - show original view
@@ -117,6 +134,12 @@ export default class extends Controller {
   }
 
   disconnect() {
+    // Cancel any pending fetch requests
+    if (this.abortController) {
+      this.abortController.abort()
+      this.abortController = null
+    }
+
     window.removeEventListener('keydown', this.handleEscapeBinding)
     window.removeEventListener('item:updated', this.handleItemUpdateBinding)
     window.removeEventListener('popstate', this.handlePopStateBinding)
@@ -252,14 +275,25 @@ export default class extends Controller {
     const sessionKey = `line-${this.lineIdValue}-ingested`
     sessionStorage.setItem(sessionKey, "true")
 
+    // Create an AbortController with timeout
+    // Timeout is only for enqueuing the job, not the job itself
+    this.abortController = new AbortController()
+    const timeoutId = setTimeout(() => {
+      this.abortController.abort()
+    }, 30000) // 30 second timeout for enqueue request
+
     try {
       const resp = await fetch(this.ingestUrlValue, {
         method: "POST",
         headers: {
           "X-CSRF-Token": this.csrfToken(),
           "Accept": "text/vnd.turbo-stream.html, text/html"
-        }
+        },
+        signal: this.abortController.signal
       })
+
+      clearTimeout(timeoutId)
+
       if (!resp.ok) throw new Error(String(resp.status))
 
       const contentType = resp.headers.get("content-type")
@@ -278,10 +312,21 @@ export default class extends Controller {
         this.hideLoadingMask()
       }
     } catch (err) {
-      sessionStorage.removeItem(sessionKey) // Clear the flag on error
+      clearTimeout(timeoutId)
+
+      // Clear the flags on error or timeout
+      sessionStorage.removeItem(sessionKey)
       sessionStorage.removeItem(scriptSessionKey)
-      this.decompTarget.innerHTML = `<div class="error">Failed to load.</div>`
+
+      // Provide different error messages for timeout vs other errors
+      if (err.name === 'AbortError') {
+        this.decompTarget.innerHTML = `<div class="error">Request timed out. Please try again.</div>`
+      } else {
+        this.decompTarget.innerHTML = `<div class="error">Failed to load.</div>`
+      }
       this.hideLoadingMask()
+    } finally {
+      this.abortController = null
     }
   }
 
@@ -384,6 +429,13 @@ export default class extends Controller {
     const sessionKey = `line-${this.lineIdValue}-ingested`
     sessionStorage.setItem(sessionKey, "true")
 
+    // Create an AbortController with timeout
+    // Timeout is only for enqueuing the job, not the job itself
+    this.abortController = new AbortController()
+    const timeoutId = setTimeout(() => {
+      this.abortController.abort()
+    }, 30000) // 30 second timeout for enqueue request
+
     try {
       const url = new URL(this.ingestUrlValue, window.location.origin)
       url.searchParams.set('force', 'true')
@@ -393,8 +445,12 @@ export default class extends Controller {
         headers: {
           "X-CSRF-Token": this.csrfToken(),
           "Accept": "text/vnd.turbo-stream.html, text/html"
-        }
+        },
+        signal: this.abortController.signal
       })
+
+      clearTimeout(timeoutId)
+
       if (!resp.ok) throw new Error(String(resp.status))
 
       const contentType = resp.headers.get("content-type")
@@ -412,10 +468,21 @@ export default class extends Controller {
         this.hideLoadingMask()
       }
     } catch (err) {
+      clearTimeout(timeoutId)
+
+      // Clear the flags on error or timeout
       sessionStorage.removeItem(sessionKey)
       sessionStorage.removeItem(scriptSessionKey)
-      this.decompTarget.innerHTML = `<div class="error">Failed to re-analyze.</div>`
+
+      // Provide different error messages for timeout vs other errors
+      if (err.name === 'AbortError') {
+        this.decompTarget.innerHTML = `<div class="error">Request timed out. Please try again.</div>`
+      } else {
+        this.decompTarget.innerHTML = `<div class="error">Failed to re-analyze.</div>`
+      }
       this.hideLoadingMask()
+    } finally {
+      this.abortController = null
     }
   }
 

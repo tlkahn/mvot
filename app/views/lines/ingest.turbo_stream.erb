@@ -1,3 +1,14 @@
-<%= turbo_stream.replace "line-#{@line.id}" do %>
-  <%= render "lines/line_card", line: @line %>
+<% if @processing %>
+  <%# Job was enqueued - show processing state and subscribe to updates %>
+  <%= turbo_stream_from "line_#{@line.id}" %>
+  <%= turbo_stream.update "line-#{@line.id}-decomp" do %>
+    <div class="processing-message">
+      <div class="loading-text">Analyzing with AI... This may take up to 5 minutes.</div>
+    </div>
+  <% end %>
+<% else %>
+  <%# Already analyzed - replace the entire card %>
+  <%= turbo_stream.replace "line-#{@line.id}" do %>
+    <%= render "lines/line_card", line: @line, readings_counts: @readings_counts %>
+  <% end %>
 <% end %>
