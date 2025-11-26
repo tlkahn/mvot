@@ -45,15 +45,19 @@ class LineAnalysisJob < ApplicationJob
   private
 
   def broadcast_line_update(line)
-    # Precompute readings count for this line
-    readings_counts = { line.id => line.readings.count }
+    # Render the partial with instance variables using ApplicationController's renderer
+    # This ensures @readings_counts is available in the partial context
+    html = ApplicationController.render(
+      partial: "lines/line_card",
+      locals: { line: line },
+      assigns: { readings_counts: { line.id => line.readings.count } }
+    )
 
     # Broadcast to the line's stream
     Turbo::StreamsChannel.broadcast_replace_to(
       "line_#{line.id}",
       target: "line-#{line.id}",
-      partial: "lines/line_card",
-      locals: { line: line, readings_counts: readings_counts }
+      html: html
     )
   end
 
