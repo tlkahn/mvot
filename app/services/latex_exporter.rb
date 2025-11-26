@@ -118,7 +118,7 @@ class LatexExporter
 
     # Use custom title and author if provided in options
     document_title = @options[:title] || work_name
-    document_author = @options[:author] || "Anonymous"
+    document_author = @options[:author] || "[...]"
 
     <<~LATEX.strip
       \\documentclass{article}
@@ -195,9 +195,22 @@ class LatexExporter
       parts << "  #{format_text(text)}"
     end
 
-    # Translation footnote
+    # Translation footnote (split by --- for multiple sections)
     if @options[:include_translations] && line.translation_en.present?
-      parts << "  \\footnoteB{tr: #{escape_latex(line.translation_en)}}"
+      translation_sections = line.translation_en.split(/^---\s*$/m).map(&:strip).reject(&:empty?)
+
+      if translation_sections.any?
+        # First section is the translation
+        translation_latex = @markdown_converter.convert(translation_sections.first, for_footnote: true)
+        parts << "  \\footnoteB{tr: #{translation_latex}}" if translation_latex.present?
+
+        # Remaining sections are editorial notes
+        translation_sections[1..].each_with_index do |section, index|
+          note_latex = @markdown_converter.convert(section, for_footnote: true)
+          label = ""
+          parts << "  \\footnoteB{#{label}: #{note_latex}}" if note_latex.present?
+        end
+      end
     end
 
     # Editorial notes from readings as footnotes

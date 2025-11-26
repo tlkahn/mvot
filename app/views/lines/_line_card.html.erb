@@ -67,6 +67,9 @@
           title="Copy raw verse">
           ⧉
         </button>
+        <%= link_to new_line_reading_path(line), class: "decompose-button", data: { action: "click->line-card#stop" }, title: "Create new reading" do %>
+          R
+        <% end %>
       </div>
     </div>
   </div>

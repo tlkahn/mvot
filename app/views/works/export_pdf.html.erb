@@ -23,7 +23,7 @@
       <div style="margin-bottom: 20px;">
         <%= form.label :author, "Author", style: "display: block; margin-bottom: 5px; font-weight: bold;" %>
         <%= form.text_field :author,
-            value: params[:author] || "Anonymous",
+            value: params[:author] || "[...]",
             style: "width: 100%; padding: 8px; font-size: 14px;" %>
         <small style="color: #666; display: block; margin-top: 5px;">
           The author name that will appear in the PDF document.
