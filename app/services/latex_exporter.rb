@@ -207,8 +207,7 @@ class LatexExporter
         # Remaining sections are editorial notes
         translation_sections[1..].each_with_index do |section, index|
           note_latex = @markdown_converter.convert(section, for_footnote: true)
-          label = ""
-          parts << "  \\footnoteB{#{label}: #{note_latex}}" if note_latex.present?
+          parts << "  \\footnoteB{#{note_latex}}" if note_latex.present?
         end
       end
     end

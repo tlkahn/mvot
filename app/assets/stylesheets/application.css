@@ -852,8 +852,20 @@ body.modal-open .theme-toggle {
 
 .translation-container hr {
   border: none;
-  border-top: 1px solid var(--rule);
+  height: auto;
+  text-align: center;
   margin: 1rem 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+  opacity: 0.6;
+}
+
+.translation-container hr::before {
+  content: "☙ ❧";
+  font-size: 1.2rem;
+  letter-spacing: 0.5em;
 }
 
 /* Edit page styles */
