@@ -974,4 +974,134 @@ class LatexExporterTest < ActiveSupport::TestCase
     assert_not_nil footnote2_match
     refute_includes footnote2_match[1], "\\par"
   end
+
+  # Bibliography integration tests
+
+  test "includes biblatex package in preamble when bibliography enabled" do
+    exporter = LatexExporter.new(@line, include_bibliography: true)
+    latex = exporter.export
+
+    assert_includes latex, "\\usepackage[style=authoryear, backend=biber]{biblatex}"
+  end
+
+  test "includes addbibresource commands for bib files" do
+    exporter = LatexExporter.new(@line, include_bibliography: true)
+    latex = exporter.export
+
+    # Should include addbibresource pointing to lib/bibliography/*.bib
+    assert_includes latex, "\\addbibresource{lib/bibliography/"
+  end
+
+  test "excludes biblatex when bibliography disabled" do
+    exporter = LatexExporter.new(@line, include_bibliography: false)
+    latex = exporter.export
+
+    refute_includes latex, "biblatex"
+    refute_includes latex, "\\addbibresource"
+  end
+
+  test "includes printbibliography in postamble when enabled" do
+    exporter = LatexExporter.new(@line, include_bibliography: true, print_bibliography: true)
+    latex = exporter.export
+
+    assert_includes latex, "\\printbibliography"
+  end
+
+  test "excludes printbibliography when print_bibliography is false" do
+    exporter = LatexExporter.new(@line, include_bibliography: true, print_bibliography: false)
+    latex = exporter.export
+
+    refute_includes latex, "\\printbibliography"
+  end
+
+  test "uses specified bibliography style" do
+    exporter = LatexExporter.new(@line, include_bibliography: true, bibliography_style: :numeric)
+    latex = exporter.export
+
+    assert_includes latex, "\\usepackage[style=numeric, backend=biber]{biblatex}"
+  end
+
+  test "processes citations in translation notes" do
+    @line.update!(translation_en: "See @smith2020 for commentary on this verse.")
+    exporter = LatexExporter.new(@line, include_translations: true, include_bibliography: true)
+    latex = exporter.export
+
+    assert_includes latex, "\\cite{smith2020}"
+    refute_includes latex, "@smith2020"
+  end
+
+  test "processes citations in item notes" do
+    original = Original.create!(
+      line: @line,
+      original: "test",
+      seq: 1
+    )
+
+    Item.create!(
+      original: original,
+      seq: 1,
+      form: "test",
+      lemma: "test",
+      pos: "noun",
+      gram: "sg",
+      gloss: "test",
+      notes: "This reading is discussed in [@jones2019, p. 45]."
+    )
+
+    exporter = LatexExporter.new(@line, include_notes: true, include_bibliography: true)
+    latex = exporter.export
+
+    assert_includes latex, "\\parencite[p. 45]{jones2019}"
+  end
+
+  test "processes multiple citation formats in notes" do
+    original = Original.create!(
+      line: @line,
+      original: "word",
+      seq: 1
+    )
+
+    Item.create!(
+      original: original,
+      seq: 1,
+      form: "word",
+      lemma: "word",
+      pos: "noun",
+      gram: "sg",
+      gloss: "word",
+      notes: "See @smith2020 and [@jones2019; @taylor2018] for details."
+    )
+
+    exporter = LatexExporter.new(@line, include_notes: true, include_bibliography: true)
+    latex = exporter.export
+
+    assert_includes latex, "\\cite{smith2020}"
+    assert_includes latex, "\\parencites{jones2019}{taylor2018}"
+  end
+
+  test "processes citations in critical apparatus notes" do
+    @line.critical_apparatus = "Variant discussed in @brown2021 [pp. 100-150]."
+    @line.save(validate: false)
+
+    exporter = LatexExporter.new(@line, include_notes: true, include_bibliography: true)
+    latex = exporter.export
+
+    assert_includes latex, "\\cite[pp. 100-150]{brown2021}"
+  end
+
+  test "logs loaded bibliography entries" do
+    exporter = LatexExporter.new(@line, include_bibliography: true)
+    exporter.export
+
+    # Should have logged bibliography loading
+    assert exporter.logs.any? { |log| log[:level] == :info && log[:message].include?("bibliography") }
+  end
+
+  test "default options include bibliography enabled" do
+    exporter = LatexExporter.new(@line)
+    latex = exporter.export
+
+    # Bibliography should be included by default
+    assert_includes latex, "biblatex"
+  end
 end

@@ -296,4 +296,162 @@ class MarkdownToLatexConverterTest < ActiveSupport::TestCase
     # Should escape special characters
     assert_equal "\\& \\% \\$ \\# \\_ \\{ \\} \\textasciitilde{} \\textasciicircum{}", result
   end
+
+  # Citation processing tests
+
+  test "converts inline citation @cite_key to \\cite{cite_key}" do
+    markdown = "See @smith2020 for details."
+    latex = @converter.convert(markdown)
+
+    assert_includes latex, "\\cite{smith2020}"
+    refute_includes latex, "@smith2020"
+  end
+
+  test "converts bracketed citation [@cite_key] to \\parencite{cite_key}" do
+    markdown = "This is documented [@jones2019]."
+    latex = @converter.convert(markdown)
+
+    assert_includes latex, "\\parencite{jones2019}"
+    refute_includes latex, "[@jones2019]"
+  end
+
+  test "converts inline citation with locator @key [p. 123] to \\cite[p. 123]{key}" do
+    markdown = "As shown in @smith2020 [p. 45]."
+    latex = @converter.convert(markdown)
+
+    assert_includes latex, "\\cite[p. 45]{smith2020}"
+  end
+
+  test "converts bracketed citation with locator [@key, pp. 10-20] to \\parencite[pp. 10-20]{key}" do
+    markdown = "Evidence suggests [@taylor2018, pp. 200-250]."
+    latex = @converter.convert(markdown)
+
+    assert_includes latex, "\\parencite[pp. 200-250]{taylor2018}"
+  end
+
+  test "converts multiple citations [@key1; @key2] to \\parencites{key1}{key2}" do
+    markdown = "Multiple sources support this [@smith2020; @jones2019]."
+    latex = @converter.convert(markdown)
+
+    assert_includes latex, "\\parencites{smith2020}{jones2019}"
+  end
+
+  test "converts multiple inline citations" do
+    markdown = "See @smith2020 and @jones2019 for details."
+    latex = @converter.convert(markdown)
+
+    assert_includes latex, "\\cite{smith2020}"
+    assert_includes latex, "\\cite{jones2019}"
+  end
+
+  test "handles citation keys with hyphens and underscores" do
+    markdown = "See @smith-jones_2020 for more."
+    latex = @converter.convert(markdown)
+
+    assert_includes latex, "\\cite{smith-jones_2020}"
+  end
+
+  test "handles citation keys with colons" do
+    markdown = "Reference @doi:10.1000/example for data."
+    latex = @converter.convert(markdown)
+
+    assert_includes latex, "\\cite{doi:10.1000/example}"
+  end
+
+  test "does not convert email addresses as citations" do
+    markdown = "Contact author@example.com for questions."
+    latex = @converter.convert(markdown)
+
+    # Should not treat email as citation
+    refute_includes latex, "\\cite{example.com}"
+    # Email should be preserved (possibly converted by pandoc)
+    assert_includes latex, "author"
+  end
+
+  test "handles citations at start of text" do
+    markdown = "@smith2020 argues that this is true."
+    latex = @converter.convert(markdown)
+
+    assert_includes latex, "\\cite{smith2020}"
+  end
+
+  test "handles citations at end of text" do
+    markdown = "This is well-documented @smith2020"
+    latex = @converter.convert(markdown)
+
+    assert_includes latex, "\\cite{smith2020}"
+  end
+
+  test "handles citations in footnote mode" do
+    markdown = "First paragraph with @smith2020.\n\nSecond paragraph."
+    latex = @converter.convert(markdown, for_footnote: true)
+
+    assert_includes latex, "\\cite{smith2020}"
+    assert_includes latex, "\\par"
+  end
+
+  test "handles citations with Devanagari text" do
+    markdown = "The word देवी is discussed in @smith2020."
+    latex = @converter.convert(markdown)
+
+    assert_includes latex, "\\cite{smith2020}"
+    assert_includes latex, "{\\devanagarifont देवी}"
+  end
+
+  test "warns when citation key not found in bibliography" do
+    bib_content = <<~BIBTEX
+      @book{existing_key,
+        author = {Author},
+        title = {Title},
+        year = {2020}
+      }
+    BIBTEX
+
+    temp_file = Tempfile.new([ "test_bib", ".bib" ])
+    temp_file.write(bib_content)
+    temp_file.close
+
+    bibliography = BibliographyParser.new([ temp_file.path ])
+    converter = MarkdownToLatexConverter.new(bibliography: bibliography)
+
+    markdown = "See @nonexistent_key for details."
+    converter.convert(markdown)
+
+    assert converter.logs.any? { |log| log[:level] == :warn && log[:message].include?("nonexistent_key") }
+
+    temp_file.unlink
+  end
+
+  test "does not warn when citation key exists in bibliography" do
+    bib_content = <<~BIBTEX
+      @book{smith2020,
+        author = {Smith},
+        title = {Title},
+        year = {2020}
+      }
+    BIBTEX
+
+    temp_file = Tempfile.new([ "test_bib", ".bib" ])
+    temp_file.write(bib_content)
+    temp_file.close
+
+    bibliography = BibliographyParser.new([ temp_file.path ])
+    converter = MarkdownToLatexConverter.new(bibliography: bibliography)
+
+    markdown = "See @smith2020 for details."
+    converter.convert(markdown)
+
+    refute converter.logs.any? { |log| log[:level] == :warn && log[:message].include?("smith2020") }
+
+    temp_file.unlink
+  end
+
+  test "handles mixed citation styles in same text" do
+    markdown = "See @smith2020 and [@jones2019, p. 100] for [@taylor2018; @brown2021]."
+    latex = @converter.convert(markdown)
+
+    assert_includes latex, "\\cite{smith2020}"
+    assert_includes latex, "\\parencite[p. 100]{jones2019}"
+    assert_includes latex, "\\parencites{taylor2018}{brown2021}"
+  end
 end

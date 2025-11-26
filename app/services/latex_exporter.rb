@@ -11,7 +11,15 @@ class LatexExporter
     @options = default_options.merge(options)
     @logs = []
     @transliteration_service = TransliterationService.new
-    @markdown_converter = MarkdownToLatexConverter.new(script: @options[:script])
+
+    # Load bibliography if enabled
+    @bibliography = load_bibliography if @options[:include_bibliography]
+
+    # Initialize markdown converter with bibliography for citation processing
+    @markdown_converter = MarkdownToLatexConverter.new(
+      script: @options[:script],
+      bibliography: @bibliography
+    )
   end
 
   # Main export method
@@ -44,7 +52,10 @@ class LatexExporter
       include_postamble: true,        # Include document postamble
       max_line_id: nil,               # Maximum line ID to include (nil = all lines)
       title: nil,                     # Custom document title (nil = use work name)
-      author: nil                     # Custom author name (nil = use "Anonymous")
+      author: nil,                    # Custom author name (nil = use "Anonymous")
+      include_bibliography: true,     # Include bibliography support (biblatex)
+      bibliography_style: :authoryear, # Biblatex style: :authoryear, :numeric, :verbose
+      print_bibliography: true        # Print bibliography at end of document
     }
   end
 
@@ -120,6 +131,9 @@ class LatexExporter
     document_title = @options[:title] || work_name
     document_author = @options[:author] || "[...]"
 
+    # Build biblatex configuration if enabled
+    biblatex_config = build_biblatex_config
+
     <<~LATEX.strip
       \\documentclass{article}
       \\usepackage[nofamiliar,series]{reledmac}
@@ -128,6 +142,7 @@ class LatexExporter
       \\usepackage{fancyhdr}
       \\usepackage{xspace}
       \\usepackage{hyperref}
+#{biblatex_config}
       \\setdefaultlanguage{english}
       \\setotherlanguage{sanskrit}
 
@@ -631,10 +646,58 @@ class LatexExporter
     text
   end
 
+  # Load bibliography from lib/bibliography directory
+  # @return [BibliographyParser, nil] Parser with loaded entries, or nil if disabled
+  def load_bibliography
+    bib_dir = Rails.root.join("lib/bibliography")
+    bib_files = Dir.glob(bib_dir.join("*.bib"))
+
+    if bib_files.empty?
+      log_info("No bibliography files found in #{bib_dir}")
+      return nil
+    end
+
+    parser = BibliographyParser.new(bib_files)
+    log_info("Loaded #{parser.entries.size} bibliography entries from #{bib_files.size} file(s)")
+    parser
+  end
+
+  # Build biblatex package configuration for preamble
+  # @return [String] LaTeX commands for biblatex setup
+  def build_biblatex_config
+    return "" unless @options[:include_bibliography]
+
+    bib_dir = Rails.root.join("lib/bibliography")
+    bib_files = Dir.glob(bib_dir.join("*.bib"))
+
+    return "" if bib_files.empty?
+
+    style = @options[:bibliography_style] || :authoryear
+
+    lines = []
+    lines << "      \\usepackage[style=#{style}, backend=biber]{biblatex}"
+
+    # Add each .bib file as a resource
+    bib_files.each do |bib_file|
+      # Use relative path from project root for portability
+      relative_path = Pathname.new(bib_file).relative_path_from(Rails.root)
+      lines << "      \\addbibresource{#{relative_path}}"
+    end
+
+    lines.join("\n")
+  end
+
   def postamble
-    <<~LATEX.strip
-      \\end{document}
-    LATEX
+    parts = []
+
+    # Print bibliography if enabled and we have bibliography files
+    if @options[:include_bibliography] && @options[:print_bibliography] && @bibliography&.any?
+      parts << "\\printbibliography"
+    end
+
+    parts << "\\end{document}"
+
+    parts.join("\n\n")
   end
 
   def log_info(message)

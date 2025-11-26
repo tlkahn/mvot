@@ -1,5 +1,6 @@
 # Service to convert GitHub-Flavored Markdown to LaTeX
 # Uses pandoc-ruby for conversion with post-processing for Sanskrit text needs
+# Supports citation syntax: @cite_key, [@cite_key], @cite_key [p. 123]
 class MarkdownToLatexConverter
   attr_reader :logs
 
@@ -7,6 +8,7 @@ class MarkdownToLatexConverter
     @options = default_options.merge(options)
     @logs = []
     @script = options[:script] || :iast
+    @bibliography = options[:bibliography]
   end
 
   # Convert markdown text to LaTeX
@@ -19,6 +21,9 @@ class MarkdownToLatexConverter
     begin
       # Remove Obsidian links before conversion (they cause LaTeX compilation issues)
       markdown = remove_obsidian_links(markdown)
+
+      # Process citations before pandoc conversion (to avoid pandoc escaping @)
+      markdown = process_citations(markdown)
 
       # Use pandoc to convert markdown to LaTeX
       converter = PandocRuby.new(markdown, from: :markdown, to: :latex)
@@ -85,14 +90,15 @@ class MarkdownToLatexConverter
     latex = latex.gsub(/\n\n+/, ' \\par ')
 
     # Remove any existing \par commands that pandoc might have added and normalize them
-    latex = latex.gsub(/\\par\s*/, '\\par ')
+    # Use word boundary to avoid matching \parencite, \parencites, etc.
+    latex = latex.gsub(/\\par(?![a-zA-Z])\s*/, '\\par ')
 
-    # Clean up extra spaces around \par
-    latex = latex.gsub(/\s*\\par\s*/, ' \\par ')
+    # Clean up extra spaces around \par (again with word boundary)
+    latex = latex.gsub(/\s*\\par(?![a-zA-Z])\s*/, ' \\par ')
 
     # Remove leading/trailing \par
-    latex = latex.gsub(/^\s*\\par\s*/, "")
-                 .gsub(/\s*\\par\s*$/, "")
+    latex = latex.gsub(/^\s*\\par(?![a-zA-Z])\s*/, "")
+                 .gsub(/\s*\\par(?![a-zA-Z])\s*$/, "")
 
     latex
   end
@@ -127,9 +133,101 @@ class MarkdownToLatexConverter
         .gsub(/\^/, '\textasciicircum{}')
   end
 
+  # Process citation syntax and convert to LaTeX \cite commands
+  # Supports:
+  #   @cite_key           -> \cite{cite_key}
+  #   [@cite_key]         -> \parencite{cite_key}
+  #   @cite_key [p. 123]  -> \cite[p. 123]{cite_key}
+  #   [@cite_key, p. 123] -> \parencite[p. 123]{cite_key}
+  #   [@key1; @key2]      -> \parencites{key1}{key2}
+  # @param text [String] The markdown text with citations
+  # @return [String] Text with citations converted to LaTeX commands
+  def process_citations(text)
+    return text if text.blank?
+
+    # Process bracketed citations first: [@key] or [@key, p. 123] or [@key1; @key2]
+    text = process_bracketed_citations(text)
+
+    # Process inline citations: @key or @key [p. 123]
+    text = process_inline_citations(text)
+
+    text
+  end
+
+  # Process bracketed citations: [@key], [@key, p. 123], [@key1; @key2]
+  def process_bracketed_citations(text)
+    # Match [@...] patterns
+    text.gsub(/\[(@[^\]]+)\]/) do |_match|
+      content = $1
+
+      # Check for multiple citations separated by semicolons
+      if content.include?(";")
+        # Multiple citations: [@key1; @key2] -> \parencites{key1}{key2}
+        keys = content.split(/\s*;\s*/).map { |c| c.strip.sub(/^@/, "") }
+        # Filter out any empty keys
+        keys = keys.reject(&:blank?)
+        if keys.size > 1
+          "\\parencites" + keys.map { |k| "{#{k}}" }.join
+        elsif keys.size == 1
+          "\\parencite{#{keys.first}}"
+        else
+          "[#{content}]" # Return original if no valid keys
+        end
+      else
+        # Single citation, possibly with locator: [@key, p. 123]
+        if content =~ /^@([\w:\-\.\/]+)(?:,\s*(.+))?$/
+          cite_key = $1
+          locator = $2&.strip
+
+          if @bibliography && !@bibliography.key_exists?(cite_key)
+            log_warn("Citation key not found in bibliography: #{cite_key}")
+          end
+
+          if locator.present?
+            "\\parencite[#{locator}]{#{cite_key}}"
+          else
+            "\\parencite{#{cite_key}}"
+          end
+        else
+          "[#{content}]" # Return original if pattern doesn't match
+        end
+      end
+    end
+  end
+
+  # Process inline citations: @key or @key [p. 123]
+  def process_inline_citations(text)
+    # Match @cite_key optionally followed by [locator]
+    # Citation keys can contain: letters, numbers, underscores, hyphens, colons, periods, slashes
+    # But avoid matching email addresses (word@domain)
+    # Key must end with alphanumeric (not punctuation) to avoid capturing sentence-ending periods
+    text.gsub(/(?<![:\w])@([\w:\-\.\/]*[\w])(?:\s*\[([^\]]+)\])?/) do |_match|
+      cite_key = $1
+      locator = $2&.strip
+
+      # Skip if this looks like it might be an email or other @ usage
+      # (preceded by alphanumeric character - already handled by negative lookbehind)
+
+      if @bibliography && !@bibliography.key_exists?(cite_key)
+        log_warn("Citation key not found in bibliography: #{cite_key}")
+      end
+
+      if locator.present?
+        "\\cite[#{locator}]{#{cite_key}}"
+      else
+        "\\cite{#{cite_key}}"
+      end
+    end
+  end
+
   def log_info(message)
     @logs << { level: :info, message: message }
     Rails.logger.info(message)
+  end
+
+  def log_warn(message)
+    @logs << { level: :warn, message: message }
+    Rails.logger.warn(message)
   end
 
   def log_error(message)
