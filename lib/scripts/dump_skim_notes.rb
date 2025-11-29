@@ -66,15 +66,35 @@ class SkimNotesDumper
     # Skim stores annotations in a separate .skim file (which is a binary plist)
     skim_file = pdf_path.sub(/\.pdf$/i, ".skim")
 
+    # Also try Unicode-normalized variants (macOS uses NFD, but files might be NFC)
+    skim_file_nfc = skim_file.unicode_normalize(:nfc)
+    skim_file_nfd = skim_file.unicode_normalize(:nfd)
+
+    found_skim_file = find_skim_file_with_retry([ skim_file, skim_file_nfc, skim_file_nfd ])
+
     # First, try to find the .skim sidecar file
-    if File.exist?(skim_file)
-      puts "✓ Found .skim file: #{skim_file}"
-      convert_skim_file_to_xml(skim_file)
+    if found_skim_file
+      puts "✓ Found .skim file: #{found_skim_file}"
+      convert_skim_file_to_xml(found_skim_file)
     else
       # Fall back to trying skimnotes command (for embedded annotations)
-      puts "No .skim file found, trying skimnotes command..."
+      puts "No .skim file found at: #{skim_file}"
+      puts "Trying skimnotes command for embedded annotations..."
       extract_notes_with_skimnotes
     end
+  end
+
+  def find_skim_file_with_retry(paths, max_retries: 3, delay: 1)
+    max_retries.times do |attempt|
+      found = paths.find { |f| File.exist?(f) }
+      return found if found
+
+      if attempt < max_retries - 1
+        puts "Waiting for .skim file... (attempt #{attempt + 1}/#{max_retries})"
+        sleep(delay)
+      end
+    end
+    nil
   end
 
   def convert_skim_file_to_xml(skim_file)
