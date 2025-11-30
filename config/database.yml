@@ -63,6 +63,7 @@ test:
   primary: &primary_test
     <<: *default
     database: mvot_test
+    url: <%= ENV["DATABASE_URL"] %>
   cable:
     <<: *primary_test
     database: mvot_test_cable
