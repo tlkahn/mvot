@@ -342,6 +342,9 @@ class LatexExporter
     # Insert \var{} commands into the text
     result = format_text(text)
 
+    # Track positions that are already inside \var{} commands to avoid nesting
+    replaced_ranges = []
+
     # Sort lemmas by length (longest first) to avoid nested replacements
     # This ensures that longer phrases are replaced before their constituent parts
     sorted_apparatus = apparatus.sort_by { |lemma, _| -lemma.length }
@@ -350,12 +353,23 @@ class LatexExporter
       lemma_escaped = Regexp.escape(lemma)
       variant_text = format_variants(variants)
 
-      # Replace lemma with \var{lemma\kk\lem variants}
-      # Only replace the first occurrence to avoid nested \var{} commands
-      # The sorting by length ensures we process longer lemmas first
-      result = result.sub(/#{lemma_escaped}/) do |match|
-        "#{match}\\var{#{match}#{variant_text}}"
-      end
+      # Find the first occurrence of the lemma
+      match_data = result.match(/#{lemma_escaped}/)
+      next unless match_data
+
+      match_start = match_data.begin(0)
+      match_end = match_data.end(0)
+
+      # Skip if this match overlaps with an already-replaced range
+      # (i.e., would be inside an existing \var{} command)
+      next if replaced_ranges.any? { |range| match_start >= range[:start] && match_start < range[:end] }
+
+      # Perform the replacement
+      replacement = "#{match_data[0]}\\var{#{match_data[0]}#{variant_text}}"
+      result = result[0...match_start] + replacement + result[match_end..]
+
+      # Track the new range (the entire replacement, which includes the \var{} command)
+      replaced_ranges << { start: match_start, end: match_start + replacement.length }
     end
 
     result
@@ -427,11 +441,11 @@ class LatexExporter
         }
       end
 
-      # Add variant readings
-      variant_readings.each do |reading|
+      # Group variant readings by reading_text to combine identical variants
+      variant_readings.group_by(&:reading_text).each do |reading_text, readings_with_same_text|
         variants << {
-          text: reading.reading_text,
-          readings: [ reading ],
+          text: reading_text,
+          readings: readings_with_same_text,
           type: :variant
         }
       end
@@ -596,7 +610,7 @@ class LatexExporter
       # Add certainty marker
       certainty = reading.certainty_symbol
       "#{base_cmd}#{certainty}"
-    end.join(", ")
+    end.join(" ")
   end
 
   # Format siglum for apparatus - handles special sigla like vlg, conj

@@ -988,8 +988,9 @@ class LatexExporterTest < ActiveSupport::TestCase
     exporter = LatexExporter.new(@line, include_bibliography: true)
     latex = exporter.export
 
-    # Should include addbibresource pointing to lib/bibliography/*.bib
-    assert_includes latex, "\\addbibresource{lib/bibliography/"
+    # Should include addbibresource pointing to lib/bibliography/*.bib (absolute path)
+    assert_includes latex, "\\addbibresource{"
+    assert_includes latex, "lib/bibliography/"
   end
 
   test "excludes biblatex when bibliography disabled" do
@@ -1103,5 +1104,379 @@ class LatexExporterTest < ActiveSupport::TestCase
 
     # Bibliography should be included by default
     assert_includes latex, "biblatex"
+  end
+
+  # Tests for preventing nested \var{} commands
+
+  test "prevents nested var commands when shorter lemma appears in longer lemma variant text" do
+    # This tests the case where:
+    # - Lemma 1: "sārāt sāra" with variant "sārātsāra"
+    # - Lemma 2: "sārātsāra" (which could match inside the variant text of lemma 1)
+    # The fix should prevent lemma 2 from being replaced inside the \var{} of lemma 1
+
+    line = Line.create!(
+      work: @work,
+      raw_line: "sārāt sāra vibhāgaśaḥ",
+      iast: "sārāt sāra vibhāgaśaḥ",
+      locus: "test.1"
+    )
+
+    ms1 = Manuscript.create!(
+      work: @work,
+      title: "MS Alpha",
+      identifiers: { "items" => [{ "type" => "siglum", "value" => "A" }] }
+    )
+
+    ms2 = Manuscript.create!(
+      work: @work,
+      title: "MS Beta",
+      identifiers: { "items" => [{ "type" => "siglum", "value" => "B" }] }
+    )
+
+    # Reading for longer lemma "sārāt sāra" with variant "sārātsāra"
+    Reading.create!(
+      line: line,
+      manuscript: ms1,
+      lemma_text: "sārāt sāra",
+      reading_text: "sārātsāra",
+      certainty: :certain,
+      witness_type: :primary
+    )
+
+    # Reading for shorter lemma "sārātsāra" with a different variant
+    # This is the problematic case - "sārātsāra" appears both as a variant of
+    # "sārāt sāra" AND as a lemma itself
+    Reading.create!(
+      line: line,
+      manuscript: ms2,
+      lemma_text: "sārātsāra",
+      reading_text: "sārātsāraṃ",
+      certainty: :certain,
+      witness_type: :primary
+    )
+
+    exporter = LatexExporter.new(line, include_apparatus: true)
+    latex = exporter.export
+
+    # Should NOT have nested \var{} commands
+    # Count occurrences of \var{ - if nested, we'd have more than expected
+    var_count = latex.scan(/\\var\{/).count
+
+    # There should be exactly 1 \var{} command for the longer lemma
+    # The shorter lemma should be skipped because it would fall inside the \var{}
+    assert_equal 1, var_count, "Should have exactly 1 \\var{} command, not nested"
+
+    # Verify the apparatus is for the longer lemma
+    assert_includes latex, "sārāt sāra\\var{"
+
+    # Ensure no nested \var inside the existing \var
+    refute_match(/\\var\{[^}]*\\var\{/, latex, "Should not have nested \\var{} commands")
+  end
+
+  test "handles multiple non-overlapping apparatus entries correctly" do
+    # This tests that non-overlapping lemmas still work correctly
+    line = Line.create!(
+      work: @work,
+      raw_line: "kiṃ rūpaṃ tattvato deva",
+      iast: "kiṃ rūpaṃ tattvato deva",
+      locus: "test.2"
+    )
+
+    ms1 = Manuscript.create!(
+      work: @work,
+      title: "MS Gamma",
+      identifiers: { "items" => [{ "type" => "siglum", "value" => "G" }] }
+    )
+
+    ms2 = Manuscript.create!(
+      work: @work,
+      title: "MS Delta",
+      identifiers: { "items" => [{ "type" => "siglum", "value" => "D" }] }
+    )
+
+    # Two separate, non-overlapping lemmas
+    Reading.create!(
+      line: line,
+      manuscript: ms1,
+      lemma_text: "rūpaṃ",
+      reading_text: "rupaṃ",
+      certainty: :certain,
+      witness_type: :primary
+    )
+
+    Reading.create!(
+      line: line,
+      manuscript: ms2,
+      lemma_text: "deva",
+      reading_text: "devam",
+      certainty: :certain,
+      witness_type: :primary
+    )
+
+    exporter = LatexExporter.new(line, include_apparatus: true)
+    latex = exporter.export
+
+    # Should have exactly 2 \var{} commands for non-overlapping lemmas
+    var_count = latex.scan(/\\var\{/).count
+    assert_equal 2, var_count, "Should have exactly 2 \\var{} commands for non-overlapping lemmas"
+
+    # Both lemmas should have apparatus
+    assert_includes latex, "rūpaṃ\\var{"
+    assert_includes latex, "deva\\var{"
+  end
+
+  test "skips apparatus for lemma that would be inside existing var command" do
+    # Create a scenario where a short lemma is a substring of a longer lemma's variant
+    line = Line.create!(
+      work: @work,
+      raw_line: "navātmabhedena bhairave",
+      iast: "navātmabhedena bhairave",
+      locus: "test.3"
+    )
+
+    ms1 = Manuscript.create!(
+      work: @work,
+      title: "MS One",
+      identifiers: { "items" => [{ "type" => "siglum", "value" => "1" }] }
+    )
+
+    ms2 = Manuscript.create!(
+      work: @work,
+      title: "MS Two",
+      identifiers: { "items" => [{ "type" => "siglum", "value" => "2" }] }
+    )
+
+    # First reading: variant contains "navātmaka"
+    Reading.create!(
+      line: line,
+      manuscript: ms1,
+      lemma_text: "navātmabhedena",
+      reading_text: "navātmakabhāvana",
+      certainty: :certain,
+      witness_type: :primary
+    )
+
+    # Second reading: lemma "navātmaka" which appears in the variant text above
+    # This should be skipped since it would appear inside the \var{} from the first reading
+    Reading.create!(
+      line: line,
+      manuscript: ms2,
+      lemma_text: "navātmakabhāvana",
+      reading_text: "navātmakabhāvanā",
+      certainty: :certain,
+      witness_type: :primary
+    )
+
+    exporter = LatexExporter.new(line, include_apparatus: true)
+    latex = exporter.export
+
+    # Should have exactly 1 \var{} for the longer lemma
+    # The second lemma "navātmakabhāvana" doesn't exist in original text, only in variant
+    var_count = latex.scan(/\\var\{/).count
+    assert_equal 1, var_count, "Should have only 1 \\var{} command"
+
+    # No nested \var{}
+    refute_match(/\\var\{[^}]*\\var\{/, latex, "Should not have nested \\var{} commands")
+  end
+
+  test "correctly handles overlapping lemma at different positions" do
+    # Test that a lemma appearing at multiple positions is only replaced once
+    line = Line.create!(
+      work: @work,
+      raw_line: "deva deva parameśvara",
+      iast: "deva deva parameśvara",
+      locus: "test.4"
+    )
+
+    ms1 = Manuscript.create!(
+      work: @work,
+      title: "MS Zeta",
+      identifiers: { "items" => [{ "type" => "siglum", "value" => "Z" }] }
+    )
+
+    # One reading for "deva" - should only replace first occurrence
+    Reading.create!(
+      line: line,
+      manuscript: ms1,
+      lemma_text: "deva",
+      reading_text: "devam",
+      certainty: :certain,
+      witness_type: :primary
+    )
+
+    exporter = LatexExporter.new(line, include_apparatus: true)
+    latex = exporter.export
+
+    # Should have exactly 1 \var{} even though "deva" appears twice
+    var_count = latex.scan(/\\var\{/).count
+    assert_equal 1, var_count, "Should replace only the first occurrence"
+
+    # Second "deva" should remain unchanged
+    assert_match(/deva\\var\{.*\}.*deva parameśvara/, latex, "Second 'deva' should remain unchanged")
+  end
+
+  # Tests for grouping identical variant readings
+
+  test "groups identical variant readings from multiple manuscripts" do
+    # Create a line with the same variant reading from two different manuscripts
+    line = Line.create!(
+      work: @work,
+      raw_line: "sārāt sāra vibhāgaśaḥ",
+      iast: "sārāt sāra vibhāgaśaḥ",
+      locus: "group.1"
+    )
+
+    ms1 = Manuscript.create!(
+      work: @work,
+      title: "MS S617",
+      identifiers: { "items" => [{ "type" => "siglum", "value" => "S617" }] }
+    )
+
+    ms2 = Manuscript.create!(
+      work: @work,
+      title: "MS S779",
+      identifiers: { "items" => [{ "type" => "siglum", "value" => "S779" }] }
+    )
+
+    ms3 = Manuscript.create!(
+      work: @work,
+      title: "MS B28",
+      identifiers: { "items" => [{ "type" => "siglum", "value" => "B28" }] }
+    )
+
+    # Two manuscripts have the same variant "sārātsāraṃ"
+    Reading.create!(
+      line: line,
+      manuscript: ms1,
+      lemma_text: "sārāt sāra",
+      reading_text: "sārātsāraṃ",
+      certainty: :certain,
+      witness_type: :primary
+    )
+
+    Reading.create!(
+      line: line,
+      manuscript: ms2,
+      lemma_text: "sārāt sāra",
+      reading_text: "sārātsāraṃ",
+      certainty: :certain,
+      witness_type: :primary
+    )
+
+    # One manuscript has a different variant
+    Reading.create!(
+      line: line,
+      manuscript: ms3,
+      lemma_text: "sārāt sāra",
+      reading_text: "sārāt garaṃ",
+      certainty: :certain,
+      witness_type: :primary
+    )
+
+    exporter = LatexExporter.new(line, include_apparatus: true)
+    latex = exporter.export
+
+    # The identical variant "sārātsāraṃ" should appear only once with both sigla
+    # Format: sārātsāraṃ\kk\ \Ssixoneseven \Ssevensevennine
+    assert_match(/sārātsāraṃ\\kk\\\s+\\Ssixoneseven\s+\\Ssevensevennine/, latex,
+      "Identical variants should be grouped with space-separated sigla")
+
+    # The different variant should appear separately
+    assert_includes latex, "sārāt garaṃ\\kk\\"
+
+    # Should NOT have duplicate entries for sārātsāraṃ
+    saratsar_count = latex.scan(/sārātsāraṃ\\kk\\/).count
+    assert_equal 1, saratsar_count, "Identical variant should appear only once, not multiple times"
+  end
+
+  test "does not group different variant readings" do
+    line = Line.create!(
+      work: @work,
+      raw_line: "kiṃ rūpaṃ tattvato",
+      iast: "kiṃ rūpaṃ tattvato",
+      locus: "group.2"
+    )
+
+    ms1 = Manuscript.create!(
+      work: @work,
+      title: "MS First",
+      identifiers: { "items" => [{ "type" => "siglum", "value" => "F1" }] }
+    )
+
+    ms2 = Manuscript.create!(
+      work: @work,
+      title: "MS Second",
+      identifiers: { "items" => [{ "type" => "siglum", "value" => "F2" }] }
+    )
+
+    # Two manuscripts have different variants
+    Reading.create!(
+      line: line,
+      manuscript: ms1,
+      lemma_text: "rūpaṃ",
+      reading_text: "rupaṃ",
+      certainty: :certain,
+      witness_type: :primary
+    )
+
+    Reading.create!(
+      line: line,
+      manuscript: ms2,
+      lemma_text: "rūpaṃ",
+      reading_text: "rūpam",
+      certainty: :certain,
+      witness_type: :primary
+    )
+
+    exporter = LatexExporter.new(line, include_apparatus: true)
+    latex = exporter.export
+
+    # Both different variants should appear separately
+    assert_includes latex, "rupaṃ\\kk\\"
+    assert_includes latex, "rūpam\\kk\\"
+
+    # Each should have its own siglum
+    assert_match(/rupaṃ\\kk\\\s+\\Fone/, latex)
+    assert_match(/rūpam\\kk\\\s+\\Ftwo/, latex)
+  end
+
+  test "groups three or more identical variant readings" do
+    line = Line.create!(
+      work: @work,
+      raw_line: "test word here",
+      iast: "test word here",
+      locus: "group.3"
+    )
+
+    manuscripts = 3.times.map do |i|
+      Manuscript.create!(
+        work: @work,
+        title: "MS #{i + 1}",
+        identifiers: { "items" => [{ "type" => "siglum", "value" => "M#{i + 1}" }] }
+      )
+    end
+
+    # All three manuscripts have the same variant
+    manuscripts.each do |ms|
+      Reading.create!(
+        line: line,
+        manuscript: ms,
+        lemma_text: "word",
+        reading_text: "werd",
+        certainty: :certain,
+        witness_type: :primary
+      )
+    end
+
+    exporter = LatexExporter.new(line, include_apparatus: true)
+    latex = exporter.export
+
+    # All three sigla should be grouped together
+    assert_match(/werd\\kk\\\s+\\Mone\s+\\Mtwo\s+\\Mthree/, latex,
+      "Three identical variants should be grouped with all sigla")
+
+    # Should appear only once
+    werd_count = latex.scan(/werd\\kk\\/).count
+    assert_equal 1, werd_count
   end
 end
