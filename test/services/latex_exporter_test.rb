@@ -1124,13 +1124,13 @@ class LatexExporterTest < ActiveSupport::TestCase
     ms1 = Manuscript.create!(
       work: @work,
       title: "MS Alpha",
-      identifiers: { "items" => [{ "type" => "siglum", "value" => "A" }] }
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "A" } ] }
     )
 
     ms2 = Manuscript.create!(
       work: @work,
       title: "MS Beta",
-      identifiers: { "items" => [{ "type" => "siglum", "value" => "B" }] }
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "B" } ] }
     )
 
     # Reading for longer lemma "sārāt sāra" with variant "sārātsāra"
@@ -1185,13 +1185,13 @@ class LatexExporterTest < ActiveSupport::TestCase
     ms1 = Manuscript.create!(
       work: @work,
       title: "MS Gamma",
-      identifiers: { "items" => [{ "type" => "siglum", "value" => "G" }] }
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "G" } ] }
     )
 
     ms2 = Manuscript.create!(
       work: @work,
       title: "MS Delta",
-      identifiers: { "items" => [{ "type" => "siglum", "value" => "D" }] }
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "D" } ] }
     )
 
     # Two separate, non-overlapping lemmas
@@ -1237,13 +1237,13 @@ class LatexExporterTest < ActiveSupport::TestCase
     ms1 = Manuscript.create!(
       work: @work,
       title: "MS One",
-      identifiers: { "items" => [{ "type" => "siglum", "value" => "1" }] }
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "1" } ] }
     )
 
     ms2 = Manuscript.create!(
       work: @work,
       title: "MS Two",
-      identifiers: { "items" => [{ "type" => "siglum", "value" => "2" }] }
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "2" } ] }
     )
 
     # First reading: variant contains "navātmaka"
@@ -1291,7 +1291,7 @@ class LatexExporterTest < ActiveSupport::TestCase
     ms1 = Manuscript.create!(
       work: @work,
       title: "MS Zeta",
-      identifiers: { "items" => [{ "type" => "siglum", "value" => "Z" }] }
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "Z" } ] }
     )
 
     # One reading for "deva" - should only replace first occurrence
@@ -1329,19 +1329,19 @@ class LatexExporterTest < ActiveSupport::TestCase
     ms1 = Manuscript.create!(
       work: @work,
       title: "MS S617",
-      identifiers: { "items" => [{ "type" => "siglum", "value" => "S617" }] }
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "S617" } ] }
     )
 
     ms2 = Manuscript.create!(
       work: @work,
       title: "MS S779",
-      identifiers: { "items" => [{ "type" => "siglum", "value" => "S779" }] }
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "S779" } ] }
     )
 
     ms3 = Manuscript.create!(
       work: @work,
       title: "MS B28",
-      identifiers: { "items" => [{ "type" => "siglum", "value" => "B28" }] }
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "B28" } ] }
     )
 
     # Two manuscripts have the same variant "sārātsāraṃ"
@@ -1400,13 +1400,13 @@ class LatexExporterTest < ActiveSupport::TestCase
     ms1 = Manuscript.create!(
       work: @work,
       title: "MS First",
-      identifiers: { "items" => [{ "type" => "siglum", "value" => "F1" }] }
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "F1" } ] }
     )
 
     ms2 = Manuscript.create!(
       work: @work,
       title: "MS Second",
-      identifiers: { "items" => [{ "type" => "siglum", "value" => "F2" }] }
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "F2" } ] }
     )
 
     # Two manuscripts have different variants
@@ -1452,7 +1452,7 @@ class LatexExporterTest < ActiveSupport::TestCase
       Manuscript.create!(
         work: @work,
         title: "MS #{i + 1}",
-        identifiers: { "items" => [{ "type" => "siglum", "value" => "M#{i + 1}" }] }
+        identifiers: { "items" => [ { "type" => "siglum", "value" => "M#{i + 1}" } ] }
       )
     end
 
