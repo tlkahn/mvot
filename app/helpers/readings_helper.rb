@@ -6,6 +6,7 @@ module ReadingsHelper
   end
 
   # Render IAST text with highlighted lemmas matching readings
+  # Also replaces adopted variant lemmas with their reading text
   def render_iast_with_lemma_highlights(line, readings)
     return line.iast if line.iast.blank? || readings.empty?
 
@@ -17,6 +18,17 @@ module ReadingsHelper
     end
 
     text = line.iast
+
+    # Apply adopted variant replacements first
+    if line.adopted_variants.present?
+      line.adopted_variants.each do |lemma_text, reading_text|
+        # Replace the lemma_text with reading_text in the IAST
+        # Allow flexible whitespace matching between words in the lemma
+        lemma_words = lemma_text.split(/\s+/)
+        pattern = lemma_words.map { |w| Regexp.escape(w) }.join('\s*')
+        text = text.sub(/#{pattern}/, reading_text)
+      end
+    end
     highlights = [] # Array of [start_pos, end_pos, color_class]
 
     # Collect all highlight positions first (before modifying the string)

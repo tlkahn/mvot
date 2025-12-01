@@ -8,3 +8,10 @@
     <% end %>
   </tbody>
 <% end %>
+
+<%# Also update the IAST verse text to reflect unadopted variant %>
+<% if @line.iast.present? %>
+  <%= turbo_stream.replace "line-iast-#{@line.id}" do %>
+    <p id="line-iast-<%= @line.id %>" class="line-iast" data-iast-text="<%= @line.iast %>"><%= render_iast_with_lemma_highlights(@line, @line.readings) %></p>
+  <% end %>
+<% end %>

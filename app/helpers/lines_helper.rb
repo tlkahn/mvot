@@ -37,4 +37,19 @@ module LinesHelper
   def line_has_notes?(line)
     line.originals.any? { |o| o.items.any? { |item| item.notes.present? } }
   end
+
+  # Apply adopted variant replacements to IAST text
+  # Returns the IAST with lemma texts replaced by their adopted reading texts
+  def iast_with_adopted_variants(line)
+    return line.iast if line.iast.blank? || line.adopted_variants.blank?
+
+    text = line.iast
+    line.adopted_variants.each do |lemma_text, reading_text|
+      # Allow flexible whitespace matching between words in the lemma
+      lemma_words = lemma_text.split(/\s+/)
+      pattern = lemma_words.map { |w| Regexp.escape(w) }.join('\s*')
+      text = text.sub(/#{pattern}/, reading_text)
+    end
+    text
+  end
 end

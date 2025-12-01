@@ -7,7 +7,7 @@
     <div class="line-context">
       <p class="line-text"><%= @line.raw_line %></p>
       <% if @line.iast.present? %>
-        <p class="line-iast" data-iast-text="<%= @line.iast %>"><%= render_iast_with_lemma_highlights(@line, @readings) %></p>
+        <p id="line-iast-<%= @line.id %>" class="line-iast" data-iast-text="<%= @line.iast %>"><%= render_iast_with_lemma_highlights(@line, @readings) %></p>
       <% end %>
     </div>
   <% else %>

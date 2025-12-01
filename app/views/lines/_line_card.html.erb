@@ -85,7 +85,7 @@
   <div data-line-card-target="original"
        class="orig-text verse">
     <p data-devanagari="<%= h(line.raw_line) %>"
-       data-iast="<%= h(line.iast) %>"
+       data-iast="<%= h(iast_with_adopted_variants(line)) %>"
        data-sharada="<%= h(line.sharada) %>"><%= line.raw_line %></p>
   </div>
 
@@ -131,10 +131,27 @@
 
   <!-- word-by-word analysis view -->
   <% if has_originals %>
+    <%
+      # Pre-compute adopted variant matches for items by checking if item's IAST appears in any adopted lemma_text
+      adopted_items = {}
+      if line.adopted_variants.present?
+        line.adopted_variants.each do |lemma_text, reading_text|
+          lemma_parts = lemma_text.split(/\s+/)
+          lemma_parts.each do |part|
+            adopted_items[part] ||= { lemma_text: lemma_text, reading_text: reading_text }
+          end
+        end
+      end
+    %>
     <div class="word-by-word-container" data-line-card-target="wordByWord" data-meta>
       <% line.originals.each_with_index do |original, oi| %>
         <% original.items.each_with_index do |item, ii| %>
-          <span class="word-entry <%= 'word-entry--has-notes' if item.notes.present? %>">
+          <%
+            # Check if this item's IAST matches any adopted variant's lemma parts
+            adopted_match = adopted_items[item.iast]
+            has_adopted = adopted_match.present?
+          %>
+          <span class="word-entry <%= 'word-entry--has-notes' if item.notes.present? %> <%= 'word-entry--adopted-variant' if has_adopted %>">
             <a href="#"
                class="word-entry-form"
                data-line-card-target="token"
@@ -151,7 +168,12 @@
                data-notes-html="<%= ERB::Util.html_escape_once(markdown(item.notes)) %>">
               <%= item.form %>
             </a>
-            <%= item.lemma %> <%= item.pos %>.
+            <% if has_adopted %>
+              <span class="adopted-reading" title="Adopted: <%= adopted_match[:reading_text] %> (from: <%= adopted_match[:lemma_text] %>)"><%= item.lemma %></span>
+            <% else %>
+              <%= item.lemma %>
+            <% end %>
+            <%= item.pos %>.
             <% if item.gram.present? %><%= item.gram %>.<% end %>
             "<%= item.gloss %>"
           </span><% if ii < original.items.size - 1 %>-<% end %><% if oi < line.originals.size - 1 && ii == original.items.size - 1 %>; <% end %>
