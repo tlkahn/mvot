@@ -8,10 +8,10 @@ class ReadingsController < ApplicationController
     if params[:line_id]
       @line = Line.find(params[:line_id])
       @readings = @line.readings.includes(:manuscript).by_position
-      @reading_variants = @line.reading_variants
+      @reading_variants = @line.reading_variants.sort_by(&:lemma_text)
     else
       @readings = Reading.includes(:manuscript, :line).order(created_at: :desc)
-      @reading_variants = ReadingVariant.group_readings(@readings)
+      @reading_variants = ReadingVariant.group_readings(@readings).sort_by(&:lemma_text)
     end
   end
 
