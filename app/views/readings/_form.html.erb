@@ -16,9 +16,9 @@
     <div class="form-field">
       <%= form.label :manuscript_id, "Manuscript" %>
       <%= form.collection_select :manuscript_id,
-            Manuscript.order(:title),
+            Manuscript.all,
             :id,
-            ->(m) { m.title || m.primary_identifier || "Manuscript #{m.id}" },
+            :siglum,
             { prompt: "Select a manuscript" },
             { class: "form-select" } %>
     </div>
