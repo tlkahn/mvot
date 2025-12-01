@@ -1319,7 +1319,7 @@ class LatexExporterTest < ActiveSupport::TestCase
 
   test "build_apparatus_from_readings returns empty hash when no readings" do
     exporter = LatexExporter.new(@line)
-    result = exporter.send(:build_apparatus_from_readings, [])
+    result = exporter.send(:build_apparatus_from_readings, [], @line)
 
     assert_equal({}, result)
   end
@@ -1357,7 +1357,7 @@ class LatexExporterTest < ActiveSupport::TestCase
     )
 
     exporter = LatexExporter.new(@line)
-    result = exporter.send(:build_apparatus_from_readings, [ reading1, reading2 ])
+    result = exporter.send(:build_apparatus_from_readings, [ reading1, reading2 ], @line)
 
     assert_equal({}, result, "Should return empty hash when no variants exist")
   end
@@ -1394,7 +1394,7 @@ class LatexExporterTest < ActiveSupport::TestCase
     )
 
     exporter = LatexExporter.new(@line)
-    result = exporter.send(:build_apparatus_from_readings, [ supporting_reading, variant_reading ])
+    result = exporter.send(:build_apparatus_from_readings, [ supporting_reading, variant_reading ], @line)
 
     assert result.key?("uvāca"), "Should have entry for lemma 'uvāca'"
     variants = result["uvāca"]
@@ -1429,7 +1429,7 @@ class LatexExporterTest < ActiveSupport::TestCase
     )
 
     exporter = LatexExporter.new(@line)
-    result = exporter.send(:build_apparatus_from_readings, [ variant_reading ])
+    result = exporter.send(:build_apparatus_from_readings, [ variant_reading ], @line)
 
     assert result.key?("uvāca")
     variants = result["uvāca"]
@@ -1474,7 +1474,7 @@ class LatexExporterTest < ActiveSupport::TestCase
     )
 
     exporter = LatexExporter.new(@line)
-    result = exporter.send(:build_apparatus_from_readings, [ reading1, reading2 ])
+    result = exporter.send(:build_apparatus_from_readings, [ reading1, reading2 ], @line)
 
     variants = result["uvāca"]
 
@@ -1521,7 +1521,7 @@ class LatexExporterTest < ActiveSupport::TestCase
     )
 
     exporter = LatexExporter.new(@line)
-    result = exporter.send(:build_apparatus_from_readings, [ reading1, reading2 ])
+    result = exporter.send(:build_apparatus_from_readings, [ reading1, reading2 ], @line)
 
     variants = result["uvāca"]
 
@@ -1560,7 +1560,7 @@ class LatexExporterTest < ActiveSupport::TestCase
     )
 
     exporter = LatexExporter.new(@line)
-    result = exporter.send(:build_apparatus_from_readings, [ reading1, reading2 ])
+    result = exporter.send(:build_apparatus_from_readings, [ reading1, reading2 ], @line)
 
     assert result.key?("śrīdevī"), "Should have entry for first lemma"
     assert result.key?("uvāca"), "Should have entry for second lemma"
@@ -1606,7 +1606,7 @@ class LatexExporterTest < ActiveSupport::TestCase
     )
 
     exporter = LatexExporter.new(@line)
-    result = exporter.send(:build_apparatus_from_readings, [ reading1, reading2 ])
+    result = exporter.send(:build_apparatus_from_readings, [ reading1, reading2 ], @line)
 
     # Both should be under "deva" key but with separate variant entries
     # because they're grouped by [lemma_text, lemma_occurrence]
@@ -1670,7 +1670,7 @@ class LatexExporterTest < ActiveSupport::TestCase
     )
 
     exporter = LatexExporter.new(@line)
-    result = exporter.send(:build_apparatus_from_readings, [ supporting1, supporting2, variant ])
+    result = exporter.send(:build_apparatus_from_readings, [ supporting1, supporting2, variant ], @line)
 
     variants = result["uvāca"]
     lemma_entry = variants.find { |v| v[:type] == :lemma }
@@ -1697,7 +1697,7 @@ class LatexExporterTest < ActiveSupport::TestCase
     )
 
     exporter = LatexExporter.new(@line)
-    result = exporter.send(:build_apparatus_from_readings, [ reading ])
+    result = exporter.send(:build_apparatus_from_readings, [ reading ], @line)
 
     variants = result["uvāca"]
     variant_entry = variants.find { |v| v[:type] == :variant }
@@ -1707,6 +1707,668 @@ class LatexExporterTest < ActiveSupport::TestCase
     stored_reading = variant_entry[:readings].first
     assert_equal :probable, stored_reading.certainty.to_sym
     assert_equal "corrected", stored_reading.witness_type
+  end
+
+  # Tests for silent manuscripts (manuscripts with no reading for a lemma)
+
+  test "build_apparatus_from_readings includes silent manuscripts with lemma supporters" do
+    # Remove the default manuscript from setup to have clean slate
+    @manuscript.destroy
+
+    # Create three manuscripts for the work
+    ms_supporter = Manuscript.create!(
+      work: @work,
+      title: "MS Supporter",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "A" } ] }
+    )
+
+    ms_variant = Manuscript.create!(
+      work: @work,
+      title: "MS Variant",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "B" } ] }
+    )
+
+    ms_silent = Manuscript.create!(
+      work: @work,
+      title: "MS Silent",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "C" } ] }
+    )
+
+    # MS A supports the lemma
+    supporting_reading = Reading.create!(
+      line: @line,
+      manuscript: ms_supporter,
+      lemma_text: "uvāca",
+      reading_text: "uvāca",
+      certainty: :certain,
+      witness_type: :primary
+    )
+
+    # MS B has a variant
+    variant_reading = Reading.create!(
+      line: @line,
+      manuscript: ms_variant,
+      lemma_text: "uvāca",
+      reading_text: "ūce",
+      certainty: :certain,
+      witness_type: :primary
+    )
+
+    # MS C has no reading for this lemma (silent)
+
+    exporter = LatexExporter.new(@line)
+    result = exporter.send(:build_apparatus_from_readings, [ supporting_reading, variant_reading ], @line)
+
+    variants = result["uvāca"]
+    lemma_entry = variants.find { |v| v[:type] == :lemma }
+
+    # Lemma entry should include both the explicit supporter AND the silent manuscript
+    assert_not_nil lemma_entry[:readings], "Should have readings array"
+    assert_equal 1, lemma_entry[:readings].size, "Should have the explicit supporter"
+    assert_includes lemma_entry[:readings], supporting_reading
+
+    # Silent manuscripts should be listed separately
+    assert_not_nil lemma_entry[:silent_manuscripts], "Should have silent_manuscripts array"
+    assert_equal 1, lemma_entry[:silent_manuscripts].size
+    assert_includes lemma_entry[:silent_manuscripts], ms_silent
+  end
+
+  test "build_apparatus_from_readings includes silent manuscripts with vlg when no explicit supporters" do
+    # Remove the default manuscript from setup to have clean slate
+    @manuscript.destroy
+
+    # Create two manuscripts - one with variant, one silent
+    ms_variant = Manuscript.create!(
+      work: @work,
+      title: "MS Variant",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "V" } ] }
+    )
+
+    ms_silent = Manuscript.create!(
+      work: @work,
+      title: "MS Silent",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "S" } ] }
+    )
+
+    # Only a variant reading exists, no supporters
+    variant_reading = Reading.create!(
+      line: @line,
+      manuscript: ms_variant,
+      lemma_text: "uvāca",
+      reading_text: "ūce",
+      certainty: :certain,
+      witness_type: :primary
+    )
+
+    exporter = LatexExporter.new(@line)
+    result = exporter.send(:build_apparatus_from_readings, [ variant_reading ], @line)
+
+    variants = result["uvāca"]
+    lemma_entry = variants.find { |v| v[:type] == :lemma }
+
+    # Should still have vlg sigla since no explicit supporters
+    assert_equal "vlg", lemma_entry[:sigla]
+
+    # But should also list the silent manuscript
+    assert_not_nil lemma_entry[:silent_manuscripts], "Should have silent_manuscripts array"
+    assert_equal 1, lemma_entry[:silent_manuscripts].size
+    assert_includes lemma_entry[:silent_manuscripts], ms_silent
+  end
+
+  test "build_apparatus_from_readings handles multiple silent manuscripts" do
+    # Remove the default manuscript from setup to have clean slate
+    @manuscript.destroy
+
+    ms_variant = Manuscript.create!(
+      work: @work,
+      title: "MS Variant",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "V" } ] }
+    )
+
+    ms_silent1 = Manuscript.create!(
+      work: @work,
+      title: "MS Silent 1",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "S1" } ] }
+    )
+
+    ms_silent2 = Manuscript.create!(
+      work: @work,
+      title: "MS Silent 2",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "S2" } ] }
+    )
+
+    ms_silent3 = Manuscript.create!(
+      work: @work,
+      title: "MS Silent 3",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "S3" } ] }
+    )
+
+    variant_reading = Reading.create!(
+      line: @line,
+      manuscript: ms_variant,
+      lemma_text: "uvāca",
+      reading_text: "ūce",
+      certainty: :certain,
+      witness_type: :primary
+    )
+
+    exporter = LatexExporter.new(@line)
+    result = exporter.send(:build_apparatus_from_readings, [ variant_reading ], @line)
+
+    variants = result["uvāca"]
+    lemma_entry = variants.find { |v| v[:type] == :lemma }
+
+    # All three silent manuscripts should be included
+    assert_equal 3, lemma_entry[:silent_manuscripts].size
+    assert_includes lemma_entry[:silent_manuscripts], ms_silent1
+    assert_includes lemma_entry[:silent_manuscripts], ms_silent2
+    assert_includes lemma_entry[:silent_manuscripts], ms_silent3
+  end
+
+  test "build_apparatus_from_readings respects lemma_occurrence for silent manuscripts" do
+    # Remove the default manuscript from setup to have clean slate
+    @manuscript.destroy
+
+    # A manuscript might have a reading for occurrence 1 but be silent for occurrence 2
+    ms1 = Manuscript.create!(
+      work: @work,
+      title: "MS 1",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "M1" } ] }
+    )
+
+    ms2 = Manuscript.create!(
+      work: @work,
+      title: "MS 2",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "M2" } ] }
+    )
+
+    # MS1 has variant for first "deva", MS2 has variant for second "deva"
+    reading1 = Reading.create!(
+      line: @line,
+      manuscript: ms1,
+      lemma_text: "deva",
+      lemma_occurrence: 1,
+      reading_text: "devam",
+      certainty: :certain,
+      witness_type: :primary
+    )
+
+    reading2 = Reading.create!(
+      line: @line,
+      manuscript: ms2,
+      lemma_text: "deva",
+      lemma_occurrence: 2,
+      reading_text: "devī",
+      certainty: :certain,
+      witness_type: :primary
+    )
+
+    exporter = LatexExporter.new(@line)
+    result = exporter.send(:build_apparatus_from_readings, [ reading1, reading2 ], @line)
+
+    variants = result["deva"]
+
+    # There should be two lemma entries (one per occurrence)
+    lemma_entries = variants.select { |v| v[:type] == :lemma }
+    assert_equal 2, lemma_entries.size
+
+    # For occurrence 1: MS2 is silent (has no reading for occurrence 1)
+    # For occurrence 2: MS1 is silent (has no reading for occurrence 2)
+    # Each lemma entry should have one silent manuscript
+    lemma_entries.each do |entry|
+      assert_not_nil entry[:silent_manuscripts]
+      assert_equal 1, entry[:silent_manuscripts].size
+    end
+  end
+
+  test "build_apparatus_from_readings excludes manuscripts that have any reading for the lemma from silent list" do
+    # Remove the default manuscript from setup to have clean slate
+    @manuscript.destroy
+
+    # A manuscript with a variant reading should NOT appear in silent_manuscripts
+    ms_supporter = Manuscript.create!(
+      work: @work,
+      title: "MS Supporter",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "A" } ] }
+    )
+
+    ms_variant = Manuscript.create!(
+      work: @work,
+      title: "MS Variant",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "B" } ] }
+    )
+
+    supporting_reading = Reading.create!(
+      line: @line,
+      manuscript: ms_supporter,
+      lemma_text: "uvāca",
+      reading_text: "uvāca",
+      certainty: :certain,
+      witness_type: :primary
+    )
+
+    variant_reading = Reading.create!(
+      line: @line,
+      manuscript: ms_variant,
+      lemma_text: "uvāca",
+      reading_text: "ūce",
+      certainty: :certain,
+      witness_type: :primary
+    )
+
+    exporter = LatexExporter.new(@line)
+    result = exporter.send(:build_apparatus_from_readings, [ supporting_reading, variant_reading ], @line)
+
+    variants = result["uvāca"]
+    lemma_entry = variants.find { |v| v[:type] == :lemma }
+
+    # Neither ms_supporter nor ms_variant should be in silent_manuscripts
+    # ms_supporter is in :readings, ms_variant has a variant
+    silent = lemma_entry[:silent_manuscripts] || []
+    refute_includes silent, ms_supporter, "Explicit supporter should not be in silent list"
+    refute_includes silent, ms_variant, "Manuscript with variant should not be in silent list"
+  end
+
+  test "build_apparatus_from_readings returns empty silent_manuscripts when all manuscripts have readings" do
+    # Remove the default manuscript from setup to have clean slate
+    @manuscript.destroy
+
+    # Create two manuscripts, both have readings
+    ms1 = Manuscript.create!(
+      work: @work,
+      title: "MS 1",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "M1" } ] }
+    )
+
+    ms2 = Manuscript.create!(
+      work: @work,
+      title: "MS 2",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "M2" } ] }
+    )
+
+    reading1 = Reading.create!(
+      line: @line,
+      manuscript: ms1,
+      lemma_text: "uvāca",
+      reading_text: "uvāca",
+      certainty: :certain,
+      witness_type: :primary
+    )
+
+    reading2 = Reading.create!(
+      line: @line,
+      manuscript: ms2,
+      lemma_text: "uvāca",
+      reading_text: "ūce",
+      certainty: :certain,
+      witness_type: :primary
+    )
+
+    exporter = LatexExporter.new(@line)
+    result = exporter.send(:build_apparatus_from_readings, [ reading1, reading2 ], @line)
+
+    variants = result["uvāca"]
+    lemma_entry = variants.find { |v| v[:type] == :lemma }
+
+    # No silent manuscripts since all have readings
+    assert_empty lemma_entry[:silent_manuscripts], "Should have no silent manuscripts"
+  end
+
+  # Tests for format_variants method
+
+  test "format_variants returns empty string for empty variants array" do
+    exporter = LatexExporter.new(@line)
+    result = exporter.send(:format_variants, [])
+
+    assert_equal "", result
+  end
+
+  test "format_variants formats lemma with vlg sigla" do
+    variants = [
+      { text: "uvāca", sigla: "vlg", type: :lemma },
+      { text: "ūce", readings: [], type: :variant }
+    ]
+
+    exporter = LatexExporter.new(@line)
+    result = exporter.send(:format_variants, variants)
+
+    assert_includes result, "\\kk\\lem \\vlg"
+  end
+
+  test "format_variants formats lemma with explicit supporter readings" do
+    ms = Manuscript.create!(
+      work: @work,
+      title: "MS Format Test",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "FT" } ] }
+    )
+
+    supporting_reading = Reading.create!(
+      line: @line,
+      manuscript: ms,
+      lemma_text: "uvāca",
+      reading_text: "uvāca",
+      certainty: :certain,
+      witness_type: :primary
+    )
+
+    variants = [
+      { text: "uvāca", readings: [ supporting_reading ], silent_manuscripts: [], type: :lemma }
+    ]
+
+    exporter = LatexExporter.new(@line)
+    result = exporter.send(:format_variants, variants)
+
+    # Should include the manuscript's latex alias
+    assert_includes result, "\\kk\\lem"
+    assert_includes result, "\\FT"
+  end
+
+  test "format_variants includes silent manuscripts after vlg" do
+    ms_silent = Manuscript.create!(
+      work: @work,
+      title: "MS Silent Format",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "SF" } ] }
+    )
+
+    variants = [
+      { text: "uvāca", sigla: "vlg", silent_manuscripts: [ ms_silent ], type: :lemma }
+    ]
+
+    exporter = LatexExporter.new(@line)
+    result = exporter.send(:format_variants, variants)
+
+    # Should have vlg followed by silent manuscript
+    assert_includes result, "\\kk\\lem \\vlg \\SF"
+  end
+
+  test "format_variants includes silent manuscripts after explicit supporters" do
+    ms_supporter = Manuscript.create!(
+      work: @work,
+      title: "MS Supporter Format",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "SUP" } ] }
+    )
+
+    ms_silent = Manuscript.create!(
+      work: @work,
+      title: "MS Silent Format 2",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "SIL" } ] }
+    )
+
+    supporting_reading = Reading.create!(
+      line: @line,
+      manuscript: ms_supporter,
+      lemma_text: "uvāca",
+      reading_text: "uvāca",
+      certainty: :certain,
+      witness_type: :primary
+    )
+
+    variants = [
+      { text: "uvāca", readings: [ supporting_reading ], silent_manuscripts: [ ms_silent ], type: :lemma }
+    ]
+
+    exporter = LatexExporter.new(@line)
+    result = exporter.send(:format_variants, variants)
+
+    # Should have supporter followed by silent manuscript
+    assert_includes result, "\\SUP"
+    assert_includes result, "\\SIL"
+    # Verify order: supporter before silent
+    assert_match(/\\SUP.*\\SIL/, result)
+  end
+
+  test "format_variants formats variant readings with sigla" do
+    ms = Manuscript.create!(
+      work: @work,
+      title: "MS Variant Format",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "VF" } ] }
+    )
+
+    variant_reading = Reading.create!(
+      line: @line,
+      manuscript: ms,
+      lemma_text: "uvāca",
+      reading_text: "ūce",
+      certainty: :certain,
+      witness_type: :primary
+    )
+
+    variants = [
+      { text: "uvāca", sigla: "vlg", silent_manuscripts: [], type: :lemma },
+      { text: "ūce", readings: [ variant_reading ], type: :variant }
+    ]
+
+    exporter = LatexExporter.new(@line)
+    result = exporter.send(:format_variants, variants)
+
+    # Should have lemma and variant separated by comma
+    assert_includes result, "\\kk\\lem \\vlg"
+    assert_includes result, "ūce\\kk\\ \\VF"
+    assert_includes result, ", "
+  end
+
+  test "format_variants formats conjecture type" do
+    variants = [
+      { text: "uvāca", sigla: "vlg", silent_manuscripts: [], type: :lemma },
+      { text: "ūce", sigla: "conj", type: :conjecture }
+    ]
+
+    exporter = LatexExporter.new(@line)
+    result = exporter.send(:format_variants, variants)
+
+    assert_includes result, "ūce \\conj"
+  end
+
+  test "format_variants formats external type with custom siglum" do
+    variants = [
+      { text: "uvāca", sigla: "vlg", silent_manuscripts: [], type: :lemma },
+      { text: "ūce", sigla: "Ed.", type: :external }
+    ]
+
+    exporter = LatexExporter.new(@line)
+    result = exporter.send(:format_variants, variants)
+
+    # External sources get formatted with textsc
+    assert_includes result, "ūce\\kk\\"
+  end
+
+  test "format_variants handles multiple variant readings" do
+    ms1 = Manuscript.create!(
+      work: @work,
+      title: "MS Multi 1",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "M1" } ] }
+    )
+
+    ms2 = Manuscript.create!(
+      work: @work,
+      title: "MS Multi 2",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "M2" } ] }
+    )
+
+    variant1 = Reading.create!(
+      line: @line,
+      manuscript: ms1,
+      lemma_text: "uvāca",
+      reading_text: "ūce",
+      certainty: :certain,
+      witness_type: :primary
+    )
+
+    variant2 = Reading.create!(
+      line: @line,
+      manuscript: ms2,
+      lemma_text: "uvāca",
+      reading_text: "avocat",
+      certainty: :certain,
+      witness_type: :primary
+    )
+
+    variants = [
+      { text: "uvāca", sigla: "vlg", silent_manuscripts: [], type: :lemma },
+      { text: "ūce", readings: [ variant1 ], type: :variant },
+      { text: "avocat", readings: [ variant2 ], type: :variant }
+    ]
+
+    exporter = LatexExporter.new(@line)
+    result = exporter.send(:format_variants, variants)
+
+    # Should have all variants comma-separated
+    assert_includes result, "ūce\\kk\\ \\Mone"
+    assert_includes result, "avocat\\kk\\ \\Mtwo"
+    # Count commas - should be 2 (separating 3 parts)
+    assert_equal 2, result.count(",")
+  end
+
+  test "format_variants groups identical variants with multiple sigla" do
+    ms1 = Manuscript.create!(
+      work: @work,
+      title: "MS Group A",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "GA" } ] }
+    )
+
+    ms2 = Manuscript.create!(
+      work: @work,
+      title: "MS Group B",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "GB" } ] }
+    )
+
+    reading1 = Reading.create!(
+      line: @line,
+      manuscript: ms1,
+      lemma_text: "uvāca",
+      reading_text: "ūce",
+      certainty: :certain,
+      witness_type: :primary
+    )
+
+    reading2 = Reading.create!(
+      line: @line,
+      manuscript: ms2,
+      lemma_text: "uvāca",
+      reading_text: "ūce",
+      certainty: :certain,
+      witness_type: :primary
+    )
+
+    # Both readings have the same variant text, so they should be in one entry
+    variants = [
+      { text: "uvāca", sigla: "vlg", silent_manuscripts: [], type: :lemma },
+      { text: "ūce", readings: [ reading1, reading2 ], type: :variant }
+    ]
+
+    exporter = LatexExporter.new(@line)
+    result = exporter.send(:format_variants, variants)
+
+    # Both sigla should appear together
+    assert_includes result, "\\GA"
+    assert_includes result, "\\GB"
+    # Should be space-separated, not comma-separated
+    assert_match(/ūce\\kk\\\s+\\GA\s+\\GB/, result)
+  end
+
+  test "format_variants includes witness type markers for corrected readings" do
+    ms = Manuscript.create!(
+      work: @work,
+      title: "MS Corrected",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "CR" } ] }
+    )
+
+    corrected_reading = Reading.create!(
+      line: @line,
+      manuscript: ms,
+      lemma_text: "uvāca",
+      reading_text: "ūce",
+      certainty: :certain,
+      witness_type: :corrected
+    )
+
+    variants = [
+      { text: "uvāca", sigla: "vlg", silent_manuscripts: [], type: :lemma },
+      { text: "ūce", readings: [ corrected_reading ], type: :variant }
+    ]
+
+    exporter = LatexExporter.new(@line)
+    result = exporter.send(:format_variants, variants)
+
+    # Should include superscript 2 for corrected
+    assert_includes result, "\\CR²"
+  end
+
+  test "format_variants includes certainty markers for uncertain readings" do
+    ms = Manuscript.create!(
+      work: @work,
+      title: "MS Uncertain",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "UC" } ] }
+    )
+
+    uncertain_reading = Reading.create!(
+      line: @line,
+      manuscript: ms,
+      lemma_text: "uvāca",
+      reading_text: "ūce",
+      certainty: :uncertain,
+      witness_type: :primary
+    )
+
+    variants = [
+      { text: "uvāca", sigla: "vlg", silent_manuscripts: [], type: :lemma },
+      { text: "ūce", readings: [ uncertain_reading ], type: :variant }
+    ]
+
+    exporter = LatexExporter.new(@line)
+    result = exporter.send(:format_variants, variants)
+
+    # Should include certainty symbol (check what certainty_symbol returns for uncertain)
+    # The exact symbol depends on the Reading model's certainty_symbol method
+    assert_includes result, "\\UC"
+  end
+
+  test "format_variants escapes special LaTeX characters in variant text" do
+    variants = [
+      { text: "test & special", sigla: "vlg", silent_manuscripts: [], type: :lemma },
+      { text: "variant % text", readings: [], type: :variant }
+    ]
+
+    exporter = LatexExporter.new(@line)
+    result = exporter.send(:format_variants, variants)
+
+    # Special characters should be escaped
+    refute_includes result, " & "
+    refute_includes result, " % "
+  end
+
+  test "format_variants handles multiple silent manuscripts" do
+    ms_silent1 = Manuscript.create!(
+      work: @work,
+      title: "MS Silent A",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "SA" } ] }
+    )
+
+    ms_silent2 = Manuscript.create!(
+      work: @work,
+      title: "MS Silent B",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "SB" } ] }
+    )
+
+    ms_silent3 = Manuscript.create!(
+      work: @work,
+      title: "MS Silent C",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "SC" } ] }
+    )
+
+    variants = [
+      { text: "uvāca", sigla: "vlg", silent_manuscripts: [ ms_silent1, ms_silent2, ms_silent3 ], type: :lemma }
+    ]
+
+    exporter = LatexExporter.new(@line)
+    result = exporter.send(:format_variants, variants)
+
+    # All silent manuscripts should appear
+    assert_includes result, "\\SA"
+    assert_includes result, "\\SB"
+    assert_includes result, "\\SC"
+    # Should be space-separated after vlg
+    assert_match(/\\vlg\s+\\SA\s+\\SB\s+\\SC/, result)
   end
 
   # Tests for grouping identical variant readings

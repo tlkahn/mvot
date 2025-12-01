@@ -382,7 +382,7 @@ class LatexExporter
 
     # Step 1: Process line.readings (primary traceable source)
     if line.readings.any?
-      apparatus.merge!(build_apparatus_from_readings(line.readings))
+      apparatus.merge!(build_apparatus_from_readings(line.readings, line))
     end
 
     # Step 2: Merge/append from critical_apparatus_data (ad-hoc external sources)
@@ -397,12 +397,17 @@ class LatexExporter
   end
 
   # Build apparatus from line.readings
+  # @param readings [Array<Reading>] The readings to process
+  # @param line [Line] The line these readings belong to (used to find all manuscripts in the work)
   # @return [Hash] Hash of lemma_text => array of variant hashes
-  def build_apparatus_from_readings(readings)
+  def build_apparatus_from_readings(readings, line)
     apparatus = {}
 
+    # Get all manuscripts for this work
+    all_manuscripts = line.work.manuscripts.to_a
+
     # Group readings by lemma_text and lemma_occurrence
-    readings.group_by { |r| [ r.lemma_text, r.lemma_occurrence ] }.each do |(lemma_text, _occurrence), grouped_readings|
+    readings.group_by { |r| [ r.lemma_text, r.lemma_occurrence ] }.each do |(lemma_text, occurrence), grouped_readings|
       # Separate readings into supporters and variants
       # lemma_text = the adopted/vulgate reading (appears in main text)
       # reading_text = what the manuscript actually says
@@ -422,6 +427,11 @@ class LatexExporter
       # Only create apparatus entry if there are variants
       next if variant_readings.empty?
 
+      # Find manuscripts that have no reading for this lemma/occurrence (silent manuscripts)
+      # These are assumed to agree with the adopted reading
+      manuscripts_with_readings = grouped_readings.map(&:manuscript)
+      silent_manuscripts = all_manuscripts - manuscripts_with_readings
+
       variants = []
 
       # Add adopted reading with its supporting manuscript sigla
@@ -430,6 +440,7 @@ class LatexExporter
         variants << {
           text: lemma_text,
           readings: supporting_mss,
+          silent_manuscripts: silent_manuscripts,
           type: :lemma
         }
       else
@@ -437,6 +448,7 @@ class LatexExporter
         variants << {
           text: lemma_text,
           sigla: "vlg",
+          silent_manuscripts: silent_manuscripts,
           type: :lemma
         }
       end
@@ -554,15 +566,25 @@ class LatexExporter
     lemma_variant = variants.find { |v| v[:type] == :lemma }
 
     if lemma_variant
-      # Format the lemma's sigla
+      # Format the lemma's sigla (explicit supporters + silent manuscripts)
+      sigla_parts = []
+
       if lemma_variant[:sigla] == "vlg"
-        sigla_formatted = "\\vlg"
-      elsif lemma_variant[:readings]
+        sigla_parts << "\\vlg"
+      elsif lemma_variant[:readings]&.any?
         # Format readings using manuscript LaTeX aliases
-        sigla_formatted = format_readings_for_apparatus(lemma_variant[:readings])
+        sigla_parts << format_readings_for_apparatus(lemma_variant[:readings])
       else
-        sigla_formatted = "\\vlg"
+        sigla_parts << "\\vlg"
       end
+
+      # Add silent manuscripts (those with no reading for this lemma)
+      if lemma_variant[:silent_manuscripts]&.any?
+        silent_sigla = format_manuscripts_for_apparatus(lemma_variant[:silent_manuscripts])
+        sigla_parts << silent_sigla
+      end
+
+      sigla_formatted = sigla_parts.join(" ")
       parts << "\\kk\\lem #{sigla_formatted}"
     end
 
@@ -611,6 +633,16 @@ class LatexExporter
       # Add certainty marker
       certainty = reading.certainty_symbol
       "#{base_cmd}#{certainty}"
+    end.join(" ")
+  end
+
+  # Format an array of manuscripts into LaTeX sigla (for silent manuscripts)
+  # Unlike format_readings_for_apparatus, this takes Manuscript objects directly
+  # and does not include witness type or certainty markers
+  def format_manuscripts_for_apparatus(manuscripts)
+    manuscripts.map do |manuscript|
+      alias_name = manuscript.latex_alias
+      "\\#{alias_name}"
     end.join(" ")
   end
 
