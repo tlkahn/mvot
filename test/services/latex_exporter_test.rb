@@ -24,6 +24,9 @@ class LatexExporterTest < ActiveSupport::TestCase
       title: "Test Manuscript #{SecureRandom.hex(4)}",
       identifiers: { "items" => [ { "type" => "siglum", "value" => "T1" } ] }
     )
+
+    # Set the manuscript as the vulgate manuscript for the work
+    @work.update!(vulgate_manuscript: @manuscript)
   end
 
   test "exports single line with default options" do
@@ -385,9 +388,10 @@ class LatexExporterTest < ActiveSupport::TestCase
     exporter = LatexExporter.new(line, script: :iast, include_apparatus: true, apparatus_style: :full)
     latex = exporter.export
 
-    # Should format apparatus with \vlg for the lemma: rūpaṃ tattvato\var{rūpaṃ tattvato\\kk\\lem \vlg, rupaṃ tatvato\kk\ \Ssixoneseven}
+    # Should format apparatus with vulgate manuscript siglum for the lemma
+    # rūpaṃ tattvato\var{rūpaṃ tattvato\kk\lem \Tone, rupaṃ tatvato\kk\ \Ssixoneseven}
     # Siglum "S. 617" sanitizes to "S617" and becomes \Ssixoneseven
-    assert_match /rūpaṃ tattvato\\var\{rūpaṃ tattvato\\kk\\lem\s+\\vlg/, latex
+    assert_match /rūpaṃ tattvato\\var\{rūpaṃ tattvato\\kk\\lem\s+\\Tone/, latex
     assert_match /rupaṃ tatvato\\kk\\\s+\\Ssixoneseven/, latex
   end
 
@@ -1412,7 +1416,7 @@ class LatexExporterTest < ActiveSupport::TestCase
     assert_equal [ variant_reading ], variant_entry[:readings]
   end
 
-  test "build_apparatus_from_readings uses vlg sigla when no manuscript supports lemma" do
+  test "build_apparatus_from_readings uses vulgate_manuscript when no manuscript supports lemma" do
     ms = Manuscript.create!(
       work: @work,
       title: "MS Only Variant",
@@ -1434,12 +1438,12 @@ class LatexExporterTest < ActiveSupport::TestCase
     assert result.key?("uvāca")
     variants = result["uvāca"]
 
-    # Lemma entry should have vlg sigla since no manuscript supports it
+    # Lemma entry should have vulgate_manuscript since no manuscript supports it
     lemma_entry = variants.find { |v| v[:type] == :lemma }
     assert_not_nil lemma_entry
     assert_equal "uvāca", lemma_entry[:text]
-    assert_equal "vlg", lemma_entry[:sigla]
-    assert_nil lemma_entry[:readings], "Should not have :readings key when using vlg"
+    assert_equal @manuscript, lemma_entry[:vulgate_manuscript]
+    assert_nil lemma_entry[:readings], "Should not have :readings key when using vulgate"
   end
 
   test "build_apparatus_from_readings groups identical variants from multiple manuscripts" do
@@ -1713,6 +1717,8 @@ class LatexExporterTest < ActiveSupport::TestCase
 
   test "build_apparatus_from_readings includes silent manuscripts with lemma supporters" do
     # Remove the default manuscript from setup to have clean slate
+    @work.update!(vulgate_manuscript: nil)
+    @work.update!(vulgate_manuscript: nil)
     @manuscript.destroy
 
     # Create three manuscripts for the work
@@ -1773,11 +1779,12 @@ class LatexExporterTest < ActiveSupport::TestCase
     assert_includes lemma_entry[:silent_manuscripts], ms_silent
   end
 
-  test "build_apparatus_from_readings includes silent manuscripts with vlg when no explicit supporters" do
+  test "build_apparatus_from_readings includes silent manuscripts with vulgate_manuscript when no explicit supporters" do
     # Remove the default manuscript from setup to have clean slate
+    @work.update!(vulgate_manuscript: nil)
     @manuscript.destroy
 
-    # Create two manuscripts - one with variant, one silent
+    # Create two manuscripts - one with variant, one silent (will also be vulgate)
     ms_variant = Manuscript.create!(
       work: @work,
       title: "MS Variant",
@@ -1789,6 +1796,9 @@ class LatexExporterTest < ActiveSupport::TestCase
       title: "MS Silent",
       identifiers: { "items" => [ { "type" => "siglum", "value" => "S" } ] }
     )
+
+    # Set silent MS as vulgate
+    @work.update!(vulgate_manuscript: ms_silent)
 
     # Only a variant reading exists, no supporters
     variant_reading = Reading.create!(
@@ -1806,8 +1816,8 @@ class LatexExporterTest < ActiveSupport::TestCase
     variants = result["uvāca"]
     lemma_entry = variants.find { |v| v[:type] == :lemma }
 
-    # Should still have vlg sigla since no explicit supporters
-    assert_equal "vlg", lemma_entry[:sigla]
+    # Should have vulgate_manuscript since no explicit supporters
+    assert_equal ms_silent, lemma_entry[:vulgate_manuscript]
 
     # But should also list the silent manuscript
     assert_not_nil lemma_entry[:silent_manuscripts], "Should have silent_manuscripts array"
@@ -1817,6 +1827,7 @@ class LatexExporterTest < ActiveSupport::TestCase
 
   test "build_apparatus_from_readings handles multiple silent manuscripts" do
     # Remove the default manuscript from setup to have clean slate
+    @work.update!(vulgate_manuscript: nil)
     @manuscript.destroy
 
     ms_variant = Manuscript.create!(
@@ -1867,6 +1878,7 @@ class LatexExporterTest < ActiveSupport::TestCase
 
   test "build_apparatus_from_readings respects lemma_occurrence for silent manuscripts" do
     # Remove the default manuscript from setup to have clean slate
+    @work.update!(vulgate_manuscript: nil)
     @manuscript.destroy
 
     # A manuscript might have a reading for occurrence 1 but be silent for occurrence 2
@@ -1923,6 +1935,7 @@ class LatexExporterTest < ActiveSupport::TestCase
 
   test "build_apparatus_from_readings excludes manuscripts that have any reading for the lemma from silent list" do
     # Remove the default manuscript from setup to have clean slate
+    @work.update!(vulgate_manuscript: nil)
     @manuscript.destroy
 
     # A manuscript with a variant reading should NOT appear in silent_manuscripts
@@ -1971,6 +1984,7 @@ class LatexExporterTest < ActiveSupport::TestCase
 
   test "build_apparatus_from_readings returns empty silent_manuscripts when all manuscripts have readings" do
     # Remove the default manuscript from setup to have clean slate
+    @work.update!(vulgate_manuscript: nil)
     @manuscript.destroy
 
     # Create two manuscripts, both have readings
@@ -2023,16 +2037,17 @@ class LatexExporterTest < ActiveSupport::TestCase
     assert_equal "", result
   end
 
-  test "format_variants formats lemma with vlg sigla in full mode" do
+  test "format_variants formats lemma with vulgate_manuscript in full mode" do
     variants = [
-      { text: "uvāca", sigla: "vlg", type: :lemma },
+      { text: "uvāca", vulgate_manuscript: @manuscript, type: :lemma },
       { text: "ūce", readings: [], type: :variant }
     ]
 
     exporter = LatexExporter.new(@line, apparatus_style: :full)
     result = exporter.send(:format_variants, variants)
 
-    assert_includes result, "\\kk\\lem \\vlg"
+    # Should use the vulgate manuscript's siglum (T1 -> \Tone)
+    assert_includes result, "\\kk\\lem \\Tone"
   end
 
   test "format_variants formats lemma with explicit supporter readings in full mode" do
@@ -2063,7 +2078,7 @@ class LatexExporterTest < ActiveSupport::TestCase
     assert_includes result, "\\FT"
   end
 
-  test "format_variants includes silent manuscripts after vlg in full mode" do
+  test "format_variants includes silent manuscripts in full mode" do
     ms_silent = Manuscript.create!(
       work: @work,
       title: "MS Silent Format",
@@ -2071,14 +2086,14 @@ class LatexExporterTest < ActiveSupport::TestCase
     )
 
     variants = [
-      { text: "uvāca", sigla: "vlg", silent_manuscripts: [ ms_silent ], type: :lemma }
+      { text: "uvāca", vulgate_manuscript: @manuscript, silent_manuscripts: [ ms_silent ], type: :lemma }
     ]
 
     exporter = LatexExporter.new(@line, apparatus_style: :full)
     result = exporter.send(:format_variants, variants)
 
-    # Should have vlg followed by silent manuscript
-    assert_includes result, "\\kk\\lem \\vlg \\SF"
+    # Should have silent manuscript (vulgate is only used when no silent MSS)
+    assert_includes result, "\\kk\\lem \\SF"
   end
 
   test "format_variants includes silent manuscripts after explicit supporters in full mode" do
@@ -2134,22 +2149,22 @@ class LatexExporterTest < ActiveSupport::TestCase
     )
 
     variants = [
-      { text: "uvāca", sigla: "vlg", silent_manuscripts: [], type: :lemma },
+      { text: "uvāca", vulgate_manuscript: @manuscript, silent_manuscripts: [], type: :lemma },
       { text: "ūce", readings: [ variant_reading ], type: :variant }
     ]
 
     exporter = LatexExporter.new(@line, apparatus_style: :full)
     result = exporter.send(:format_variants, variants)
 
-    # Should have lemma and variant separated by comma
-    assert_includes result, "\\kk\\lem \\vlg"
+    # Should have lemma with vulgate manuscript and variant separated by comma
+    assert_includes result, "\\kk\\lem \\Tone"
     assert_includes result, "ūce\\kk\\ \\VF"
     assert_includes result, ", "
   end
 
   test "format_variants formats conjecture type" do
     variants = [
-      { text: "uvāca", sigla: "vlg", silent_manuscripts: [], type: :lemma },
+      { text: "uvāca", vulgate_manuscript: @manuscript, silent_manuscripts: [], type: :lemma },
       { text: "ūce", sigla: "conj", type: :conjecture }
     ]
 
@@ -2161,7 +2176,7 @@ class LatexExporterTest < ActiveSupport::TestCase
 
   test "format_variants formats external type with custom siglum" do
     variants = [
-      { text: "uvāca", sigla: "vlg", silent_manuscripts: [], type: :lemma },
+      { text: "uvāca", vulgate_manuscript: @manuscript, silent_manuscripts: [], type: :lemma },
       { text: "ūce", sigla: "Ed.", type: :external }
     ]
 
@@ -2357,23 +2372,24 @@ class LatexExporterTest < ActiveSupport::TestCase
     )
 
     variants = [
-      { text: "uvāca", sigla: "vlg", silent_manuscripts: [ ms_silent1, ms_silent2, ms_silent3 ], type: :lemma }
+      { text: "uvāca", vulgate_manuscript: @manuscript, silent_manuscripts: [ ms_silent1, ms_silent2, ms_silent3 ], type: :lemma }
     ]
 
     exporter = LatexExporter.new(@line, apparatus_style: :full)
     result = exporter.send(:format_variants, variants)
 
-    # All silent manuscripts should appear
+    # All silent manuscripts should appear (vulgate not needed since we have silent MSS)
     assert_includes result, "\\SA"
     assert_includes result, "\\SB"
     assert_includes result, "\\SC"
-    # Should be space-separated after vlg
-    assert_match(/\\vlg\s+\\SA\s+\\SB\s+\\SC/, result)
+    # Should be space-separated
+    assert_match(/\\SA\s+\\SB\s+\\SC/, result)
   end
 
   # Tests for adopted variants in apparatus
 
   test "apparatus shows adopted variant after lem when line has adopted_variants" do
+    @work.update!(vulgate_manuscript: nil)
     @manuscript.destroy
 
     ms_adopted = Manuscript.create!(
@@ -2387,6 +2403,14 @@ class LatexExporterTest < ActiveSupport::TestCase
       title: "MS Other",
       identifiers: { "items" => [ { "type" => "siglum", "value" => "B" } ] }
     )
+
+    # Create a vulgate manuscript (silent for this lemma)
+    ms_vulgate = Manuscript.create!(
+      work: @work,
+      title: "MS Vulgate",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "V" } ] }
+    )
+    @work.update!(vulgate_manuscript: ms_vulgate)
 
     # MS A has the variant that will be adopted
     Reading.create!(
@@ -2415,14 +2439,16 @@ class LatexExporterTest < ActiveSupport::TestCase
     latex = exporter.export
 
     # When a variant is adopted, apparatus should switch to full mode for that lemma
-    # showing: adopted_text\var{adopted_text\kk\lem \MS_adopted, original_text \vlg, other_variant \MS_other}
+    # showing: adopted_text\var{adopted_text\kk\lem \MS_adopted, original_text \silent_MS, other_variant \MS_other}
     # The adopted text appears in the main line and at start of \var{}, then \lem is followed by sigla
     assert_match(/\\kk\\lem \\A/, latex, "Adopted variant sigla should appear after \\lem")
-    assert_includes latex, "\\vlg", "Should include \\vlg for original lemma text"
+    # Original lemma text should be shown with silent manuscript (V is silent)
+    assert_match(/uvāca\s+\\V/, latex, "Should include silent MS for original lemma text")
     assert_includes latex, "avocat", "Should include other variants"
   end
 
   test "apparatus shows multiple manuscripts for adopted variant" do
+    @work.update!(vulgate_manuscript: nil)
     @manuscript.destroy
 
     ms1 = Manuscript.create!(
@@ -2485,7 +2511,8 @@ class LatexExporterTest < ActiveSupport::TestCase
     assert_match(/\\kk\\lem \\Mone\s+\\Mtwo/, latex, "Both MSS should follow \\lem")
   end
 
-  test "apparatus includes silent manuscripts with vlg when variant is adopted" do
+  test "apparatus includes silent manuscripts when variant is adopted" do
+    @work.update!(vulgate_manuscript: nil)
     @manuscript.destroy
 
     ms_adopted = Manuscript.create!(
@@ -2499,6 +2526,9 @@ class LatexExporterTest < ActiveSupport::TestCase
       title: "MS Silent",
       identifiers: { "items" => [ { "type" => "siglum", "value" => "S" } ] }
     )
+
+    # Set silent MS as vulgate
+    @work.update!(vulgate_manuscript: ms_silent)
 
     # Only MS A has a reading (which will be adopted)
     Reading.create!(
@@ -2516,12 +2546,13 @@ class LatexExporterTest < ActiveSupport::TestCase
     exporter = LatexExporter.new(@line, apparatus_style: :variants_only)
     latex = exporter.export
 
-    # Should show: \lem with sigla, then vlg with silent MS
+    # Should show: \lem with sigla, then original lemma with silent MS
     assert_match(/\\kk\\lem \\A/, latex, "Adopted reading sigla should follow \\lem")
-    assert_match(/\\vlg\s+\\S/, latex, "Silent MS should appear with vlg")
+    assert_match(/uvāca\s+\\S/, latex, "Silent MS should appear with original lemma")
   end
 
   test "apparatus without adopted variants uses variants_only mode" do
+    @work.update!(vulgate_manuscript: nil)
     @manuscript.destroy
 
     ms_variant = Manuscript.create!(
@@ -2543,8 +2574,7 @@ class LatexExporterTest < ActiveSupport::TestCase
     exporter = LatexExporter.new(@line, apparatus_style: :variants_only)
     latex = exporter.export
 
-    # Should NOT include \vlg in the apparatus (check \var{} content)
-    refute_match(/\\var\{[^}]*\\vlg[^}]*\}/, latex, "Should not include \\vlg in apparatus")
+    # In variants_only mode, should not include any sigla after \lem
     # Should just have lemma marker followed by variant
     assert_match(/\\kk\\lem ūce/, latex)
   end
@@ -2559,6 +2589,7 @@ class LatexExporterTest < ActiveSupport::TestCase
   end
 
   test "apparatus_style variants_only excludes silent manuscripts from lemma" do
+    @work.update!(vulgate_manuscript: nil)
     @manuscript.destroy
 
     ms_supporter = Manuscript.create!(
@@ -2609,6 +2640,7 @@ class LatexExporterTest < ActiveSupport::TestCase
   end
 
   test "apparatus_style variants_only keeps lemma marker but excludes vlg sigla" do
+    @work.update!(vulgate_manuscript: nil)
     @manuscript.destroy
 
     ms_variant = Manuscript.create!(
@@ -2617,7 +2649,7 @@ class LatexExporterTest < ActiveSupport::TestCase
       identifiers: { "items" => [ { "type" => "siglum", "value" => "VAR" } ] }
     )
 
-    # Only variant reading, no supporters - normally would show \vlg
+    # Only variant reading, no supporters - in full mode would show vulgate MS
     Reading.create!(
       line: @line,
       manuscript: ms_variant,
@@ -2632,8 +2664,8 @@ class LatexExporterTest < ActiveSupport::TestCase
 
     # Should still have the lemma marker (e.g., "uvāca\kk\lem")
     assert_match(/uvāca\\kk\\lem/, latex, "Should include lemma with \\kk\\lem marker")
-    # But should NOT include \vlg after \lem
-    refute_match(/\\kk\\lem\s+\\vlg/, latex, "Should not include \\vlg sigla after \\lem")
+    # But should NOT include any sigla after \lem in variants_only mode
+    refute_match(/\\kk\\lem\s+\\Tone/, latex, "Should not include vulgate sigla after \\lem")
     # Variant should follow after \lem with single space (needed for LaTeX parsing)
     assert_match(/\\kk\\lem ūce/, latex, "Variant should follow lemma with single space")
     # Should NOT have comma after \lem
@@ -2641,6 +2673,7 @@ class LatexExporterTest < ActiveSupport::TestCase
   end
 
   test "apparatus_style variants_only keeps lemma marker but excludes explicit supporter readings" do
+    @work.update!(vulgate_manuscript: nil)
     @manuscript.destroy
 
     ms_supporter = Manuscript.create!(
@@ -2685,6 +2718,7 @@ class LatexExporterTest < ActiveSupport::TestCase
   end
 
   test "apparatus_style full includes silent manuscripts with lemma" do
+    @work.update!(vulgate_manuscript: nil)
     @manuscript.destroy
 
     ms_supporter = Manuscript.create!(
@@ -2734,7 +2768,8 @@ class LatexExporterTest < ActiveSupport::TestCase
     assert_includes latex, "\\VAR"
   end
 
-  test "apparatus_style full includes vlg when no explicit supporters" do
+  test "apparatus_style full includes silent manuscripts when no explicit supporters" do
+    @work.update!(vulgate_manuscript: nil)
     @manuscript.destroy
 
     ms_variant = Manuscript.create!(
@@ -2749,6 +2784,9 @@ class LatexExporterTest < ActiveSupport::TestCase
       identifiers: { "items" => [ { "type" => "siglum", "value" => "SIL" } ] }
     )
 
+    # Set silent MS as vulgate
+    @work.update!(vulgate_manuscript: ms_silent)
+
     Reading.create!(
       line: @line,
       manuscript: ms_variant,
@@ -2761,14 +2799,15 @@ class LatexExporterTest < ActiveSupport::TestCase
     exporter = LatexExporter.new(@line, apparatus_style: :full)
     latex = exporter.export
 
-    # Should include \vlg and silent manuscript
-    assert_match(/\\kk\\lem\s+\\vlg\s+\\SIL/, latex)
+    # Should include silent manuscript (which is also the vulgate in this case)
+    assert_match(/\\kk\\lem\s+\\SIL/, latex)
   end
 
   # Tests for collect_all_sigla method
 
   test "collect_all_sigla returns all manuscripts from work not just those with readings" do
     # Remove the default manuscript from setup to have clean slate
+    @work.update!(vulgate_manuscript: nil)
     @manuscript.destroy
 
     # Create manuscripts - some with readings, some without
@@ -2812,6 +2851,7 @@ class LatexExporterTest < ActiveSupport::TestCase
 
   test "collect_all_sigla returns empty array when no manuscripts exist" do
     # Remove the default manuscript
+    @work.update!(vulgate_manuscript: nil)
     @manuscript.destroy
 
     exporter = LatexExporter.new(@line)
@@ -2822,6 +2862,7 @@ class LatexExporterTest < ActiveSupport::TestCase
 
   test "collect_all_sigla deduplicates manuscripts across multiple lines" do
     # Remove the default manuscript from setup
+    @work.update!(vulgate_manuscript: nil)
     @manuscript.destroy
 
     # Create a second line
@@ -2856,6 +2897,7 @@ class LatexExporterTest < ActiveSupport::TestCase
 
   test "collect_all_sigla returns manuscripts sorted by id" do
     # Remove the default manuscript
+    @work.update!(vulgate_manuscript: nil)
     @manuscript.destroy
 
     # Create manuscripts (they'll have sequential IDs)
@@ -2887,6 +2929,7 @@ class LatexExporterTest < ActiveSupport::TestCase
   test "collect_all_sigla ensures silent manuscripts get LaTeX commands in preamble" do
     # This is an integration test to verify the fix for undefined \G control sequence
     # Remove the default manuscript
+    @work.update!(vulgate_manuscript: nil)
     @manuscript.destroy
 
     # Create manuscripts - one with reading, one silent
@@ -3087,6 +3130,7 @@ class LatexExporterTest < ActiveSupport::TestCase
   end
 
   test "adopted variant replaces lemma text in main line" do
+    @work.update!(vulgate_manuscript: nil)
     @manuscript.destroy
 
     line = Line.create!(

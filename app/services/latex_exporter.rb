@@ -458,22 +458,15 @@ class LatexExporter
           type: :adopted
         }
 
-        # 2. Original lemma becomes a variant (vlg with supporters and silent MSS)
-        if supporting_mss.any?
-          variants << {
-            text: lemma_text,
-            readings: supporting_mss,
-            silent_manuscripts: silent_manuscripts,
-            type: :original_lemma
-          }
-        else
-          variants << {
-            text: lemma_text,
-            sigla: "vlg",
-            silent_manuscripts: silent_manuscripts,
-            type: :original_lemma
-          }
-        end
+        # 2. Original lemma becomes a variant (with supporters and silent MSS)
+        # If no explicit supporters, use vulgate manuscript as fallback
+        variants << {
+          text: lemma_text,
+          readings: supporting_mss.any? ? supporting_mss : nil,
+          silent_manuscripts: silent_manuscripts,
+          vulgate_manuscript: line.work.vulgate_manuscript,
+          type: :original_lemma
+        }
 
         # 3. Other variants
         variant_readings.group_by(&:reading_text).each do |reading_text, readings_with_same_text|
@@ -485,21 +478,14 @@ class LatexExporter
         end
       else
         # No adopted variant - use standard structure
-        if supporting_mss.any?
-          variants << {
-            text: lemma_text,
-            readings: supporting_mss,
-            silent_manuscripts: silent_manuscripts,
-            type: :lemma
-          }
-        else
-          variants << {
-            text: lemma_text,
-            sigla: "vlg",
-            silent_manuscripts: silent_manuscripts,
-            type: :lemma
-          }
-        end
+        # If no explicit supporters, use vulgate manuscript as fallback
+        variants << {
+          text: lemma_text,
+          readings: supporting_mss.any? ? supporting_mss : nil,
+          silent_manuscripts: silent_manuscripts,
+          vulgate_manuscript: line.work.vulgate_manuscript,
+          type: :lemma
+        }
 
         # Group variant readings by reading_text to combine identical variants
         variant_readings.group_by(&:reading_text).each do |reading_text, readings_with_same_text|
@@ -639,19 +625,20 @@ class LatexExporter
         # Full mode: include lemma sigla (explicit supporters + silent manuscripts)
         sigla_parts = []
 
-        if lemma_variant[:sigla] == "vlg"
-          sigla_parts << "\\vlg"
-        elsif lemma_variant[:readings]&.any?
+        if lemma_variant[:readings]&.any?
           # Format readings using manuscript LaTeX aliases
           sigla_parts << format_readings_for_apparatus(lemma_variant[:readings])
-        else
-          sigla_parts << "\\vlg"
         end
 
         # Add silent manuscripts (those with no reading for this lemma)
         if lemma_variant[:silent_manuscripts]&.any?
           silent_sigla = format_manuscripts_for_apparatus(lemma_variant[:silent_manuscripts])
           sigla_parts << silent_sigla
+        end
+
+        # If no supporters and no silent manuscripts, use vulgate manuscript as fallback
+        if sigla_parts.empty? && lemma_variant[:vulgate_manuscript]
+          sigla_parts << format_manuscripts_for_apparatus([ lemma_variant[:vulgate_manuscript] ])
         end
 
         sigla_formatted = sigla_parts.join(" ")
@@ -714,24 +701,25 @@ class LatexExporter
     end
     parts << "\\kk\\lem #{adopted_sigla}"
 
-    # 2. Original lemma as vlg with supporters and silent manuscripts
+    # 2. Original lemma with supporters and silent manuscripts
     original_lemma_variant = variants.find { |v| v[:type] == :original_lemma }
     if original_lemma_variant
       original_text = escape_latex(original_lemma_variant[:text])
 
       sigla_parts = []
-      if original_lemma_variant[:sigla] == "vlg"
-        sigla_parts << "\\vlg"
-      elsif original_lemma_variant[:readings]&.any?
+      if original_lemma_variant[:readings]&.any?
         sigla_parts << format_readings_for_apparatus(original_lemma_variant[:readings])
-      else
-        sigla_parts << "\\vlg"
       end
 
       # Add silent manuscripts
       if original_lemma_variant[:silent_manuscripts]&.any?
         silent_sigla = format_manuscripts_for_apparatus(original_lemma_variant[:silent_manuscripts])
         sigla_parts << silent_sigla
+      end
+
+      # If no supporters and no silent manuscripts, use vulgate manuscript as fallback
+      if sigla_parts.empty? && original_lemma_variant[:vulgate_manuscript]
+        sigla_parts << format_manuscripts_for_apparatus([ original_lemma_variant[:vulgate_manuscript] ])
       end
 
       sigla_formatted = sigla_parts.join(" ")
