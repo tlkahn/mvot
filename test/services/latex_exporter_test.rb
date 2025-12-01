@@ -2371,6 +2371,162 @@ class LatexExporterTest < ActiveSupport::TestCase
     assert_match(/\\vlg\s+\\SA\s+\\SB\s+\\SC/, result)
   end
 
+  # Tests for collect_all_sigla method
+
+  test "collect_all_sigla returns all manuscripts from work not just those with readings" do
+    # Remove the default manuscript from setup to have clean slate
+    @manuscript.destroy
+
+    # Create manuscripts - some with readings, some without
+    ms_with_reading = Manuscript.create!(
+      work: @work,
+      title: "MS With Reading",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "WR" } ] }
+    )
+
+    ms_without_reading = Manuscript.create!(
+      work: @work,
+      title: "MS Without Reading",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "WO" } ] }
+    )
+
+    ms_silent = Manuscript.create!(
+      work: @work,
+      title: "MS Silent",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "SL" } ] }
+    )
+
+    # Only create a reading for one manuscript
+    Reading.create!(
+      line: @line,
+      manuscript: ms_with_reading,
+      lemma_text: "uvāca",
+      reading_text: "ūce",
+      certainty: :certain,
+      witness_type: :primary
+    )
+
+    exporter = LatexExporter.new(@line)
+    result = exporter.send(:collect_all_sigla, [ @line ])
+
+    # Should include ALL manuscripts from the work, not just ms_with_reading
+    assert_equal 3, result.size, "Should include all manuscripts from work"
+    assert_includes result, ms_with_reading
+    assert_includes result, ms_without_reading
+    assert_includes result, ms_silent
+  end
+
+  test "collect_all_sigla returns empty array when no manuscripts exist" do
+    # Remove the default manuscript
+    @manuscript.destroy
+
+    exporter = LatexExporter.new(@line)
+    result = exporter.send(:collect_all_sigla, [ @line ])
+
+    assert_empty result
+  end
+
+  test "collect_all_sigla deduplicates manuscripts across multiple lines" do
+    # Remove the default manuscript from setup
+    @manuscript.destroy
+
+    # Create a second line
+    line2 = Line.create!(
+      work: @work,
+      raw_line: "second line",
+      iast: "second line",
+      locus: "1.2"
+    )
+
+    # Create manuscripts
+    ms1 = Manuscript.create!(
+      work: @work,
+      title: "MS One",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "M1" } ] }
+    )
+
+    ms2 = Manuscript.create!(
+      work: @work,
+      title: "MS Two",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "M2" } ] }
+    )
+
+    exporter = LatexExporter.new(@work)
+    result = exporter.send(:collect_all_sigla, [ @line, line2 ])
+
+    # Should deduplicate - both lines belong to same work with same manuscripts
+    assert_equal 2, result.size
+    assert_includes result, ms1
+    assert_includes result, ms2
+  end
+
+  test "collect_all_sigla returns manuscripts sorted by id" do
+    # Remove the default manuscript
+    @manuscript.destroy
+
+    # Create manuscripts (they'll have sequential IDs)
+    ms1 = Manuscript.create!(
+      work: @work,
+      title: "MS First",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "F" } ] }
+    )
+
+    ms2 = Manuscript.create!(
+      work: @work,
+      title: "MS Second",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "S" } ] }
+    )
+
+    ms3 = Manuscript.create!(
+      work: @work,
+      title: "MS Third",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "T" } ] }
+    )
+
+    exporter = LatexExporter.new(@line)
+    result = exporter.send(:collect_all_sigla, [ @line ])
+
+    # Should be sorted by ID
+    assert_equal [ ms1, ms2, ms3 ], result
+  end
+
+  test "collect_all_sigla ensures silent manuscripts get LaTeX commands in preamble" do
+    # This is an integration test to verify the fix for undefined \G control sequence
+    # Remove the default manuscript
+    @manuscript.destroy
+
+    # Create manuscripts - one with reading, one silent
+    ms_with_reading = Manuscript.create!(
+      work: @work,
+      title: "MS Active",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "A" } ] }
+    )
+
+    ms_silent = Manuscript.create!(
+      work: @work,
+      title: "MS Silent G",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "G" } ] }
+    )
+
+    # Only create a reading for one manuscript
+    Reading.create!(
+      line: @line,
+      manuscript: ms_with_reading,
+      lemma_text: "uvāca",
+      reading_text: "ūce",
+      certainty: :certain,
+      witness_type: :primary
+    )
+
+    exporter = LatexExporter.new(@line)
+    latex = exporter.export
+
+    # The preamble should include commands for BOTH manuscripts
+    # Even though ms_silent has no reading, it should still get a command
+    assert_includes latex, "\\newcommand{\\A}"
+    assert_includes latex, "\\newcommand{\\G}"
+  end
+
   # Tests for grouping identical variant readings
 
   test "groups identical variant readings from multiple manuscripts" do

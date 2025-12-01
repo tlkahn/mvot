@@ -510,13 +510,14 @@ class LatexExporter
   end
 
   # Collect all unique manuscripts from lines for command generation
+  # Includes all manuscripts from the work (for silent manuscript support)
   def collect_all_sigla(lines)
     manuscripts = Set.new
 
     lines.each do |line|
-      # Collect manuscripts from readings
-      line.readings.each do |reading|
-        manuscripts.add(reading.manuscript)
+      # Collect all manuscripts from the work (needed for silent manuscripts)
+      line.work.manuscripts.each do |manuscript|
+        manuscripts.add(manuscript)
       end
     end
 
