@@ -48,6 +48,7 @@ class LatexExporter
       include_translations: false,    # Include translations
       numbering_style: :locus,        # :locus, :sequential, :none
       apparatus_position: :footnote,  # :footnote, :endnote, :margin
+      apparatus_style: :variants_only, # :variants_only (only dissenters), :full (include vlg/silent/supporters)
       include_preamble: true,         # Include document preamble
       include_postamble: true,        # Include document postamble
       max_line_id: nil,               # Maximum line ID to include (nil = all lines)
@@ -559,57 +560,79 @@ class LatexExporter
   end
 
   # Format variants into LaTeX critical apparatus notation
-  # Expected format: \kk\lem \vlg, variant1\kk\ \NSsix
+  # Expected format depends on apparatus_style:
+  #   :variants_only - shows lemma marker (\kk\lem) but no sigla (no vlg/supporters/silent)
+  #   :full - shows lemma sigla (vlg/supporters/silent) after the lemma marker
   def format_variants(variants)
     parts = []
 
     # Find the lemma variant (base reading)
     lemma_variant = variants.find { |v| v[:type] == :lemma }
 
+    # Build lemma part
+    lemma_part = nil
     if lemma_variant
-      # Format the lemma's sigla (explicit supporters + silent manuscripts)
-      sigla_parts = []
+      if @options[:apparatus_style] == :full
+        # Full mode: include lemma sigla (explicit supporters + silent manuscripts)
+        sigla_parts = []
 
-      if lemma_variant[:sigla] == "vlg"
-        sigla_parts << "\\vlg"
-      elsif lemma_variant[:readings]&.any?
-        # Format readings using manuscript LaTeX aliases
-        sigla_parts << format_readings_for_apparatus(lemma_variant[:readings])
+        if lemma_variant[:sigla] == "vlg"
+          sigla_parts << "\\vlg"
+        elsif lemma_variant[:readings]&.any?
+          # Format readings using manuscript LaTeX aliases
+          sigla_parts << format_readings_for_apparatus(lemma_variant[:readings])
+        else
+          sigla_parts << "\\vlg"
+        end
+
+        # Add silent manuscripts (those with no reading for this lemma)
+        if lemma_variant[:silent_manuscripts]&.any?
+          silent_sigla = format_manuscripts_for_apparatus(lemma_variant[:silent_manuscripts])
+          sigla_parts << silent_sigla
+        end
+
+        sigla_formatted = sigla_parts.join(" ")
+        lemma_part = "\\kk\\lem #{sigla_formatted}"
       else
-        sigla_parts << "\\vlg"
+        # Variants-only mode: just the lemma marker, no sigla
+        lemma_part = "\\kk\\lem"
       end
-
-      # Add silent manuscripts (those with no reading for this lemma)
-      if lemma_variant[:silent_manuscripts]&.any?
-        silent_sigla = format_manuscripts_for_apparatus(lemma_variant[:silent_manuscripts])
-        sigla_parts << silent_sigla
-      end
-
-      sigla_formatted = sigla_parts.join(" ")
-      parts << "\\kk\\lem #{sigla_formatted}"
     end
 
-    # Add other variants
+    # Build variant parts (always included regardless of apparatus_style)
+    variant_parts = []
     variants.reject { |v| v[:type] == :lemma }.each do |variant|
       variant_text = escape_latex(variant[:text])
 
       case variant[:type]
       when :conjecture
-        parts << "#{variant_text} \\conj"
+        variant_parts << "#{variant_text} \\conj"
       when :external
         # External source with custom siglum
         sigla_formatted = format_siglum_for_apparatus(variant[:sigla])
-        parts << "#{variant_text}\\kk\\ #{sigla_formatted}"
+        variant_parts << "#{variant_text}\\kk\\ #{sigla_formatted}"
       else
         # Regular variant reading
         if variant[:readings]
           sigla_formatted = format_readings_for_apparatus(variant[:readings])
-          parts << "#{variant_text}\\kk\\ #{sigla_formatted}"
+          variant_parts << "#{variant_text}\\kk\\ #{sigla_formatted}"
         end
       end
     end
 
-    parts.join(", ")
+    # Join parts: in full mode, comma between lemma and variants; in variants_only mode, space after lemma
+    if lemma_part && variant_parts.any?
+      if @options[:apparatus_style] == :full
+        "#{lemma_part}, #{variant_parts.join(', ')}"
+      else
+        # In variants_only mode, use space between lemma marker and variants
+        "#{lemma_part} #{variant_parts.join(', ')}"
+      end
+    elsif lemma_part
+      lemma_part
+    else
+      variant_parts.join(", ")
+    end
   end
 
   # Format an array of readings into LaTeX sigla

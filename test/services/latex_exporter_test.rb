@@ -2371,6 +2371,222 @@ class LatexExporterTest < ActiveSupport::TestCase
     assert_match(/\\vlg\s+\\SA\s+\\SB\s+\\SC/, result)
   end
 
+  # Tests for apparatus_style option
+
+  test "apparatus_style defaults to variants_only" do
+    exporter = LatexExporter.new(@line)
+    # Access the options through instance variable
+    options = exporter.instance_variable_get(:@options)
+    assert_equal :variants_only, options[:apparatus_style]
+  end
+
+  test "apparatus_style variants_only excludes silent manuscripts from lemma" do
+    @manuscript.destroy
+
+    ms_supporter = Manuscript.create!(
+      work: @work,
+      title: "MS Supporter",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "SUP" } ] }
+    )
+
+    ms_variant = Manuscript.create!(
+      work: @work,
+      title: "MS Variant",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "VAR" } ] }
+    )
+
+    ms_silent = Manuscript.create!(
+      work: @work,
+      title: "MS Silent",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "SIL" } ] }
+    )
+
+    Reading.create!(
+      line: @line,
+      manuscript: ms_supporter,
+      lemma_text: "uvāca",
+      reading_text: "uvāca",
+      certainty: :certain,
+      witness_type: :primary
+    )
+
+    Reading.create!(
+      line: @line,
+      manuscript: ms_variant,
+      lemma_text: "uvāca",
+      reading_text: "ūce",
+      certainty: :certain,
+      witness_type: :primary
+    )
+
+    # Default apparatus_style is :variants_only
+    exporter = LatexExporter.new(@line, apparatus_style: :variants_only)
+    latex = exporter.export
+
+    # Should NOT include silent manuscript in the apparatus (but it can be in preamble)
+    # Check that \SIL does not appear in \var{} content
+    refute_match(/\\var\{[^}]*\\SIL[^}]*\}/, latex, "Silent manuscript should not appear in apparatus")
+    # Should include the variant
+    assert_includes latex, "\\VAR"
+  end
+
+  test "apparatus_style variants_only keeps lemma marker but excludes vlg sigla" do
+    @manuscript.destroy
+
+    ms_variant = Manuscript.create!(
+      work: @work,
+      title: "MS Variant",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "VAR" } ] }
+    )
+
+    # Only variant reading, no supporters - normally would show \vlg
+    Reading.create!(
+      line: @line,
+      manuscript: ms_variant,
+      lemma_text: "uvāca",
+      reading_text: "ūce",
+      certainty: :certain,
+      witness_type: :primary
+    )
+
+    exporter = LatexExporter.new(@line, apparatus_style: :variants_only)
+    latex = exporter.export
+
+    # Should still have the lemma marker (e.g., "uvāca\kk\lem")
+    assert_match(/uvāca\\kk\\lem/, latex, "Should include lemma with \\kk\\lem marker")
+    # But should NOT include \vlg after \lem
+    refute_match(/\\kk\\lem\s+\\vlg/, latex, "Should not include \\vlg sigla after \\lem")
+    # Variant should follow directly after \lem with space (NO comma between \lem and first variant)
+    assert_match(/\\kk\\lem\s+ūce/, latex, "Variant should follow lemma directly with space, no comma")
+    # Should NOT have comma immediately after \lem
+    refute_match(/\\kk\\lem\s*,/, latex, "Should not have comma after \\lem in variants_only mode")
+  end
+
+  test "apparatus_style variants_only keeps lemma marker but excludes explicit supporter readings" do
+    @manuscript.destroy
+
+    ms_supporter = Manuscript.create!(
+      work: @work,
+      title: "MS Supporter",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "SUP" } ] }
+    )
+
+    ms_variant = Manuscript.create!(
+      work: @work,
+      title: "MS Variant",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "VAR" } ] }
+    )
+
+    Reading.create!(
+      line: @line,
+      manuscript: ms_supporter,
+      lemma_text: "uvāca",
+      reading_text: "uvāca",
+      certainty: :certain,
+      witness_type: :primary
+    )
+
+    Reading.create!(
+      line: @line,
+      manuscript: ms_variant,
+      lemma_text: "uvāca",
+      reading_text: "ūce",
+      certainty: :certain,
+      witness_type: :primary
+    )
+
+    exporter = LatexExporter.new(@line, apparatus_style: :variants_only)
+    latex = exporter.export
+
+    # Should still have the lemma marker
+    assert_match(/uvāca\\kk\\lem/, latex, "Should include lemma with \\kk\\lem marker")
+    # But should NOT include supporter siglum after \lem
+    refute_match(/\\kk\\lem\s+\\SUP/, latex, "Should not include supporter sigla after \\lem")
+    # Variant should be present
+    assert_includes latex, "\\VAR"
+  end
+
+  test "apparatus_style full includes silent manuscripts with lemma" do
+    @manuscript.destroy
+
+    ms_supporter = Manuscript.create!(
+      work: @work,
+      title: "MS Supporter",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "SUP" } ] }
+    )
+
+    ms_variant = Manuscript.create!(
+      work: @work,
+      title: "MS Variant",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "VAR" } ] }
+    )
+
+    ms_silent = Manuscript.create!(
+      work: @work,
+      title: "MS Silent",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "SIL" } ] }
+    )
+
+    Reading.create!(
+      line: @line,
+      manuscript: ms_supporter,
+      lemma_text: "uvāca",
+      reading_text: "uvāca",
+      certainty: :certain,
+      witness_type: :primary
+    )
+
+    Reading.create!(
+      line: @line,
+      manuscript: ms_variant,
+      lemma_text: "uvāca",
+      reading_text: "ūce",
+      certainty: :certain,
+      witness_type: :primary
+    )
+
+    exporter = LatexExporter.new(@line, apparatus_style: :full)
+    latex = exporter.export
+
+    # Should include silent manuscript in the apparatus
+    assert_includes latex, "\\SIL"
+    # Should include the supporter
+    assert_includes latex, "\\SUP"
+    # Should include the variant
+    assert_includes latex, "\\VAR"
+  end
+
+  test "apparatus_style full includes vlg when no explicit supporters" do
+    @manuscript.destroy
+
+    ms_variant = Manuscript.create!(
+      work: @work,
+      title: "MS Variant",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "VAR" } ] }
+    )
+
+    ms_silent = Manuscript.create!(
+      work: @work,
+      title: "MS Silent",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "SIL" } ] }
+    )
+
+    Reading.create!(
+      line: @line,
+      manuscript: ms_variant,
+      lemma_text: "uvāca",
+      reading_text: "ūce",
+      certainty: :certain,
+      witness_type: :primary
+    )
+
+    exporter = LatexExporter.new(@line, apparatus_style: :full)
+    latex = exporter.export
+
+    # Should include \vlg and silent manuscript
+    assert_match(/\\kk\\lem\s+\\vlg\s+\\SIL/, latex)
+  end
+
   # Tests for collect_all_sigla method
 
   test "collect_all_sigla returns all manuscripts from work not just those with readings" do
