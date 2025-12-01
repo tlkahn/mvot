@@ -1,5 +1,5 @@
 class WorksController < ApplicationController
-  before_action :set_work, only: %i[ show edit update destroy export_latex export_pdf generate_pdf ]
+  before_action :set_work, only: %i[ show edit update destroy export_latex export_pdf generate_pdf generate_latex ]
 
   # GET /works or /works.json
   def index
@@ -230,6 +230,38 @@ class WorksController < ApplicationController
     rescue => e
       render plain: "Error generating PDF: #{e.message}", status: :internal_server_error
     end
+  end
+
+  # POST /works/1/generate_latex
+  # Generates and downloads the LaTeX source with specified options
+  def generate_latex
+    # Get export options from params with defaults
+    options = {}
+    options[:script] = params[:script].to_sym if params[:script].present?
+    options[:include_apparatus] = params[:include_apparatus] == "true" if params[:include_apparatus].present?
+    options[:include_notes] = params[:include_notes] == "true" if params[:include_notes].present?
+    options[:include_translations] = params[:include_translations] == "true" if params[:include_translations].present?
+    options[:include_bibliography] = params[:include_bibliography] != "false"  # Default to true
+    options[:bibliography_style] = params[:bibliography_style].to_sym if params[:bibliography_style].present?
+    options[:print_bibliography] = params[:print_bibliography] != "false"  # Default to true
+    options[:max_line_id] = params[:max_line_id].to_i if params[:max_line_id].present? && params[:max_line_id].to_i > 0
+    options[:title] = params[:title] if params[:title].present?
+    options[:author] = params[:author] if params[:author].present?
+
+    # Create exporter and generate LaTeX
+    exporter = LatexExporter.new(@work, options)
+    latex_content = exporter.export
+
+    # Generate filename - sanitize to prevent path traversal
+    base_filename = sanitize_filename(@work.slug || @work.name.parameterize)
+
+    # Send the LaTeX file
+    send_data latex_content,
+              filename: "#{base_filename}.tex",
+              type: "text/plain",
+              disposition: "attachment"
+  rescue => e
+    render plain: "Error generating LaTeX: #{e.message}", status: :internal_server_error
   end
 
   private

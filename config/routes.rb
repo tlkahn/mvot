@@ -5,6 +5,7 @@ Rails.application.routes.draw do
       get :export_latex
       get :export_pdf
       post :generate_pdf
+      post :generate_latex
     end
     collection do
       get :edit_all
