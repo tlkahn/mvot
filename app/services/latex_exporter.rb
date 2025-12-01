@@ -379,6 +379,20 @@ class LatexExporter
       end
       result = result[0...match_start] + replacement + result[match_end..]
 
+      # Calculate the position shift caused by this replacement
+      original_length = match_end - match_start
+      new_length = replacement.length
+      shift = new_length - original_length
+
+      # Update all existing ranges that come after this replacement
+      # to account for the position shift
+      replaced_ranges.each do |range|
+        if range[:start] >= match_end
+          range[:start] += shift
+          range[:end] += shift
+        end
+      end
+
       # Track the new range (the entire replacement, which includes the \var{} command)
       replaced_ranges << { start: match_start, end: match_start + replacement.length }
     end
