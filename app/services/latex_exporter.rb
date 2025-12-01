@@ -354,6 +354,10 @@ class LatexExporter
       lemma_escaped = Regexp.escape(lemma)
       variant_text = format_variants(variants)
 
+      # Check if there's an adopted variant - if so, the main text should show the adopted reading
+      adopted_variant = variants.find { |v| v[:type] == :adopted }
+      display_text = adopted_variant ? escape_latex(adopted_variant[:text]) : nil
+
       # Find the first occurrence of the lemma
       match_data = result.match(/#{lemma_escaped}/)
       next unless match_data
@@ -366,7 +370,13 @@ class LatexExporter
       next if replaced_ranges.any? { |range| match_start >= range[:start] && match_start < range[:end] }
 
       # Perform the replacement
-      replacement = "#{match_data[0]}\\var{#{match_data[0]}#{variant_text}}"
+      # If a variant is adopted, show the adopted reading in the main text
+      # The \var{} content shows: adopted_reading\lem sigla, original_lemma vlg ..., other_variant sigla
+      if display_text
+        replacement = "#{display_text}\\var{#{display_text}#{variant_text}}"
+      else
+        replacement = "#{match_data[0]}\\var{#{match_data[0]}#{variant_text}}"
+      end
       result = result[0...match_start] + replacement + result[match_end..]
 
       # Track the new range (the entire replacement, which includes the \var{} command)
@@ -409,58 +419,96 @@ class LatexExporter
 
     # Group readings by lemma_text and lemma_occurrence
     readings.group_by { |r| [ r.lemma_text, r.lemma_occurrence ] }.each do |(lemma_text, occurrence), grouped_readings|
-      # Separate readings into supporters and variants
-      # lemma_text = the adopted/vulgate reading (appears in main text)
-      # reading_text = what the manuscript actually says
+      # Check if there's an adopted variant for this lemma
+      adopted_reading_text = line.adopted_reading_for(lemma_text)
+
+      # Separate readings into supporters (of original lemma), adopted, and other variants
       supporting_mss = []
+      adopted_readings = []
       variant_readings = []
 
       grouped_readings.each do |reading|
         if reading.reading_text == reading.lemma_text
-          # This manuscript supports the adopted reading (lemma)
+          # This manuscript supports the original lemma text
           supporting_mss << reading
+        elsif adopted_reading_text && reading.reading_text == adopted_reading_text
+          # This manuscript has the adopted variant
+          adopted_readings << reading
         else
-          # This manuscript has a variant reading
+          # This manuscript has a different variant
           variant_readings << reading
         end
       end
 
-      # Only create apparatus entry if there are variants
-      next if variant_readings.empty?
+      # Only create apparatus entry if there are variants (or adopted readings)
+      next if variant_readings.empty? && adopted_readings.empty?
 
       # Find manuscripts that have no reading for this lemma/occurrence (silent manuscripts)
-      # These are assumed to agree with the adopted reading
       manuscripts_with_readings = grouped_readings.map(&:manuscript)
       silent_manuscripts = all_manuscripts - manuscripts_with_readings
 
       variants = []
 
-      # Add adopted reading with its supporting manuscript sigla
-      if supporting_mss.any?
-        # List all manuscripts that support the lemma
+      if adopted_reading_text && adopted_readings.any?
+        # When a variant is adopted, restructure the apparatus:
+        # 1. Adopted reading comes first (as the new "lemma")
         variants << {
-          text: lemma_text,
-          readings: supporting_mss,
-          silent_manuscripts: silent_manuscripts,
-          type: :lemma
+          text: adopted_reading_text,
+          readings: adopted_readings,
+          type: :adopted
         }
-      else
-        # No manuscripts support the lemma - mark as vulgate
-        variants << {
-          text: lemma_text,
-          sigla: "vlg",
-          silent_manuscripts: silent_manuscripts,
-          type: :lemma
-        }
-      end
 
-      # Group variant readings by reading_text to combine identical variants
-      variant_readings.group_by(&:reading_text).each do |reading_text, readings_with_same_text|
-        variants << {
-          text: reading_text,
-          readings: readings_with_same_text,
-          type: :variant
-        }
+        # 2. Original lemma becomes a variant (vlg with supporters and silent MSS)
+        if supporting_mss.any?
+          variants << {
+            text: lemma_text,
+            readings: supporting_mss,
+            silent_manuscripts: silent_manuscripts,
+            type: :original_lemma
+          }
+        else
+          variants << {
+            text: lemma_text,
+            sigla: "vlg",
+            silent_manuscripts: silent_manuscripts,
+            type: :original_lemma
+          }
+        end
+
+        # 3. Other variants
+        variant_readings.group_by(&:reading_text).each do |reading_text, readings_with_same_text|
+          variants << {
+            text: reading_text,
+            readings: readings_with_same_text,
+            type: :variant
+          }
+        end
+      else
+        # No adopted variant - use standard structure
+        if supporting_mss.any?
+          variants << {
+            text: lemma_text,
+            readings: supporting_mss,
+            silent_manuscripts: silent_manuscripts,
+            type: :lemma
+          }
+        else
+          variants << {
+            text: lemma_text,
+            sigla: "vlg",
+            silent_manuscripts: silent_manuscripts,
+            type: :lemma
+          }
+        end
+
+        # Group variant readings by reading_text to combine identical variants
+        variant_readings.group_by(&:reading_text).each do |reading_text, readings_with_same_text|
+          variants << {
+            text: reading_text,
+            readings: readings_with_same_text,
+            type: :variant
+          }
+        end
       end
 
       apparatus[lemma_text] ||= []
@@ -563,9 +611,24 @@ class LatexExporter
   # Expected format depends on apparatus_style:
   #   :variants_only - shows lemma marker (\kk\lem) but no sigla (no vlg/supporters/silent)
   #   :full - shows lemma sigla (vlg/supporters/silent) after the lemma marker
+  #
+  # When a variant is adopted, the structure changes:
+  #   - :adopted type comes first after \lem with its sigla
+  #   - :original_lemma type shows the original text as vlg with supporters/silent
+  #   - :variant types are other variant readings
   def format_variants(variants)
     parts = []
 
+    # Check if we have an adopted variant (changes the structure)
+    adopted_variant = variants.find { |v| v[:type] == :adopted }
+
+    if adopted_variant
+      # Adopted variant structure:
+      # lemma\lem adopted_reading\kk\ sigla, original_lemma vlg sigla, other_variant\kk\ sigla
+      return format_variants_with_adoption(variants, adopted_variant)
+    end
+
+    # Standard structure (no adoption)
     # Find the lemma variant (base reading)
     lemma_variant = variants.find { |v| v[:type] == :lemma }
 
@@ -634,6 +697,57 @@ class LatexExporter
     else
       variant_parts.join(", ")
     end
+  end
+
+  # Format variants when a variant has been adopted
+  # Structure: \kk\lem sigla, original_lemma vlg sigla, other_variant\kk\ sigla
+  # Note: The adopted reading text already appears in the main line and at the start of \var{},
+  # so we only need to show the sigla after \lem
+  def format_variants_with_adoption(variants, adopted_variant)
+    parts = []
+
+    # 1. Lemma marker with sigla for adopted reading (text is already shown before \var{})
+    adopted_sigla = if adopted_variant[:readings]&.any?
+      format_readings_for_apparatus(adopted_variant[:readings])
+    else
+      ""
+    end
+    parts << "\\kk\\lem #{adopted_sigla}"
+
+    # 2. Original lemma as vlg with supporters and silent manuscripts
+    original_lemma_variant = variants.find { |v| v[:type] == :original_lemma }
+    if original_lemma_variant
+      original_text = escape_latex(original_lemma_variant[:text])
+
+      sigla_parts = []
+      if original_lemma_variant[:sigla] == "vlg"
+        sigla_parts << "\\vlg"
+      elsif original_lemma_variant[:readings]&.any?
+        sigla_parts << format_readings_for_apparatus(original_lemma_variant[:readings])
+      else
+        sigla_parts << "\\vlg"
+      end
+
+      # Add silent manuscripts
+      if original_lemma_variant[:silent_manuscripts]&.any?
+        silent_sigla = format_manuscripts_for_apparatus(original_lemma_variant[:silent_manuscripts])
+        sigla_parts << silent_sigla
+      end
+
+      sigla_formatted = sigla_parts.join(" ")
+      parts << "#{original_text} #{sigla_formatted}"
+    end
+
+    # 3. Other variants
+    variants.select { |v| v[:type] == :variant }.each do |variant|
+      variant_text = escape_latex(variant[:text])
+      if variant[:readings]&.any?
+        sigla_formatted = format_readings_for_apparatus(variant[:readings])
+        parts << "#{variant_text}\\kk\\ #{sigla_formatted}"
+      end
+    end
+
+    parts.join(", ")
   end
 
   # Format an array of readings into LaTeX sigla

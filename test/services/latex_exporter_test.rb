@@ -2371,6 +2371,184 @@ class LatexExporterTest < ActiveSupport::TestCase
     assert_match(/\\vlg\s+\\SA\s+\\SB\s+\\SC/, result)
   end
 
+  # Tests for adopted variants in apparatus
+
+  test "apparatus shows adopted variant after lem when line has adopted_variants" do
+    @manuscript.destroy
+
+    ms_adopted = Manuscript.create!(
+      work: @work,
+      title: "MS Adopted",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "A" } ] }
+    )
+
+    ms_other = Manuscript.create!(
+      work: @work,
+      title: "MS Other",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "B" } ] }
+    )
+
+    # MS A has the variant that will be adopted
+    Reading.create!(
+      line: @line,
+      manuscript: ms_adopted,
+      lemma_text: "uvāca",
+      reading_text: "ūce",
+      certainty: :certain,
+      witness_type: :primary
+    )
+
+    # MS B has a different variant
+    Reading.create!(
+      line: @line,
+      manuscript: ms_other,
+      lemma_text: "uvāca",
+      reading_text: "avocat",
+      certainty: :certain,
+      witness_type: :primary
+    )
+
+    # Adopt the "ūce" variant
+    @line.adopt_variant!("uvāca", "ūce")
+
+    exporter = LatexExporter.new(@line, apparatus_style: :variants_only)
+    latex = exporter.export
+
+    # When a variant is adopted, apparatus should switch to full mode for that lemma
+    # showing: adopted_text\var{adopted_text\kk\lem \MS_adopted, original_text \vlg, other_variant \MS_other}
+    # The adopted text appears in the main line and at start of \var{}, then \lem is followed by sigla
+    assert_match(/\\kk\\lem \\A/, latex, "Adopted variant sigla should appear after \\lem")
+    assert_includes latex, "\\vlg", "Should include \\vlg for original lemma text"
+    assert_includes latex, "avocat", "Should include other variants"
+  end
+
+  test "apparatus shows multiple manuscripts for adopted variant" do
+    @manuscript.destroy
+
+    ms1 = Manuscript.create!(
+      work: @work,
+      title: "MS 1",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "M1" } ] }
+    )
+
+    ms2 = Manuscript.create!(
+      work: @work,
+      title: "MS 2",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "M2" } ] }
+    )
+
+    ms3 = Manuscript.create!(
+      work: @work,
+      title: "MS 3",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "M3" } ] }
+    )
+
+    # MS1 and MS2 have the variant that will be adopted
+    Reading.create!(
+      line: @line,
+      manuscript: ms1,
+      lemma_text: "uvāca",
+      reading_text: "ūce",
+      certainty: :certain,
+      witness_type: :primary
+    )
+
+    Reading.create!(
+      line: @line,
+      manuscript: ms2,
+      lemma_text: "uvāca",
+      reading_text: "ūce",
+      certainty: :certain,
+      witness_type: :primary
+    )
+
+    # MS3 has a different variant
+    Reading.create!(
+      line: @line,
+      manuscript: ms3,
+      lemma_text: "uvāca",
+      reading_text: "avocat",
+      certainty: :certain,
+      witness_type: :primary
+    )
+
+    # Adopt the "ūce" variant
+    @line.adopt_variant!("uvāca", "ūce")
+
+    exporter = LatexExporter.new(@line, apparatus_style: :variants_only)
+    latex = exporter.export
+
+    # Both M1 and M2 should appear after the adopted reading
+    assert_includes latex, "\\Mone"
+    assert_includes latex, "\\Mtwo"
+    # The sigla should come directly after \lem (adopted text is already shown before \var{})
+    assert_match(/\\kk\\lem \\Mone\s+\\Mtwo/, latex, "Both MSS should follow \\lem")
+  end
+
+  test "apparatus includes silent manuscripts with vlg when variant is adopted" do
+    @manuscript.destroy
+
+    ms_adopted = Manuscript.create!(
+      work: @work,
+      title: "MS Adopted",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "A" } ] }
+    )
+
+    ms_silent = Manuscript.create!(
+      work: @work,
+      title: "MS Silent",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "S" } ] }
+    )
+
+    # Only MS A has a reading (which will be adopted)
+    Reading.create!(
+      line: @line,
+      manuscript: ms_adopted,
+      lemma_text: "uvāca",
+      reading_text: "ūce",
+      certainty: :certain,
+      witness_type: :primary
+    )
+
+    # Adopt the "ūce" variant
+    @line.adopt_variant!("uvāca", "ūce")
+
+    exporter = LatexExporter.new(@line, apparatus_style: :variants_only)
+    latex = exporter.export
+
+    # Should show: \lem with sigla, then vlg with silent MS
+    assert_match(/\\kk\\lem \\A/, latex, "Adopted reading sigla should follow \\lem")
+    assert_match(/\\vlg\s+\\S/, latex, "Silent MS should appear with vlg")
+  end
+
+  test "apparatus without adopted variants uses variants_only mode" do
+    @manuscript.destroy
+
+    ms_variant = Manuscript.create!(
+      work: @work,
+      title: "MS Variant",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "V" } ] }
+    )
+
+    Reading.create!(
+      line: @line,
+      manuscript: ms_variant,
+      lemma_text: "uvāca",
+      reading_text: "ūce",
+      certainty: :certain,
+      witness_type: :primary
+    )
+
+    # No adopted variants - should use variants_only mode
+    exporter = LatexExporter.new(@line, apparatus_style: :variants_only)
+    latex = exporter.export
+
+    # Should NOT include \vlg in the apparatus (check \var{} content)
+    refute_match(/\\var\{[^}]*\\vlg[^}]*\}/, latex, "Should not include \\vlg in apparatus")
+    # Should just have lemma marker followed by variant
+    assert_match(/\\kk\\lem ūce/, latex)
+  end
+
   # Tests for apparatus_style option
 
   test "apparatus_style defaults to variants_only" do
@@ -2906,5 +3084,68 @@ class LatexExporterTest < ActiveSupport::TestCase
     # Should appear only once
     werd_count = latex.scan(/werd\\kk\\/).count
     assert_equal 1, werd_count
+  end
+
+  test "adopted variant replaces lemma text in main line" do
+    @manuscript.destroy
+
+    line = Line.create!(
+      work: @work,
+      raw_line: "sārāt sāravibhāgaśaḥ",
+      iast: "sārāt sāravibhāgaśaḥ",
+      locus: "2.1"
+    )
+
+    ms_adopted = Manuscript.create!(
+      work: @work,
+      title: "MS Adopted",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "A" } ] }
+    )
+
+    ms_other = Manuscript.create!(
+      work: @work,
+      title: "MS Other",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "B" } ] }
+    )
+
+    # MS A has the variant that will be adopted
+    Reading.create!(
+      line: line,
+      manuscript: ms_adopted,
+      lemma_text: "sārāt sāra",
+      reading_text: "sārātsāraṃ",
+      certainty: :certain,
+      witness_type: :primary
+    )
+
+    # MS B has the vulgate/original reading
+    Reading.create!(
+      line: line,
+      manuscript: ms_other,
+      lemma_text: "sārāt sāra",
+      reading_text: "sārāt sāra",
+      certainty: :certain,
+      witness_type: :primary
+    )
+
+    # Adopt the "sārātsāraṃ" variant
+    line.adopt_variant!("sārāt sāra", "sārātsāraṃ")
+
+    exporter = LatexExporter.new(line, apparatus_style: :variants_only)
+    latex = exporter.export
+
+    # The main text should now show "sārātsāraṃ" instead of "sārāt sāra"
+    # Check that the main text shows adopted reading: sārātsāraṃvibhāgaśaḥ (with \var{} attached)
+    assert_match(/sārātsāraṃ\\var\{/, latex, "Main text should show adopted reading")
+
+    # The original lemma text should NOT appear in the main text (before \var{})
+    # but CAN appear inside \var{} as the vulgate reading
+    refute_match(/sārāt sāra\\var\{/, latex, "Main text should not show original lemma")
+
+    # Inside the apparatus, we should see \lem followed by sigla (adopted text is already shown)
+    assert_match(/\\kk\\lem \\A/, latex, "Apparatus should show sigla after \\lem")
+
+    # The original lemma should appear with its supporting MS
+    assert_match(/sārāt sāra \\B/, latex, "Original reading should be shown with its supporting MS")
   end
 end
