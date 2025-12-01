@@ -253,4 +253,128 @@ class LineTest < ActiveSupport::TestCase
     line = lines(:one)
     assert_empty line.adopted_reading_variants
   end
+
+  # Tests for unique_lemmas_by_iast_position method
+  test "unique_lemmas_by_iast_position sorts lemmas by their position in IAST text" do
+    # Create a line with IAST text where lemmas appear in specific order
+    line = Line.create!(
+      work: @work,
+      locus: "test.1",
+      raw_line: "अद्यापि न निवृत्तो मे संशयः परमेश्वर",
+      iast: "adyāpi na nivṛtto me saṃśayaḥ parameśvara / kiṃ rūpaṃ tattvato deva śabdarāśikalāmayam"
+    )
+
+    manuscript = manuscripts(:vijnanabhairava_manuscript)
+
+    # Create readings in a different order than they appear in IAST
+    # IAST order should be: nivṛtto (pos 10), saṃśayaḥ (pos 21), rūpaṃ (pos 48), tattvato (pos 54), kalāmayam (pos 77)
+    line.readings.create!(manuscript: manuscript, lemma_text: "rūpaṃ", reading_text: "rupaṃ")
+    line.readings.create!(manuscript: manuscript, lemma_text: "kalāmayam", reading_text: "kalātmakam")
+    line.readings.create!(manuscript: manuscript, lemma_text: "saṃśayaḥ", reading_text: "saṃśayā")
+    line.readings.create!(manuscript: manuscript, lemma_text: "nivṛtto", reading_text: "nivṛttaṃ")
+    line.readings.create!(manuscript: manuscript, lemma_text: "tattvato", reading_text: "tatvato")
+
+    result = line.unique_lemmas_by_iast_position
+
+    assert_equal ["nivṛtto", "saṃśayaḥ", "rūpaṃ", "tattvato", "kalāmayam"], result
+  end
+
+  test "unique_lemmas_by_iast_position returns readings order when IAST is blank" do
+    line = Line.create!(
+      work: @work,
+      locus: "test.2",
+      raw_line: "test line",
+      iast: nil
+    )
+
+    manuscript = manuscripts(:vijnanabhairava_manuscript)
+
+    line.readings.create!(manuscript: manuscript, lemma_text: "beta", reading_text: "b")
+    line.readings.create!(manuscript: manuscript, lemma_text: "alpha", reading_text: "a")
+
+    result = line.unique_lemmas_by_iast_position
+
+    # Should preserve creation order (by_position uses id when lemma_occurrence is nil)
+    assert_equal ["beta", "alpha"], result
+  end
+
+  test "unique_lemmas_by_iast_position returns empty array for line with no readings" do
+    line = lines(:two)
+    assert_empty line.unique_lemmas_by_iast_position
+  end
+
+  test "unique_lemmas_by_iast_position handles lemmas not found in IAST" do
+    line = Line.create!(
+      work: @work,
+      locus: "test.3",
+      raw_line: "test",
+      iast: "hello world"
+    )
+
+    manuscript = manuscripts(:vijnanabhairava_manuscript)
+
+    line.readings.create!(manuscript: manuscript, lemma_text: "world", reading_text: "w")
+    line.readings.create!(manuscript: manuscript, lemma_text: "notfound", reading_text: "n")
+    line.readings.create!(manuscript: manuscript, lemma_text: "hello", reading_text: "h")
+
+    result = line.unique_lemmas_by_iast_position
+
+    # "hello" at pos 0, "world" at pos 6, "notfound" not found (goes to end)
+    assert_equal ["hello", "world", "notfound"], result
+  end
+
+  # Tests for reading_variants_by_iast_position method
+  test "reading_variants_by_iast_position sorts variants by lemma position in IAST" do
+    line = Line.create!(
+      work: @work,
+      locus: "test.4",
+      raw_line: "test",
+      iast: "adyāpi na nivṛtto me saṃśayaḥ parameśvara / kiṃ rūpaṃ tattvato deva śabdarāśikalāmayam"
+    )
+
+    manuscript = manuscripts(:vijnanabhairava_manuscript)
+
+    # Create readings in different order than IAST position
+    line.readings.create!(manuscript: manuscript, lemma_text: "rūpaṃ", reading_text: "rupaṃ")
+    line.readings.create!(manuscript: manuscript, lemma_text: "nivṛtto", reading_text: "nivṛttaṃ")
+
+    result = line.reading_variants_by_iast_position
+
+    assert_equal 2, result.size
+    assert_equal "nivṛtto", result[0].lemma_text
+    assert_equal "rūpaṃ", result[1].lemma_text
+  end
+
+  test "reading_variants_by_iast_position groups same lemma variants adjacently" do
+    line = Line.create!(
+      work: @work,
+      locus: "test.5",
+      raw_line: "test",
+      iast: "first word second word"
+    )
+
+    m1 = manuscripts(:vijnanabhairava_manuscript)
+    m2 = manuscripts(:kashmir_manuscript)
+
+    # Create multiple variants for same lemma
+    line.readings.create!(manuscript: m1, lemma_text: "second", reading_text: "sec1")
+    line.readings.create!(manuscript: m1, lemma_text: "first", reading_text: "fir1")
+    line.readings.create!(manuscript: m2, lemma_text: "second", reading_text: "sec2")
+
+    result = line.reading_variants_by_iast_position
+
+    # Should be: first variants, then second variants (grouped by lemma, ordered by IAST position)
+    assert_equal 3, result.size
+    assert_equal "first", result[0].lemma_text
+    assert_equal "second", result[1].lemma_text
+    assert_equal "second", result[2].lemma_text
+  end
+
+  test "reading_variants_by_iast_position returns reading_variants when IAST is blank" do
+    line = lines(:one)
+    line.update_column(:iast, nil)
+
+    # Should return same as reading_variants (no sorting by IAST)
+    assert_equal line.reading_variants.map(&:lemma_text), line.reading_variants_by_iast_position.map(&:lemma_text)
+  end
 end

@@ -31,7 +31,7 @@
           </tr>
         </thead>
         <tbody id="reading-variants-tbody">
-          <% unique_lemmas = @readings.map(&:lemma_text).uniq %>
+          <% unique_lemmas = @line&.unique_lemmas_by_iast_position || @readings.map(&:lemma_text).uniq %>
           <% @reading_variants.each do |variant| %>
             <%= render partial: "readings/variant_row", locals: { variant: variant, unique_lemmas: unique_lemmas, line: @line } %>
           <% end %>

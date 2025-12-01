@@ -10,8 +10,8 @@ module ReadingsHelper
   def render_iast_with_lemma_highlights(line, readings)
     return line.iast if line.iast.blank? || readings.empty?
 
-    # Build a map of lemma_text to color class
-    unique_lemmas = readings.map(&:lemma_text).uniq
+    # Build a map of lemma_text to color class using IAST position order
+    unique_lemmas = line.unique_lemmas_by_iast_position
     lemma_color_classes = {}
     unique_lemmas.each do |lemma|
       lemma_color_classes[lemma] = lemma_highlight_color_class(lemma, unique_lemmas)

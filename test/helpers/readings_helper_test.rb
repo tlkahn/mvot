@@ -1,13 +1,17 @@
 require "test_helper"
 
 class ReadingsHelperTest < ActionView::TestCase
+  setup do
+    @manuscript = manuscripts(:vijnanabhairava_manuscript)
+  end
+
   test "render_iast_with_lemma_highlights escapes HTML special characters" do
     line = lines(:one)
-    line.iast = "kiṃ <script>alert('xss')</script> vā"
+    line.update!(iast: "kiṃ <script>alert('xss')</script> vā")
 
-    reading = Reading.new(lemma_text: "kiṃ <script>alert('xss')</script> vā", lemma_occurrence: 0)
+    line.readings.create!(manuscript: @manuscript, lemma_text: "kiṃ <script>alert('xss')</script> vā", reading_text: "test", lemma_occurrence: 0)
 
-    result = render_iast_with_lemma_highlights(line, [ reading ])
+    result = render_iast_with_lemma_highlights(line, line.readings)
 
     # Should escape the < and > characters
     assert_includes result, "&lt;script&gt;"
@@ -17,13 +21,13 @@ class ReadingsHelperTest < ActionView::TestCase
   end
 
   test "render_iast_with_lemma_highlights handles overlapping highlights" do
-    line = lines(:one)
-    line.iast = "kiṃ vā navātmabhedena bhairave"
+    line = lines(:two)
+    line.update!(iast: "kiṃ vā navātmabhedena bhairave")
 
-    reading1 = Reading.new(lemma_text: "kiṃ vā", lemma_occurrence: 0)
-    reading2 = Reading.new(lemma_text: "vā navātmabhedena", lemma_occurrence: 0)
+    line.readings.create!(manuscript: @manuscript, lemma_text: "kiṃ vā", reading_text: "test1", lemma_occurrence: 0)
+    line.readings.create!(manuscript: @manuscript, lemma_text: "vā navātmabhedena", reading_text: "test2", lemma_occurrence: 0)
 
-    result = render_iast_with_lemma_highlights(line, [ reading1, reading2 ])
+    result = render_iast_with_lemma_highlights(line, line.readings)
 
     # Should have valid HTML without malformed tags
     assert_no_match(/<span[^>]*<span/, result, "Should not have nested or malformed span tags")
@@ -36,14 +40,14 @@ class ReadingsHelperTest < ActionView::TestCase
   end
 
   test "render_iast_with_lemma_highlights handles fully contained highlights" do
-    line = lines(:one)
-    line.iast = "kiṃ vā navātmabhedena bhairave"
+    line = lines(:two)
+    line.update!(iast: "kiṃ vā navātmabhedena bhairave")
 
     # "navātmabhedena" is contained within "vā navātmabhedena"
-    reading1 = Reading.new(lemma_text: "navātmabhedena", lemma_occurrence: 0)
-    reading2 = Reading.new(lemma_text: "vā navātmabhedena", lemma_occurrence: 0)
+    line.readings.create!(manuscript: @manuscript, lemma_text: "navātmabhedena", reading_text: "test1", lemma_occurrence: 0)
+    line.readings.create!(manuscript: @manuscript, lemma_text: "vā navātmabhedena", reading_text: "test2", lemma_occurrence: 0)
 
-    result = render_iast_with_lemma_highlights(line, [ reading1, reading2 ])
+    result = render_iast_with_lemma_highlights(line, line.readings)
 
     # Should only highlight the longer span, not both
     # Count the number of opening span tags
@@ -52,8 +56,8 @@ class ReadingsHelperTest < ActionView::TestCase
   end
 
   test "render_iast_with_lemma_highlights returns empty when no readings" do
-    line = lines(:one)
-    line.iast = "kiṃ vā navātmabhedena"
+    line = lines(:two)
+    line.update!(iast: "kiṃ vā navātmabhedena")
 
     result = render_iast_with_lemma_highlights(line, [])
 
@@ -61,23 +65,23 @@ class ReadingsHelperTest < ActionView::TestCase
   end
 
   test "render_iast_with_lemma_highlights returns original text when iast is blank" do
-    line = lines(:one)
-    line.iast = ""
+    line = lines(:two)
+    line.update!(iast: "")
 
-    reading = Reading.new(lemma_text: "kiṃ vā", lemma_occurrence: 0)
+    line.readings.create!(manuscript: @manuscript, lemma_text: "kiṃ vā", reading_text: "test", lemma_occurrence: 0)
 
-    result = render_iast_with_lemma_highlights(line, [ reading ])
+    result = render_iast_with_lemma_highlights(line, line.readings)
 
     assert_equal "", result
   end
 
   test "render_iast_with_lemma_highlights handles multi-word lemmas" do
-    line = lines(:one)
-    line.iast = "bhedabhinnaṃ vā kiṃ vā śaktitrayātmakam"
+    line = lines(:two)
+    line.update!(iast: "bhedabhinnaṃ vā kiṃ vā śaktitrayātmakam")
 
-    reading = Reading.new(lemma_text: "bhedabhinnaṃ vā kiṃ", lemma_occurrence: 0)
+    line.readings.create!(manuscript: @manuscript, lemma_text: "bhedabhinnaṃ vā kiṃ", reading_text: "test", lemma_occurrence: 0)
 
-    result = render_iast_with_lemma_highlights(line, [ reading ])
+    result = render_iast_with_lemma_highlights(line, line.readings)
 
     # Should highlight the full phrase
     assert_includes result, "<span class=\"lemma-highlight"
@@ -98,5 +102,21 @@ class ReadingsHelperTest < ActionView::TestCase
 
     # Should be consistent when called again
     assert_equal color1, lemma_highlight_color_class("kiṃ vā", unique_lemmas)
+  end
+
+  test "render_iast_with_lemma_highlights uses IAST position for color assignment" do
+    line = lines(:two)
+    # IAST: nivṛtto is at position 10, rūpaṃ is at position 48
+    line.update!(iast: "adyāpi na nivṛtto me saṃśayaḥ parameśvara / kiṃ rūpaṃ tattvato")
+
+    # Create readings in opposite order from their IAST position
+    line.readings.create!(manuscript: @manuscript, lemma_text: "rūpaṃ", reading_text: "rupaṃ", lemma_occurrence: 0)
+    line.readings.create!(manuscript: @manuscript, lemma_text: "nivṛtto", reading_text: "nivṛttaṃ", lemma_occurrence: 0)
+
+    result = render_iast_with_lemma_highlights(line, line.readings)
+
+    # nivṛtto should get color-0 (first in IAST), rūpaṃ should get color-1
+    assert_includes result, "<span class=\"lemma-highlight lemma-color-0\">nivṛtto</span>"
+    assert_includes result, "<span class=\"lemma-highlight lemma-color-1\">rūpaṃ</span>"
   end
 end

@@ -228,6 +228,26 @@ class Line < ApplicationRecord
     ReadingVariant.group_readings(readings.includes(:manuscript).by_position, line: self)
   end
 
+  # Get unique lemma texts ordered by their position in the IAST line
+  # This is used for consistent color assignment in highlights
+  # @return [Array<String>] unique lemma texts in IAST position order
+  def unique_lemmas_by_iast_position
+    lemmas = readings.by_position.map(&:lemma_text).uniq
+    return lemmas if iast.blank?
+
+    lemmas.sort_by { |lemma| iast.index(lemma) || Float::INFINITY }
+  end
+
+  # Get reading variants sorted by their lemma's position in the IAST line
+  # Variants with the same lemma appear in adjacent rows
+  # @return [Array<ReadingVariant>] variants sorted by IAST position
+  def reading_variants_by_iast_position
+    return reading_variants if iast.blank?
+
+    lemma_order = unique_lemmas_by_iast_position
+    reading_variants.sort_by { |v| lemma_order.index(v.lemma_text) || Float::INFINITY }
+  end
+
   # Check if a specific variant (lemma + reading combo) is adopted
   # @param lemma_text [String] the lemma text
   # @param reading_text [String] the reading text
