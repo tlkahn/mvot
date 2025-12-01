@@ -16,7 +16,7 @@ class ReadingVariant
 
   # Group readings by [lemma_text, reading_text] and return ReadingVariant objects
   def self.group_readings(readings, line: nil)
-    readings.group_by { |r| [r.lemma_text, r.reading_text] }.map do |(lemma, reading), grouped|
+    readings.group_by { |r| [ r.lemma_text, r.reading_text ] }.map do |(lemma, reading), grouped|
       new(
         lemma_text: lemma,
         reading_text: reading,
@@ -28,7 +28,7 @@ class ReadingVariant
 
   # Unique key for this variant (used for adoption tracking)
   def key
-    [lemma_text, reading_text]
+    [ lemma_text, reading_text ]
   end
 
   # First reading in the group (for accessing shared attributes like certainty)
@@ -69,8 +69,8 @@ class ReadingVariant
 
   # Comparison for sorting (by lemma position, then reading text)
   def <=>(other)
-    [lemma_occurrence || 0, lemma_text, reading_text] <=>
-      [other.lemma_occurrence || 0, other.lemma_text, other.reading_text]
+    [ lemma_occurrence || 0, lemma_text, reading_text ] <=>
+      [ other.lemma_occurrence || 0, other.lemma_text, other.reading_text ]
   end
 
   # Lemma occurrence (position in line) - uses first reading's value

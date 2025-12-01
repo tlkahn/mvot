@@ -12,7 +12,7 @@ class ReadingVariantTest < ActiveSupport::TestCase
 
   # Tests for .group_readings class method
   test "group_readings groups readings by lemma_text and reading_text" do
-    readings = [@orthographic, @kashmir_orthographic, @nepal_different]
+    readings = [ @orthographic, @kashmir_orthographic, @nepal_different ]
     variants = ReadingVariant.group_readings(readings)
 
     # Should have 2 variants: one for श्रुतम् (2 witnesses) and one for श्रुतो (1 witness)
@@ -29,7 +29,7 @@ class ReadingVariantTest < ActiveSupport::TestCase
   end
 
   test "group_readings handles single reading" do
-    variants = ReadingVariant.group_readings([@orthographic])
+    variants = ReadingVariant.group_readings([ @orthographic ])
 
     assert_equal 1, variants.size
     assert_equal 1, variants.first.readings.size
@@ -41,7 +41,7 @@ class ReadingVariantTest < ActiveSupport::TestCase
   end
 
   test "group_readings separates different lemmas" do
-    readings = [@orthographic, @different_lemma]
+    readings = [ @orthographic, @different_lemma ]
     variants = ReadingVariant.group_readings(readings)
 
     assert_equal 2, variants.size
@@ -51,7 +51,7 @@ class ReadingVariantTest < ActiveSupport::TestCase
   end
 
   test "group_readings accepts optional line parameter" do
-    variants = ReadingVariant.group_readings([@orthographic], line: @line)
+    variants = ReadingVariant.group_readings([ @orthographic ], line: @line)
 
     assert_equal @line, variants.first.line
   end
@@ -61,17 +61,17 @@ class ReadingVariantTest < ActiveSupport::TestCase
     variant = ReadingVariant.new(
       lemma_text: "श्रुतं",
       reading_text: "श्रुतम्",
-      readings: [@orthographic]
+      readings: [ @orthographic ]
     )
 
-    assert_equal ["श्रुतं", "श्रुतम्"], variant.key
+    assert_equal [ "श्रुतं", "श्रुतम्" ], variant.key
   end
 
   test "first_reading returns first reading in group" do
     variant = ReadingVariant.new(
       lemma_text: "श्रुतं",
       reading_text: "श्रुतम्",
-      readings: [@orthographic, @kashmir_orthographic]
+      readings: [ @orthographic, @kashmir_orthographic ]
     )
 
     assert_equal @orthographic, variant.first_reading
@@ -81,7 +81,7 @@ class ReadingVariantTest < ActiveSupport::TestCase
     variant = ReadingVariant.new(
       lemma_text: "श्रुतं",
       reading_text: "श्रुतम्",
-      readings: [@orthographic, @kashmir_orthographic]
+      readings: [ @orthographic, @kashmir_orthographic ]
     )
 
     sigla = variant.sigla
@@ -94,7 +94,7 @@ class ReadingVariantTest < ActiveSupport::TestCase
     variant = ReadingVariant.new(
       lemma_text: "श्रुतं",
       reading_text: "श्रुतम्",
-      readings: [@orthographic, @kashmir_orthographic]
+      readings: [ @orthographic, @kashmir_orthographic ]
     )
 
     ids = variant.reading_ids
@@ -107,7 +107,7 @@ class ReadingVariantTest < ActiveSupport::TestCase
     variant = ReadingVariant.new(
       lemma_text: "श्रुतं",
       reading_text: "श्रुतम्",
-      readings: [@orthographic]
+      readings: [ @orthographic ]
     )
 
     assert_equal "", variant.certainty_symbol  # certain = empty string
@@ -117,7 +117,7 @@ class ReadingVariantTest < ActiveSupport::TestCase
     variant = ReadingVariant.new(
       lemma_text: "श्रुतं",
       reading_text: "श्रुतो",
-      readings: [@nepal_different]
+      readings: [ @nepal_different ]
     )
 
     assert_equal "(?!)", variant.certainty_symbol  # uncertain
@@ -127,7 +127,7 @@ class ReadingVariantTest < ActiveSupport::TestCase
     variant = ReadingVariant.new(
       lemma_text: "श्रुतं",
       reading_text: "श्रुतम्",
-      readings: [@orthographic, @kashmir_orthographic]
+      readings: [ @orthographic, @kashmir_orthographic ]
     )
 
     notes = variant.editorial_notes
@@ -140,7 +140,7 @@ class ReadingVariantTest < ActiveSupport::TestCase
     variant = ReadingVariant.new(
       lemma_text: "श्रुतं",
       reading_text: "श्रुतो",
-      readings: [@kashmir_orthographic, @nepal_different]  # both have notes
+      readings: [ @kashmir_orthographic, @nepal_different ]  # both have notes
     )
 
     notes = variant.editorial_notes
@@ -151,7 +151,7 @@ class ReadingVariantTest < ActiveSupport::TestCase
     variant = ReadingVariant.new(
       lemma_text: "श्रुतं",
       reading_text: "श्रुतम्",
-      readings: [@orthographic]  # no editorial notes
+      readings: [ @orthographic ]  # no editorial notes
     )
 
     assert_equal "", variant.editorial_notes
@@ -161,7 +161,7 @@ class ReadingVariantTest < ActiveSupport::TestCase
     variant = ReadingVariant.new(
       lemma_text: "श्रुतं",
       reading_text: "श्रुतम्",
-      readings: [@orthographic, @kashmir_orthographic]
+      readings: [ @orthographic, @kashmir_orthographic ]
     )
 
     assert_equal 2, variant.witness_count
@@ -171,7 +171,7 @@ class ReadingVariantTest < ActiveSupport::TestCase
     variant = ReadingVariant.new(
       lemma_text: "श्रुतं",
       reading_text: "श्रुतम्",
-      readings: [@orthographic]
+      readings: [ @orthographic ]
     )
 
     assert_nil variant.lemma_occurrence  # fixture has nil lemma_occurrence
@@ -182,13 +182,13 @@ class ReadingVariantTest < ActiveSupport::TestCase
     variant1 = ReadingVariant.new(
       lemma_text: "श्रुतं",
       reading_text: "श्रुतम्",
-      readings: [@orthographic]
+      readings: [ @orthographic ]
     )
 
     variant2 = ReadingVariant.new(
       lemma_text: "श्रुतं",
       reading_text: "श्रुतम्",
-      readings: [@kashmir_orthographic]  # different reading, same key
+      readings: [ @kashmir_orthographic ]  # different reading, same key
     )
 
     assert_equal variant1, variant2
@@ -198,13 +198,13 @@ class ReadingVariantTest < ActiveSupport::TestCase
     variant1 = ReadingVariant.new(
       lemma_text: "श्रुतं",
       reading_text: "श्रुतम्",
-      readings: [@orthographic]
+      readings: [ @orthographic ]
     )
 
     variant2 = ReadingVariant.new(
       lemma_text: "श्रुतं",
       reading_text: "श्रुतो",
-      readings: [@nepal_different]
+      readings: [ @nepal_different ]
     )
 
     assert_not_equal variant1, variant2
@@ -214,13 +214,13 @@ class ReadingVariantTest < ActiveSupport::TestCase
     variant1 = ReadingVariant.new(
       lemma_text: "श्रुतं",
       reading_text: "श्रुतम्",
-      readings: [@orthographic]
+      readings: [ @orthographic ]
     )
 
     variant2 = ReadingVariant.new(
       lemma_text: "श्रुतं",
       reading_text: "श्रुतम्",
-      readings: [@kashmir_orthographic]
+      readings: [ @kashmir_orthographic ]
     )
 
     assert_equal variant1.hash, variant2.hash
@@ -231,7 +231,7 @@ class ReadingVariantTest < ActiveSupport::TestCase
     variant = ReadingVariant.new(
       lemma_text: "श्रुतं",
       reading_text: "श्रुतम्",
-      readings: [@orthographic]
+      readings: [ @orthographic ]
     )
 
     assert_equal @line, variant.line
@@ -242,7 +242,7 @@ class ReadingVariantTest < ActiveSupport::TestCase
     variant = ReadingVariant.new(
       lemma_text: "श्रुतं",
       reading_text: "श्रुतम्",
-      readings: [@orthographic],
+      readings: [ @orthographic ],
       line: other_line
     )
 
@@ -254,7 +254,7 @@ class ReadingVariantTest < ActiveSupport::TestCase
     variant = ReadingVariant.new(
       lemma_text: "श्रुतं",
       reading_text: "श्रुतम्",
-      readings: [@orthographic],
+      readings: [ @orthographic ],
       line: @line
     )
 
@@ -267,7 +267,7 @@ class ReadingVariantTest < ActiveSupport::TestCase
     variant = ReadingVariant.new(
       lemma_text: "श्रुतं",
       reading_text: "श्रुतम्",
-      readings: [@orthographic],
+      readings: [ @orthographic ],
       line: @line
     )
 
@@ -280,7 +280,7 @@ class ReadingVariantTest < ActiveSupport::TestCase
     variant = ReadingVariant.new(
       lemma_text: "श्रुतं",
       reading_text: "श्रुतो",  # different reading
-      readings: [@nepal_different],
+      readings: [ @nepal_different ],
       line: @line
     )
 
