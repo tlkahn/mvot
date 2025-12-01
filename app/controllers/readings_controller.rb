@@ -8,10 +8,14 @@ class ReadingsController < ApplicationController
     if params[:line_id]
       @line = Line.find(params[:line_id])
       @readings = @line.readings.includes(:manuscript).by_position
-      @reading_variants = @line.reading_variants.sort_by(&:lemma_text)
+      @reading_variants = @line.reading_variants
+      # Sort variants by their actual position in the IAST line to match highlight order
+      if @line.iast.present?
+        @reading_variants = @reading_variants.sort_by { |v| @line.iast.index(v.lemma_text) || Float::INFINITY }
+      end
     else
       @readings = Reading.includes(:manuscript, :line).order(created_at: :desc)
-      @reading_variants = ReadingVariant.group_readings(@readings).sort_by(&:lemma_text)
+      @reading_variants = ReadingVariant.group_readings(@readings)
     end
   end
 
