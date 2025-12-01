@@ -177,8 +177,10 @@ class SkimNotesImporter
         editorial_notes = parts.size >= 3 ? parts[2].strip : ""
 
         # Parse YAML frontmatter
+        # Auto-quote values to handle Sanskrit text with YAML reserved words like "na", "no", "yes"
         begin
-          frontmatter = YAML.safe_load(frontmatter_yaml)
+          quoted_yaml = auto_quote_yaml_values(frontmatter_yaml)
+          frontmatter = YAML.safe_load(quoted_yaml, permitted_classes: [], aliases: true)
           return [ frontmatter, editorial_notes, nil ]
         rescue => e
           return [ nil, nil, "YAML parsing error: #{e.message}" ]
@@ -187,6 +189,29 @@ class SkimNotesImporter
     end
 
     [ nil, nil, nil ]
+  end
+
+  # Auto-quote YAML values to handle Sanskrit text with YAML reserved words
+  # This handles cases like "kiṃ na vātmakabhāvena" where "na" would be parsed as boolean
+  def auto_quote_yaml_values(yaml_text)
+    yaml_text.lines.map do |line|
+      # Match key: value pattern
+      if line =~ /^(\s*)([a-z_]+):\s+(.+)$/
+        indent = $1
+        key = $2
+        value = $3.strip
+
+        # If value is not already quoted and not empty
+        if value.present? && !value.start_with?('"', "'")
+          # Quote the value and preserve newline
+          "#{indent}#{key}: \"#{value}\"\n"
+        else
+          line
+        end
+      else
+        line
+      end
+    end.join
   end
 
   def build_reading_attributes(frontmatter, editorial_notes, page_index, bounds)

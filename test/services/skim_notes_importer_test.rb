@@ -147,8 +147,8 @@ class SkimNotesImporterTest < ActiveSupport::TestCase
 
     frontmatter, editorial_notes, error = importer.send(:parse_contents, contents)
 
-    # Note: YAML parses "1.1" as Float 1.1, not String "1.1"
-    assert_equal({ "loc" => 1.1, "lemma" => "test", "var" => "variant" }, frontmatter)
+    # Note: auto_quote_yaml_values quotes all values, so "1.1" becomes String "1.1"
+    assert_equal({ "loc" => "1.1", "lemma" => "test", "var" => "variant" }, frontmatter)
     assert_equal "These are editorial notes.", editorial_notes
     assert_nil error
   end
@@ -166,19 +166,22 @@ class SkimNotesImporterTest < ActiveSupport::TestCase
 
     frontmatter, editorial_notes, error = importer.send(:parse_contents, contents)
 
-    # Note: YAML parses "1.1" as Float 1.1, not String "1.1"
-    assert_equal({ "loc" => 1.1, "lemma" => "test", "var" => "variant" }, frontmatter)
+    # Note: auto_quote_yaml_values quotes all values, so "1.1" becomes String "1.1"
+    assert_equal({ "loc" => "1.1", "lemma" => "test", "var" => "variant" }, frontmatter)
     assert_equal "", editorial_notes
     assert_nil error
   end
 
-  test "parse_contents returns error for invalid YAML" do
+  test "parse_contents returns error for truly invalid YAML structure" do
     importer = create_importer
 
+    # Use invalid YAML that can't be fixed by quoting (nested structure error)
     contents = <<~CONTENTS
       ---
       loc: 1.1
-      lemma: [invalid: yaml
+      lemma:
+        - item1
+        item2
       ---
     CONTENTS
 
@@ -211,6 +214,169 @@ class SkimNotesImporterTest < ActiveSupport::TestCase
     assert_nil frontmatter
     assert_nil editorial_notes
     assert_nil error
+  end
+
+  test "parse_contents handles Sanskrit text with YAML reserved word 'na'" do
+    importer = create_importer
+
+    contents = <<~CONTENTS
+      ---
+      loc: 1.3a
+      lemma: kiṃ vā navātmabhedena
+      var: kiṃ na vātmakabhāvena
+      ---
+    CONTENTS
+
+    frontmatter, editorial_notes, error = importer.send(:parse_contents, contents)
+
+    assert_nil error, "Should not have YAML parsing error"
+    assert_equal "kiṃ vā navātmabhedena", frontmatter["lemma"]
+    assert_equal "kiṃ na vātmakabhāvena", frontmatter["var"]
+    assert_equal "", editorial_notes
+  end
+
+  test "parse_contents handles Sanskrit text with YAML reserved word 'no'" do
+    importer = create_importer
+
+    contents = <<~CONTENTS
+      ---
+      loc: 1.1
+      lemma: test lemma
+      var: no variant text
+      ---
+    CONTENTS
+
+    frontmatter, editorial_notes, error = importer.send(:parse_contents, contents)
+
+    assert_nil error, "Should not have YAML parsing error"
+    assert_equal "no variant text", frontmatter["var"]
+  end
+
+  test "parse_contents handles Sanskrit text with YAML reserved word 'yes'" do
+    importer = create_importer
+
+    contents = <<~CONTENTS
+      ---
+      loc: 1.1
+      lemma: yes this is text
+      var: variant
+      ---
+    CONTENTS
+
+    frontmatter, editorial_notes, error = importer.send(:parse_contents, contents)
+
+    assert_nil error, "Should not have YAML parsing error"
+    assert_equal "yes this is text", frontmatter["lemma"]
+  end
+
+  test "parse_contents handles Sanskrit text with YAML reserved words 'true' and 'false'" do
+    importer = create_importer
+
+    contents = <<~CONTENTS
+      ---
+      loc: 1.1
+      lemma: true wisdom
+      var: false understanding
+      ---
+    CONTENTS
+
+    frontmatter, editorial_notes, error = importer.send(:parse_contents, contents)
+
+    assert_nil error, "Should not have YAML parsing error"
+    assert_equal "true wisdom", frontmatter["lemma"]
+    assert_equal "false understanding", frontmatter["var"]
+  end
+
+  test "parse_contents handles Sanskrit text with YAML reserved words 'on' and 'off'" do
+    importer = create_importer
+
+    contents = <<~CONTENTS
+      ---
+      loc: 1.1
+      lemma: on the path
+      var: off the beaten track
+      ---
+    CONTENTS
+
+    frontmatter, editorial_notes, error = importer.send(:parse_contents, contents)
+
+    assert_nil error, "Should not have YAML parsing error"
+    assert_equal "on the path", frontmatter["lemma"]
+    assert_equal "off the beaten track", frontmatter["var"]
+  end
+
+  test "parse_contents preserves already quoted YAML values" do
+    importer = create_importer
+
+    contents = <<~CONTENTS
+      ---
+      loc: "1.3a"
+      lemma: "kiṃ vā navātmabhedena"
+      var: "kiṃ na vātmakabhāvena"
+      ---
+    CONTENTS
+
+    frontmatter, editorial_notes, error = importer.send(:parse_contents, contents)
+
+    assert_nil error, "Should not have YAML parsing error"
+    assert_equal "kiṃ vā navātmabhedena", frontmatter["lemma"]
+    assert_equal "kiṃ na vātmakabhāvena", frontmatter["var"]
+  end
+
+  # Test: auto_quote_yaml_values method
+  test "auto_quote_yaml_values quotes unquoted values" do
+    importer = create_importer
+
+    yaml_text = <<~YAML
+      loc: 1.3a
+      lemma: kiṃ vā navātmabhedena
+      var: kiṃ na vātmakabhāvena
+    YAML
+
+    quoted = importer.send(:auto_quote_yaml_values, yaml_text)
+
+    expected = <<~YAML
+      loc: "1.3a"
+      lemma: "kiṃ vā navātmabhedena"
+      var: "kiṃ na vātmakabhāvena"
+    YAML
+
+    assert_equal expected, quoted
+  end
+
+  test "auto_quote_yaml_values preserves already quoted values" do
+    importer = create_importer
+
+    yaml_text = <<~YAML
+      loc: "1.3a"
+      lemma: "kiṃ vā navātmabhedena"
+      var: "kiṃ na vātmakabhāvena"
+    YAML
+
+    quoted = importer.send(:auto_quote_yaml_values, yaml_text)
+
+    # Should remain unchanged
+    assert_equal yaml_text, quoted
+  end
+
+  test "auto_quote_yaml_values handles mixed quoted and unquoted values" do
+    importer = create_importer
+
+    yaml_text = <<~YAML
+      loc: "1.3a"
+      lemma: kiṃ vā navātmabhedena
+      var: "kiṃ na vātmakabhāvena"
+    YAML
+
+    quoted = importer.send(:auto_quote_yaml_values, yaml_text)
+
+    expected = <<~YAML
+      loc: "1.3a"
+      lemma: "kiṃ vā navātmabhedena"
+      var: "kiṃ na vātmakabhāvena"
+    YAML
+
+    assert_equal expected, quoted
   end
 
   # Test: extract_color method
@@ -596,7 +762,9 @@ class SkimNotesImporterTest < ActiveSupport::TestCase
         contents: <<~CONTENTS
           ---
           loc: 1.1
-          lemma: [invalid: yaml syntax
+          lemma:
+            - item1
+            item2
           ---
         CONTENTS
       }
@@ -648,6 +816,68 @@ class SkimNotesImporterTest < ActiveSupport::TestCase
     assert_equal "test_variant", reading.reading_text
     assert_equal "5r", reading.folio_reference
     assert_equal "Editorial notes here.", reading.editorial_notes
+  end
+
+  test "import! creates Reading with Sanskrit text containing YAML reserved word 'na'" do
+    xml_content = create_full_xml_with_annotations([
+      {
+        color: [ 1.0, 0.0, 1.0, 1.0 ],
+        contents: <<~CONTENTS
+          ---
+          loc: 1.1
+          lemma: kiṃ vā navātmabhedena
+          var: kiṃ na vātmakabhāvena
+          folio: 2r
+          ---
+          Variant reading with 'na' at the beginning.
+        CONTENTS
+      }
+    ])
+
+    xml_path = create_test_xml_file("test.xml", xml_content)
+    importer = SkimNotesImporter.new(xml_path, manuscript_id: @manuscript.id, dry_run: false)
+
+    assert_difference "Reading.count", 1 do
+      stats = importer.import!
+
+      assert_equal 1, stats[:created]
+      assert_equal 0, stats[:errors], "Should not have errors when parsing Sanskrit text with 'na'"
+    end
+
+    reading = Reading.last
+    assert_equal "kiṃ vā navātmabhedena", reading.lemma_text
+    assert_equal "kiṃ na vātmakabhāvena", reading.reading_text
+    assert_equal "2r", reading.folio_reference
+    assert_equal "Variant reading with 'na' at the beginning.", reading.editorial_notes
+  end
+
+  test "import! creates Reading with Sanskrit text containing multiple YAML reserved words" do
+    xml_content = create_full_xml_with_annotations([
+      {
+        color: [ 1.0, 0.0, 1.0, 1.0 ],
+        contents: <<~CONTENTS
+          ---
+          loc: 1.1
+          lemma: yes true wisdom
+          var: no false understanding
+          ---
+        CONTENTS
+      }
+    ])
+
+    xml_path = create_test_xml_file("test.xml", xml_content)
+    importer = SkimNotesImporter.new(xml_path, manuscript_id: @manuscript.id, dry_run: false)
+
+    assert_difference "Reading.count", 1 do
+      stats = importer.import!
+
+      assert_equal 1, stats[:created]
+      assert_equal 0, stats[:errors], "Should handle multiple YAML reserved words"
+    end
+
+    reading = Reading.last
+    assert_equal "yes true wisdom", reading.lemma_text
+    assert_equal "no false understanding", reading.reading_text
   end
 
   private
