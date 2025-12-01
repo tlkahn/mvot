@@ -276,7 +276,7 @@ class LineTest < ActiveSupport::TestCase
 
     result = line.unique_lemmas_by_iast_position
 
-    assert_equal ["nivṛtto", "saṃśayaḥ", "rūpaṃ", "tattvato", "kalāmayam"], result
+    assert_equal [ "nivṛtto", "saṃśayaḥ", "rūpaṃ", "tattvato", "kalāmayam" ], result
   end
 
   test "unique_lemmas_by_iast_position returns readings order when IAST is blank" do
@@ -295,7 +295,7 @@ class LineTest < ActiveSupport::TestCase
     result = line.unique_lemmas_by_iast_position
 
     # Should preserve creation order (by_position uses id when lemma_occurrence is nil)
-    assert_equal ["beta", "alpha"], result
+    assert_equal [ "beta", "alpha" ], result
   end
 
   test "unique_lemmas_by_iast_position returns empty array for line with no readings" do
@@ -320,7 +320,7 @@ class LineTest < ActiveSupport::TestCase
     result = line.unique_lemmas_by_iast_position
 
     # "hello" at pos 0, "world" at pos 6, "notfound" not found (goes to end)
-    assert_equal ["hello", "world", "notfound"], result
+    assert_equal [ "hello", "world", "notfound" ], result
   end
 
   # Tests for reading_variants_by_iast_position method
