@@ -28,62 +28,46 @@
           </tr>
         </thead>
         <tbody>
-          <% @readings.each do |reading| %>
-            <% lemma_color_class = lemma_highlight_color_class(reading.lemma_text, @readings.map(&:lemma_text).uniq) %>
+          <% grouped_readings = @readings.group_by { |r| [r.lemma_text, r.reading_text] } %>
+          <% grouped_readings.each do |(lemma_text, reading_text), readings_group| %>
+            <% lemma_color_class = lemma_highlight_color_class(lemma_text, @readings.map(&:lemma_text).uniq) %>
+            <% first_reading = readings_group.first %>
             <tr>
               <td class="reading-id">
-                <%= link_to reading.id, edit_reading_path(reading) %>
+                <% readings_group.each_with_index do |reading, index| %>
+                  <% if index > 0 %> <% end %>
+                  <%= link_to reading.id, edit_reading_path(reading) %>
+                <% end %>
               </td>
               <td class="reading-siglum-folio">
-                <% if reading.skim_url.present? %>
-                  <a href="<%= reading.skim_url %>" class="pdf-link"><%= reading.siglum %></a>
-                <% else %>
-                  <%= reading.siglum %>
+                <% readings_group.each_with_index do |reading, index| %>
+                  <% if index > 0 %> <% end %>
+                  <% if reading.skim_url.present? %>
+                    <a href="<%= reading.skim_url %>" class="pdf-link"><%= reading.siglum %></a>
+                  <% else %>
+                    <%= reading.siglum %>
+                  <% end %>
                 <% end %>
               </td>
               <td class="reading-lemma">
                 <span class="lemma-highlight <%= lemma_color_class %>">
-                  <%= reading.lemma_text %>
+                  <%= lemma_text %>
                 </span>
               </td>
               <td class="reading-text">
-                <%= reading.reading_text %><%= reading.certainty_symbol %>
+                <%= reading_text %><%= first_reading.certainty_symbol %>
               </td>
               <td class="reading-diff">
-                <%= text_diff(reading.lemma_text, reading.reading_text) %>
+                <%= text_diff(lemma_text, reading_text) %>
               </td>
-              <td class="reading-editorial-notes"
-                  data-controller="editorial-notes-editor"
-                  data-editorial-notes-editor-reading-id-value="<%= reading.id %>"
-                  data-editorial-notes-editor-editorial-notes-value="<%= h(reading.editorial_notes) %>">
-                <div class="editorial-notes-display" data-editorial-notes-editor-target="display">
-                  <% if reading.editorial_notes.present? %>
-                    <div class="editorial-notes-content">
-                      <%= markdown(reading.editorial_notes) %>
-                    </div>
-                  <% end %>
-                  <button class="editorial-notes-edit-btn"
-                          data-action="click->editorial-notes-editor#edit"
-                          title="Edit editorial notes">
-                    ✎
-                  </button>
-                </div>
-
-                <div class="editorial-notes-editor hidden" data-editorial-notes-editor-target="editor">
-                  <textarea class="editorial-notes-textarea"
-                            data-editorial-notes-editor-target="textarea"
-                            data-action="input->editorial-notes-editor#resizeTextarea keydown->editorial-notes-editor#handleKeydown"
-                            placeholder="Enter editorial notes..."></textarea>
-                  <div class="editorial-notes-editor-actions">
-                    <button class="btn btn-primary btn-sm"
-                            data-editorial-notes-editor-target="saveButton"
-                            data-action="click->editorial-notes-editor#save">Save</button>
-                    <button class="btn btn-secondary btn-sm"
-                            data-editorial-notes-editor-target="cancelButton"
-                            data-action="click->editorial-notes-editor#cancel">Cancel</button>
-                    <span class="editor-hint">Cmd/Ctrl+Enter to save, Esc to cancel</span>
+              <td class="reading-editorial-notes">
+                <% editorial_notes = readings_group.map(&:editorial_notes).compact_blank %>
+                <% combined_notes = editorial_notes.join("\n\n---\n\n") %>
+                <% if combined_notes.present? %>
+                  <div class="editorial-notes-content">
+                    <%= markdown(combined_notes) %>
                   </div>
-                </div>
+                <% end %>
               </td>
             </tr>
           <% end %>
