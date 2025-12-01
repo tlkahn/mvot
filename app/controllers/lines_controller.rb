@@ -1,5 +1,5 @@
 class LinesController < ApplicationController
-  before_action :set_line, only: %i[ show edit update destroy export_latex ]
+  before_action :set_line, only: %i[ show edit update destroy export_latex adopt_variant unadopt_variant ]
   before_action :set_work, only: %i[index new create]
 
   # GET /lines or /lines.json
@@ -175,6 +175,51 @@ class LinesController < ApplicationController
     respond_to do |format|
       format.html { redirect_to work_lines_path(work), notice: "Line was successfully destroyed." }
       format.json { head :no_content }
+    end
+  end
+
+  # POST /lines/:id/adopt_variant
+  # Adopts a reading variant as the editor's choice
+  def adopt_variant
+    lemma_text = params[:lemma_text]
+    reading_text = params[:reading_text]
+
+    if lemma_text.blank? || reading_text.blank?
+      respond_to do |format|
+        format.html { redirect_to line_readings_path(@line), alert: "Missing lemma or reading text" }
+        format.json { render json: { error: "Missing lemma or reading text" }, status: :unprocessable_entity }
+      end
+      return
+    end
+
+    @line.adopt_variant!(lemma_text, reading_text)
+
+    respond_to do |format|
+      format.html { redirect_to line_readings_path(@line), notice: "Adopted reading: #{reading_text}" }
+      format.turbo_stream
+      format.json { render json: { adopted: true, lemma_text: lemma_text, reading_text: reading_text } }
+    end
+  end
+
+  # DELETE /lines/:id/unadopt_variant
+  # Removes adoption of a reading variant
+  def unadopt_variant
+    lemma_text = params[:lemma_text]
+
+    if lemma_text.blank?
+      respond_to do |format|
+        format.html { redirect_to line_readings_path(@line), alert: "Missing lemma text" }
+        format.json { render json: { error: "Missing lemma text" }, status: :unprocessable_entity }
+      end
+      return
+    end
+
+    @line.unadopt_variant!(lemma_text)
+
+    respond_to do |format|
+      format.html { redirect_to line_readings_path(@line), notice: "Removed adoption for lemma: #{lemma_text}" }
+      format.turbo_stream
+      format.json { render json: { unadopted: true, lemma_text: lemma_text } }
     end
   end
 

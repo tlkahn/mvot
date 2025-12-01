@@ -1,0 +1,88 @@
+<% lemma_color_class = lemma_highlight_color_class(variant.lemma_text, unique_lemmas) %>
+<tr class="<%= 'adopted-variant' if variant.adopted? %>" id="variant-row-<%= variant.lemma_text.parameterize %>-<%= variant.reading_text.parameterize %>">
+  <td class="reading-id">
+    <% variant.readings.each_with_index do |reading, index| %>
+      <% if index > 0 %> <% end %>
+      <%= link_to reading.id, edit_reading_path(reading) %>
+    <% end %>
+  </td>
+  <td class="reading-siglum-folio">
+    <% variant.readings.each_with_index do |reading, index| %>
+      <% if index > 0 %> <% end %>
+      <% if reading.skim_url.present? %>
+        <a href="<%= reading.skim_url %>" class="pdf-link"><%= reading.siglum %></a>
+      <% else %>
+        <%= reading.siglum %>
+      <% end %>
+    <% end %>
+  </td>
+  <td class="reading-lemma">
+    <span class="lemma-highlight <%= lemma_color_class %>">
+      <%= variant.lemma_text %>
+    </span>
+  </td>
+  <td class="reading-text">
+    <%= variant.reading_text %><%= variant.certainty_symbol %>
+    <% if variant.adopted? %>
+      <span class="adopted-badge" title="Editor's adopted reading">✓</span>
+    <% end %>
+  </td>
+  <td class="reading-diff">
+    <%= text_diff(variant.lemma_text, variant.reading_text) %>
+  </td>
+  <td class="reading-editorial-notes">
+    <% variant.readings.each do |reading| %>
+      <div class="reading-note-entry"
+           data-controller="editorial-notes-editor"
+           data-editorial-notes-editor-reading-id-value="<%= reading.id %>"
+           data-editorial-notes-editor-editorial-notes-value="<%= h(reading.editorial_notes) %>">
+        <% if variant.readings.size > 1 %>
+          <span class="note-siglum"><%= reading.siglum %>:</span>
+        <% end %>
+        <div class="editorial-notes-display" data-editorial-notes-editor-target="display">
+          <% if reading.editorial_notes.present? %>
+            <div class="editorial-notes-content">
+              <%= markdown(reading.editorial_notes) %>
+            </div>
+          <% end %>
+          <button class="editorial-notes-edit-btn"
+                  data-action="click->editorial-notes-editor#edit"
+                  title="Edit editorial notes">
+            ✎
+          </button>
+        </div>
+
+        <div class="editorial-notes-editor hidden" data-editorial-notes-editor-target="editor">
+          <textarea class="editorial-notes-textarea"
+                    data-editorial-notes-editor-target="textarea"
+                    data-action="input->editorial-notes-editor#resizeTextarea keydown->editorial-notes-editor#handleKeydown"
+                    placeholder="Enter editorial notes..."></textarea>
+          <div class="editorial-notes-editor-actions">
+            <button class="btn btn-primary btn-sm"
+                    data-editorial-notes-editor-target="saveButton"
+                    data-action="click->editorial-notes-editor#save">Save</button>
+            <button class="btn btn-secondary btn-sm"
+                    data-editorial-notes-editor-target="cancelButton"
+                    data-action="click->editorial-notes-editor#cancel">Cancel</button>
+            <span class="editor-hint">Cmd/Ctrl+Enter to save, Esc to cancel</span>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  </td>
+  <% if line %>
+    <td class="reading-adopt">
+      <% if variant.adopted? %>
+        <%= button_to "✘", unadopt_variant_line_path(line, lemma_text: variant.lemma_text),
+              method: :delete,
+              class: "btn btn-sm btn-outline-secondary adopt-btn",
+              title: "Remove as editor's choice" %>
+      <% else %>
+        <%= button_to "✔", adopt_variant_line_path(line, lemma_text: variant.lemma_text, reading_text: variant.reading_text),
+              method: :post,
+              class: "btn btn-sm btn-outline-primary adopt-btn",
+              title: "Mark as editor's adopted reading" %>
+      <% end %>
+    </td>
+  <% end %>
+</tr>

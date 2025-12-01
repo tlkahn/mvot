@@ -22,6 +22,8 @@ Rails.application.routes.draw do
     member do
       get :export_latex
       post :ingest  # POST /lines/:id/ingest
+      post :adopt_variant  # POST /lines/:id/adopt_variant
+      delete :unadopt_variant  # DELETE /lines/:id/unadopt_variant
     end
     resources :readings, shallow: true
     collection do

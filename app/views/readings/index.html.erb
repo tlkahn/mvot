@@ -25,51 +25,15 @@
             <th>Reading</th>
             <th>Diff</th>
             <th>Editorial Notes</th>
+            <% if @line %>
+              <th>Adopt</th>
+            <% end %>
           </tr>
         </thead>
-        <tbody>
+        <tbody id="reading-variants-tbody">
           <% unique_lemmas = @reading_variants.map(&:lemma_text).uniq %>
           <% @reading_variants.each do |variant| %>
-            <% lemma_color_class = lemma_highlight_color_class(variant.lemma_text, unique_lemmas) %>
-            <tr class="<%= 'adopted-variant' if variant.adopted? %>">
-              <td class="reading-id">
-                <% variant.readings.each_with_index do |reading, index| %>
-                  <% if index > 0 %> <% end %>
-                  <%= link_to reading.id, edit_reading_path(reading) %>
-                <% end %>
-              </td>
-              <td class="reading-siglum-folio">
-                <% variant.readings.each_with_index do |reading, index| %>
-                  <% if index > 0 %> <% end %>
-                  <% if reading.skim_url.present? %>
-                    <a href="<%= reading.skim_url %>" class="pdf-link"><%= reading.siglum %></a>
-                  <% else %>
-                    <%= reading.siglum %>
-                  <% end %>
-                <% end %>
-              </td>
-              <td class="reading-lemma">
-                <span class="lemma-highlight <%= lemma_color_class %>">
-                  <%= variant.lemma_text %>
-                </span>
-              </td>
-              <td class="reading-text">
-                <%= variant.reading_text %><%= variant.certainty_symbol %>
-                <% if variant.adopted? %>
-                  <span class="adopted-badge" title="Editor's adopted reading">✓</span>
-                <% end %>
-              </td>
-              <td class="reading-diff">
-                <%= text_diff(variant.lemma_text, variant.reading_text) %>
-              </td>
-              <td class="reading-editorial-notes">
-                <% if variant.editorial_notes.present? %>
-                  <div class="editorial-notes-content">
-                    <%= markdown(variant.editorial_notes) %>
-                  </div>
-                <% end %>
-              </td>
-            </tr>
+            <%= render partial: "readings/variant_row", locals: { variant: variant, unique_lemmas: unique_lemmas, line: @line } %>
           <% end %>
         </tbody>
       </table>

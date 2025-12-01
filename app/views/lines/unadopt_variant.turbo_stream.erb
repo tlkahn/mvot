@@ -1,0 +1,10 @@
+<%# Re-render the entire tbody to update all rows (unadoption affects visual styling) %>
+<%= turbo_stream.replace "reading-variants-tbody" do %>
+  <tbody id="reading-variants-tbody">
+    <% reading_variants = @line.reading_variants %>
+    <% unique_lemmas = reading_variants.map(&:lemma_text).uniq %>
+    <% reading_variants.each do |variant| %>
+      <%= render partial: "readings/variant_row", locals: { variant: variant, unique_lemmas: unique_lemmas, line: @line } %>
+    <% end %>
+  </tbody>
+<% end %>
