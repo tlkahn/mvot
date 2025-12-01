@@ -1315,6 +1315,400 @@ class LatexExporterTest < ActiveSupport::TestCase
     assert_match(/deva\\var\{.*\}.*deva parameśvara/, latex, "Second 'deva' should remain unchanged")
   end
 
+  # Tests for build_apparatus_from_readings method
+
+  test "build_apparatus_from_readings returns empty hash when no readings" do
+    exporter = LatexExporter.new(@line)
+    result = exporter.send(:build_apparatus_from_readings, [])
+
+    assert_equal({}, result)
+  end
+
+  test "build_apparatus_from_readings returns empty hash when all readings support lemma" do
+    # When all manuscripts support the adopted reading, there's no variant to report
+    ms1 = Manuscript.create!(
+      work: @work,
+      title: "MS Supporting 1",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "S1" } ] }
+    )
+
+    ms2 = Manuscript.create!(
+      work: @work,
+      title: "MS Supporting 2",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "S2" } ] }
+    )
+
+    reading1 = Reading.create!(
+      line: @line,
+      manuscript: ms1,
+      lemma_text: "uvāca",
+      reading_text: "uvāca",  # Same as lemma
+      certainty: :certain,
+      witness_type: :primary
+    )
+
+    reading2 = Reading.create!(
+      line: @line,
+      manuscript: ms2,
+      lemma_text: "uvāca",
+      reading_text: "uvāca",  # Same as lemma
+      certainty: :certain,
+      witness_type: :primary
+    )
+
+    exporter = LatexExporter.new(@line)
+    result = exporter.send(:build_apparatus_from_readings, [ reading1, reading2 ])
+
+    assert_equal({}, result, "Should return empty hash when no variants exist")
+  end
+
+  test "build_apparatus_from_readings creates apparatus entry with lemma supporter and variant" do
+    ms1 = Manuscript.create!(
+      work: @work,
+      title: "MS Supporter",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "Sup" } ] }
+    )
+
+    ms2 = Manuscript.create!(
+      work: @work,
+      title: "MS Variant",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "Var" } ] }
+    )
+
+    supporting_reading = Reading.create!(
+      line: @line,
+      manuscript: ms1,
+      lemma_text: "uvāca",
+      reading_text: "uvāca",  # Supports lemma
+      certainty: :certain,
+      witness_type: :primary
+    )
+
+    variant_reading = Reading.create!(
+      line: @line,
+      manuscript: ms2,
+      lemma_text: "uvāca",
+      reading_text: "ūce",  # Variant
+      certainty: :certain,
+      witness_type: :primary
+    )
+
+    exporter = LatexExporter.new(@line)
+    result = exporter.send(:build_apparatus_from_readings, [ supporting_reading, variant_reading ])
+
+    assert result.key?("uvāca"), "Should have entry for lemma 'uvāca'"
+    variants = result["uvāca"]
+
+    # First entry should be the lemma with supporters
+    lemma_entry = variants.find { |v| v[:type] == :lemma }
+    assert_not_nil lemma_entry
+    assert_equal "uvāca", lemma_entry[:text]
+    assert_equal [ supporting_reading ], lemma_entry[:readings]
+
+    # Second entry should be the variant
+    variant_entry = variants.find { |v| v[:type] == :variant }
+    assert_not_nil variant_entry
+    assert_equal "ūce", variant_entry[:text]
+    assert_equal [ variant_reading ], variant_entry[:readings]
+  end
+
+  test "build_apparatus_from_readings uses vlg sigla when no manuscript supports lemma" do
+    ms = Manuscript.create!(
+      work: @work,
+      title: "MS Only Variant",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "V" } ] }
+    )
+
+    variant_reading = Reading.create!(
+      line: @line,
+      manuscript: ms,
+      lemma_text: "uvāca",
+      reading_text: "ūce",  # Only variant, no supporters
+      certainty: :certain,
+      witness_type: :primary
+    )
+
+    exporter = LatexExporter.new(@line)
+    result = exporter.send(:build_apparatus_from_readings, [ variant_reading ])
+
+    assert result.key?("uvāca")
+    variants = result["uvāca"]
+
+    # Lemma entry should have vlg sigla since no manuscript supports it
+    lemma_entry = variants.find { |v| v[:type] == :lemma }
+    assert_not_nil lemma_entry
+    assert_equal "uvāca", lemma_entry[:text]
+    assert_equal "vlg", lemma_entry[:sigla]
+    assert_nil lemma_entry[:readings], "Should not have :readings key when using vlg"
+  end
+
+  test "build_apparatus_from_readings groups identical variants from multiple manuscripts" do
+    ms1 = Manuscript.create!(
+      work: @work,
+      title: "MS Group 1",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "G1" } ] }
+    )
+
+    ms2 = Manuscript.create!(
+      work: @work,
+      title: "MS Group 2",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "G2" } ] }
+    )
+
+    reading1 = Reading.create!(
+      line: @line,
+      manuscript: ms1,
+      lemma_text: "uvāca",
+      reading_text: "ūce",  # Same variant
+      certainty: :certain,
+      witness_type: :primary
+    )
+
+    reading2 = Reading.create!(
+      line: @line,
+      manuscript: ms2,
+      lemma_text: "uvāca",
+      reading_text: "ūce",  # Same variant
+      certainty: :certain,
+      witness_type: :primary
+    )
+
+    exporter = LatexExporter.new(@line)
+    result = exporter.send(:build_apparatus_from_readings, [ reading1, reading2 ])
+
+    variants = result["uvāca"]
+
+    # Should have exactly one variant entry with both readings grouped
+    variant_entries = variants.select { |v| v[:type] == :variant }
+    assert_equal 1, variant_entries.size, "Identical variants should be grouped into one entry"
+
+    variant_entry = variant_entries.first
+    assert_equal "ūce", variant_entry[:text]
+    assert_equal 2, variant_entry[:readings].size, "Should contain both readings"
+    assert_includes variant_entry[:readings], reading1
+    assert_includes variant_entry[:readings], reading2
+  end
+
+  test "build_apparatus_from_readings keeps different variants separate" do
+    ms1 = Manuscript.create!(
+      work: @work,
+      title: "MS Diff 1",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "D1" } ] }
+    )
+
+    ms2 = Manuscript.create!(
+      work: @work,
+      title: "MS Diff 2",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "D2" } ] }
+    )
+
+    reading1 = Reading.create!(
+      line: @line,
+      manuscript: ms1,
+      lemma_text: "uvāca",
+      reading_text: "ūce",  # First variant
+      certainty: :certain,
+      witness_type: :primary
+    )
+
+    reading2 = Reading.create!(
+      line: @line,
+      manuscript: ms2,
+      lemma_text: "uvāca",
+      reading_text: "avocat",  # Different variant
+      certainty: :certain,
+      witness_type: :primary
+    )
+
+    exporter = LatexExporter.new(@line)
+    result = exporter.send(:build_apparatus_from_readings, [ reading1, reading2 ])
+
+    variants = result["uvāca"]
+
+    # Should have two variant entries for different readings
+    variant_entries = variants.select { |v| v[:type] == :variant }
+    assert_equal 2, variant_entries.size, "Different variants should remain separate"
+
+    variant_texts = variant_entries.map { |v| v[:text] }
+    assert_includes variant_texts, "ūce"
+    assert_includes variant_texts, "avocat"
+  end
+
+  test "build_apparatus_from_readings handles multiple lemmas in same readings set" do
+    ms = Manuscript.create!(
+      work: @work,
+      title: "MS Multi",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "M" } ] }
+    )
+
+    reading1 = Reading.create!(
+      line: @line,
+      manuscript: ms,
+      lemma_text: "śrīdevī",
+      reading_text: "devī",
+      certainty: :certain,
+      witness_type: :primary
+    )
+
+    reading2 = Reading.create!(
+      line: @line,
+      manuscript: ms,
+      lemma_text: "uvāca",
+      reading_text: "ūce",
+      certainty: :certain,
+      witness_type: :primary
+    )
+
+    exporter = LatexExporter.new(@line)
+    result = exporter.send(:build_apparatus_from_readings, [ reading1, reading2 ])
+
+    assert result.key?("śrīdevī"), "Should have entry for first lemma"
+    assert result.key?("uvāca"), "Should have entry for second lemma"
+
+    # Each lemma should have its own apparatus entry
+    assert_equal 2, result.keys.size
+  end
+
+  test "build_apparatus_from_readings respects lemma_occurrence for duplicate lemmas" do
+    # When same lemma appears multiple times in text, lemma_occurrence distinguishes them
+    ms1 = Manuscript.create!(
+      work: @work,
+      title: "MS Occ 1",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "O1" } ] }
+    )
+
+    ms2 = Manuscript.create!(
+      work: @work,
+      title: "MS Occ 2",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "O2" } ] }
+    )
+
+    # First occurrence of "deva"
+    reading1 = Reading.create!(
+      line: @line,
+      manuscript: ms1,
+      lemma_text: "deva",
+      lemma_occurrence: 1,
+      reading_text: "devam",
+      certainty: :certain,
+      witness_type: :primary
+    )
+
+    # Second occurrence of "deva"
+    reading2 = Reading.create!(
+      line: @line,
+      manuscript: ms2,
+      lemma_text: "deva",
+      lemma_occurrence: 2,
+      reading_text: "devī",
+      certainty: :certain,
+      witness_type: :primary
+    )
+
+    exporter = LatexExporter.new(@line)
+    result = exporter.send(:build_apparatus_from_readings, [ reading1, reading2 ])
+
+    # Both should be under "deva" key but with separate variant entries
+    # because they're grouped by [lemma_text, lemma_occurrence]
+    # The result hash is keyed by lemma_text only, so both variants end up under "deva"
+    assert result.key?("deva")
+
+    # Since they have different lemma_occurrence values, they should be treated as separate lemmas
+    # This is a limitation - the hash key is just lemma_text, but the grouping is by [lemma_text, occurrence]
+    # So both readings should produce separate apparatus entries
+    variants = result["deva"]
+    variant_entries = variants.select { |v| v[:type] == :variant }
+
+    # Each occurrence should produce its own variant
+    assert_equal 2, variant_entries.size, "Different occurrences should be separate"
+  end
+
+  test "build_apparatus_from_readings handles multiple supporters for same lemma" do
+    ms1 = Manuscript.create!(
+      work: @work,
+      title: "MS Sup 1",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "SP1" } ] }
+    )
+
+    ms2 = Manuscript.create!(
+      work: @work,
+      title: "MS Sup 2",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "SP2" } ] }
+    )
+
+    ms3 = Manuscript.create!(
+      work: @work,
+      title: "MS Variant",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "VAR" } ] }
+    )
+
+    supporting1 = Reading.create!(
+      line: @line,
+      manuscript: ms1,
+      lemma_text: "uvāca",
+      reading_text: "uvāca",
+      certainty: :certain,
+      witness_type: :primary
+    )
+
+    supporting2 = Reading.create!(
+      line: @line,
+      manuscript: ms2,
+      lemma_text: "uvāca",
+      reading_text: "uvāca",
+      certainty: :certain,
+      witness_type: :primary
+    )
+
+    variant = Reading.create!(
+      line: @line,
+      manuscript: ms3,
+      lemma_text: "uvāca",
+      reading_text: "ūce",
+      certainty: :certain,
+      witness_type: :primary
+    )
+
+    exporter = LatexExporter.new(@line)
+    result = exporter.send(:build_apparatus_from_readings, [ supporting1, supporting2, variant ])
+
+    variants = result["uvāca"]
+    lemma_entry = variants.find { |v| v[:type] == :lemma }
+
+    assert_equal 2, lemma_entry[:readings].size, "Should list all supporting manuscripts"
+    assert_includes lemma_entry[:readings], supporting1
+    assert_includes lemma_entry[:readings], supporting2
+  end
+
+  test "build_apparatus_from_readings preserves reading objects for siglum formatting" do
+    ms = Manuscript.create!(
+      work: @work,
+      title: "MS Test",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "T" } ] }
+    )
+
+    reading = Reading.create!(
+      line: @line,
+      manuscript: ms,
+      lemma_text: "uvāca",
+      reading_text: "ūce",
+      certainty: :probable,
+      witness_type: :corrected
+    )
+
+    exporter = LatexExporter.new(@line)
+    result = exporter.send(:build_apparatus_from_readings, [ reading ])
+
+    variants = result["uvāca"]
+    variant_entry = variants.find { |v| v[:type] == :variant }
+
+    # The readings array should contain the full Reading objects
+    # so that witness_type and certainty can be used for siglum formatting
+    stored_reading = variant_entry[:readings].first
+    assert_equal :probable, stored_reading.certainty.to_sym
+    assert_equal "corrected", stored_reading.witness_type
+  end
+
   # Tests for grouping identical variant readings
 
   test "groups identical variant readings from multiple manuscripts" do

@@ -450,7 +450,8 @@ class LatexExporter
         }
       end
 
-      apparatus[lemma_text] = variants
+      apparatus[lemma_text] ||= []
+      apparatus[lemma_text].concat(variants)
     end
 
     apparatus
