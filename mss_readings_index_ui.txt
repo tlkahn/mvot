@@ -1,0 +1,363 @@
+
+ ▐▛███▜▌   Claude Code v2.0.55
+▝▜█████▛▘  Sonnet 4.5 · API Usage Billing
+  ▘▘ ▝▝    ~/Desktop/mvot
+
+> write the scaffold UI to list all readings of a given manuscript 
+
+⏺ I'll help you create a scaffold UI to list all readings of a given
+  manuscript. Let me start by exploring the codebase to understand the
+  current structure and identify what needs to be built.
+
+⏺ Explore(Explore manuscript and readings models)
+  ⎿  Done (33 tool uses · 46.6k tokens · 1m 13s)                           
+
+⏺ Great! Now I understand the structure. Let me update the todo list and
+  create the UI to list all readings of a given manuscript.
+
+⏺ Read(app/controllers/manuscripts_controller.rb)
+  ⎿  Read 104 lines
+
+⏺ Now let me add a readings action to the manuscripts controller:
+
+⏺ Update(app/controllers/manuscripts_controller.rb)
+  ⎿  Updated app/controllers/manuscripts_controller.rb with 1 addition and 
+      removal
+       1    class ManuscriptsController < ApplicationController
+       2      before_action :set_work, only: %i[ new create ]
+       3 -    before_action :set_manuscript, only: %i[ show edit update 
+         -  destroy ]
+       3 +    before_action :set_manuscript, only: %i[ show edit update 
+         +  destroy readings ]
+       4    
+       5      # GET /works/:work_id/manuscripts
+       6      def index
+
+⏺ Update(app/controllers/manuscripts_controller.rb)
+  ⎿  Updated app/controllers/manuscripts_controller.rb with 5 additions  
+       16      def show
+       17      end
+       18    
+       19 +    # GET /manuscripts/1/readings
+       20 +    def readings
+       21 +      @readings = 
+          + @manuscript.readings.includes(:line).order("lines.sort_order,
+          +  readings.lemma_occurrence, readings.id")
+       22 +    end
+       23 +  
+       24      # GET /works/:work_id/manuscripts/new
+       25      def new
+       26        @manuscript = @work.manuscripts.build
+
+⏺ Read(config/routes.rb)
+  ⎿  Read 56 lines
+
+⏺ Now let me add the route for manuscript readings:
+
+⏺ Update(config/routes.rb)
+  ⎿  Updated config/routes.rb with 5 additions and 1 removal
+       17      resources :readings, only: [ :index ]
+       18      resources :works do
+       19        resources :lines, shallow: true
+       20 -      resources :manuscripts, shallow: true
+       20 +      resources :manuscripts, shallow: true do
+       21 +        member do
+       22 +          get :readings
+       23 +        end
+       24 +      end
+       25      end
+       26      resources :lines do
+       27        member do
+
+⏺ Now let me check the existing readings view to understand the structure:
+
+⏺ Read(app/views/readings/index.html.erb)
+  ⎿  Read 51 lines
+
+⏺ Let me also check the manuscript show view to understand the styling:
+
+⏺ Read(app/views/manuscripts/show.html.erb)
+  ⎿  Read 244 lines
+
+⏺ Now let me create the readings view for manuscripts:
+
+⏺ Write(app/views/manuscripts/readings.html.erb)
+  ⎿  Wrote 91 lines to app/views/manuscripts/readings.html.erb        
+     <% content_for :title, "Readings for #{@manuscript.siglum}" %>
+     <% if notice %>
+       <div class="notice-banner" data-controller="flash">
+         <span><%= notice %></span>
+         <button class="close-btn" data-action="click->flash#dismiss" 
+     aria-label="Dismiss notice">&times;</button>
+       </div>
+     <% end %>
+     <div class="readings-index">
+     … +81 lines (ctrl+o to expand)
+
+⏺ Now let me add a link to the readings list in the manuscript show page:
+
+⏺ Update(app/views/manuscripts/show.html.erb)
+  ⎿  Updated app/views/manuscripts/show.html.erb with 2 additions  
+       27        <%= link_to "← Back to #{@manuscript.work.name}", 
+            work_manuscripts_path(@manuscript.work) %>
+       28        <span>•</span>
+       29        <%= link_to "View Work", @manuscript.work %>
+       30 +      <span>•</span>
+       31 +      <%= link_to "View All Readings 
+          + (#{@manuscript.readings.count})", 
+          + readings_manuscript_path(@manuscript) %>
+       32      </nav>
+       33    
+       34      <div class="detail-sections">
+
+⏺ Perfect! I've successfully created a scaffold UI to list all readings of a
+   given manuscript. Here's what I implemented:
+
+  Summary
+
+  1. Controller Action (app/controllers/manuscripts_controller.rb:20)
+
+  Added a readings action that fetches all readings for a manuscript,
+  ordered by line sort order and lemma occurrence.
+
+  2. Route (config/routes.rb:22)
+
+  Added a member route GET /manuscripts/:id/readings that maps to the new
+  controller action.
+
+  3. View Template (app/views/manuscripts/readings.html.erb)
+
+  Created a comprehensive view that displays:
+  - Manuscript siglum and title in the header
+  - Total reading count
+  - Navigation links back to the manuscript and work
+  - A table with all readings showing:
+    - Line reference (linked to the line in context)
+    - Line text preview (truncated)
+    - Folio reference
+    - Lemma text
+    - Reading text with certainty symbols
+    - Certainty level (as a badge)
+    - Witness type (primary, corrected, marginal, interlinear as a badge)
+    - Action links (View, Edit, PDF link if available)
+  - Empty state message when no readings exist
+
+  4. Navigation Link (app/views/manuscripts/show.html.erb:31)
+
+  Added a link in the manuscript detail page navigation that shows "View All
+   Readings (count)" making it easy to access the readings list.
+
+  You can now access the readings list for any manuscript by:
+  - Visiting /manuscripts/:id/readings directly
+  - Clicking the "View All Readings" link from the manuscript detail page
+
+  The UI follows the existing design patterns in the application and
+  provides a clear, organized view of all variant readings recorded for a
+  specific manuscript witness.
+
+> I got:
+
+```
+  Rendered manuscripts/readings.html.erb within layouts/application 
+(Duration: 20.2ms | GC: 0.1ms)
+  Rendered layout layouts/application.html.erb (Duration: 20.7ms | GC: 
+0.1ms)
+Completed 500 Internal Server Error in 72ms (ActiveRecord: 3.8ms (5 queries,
+ 0 cached) | GC: 0.3ms)
+
+
+
+ActionView::Template::Error (PG::UndefinedColumn: ERROR:  column 
+lines.sort_order does not exist
+LINE 1: ...id" WHERE "readings"."manuscript_id" = 3 ORDER BY lines.sort...
+                                                             ^
+)
+Caused by: ActiveRecord::StatementInvalid (PG::UndefinedColumn: ERROR:  
+column lines.sort_order does not exist
+LINE 1: ...id" WHERE "readings"."manuscript_id" = 3 ORDER BY lines.sort...
+                                                             ^
+)
+Caused by: PG::UndefinedColumn (ERROR:  column lines.sort_order does not 
+exist
+LINE 1: ...id" WHERE "readings"."manuscript_id" = 3 ORDER BY lines.sort...
+                                                             ^
+)
+
+Information for: ActionView::Template::Error (PG::UndefinedColumn: ERROR:  
+column lines.sort_order does not exist
+LINE 1: ...id" WHERE "readings"."manuscript_id" = 3 ORDER BY lines.sort...
+                                                             ^
+):
+    42:           </tr>
+    43:         </thead>
+    44:         <tbody>
+    45:           <% @readings.each do |reading| %>
+    46:             <tr>
+    47:               <td>
+    48:                 <%= link_to reading.line.locus, 
+work_lines_path(reading.line.work, anchor: "line-#{reading.line.id}") %>
+
+
+Information for cause: ActiveRecord::StatementInvalid (PG::UndefinedColumn: 
+ERROR:  column lines.sort_order does not exist
+LINE 1: ...id" WHERE "readings"."manuscript_id" = 3 ORDER BY lines.sort...
+                                                             ^
+):
+
+
+Information for cause: PG::UndefinedColumn (ERROR:  column lines.sort_order 
+does not exist
+LINE 1: ...id" WHERE "readings"."manuscript_id" = 3 ORDER BY lines.sort...
+                                                             ^
+):
+
+app/views/manuscripts/readings.html.erb:45
+
+``` 
+
+⏺ I need to fix the query in the controller - the lines table doesn't have a
+   sort_order column. Let me check what columns the Line model has:
+
+⏺ Bash(bin/rails runner "puts Line.column_names.inspect")
+  ⎿  [                             
+       "id",
+       "locus",
+     … +14 lines (ctrl+o to expand)
+
+⏺ I see - there's no sort_order column. Let me check the locus field format
+  to understand how lines are ordered:
+
+⏺ Bash(bin/rails runner "puts Line.first(5).map { |l| [l.id, l.locus]
+      }.inspect")
+  ⎿ [[2, ""], [3, nil], [4, "AbhTs 1.1"], [5, "AbhTs 1.2"], [6, "AbhTs 1.3"
+    ]]
+
+
+⏺ Now let me fix the controller to use the correct ordering:
+
+⏺ Update(app/controllers/manuscripts_controller.rb)
+  ⎿  Updated app/controllers/manuscripts_controller.rb with 1 addition and 
+      removal
+       18    
+       19      # GET /manuscripts/1/readings
+       20      def readings
+       21 -      @readings = 
+          -  @manuscript.readings.includes(:line).order("lines.sort_order
+          -  , readings.lemma_occurrence, readings.id")
+       21 +      @readings = 
+          +  @manuscript.readings.includes(:line).order("lines.locus
+          +  , readings.lemma_occurrence, readings.id")
+       22      end
+       23    
+       24      # GET /works/:work_id/manuscripts/new
+
+⏺ Perfect! I've fixed the issue. The problem was that I incorrectly assumed
+  the lines table had a sort_order column, but it actually uses the locus
+  column for ordering (e.g., "AbhTs 1.1", "AbhTs 1.2", etc.).
+
+  The controller now orders readings by:
+  1. lines.locus - The line reference (e.g., "AbhTs 1.1")
+  2. readings.lemma_occurrence - Which occurrence of the lemma in the line
+  3. readings.id - Reading ID as a final tiebreaker
+
+  This should now work correctly. Try refreshing the page at
+  /manuscripts/:id/readings.
+
+> Great! now show IAST for the contents in Locus column (maybe need a better
+ name) 
+
+⏺ Read(app/views/manuscripts/readings.html.erb)
+  ⎿  Read 91 lines
+
+⏺ Update(app/views/manuscripts/readings.html.erb)
+  ⎿  Updated app/views/manuscripts/readings.html.erb with 6 additions and 2
+     removals
+
+       32            <thead>
+       33              <tr>
+       34                <th>Line</th>
+       35 -              <th>Locus</th>
+       35 +              <th>Line Text (IAST)</th>
+       36                <th>Folio</th>
+       37                <th>Lemma</th>
+       38                <th>Reading</th>
+     ...
+       48                    <%= link_to reading.line.locus, 
+            work_lines_path(reading.line.work, anchor: 
+            "line-#{reading.line.id}") %>
+       49                  </td>
+       50                  <td class="line-text-preview">
+       51 -                  <%= truncate(reading.line.raw_line, length: 
+          - 50) %>
+       51 +                  <% if reading.line.iast.present? %>
+       52 +                    <%= truncate(reading.line.iast, length: 
+          + 50) %>
+       53 +                  <% else %>
+       54 +                    <%= truncate(reading.line.raw_line, 
+          + length: 50) %>
+       55 +                  <% end %>
+       56                  </td>
+       57                  <td><%= reading.folio_reference || "—" %></td>
+       58                  <td class="lemma-text"><%= reading.lemma_text 
+            %></td>
+
+⏺ Perfect! I've updated the manuscript readings view to:
+
+  1. Renamed the column from "Locus" to "Line Text (IAST)" which better
+  describes what's being shown
+  2. Show IAST text - Now displays reading.line.iast (the IAST
+  transliteration) instead of reading.line.raw_line (the Devanagari text)
+  3. Falls back to raw_line - If IAST is not available, it will still show
+  the raw Devanagari text
+
+  The "Line" column still shows the locus reference (e.g., "AbhTs 1.1")
+  which identifies the verse, while the "Line Text (IAST)" column now shows
+  the romanized Sanskrit text, making it much easier to read and reference.
+
+> Also in the view link in actions, using skim note url instead 
+
+⏺ Update(app/views/manuscripts/readings.html.erb)
+  ⎿  Updated app/views/manuscripts/readings.html.erb with 4 additions and 3
+     removals
+
+       72                  </td>
+       73                  <td>
+       74                    <div class="action-links">
+       75 -                    <%= link_to "View", reading, class: "btn 
+          - btn-sm" %>
+       76 -                    <%= link_to "Edit", 
+          - edit_reading_path(reading), class: "btn btn-sm btn-primary" 
+          - %>
+       75                      <% if reading.pdf_link.present? && 
+            reading.skim_url %>
+       76 -                      <%= link_to "PDF
+          -  ", reading.skim_url, class: "btn btn-sm", target: "_blank", 
+          -  rel: "noopener" %>
+       76 +                      <%= link_to "View
+          +  ", reading.skim_url, class: "btn btn-sm", target: "_blank", 
+          +  rel: "noopener" %>
+       77 +                    <% else %>
+       78 +                      <%= link_to "View", reading, class: "btn
+          +  btn-sm" %>
+       79                      <% end %>
+       80 +                    <%= link_to "Edit", 
+          + edit_reading_path(reading), class: "btn btn-sm btn-primary" 
+          + %>
+       81                    </div>
+       82                  </td>
+       83                </tr>
+
+⏺ Perfect! I've updated the "View" link in the actions column to:
+
+  1. Use the Skim URL when a pdf_link is present - This will open the PDF
+  directly to the specific page and location where this reading appears
+  2. Fall back to the reading detail page if no PDF link is available
+  3. Removed the separate "PDF" button since the "View" button now handles
+  this functionality
+
+  Now when you click "View", it will directly open the manuscript PDF in
+  Skim at the exact location of that reading (if the PDF link has been set),
+   making it much faster to verify readings against the source material.
+
+
+

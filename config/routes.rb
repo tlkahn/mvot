@@ -17,7 +17,11 @@ Rails.application.routes.draw do
   resources :readings, only: [ :index ]
   resources :works do
     resources :lines, shallow: true
-    resources :manuscripts, shallow: true
+    resources :manuscripts, shallow: true do
+      member do
+        get :readings
+      end
+    end
   end
   resources :lines do
     member do

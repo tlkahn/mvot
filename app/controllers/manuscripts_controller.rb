@@ -1,6 +1,6 @@
 class ManuscriptsController < ApplicationController
   before_action :set_work, only: %i[ new create ]
-  before_action :set_manuscript, only: %i[ show edit update destroy ]
+  before_action :set_manuscript, only: %i[ show edit update destroy readings ]
 
   # GET /works/:work_id/manuscripts
   def index
@@ -14,6 +14,11 @@ class ManuscriptsController < ApplicationController
 
   # GET /manuscripts/1
   def show
+  end
+
+  # GET /manuscripts/1/readings
+  def readings
+    @readings = @manuscript.readings.includes(:line).order("lines.locus, readings.lemma_occurrence, readings.id")
   end
 
   # GET /works/:work_id/manuscripts/new

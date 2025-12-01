@@ -1,0 +1,95 @@
+<% content_for :title, "Readings for #{@manuscript.siglum}" %>
+
+<% if notice %>
+  <div class="notice-banner" data-controller="flash">
+    <span><%= notice %></span>
+    <button class="close-btn" data-action="click->flash#dismiss" aria-label="Dismiss notice">&times;</button>
+  </div>
+<% end %>
+
+<div class="readings-index">
+  <div class="header-with-action">
+    <h1>All Readings for Manuscript <%= @manuscript.siglum %></h1>
+  </div>
+
+  <nav class="detail-nav">
+    <%= link_to "← Back to Manuscript", @manuscript %>
+    <span>•</span>
+    <%= link_to "View Work", @manuscript.work %>
+  </nav>
+
+  <div class="manuscript-summary">
+    <h2><%= @manuscript.title || "Untitled Manuscript" %></h2>
+    <p>
+      <strong>Siglum:</strong> <%= @manuscript.siglum %> |
+      <strong>Total Readings:</strong> <%= @readings.count %>
+    </p>
+  </div>
+
+  <% if @readings.any? %>
+    <div class="readings-list">
+      <table class="readings-table">
+        <thead>
+          <tr>
+            <th>Line</th>
+            <th>Line Text (IAST)</th>
+            <th>Folio</th>
+            <th>Lemma</th>
+            <th>Reading</th>
+            <th>Certainty</th>
+            <th>Witness Type</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @readings.each do |reading| %>
+            <tr>
+              <td>
+                <%= link_to reading.line.locus, work_lines_path(reading.line.work, anchor: "line-#{reading.line.id}") %>
+              </td>
+              <td class="line-text-preview">
+                <% if reading.line.iast.present? %>
+                  <%= truncate(reading.line.iast, length: 50) %>
+                <% else %>
+                  <%= truncate(reading.line.raw_line, length: 50) %>
+                <% end %>
+              </td>
+              <td><%= reading.folio_reference || "—" %></td>
+              <td class="lemma-text"><%= reading.lemma_text %></td>
+              <td class="reading-text">
+                <%= reading.reading_text %>
+                <%= reading.certainty_symbol %>
+              </td>
+              <td>
+                <span class="badge badge-<%= reading.certainty %>">
+                  <%= reading.certainty.titleize %>
+                </span>
+              </td>
+              <td>
+                <span class="badge badge-<%= reading.witness_type %>">
+                  <%= reading.witness_type.titleize %>
+                </span>
+              </td>
+              <td>
+                <div class="action-links">
+                  <% if reading.pdf_link.present? && reading.skim_url %>
+                    <%= link_to "View", reading.skim_url, class: "btn btn-sm", target: "_blank", rel: "noopener" %>
+                  <% else %>
+                    <%= link_to "View", reading, class: "btn btn-sm" %>
+                  <% end %>
+                  <%= link_to "Edit", edit_reading_path(reading), class: "btn btn-sm btn-primary" %>
+                </div>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <div class="empty-state">
+      <p>No readings recorded yet for this manuscript.</p>
+      <p>Readings are added on a per-line basis.</p>
+      <%= link_to "View All Lines", work_lines_path(@manuscript.work), class: "btn btn-primary" %>
+    </div>
+  <% end %>
+</div>

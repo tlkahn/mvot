@@ -27,6 +27,8 @@
     <%= link_to "← Back to #{@manuscript.work.name}", work_manuscripts_path(@manuscript.work) %>
     <span>•</span>
     <%= link_to "View Work", @manuscript.work %>
+    <span>•</span>
+    <%= link_to "View All Readings (#{@manuscript.readings.count})", readings_manuscript_path(@manuscript) %>
   </nav>
 
   <div class="detail-sections">
