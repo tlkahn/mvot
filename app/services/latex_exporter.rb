@@ -595,7 +595,8 @@ class LatexExporter
         lemma_part = "\\kk\\lem #{sigla_formatted}"
       else
         # Variants-only mode: just the lemma marker, no sigla
-        lemma_part = "\\kk\\lem"
+        # Include trailing space so LaTeX doesn't merge \lem with following text
+        lemma_part = "\\kk\\lem "
       end
     end
 
@@ -620,13 +621,13 @@ class LatexExporter
       end
     end
 
-    # Join parts: in full mode, comma between lemma and variants; in variants_only mode, space after lemma
+    # Join parts: comma between lemma sigla and variants in full mode; no separator in variants_only
     if lemma_part && variant_parts.any?
       if @options[:apparatus_style] == :full
         "#{lemma_part}, #{variant_parts.join(', ')}"
       else
-        # In variants_only mode, use space between lemma marker and variants
-        "#{lemma_part} #{variant_parts.join(', ')}"
+        # In variants_only mode, no separator between lemma marker and variants
+        "#{lemma_part}#{variant_parts.join(', ')}"
       end
     elsif lemma_part
       lemma_part

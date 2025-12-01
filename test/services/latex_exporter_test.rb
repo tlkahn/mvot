@@ -343,7 +343,7 @@ class LatexExporterTest < ActiveSupport::TestCase
       witness_type: :primary
     )
 
-    exporter = LatexExporter.new(line, include_apparatus: true)
+    exporter = LatexExporter.new(line, include_apparatus: true, apparatus_style: :full)
     latex = exporter.export
 
     # Should include \kk command definition
@@ -382,7 +382,7 @@ class LatexExporterTest < ActiveSupport::TestCase
       witness_type: :primary
     )
 
-    exporter = LatexExporter.new(line, script: :iast, include_apparatus: true)
+    exporter = LatexExporter.new(line, script: :iast, include_apparatus: true, apparatus_style: :full)
     latex = exporter.export
 
     # Should format apparatus with \vlg for the lemma: rūpaṃ tattvato\var{rūpaṃ tattvato\\kk\\lem \vlg, rupaṃ tatvato\kk\ \Ssixoneseven}
@@ -2023,19 +2023,19 @@ class LatexExporterTest < ActiveSupport::TestCase
     assert_equal "", result
   end
 
-  test "format_variants formats lemma with vlg sigla" do
+  test "format_variants formats lemma with vlg sigla in full mode" do
     variants = [
       { text: "uvāca", sigla: "vlg", type: :lemma },
       { text: "ūce", readings: [], type: :variant }
     ]
 
-    exporter = LatexExporter.new(@line)
+    exporter = LatexExporter.new(@line, apparatus_style: :full)
     result = exporter.send(:format_variants, variants)
 
     assert_includes result, "\\kk\\lem \\vlg"
   end
 
-  test "format_variants formats lemma with explicit supporter readings" do
+  test "format_variants formats lemma with explicit supporter readings in full mode" do
     ms = Manuscript.create!(
       work: @work,
       title: "MS Format Test",
@@ -2055,7 +2055,7 @@ class LatexExporterTest < ActiveSupport::TestCase
       { text: "uvāca", readings: [ supporting_reading ], silent_manuscripts: [], type: :lemma }
     ]
 
-    exporter = LatexExporter.new(@line)
+    exporter = LatexExporter.new(@line, apparatus_style: :full)
     result = exporter.send(:format_variants, variants)
 
     # Should include the manuscript's latex alias
@@ -2063,7 +2063,7 @@ class LatexExporterTest < ActiveSupport::TestCase
     assert_includes result, "\\FT"
   end
 
-  test "format_variants includes silent manuscripts after vlg" do
+  test "format_variants includes silent manuscripts after vlg in full mode" do
     ms_silent = Manuscript.create!(
       work: @work,
       title: "MS Silent Format",
@@ -2074,14 +2074,14 @@ class LatexExporterTest < ActiveSupport::TestCase
       { text: "uvāca", sigla: "vlg", silent_manuscripts: [ ms_silent ], type: :lemma }
     ]
 
-    exporter = LatexExporter.new(@line)
+    exporter = LatexExporter.new(@line, apparatus_style: :full)
     result = exporter.send(:format_variants, variants)
 
     # Should have vlg followed by silent manuscript
     assert_includes result, "\\kk\\lem \\vlg \\SF"
   end
 
-  test "format_variants includes silent manuscripts after explicit supporters" do
+  test "format_variants includes silent manuscripts after explicit supporters in full mode" do
     ms_supporter = Manuscript.create!(
       work: @work,
       title: "MS Supporter Format",
@@ -2107,7 +2107,7 @@ class LatexExporterTest < ActiveSupport::TestCase
       { text: "uvāca", readings: [ supporting_reading ], silent_manuscripts: [ ms_silent ], type: :lemma }
     ]
 
-    exporter = LatexExporter.new(@line)
+    exporter = LatexExporter.new(@line, apparatus_style: :full)
     result = exporter.send(:format_variants, variants)
 
     # Should have supporter followed by silent manuscript
@@ -2117,7 +2117,7 @@ class LatexExporterTest < ActiveSupport::TestCase
     assert_match(/\\SUP.*\\SIL/, result)
   end
 
-  test "format_variants formats variant readings with sigla" do
+  test "format_variants formats variant readings with sigla in full mode" do
     ms = Manuscript.create!(
       work: @work,
       title: "MS Variant Format",
@@ -2138,7 +2138,7 @@ class LatexExporterTest < ActiveSupport::TestCase
       { text: "ūce", readings: [ variant_reading ], type: :variant }
     ]
 
-    exporter = LatexExporter.new(@line)
+    exporter = LatexExporter.new(@line, apparatus_style: :full)
     result = exporter.send(:format_variants, variants)
 
     # Should have lemma and variant separated by comma
@@ -2172,7 +2172,7 @@ class LatexExporterTest < ActiveSupport::TestCase
     assert_includes result, "ūce\\kk\\"
   end
 
-  test "format_variants handles multiple variant readings" do
+  test "format_variants handles multiple variant readings in full mode" do
     ms1 = Manuscript.create!(
       work: @work,
       title: "MS Multi 1",
@@ -2209,13 +2209,13 @@ class LatexExporterTest < ActiveSupport::TestCase
       { text: "avocat", readings: [ variant2 ], type: :variant }
     ]
 
-    exporter = LatexExporter.new(@line)
+    exporter = LatexExporter.new(@line, apparatus_style: :full)
     result = exporter.send(:format_variants, variants)
 
     # Should have all variants comma-separated
     assert_includes result, "ūce\\kk\\ \\Mone"
     assert_includes result, "avocat\\kk\\ \\Mtwo"
-    # Count commas - should be 2 (separating 3 parts)
+    # Count commas - should be 2 (separating 3 parts: lemma, variant1, variant2)
     assert_equal 2, result.count(",")
   end
 
@@ -2337,7 +2337,7 @@ class LatexExporterTest < ActiveSupport::TestCase
     refute_includes result, " % "
   end
 
-  test "format_variants handles multiple silent manuscripts" do
+  test "format_variants handles multiple silent manuscripts in full mode" do
     ms_silent1 = Manuscript.create!(
       work: @work,
       title: "MS Silent A",
@@ -2360,7 +2360,7 @@ class LatexExporterTest < ActiveSupport::TestCase
       { text: "uvāca", sigla: "vlg", silent_manuscripts: [ ms_silent1, ms_silent2, ms_silent3 ], type: :lemma }
     ]
 
-    exporter = LatexExporter.new(@line)
+    exporter = LatexExporter.new(@line, apparatus_style: :full)
     result = exporter.send(:format_variants, variants)
 
     # All silent manuscripts should appear
@@ -2456,9 +2456,9 @@ class LatexExporterTest < ActiveSupport::TestCase
     assert_match(/uvāca\\kk\\lem/, latex, "Should include lemma with \\kk\\lem marker")
     # But should NOT include \vlg after \lem
     refute_match(/\\kk\\lem\s+\\vlg/, latex, "Should not include \\vlg sigla after \\lem")
-    # Variant should follow directly after \lem with space (NO comma between \lem and first variant)
-    assert_match(/\\kk\\lem\s+ūce/, latex, "Variant should follow lemma directly with space, no comma")
-    # Should NOT have comma immediately after \lem
+    # Variant should follow after \lem with single space (needed for LaTeX parsing)
+    assert_match(/\\kk\\lem ūce/, latex, "Variant should follow lemma with single space")
+    # Should NOT have comma after \lem
     refute_match(/\\kk\\lem\s*,/, latex, "Should not have comma after \\lem in variants_only mode")
   end
 
