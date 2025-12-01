@@ -223,6 +223,48 @@ class Line < ApplicationRecord
     Rails.logger.info "=== Finished populate_item_scripts! for line #{id} ==="
   end
 
+  # Group readings into ReadingVariant objects
+  def reading_variants
+    ReadingVariant.group_readings(readings.includes(:manuscript).by_position, line: self)
+  end
+
+  # Check if a specific variant (lemma + reading combo) is adopted
+  # @param lemma_text [String] the lemma text
+  # @param reading_text [String] the reading text
+  # @return [Boolean]
+  def variant_adopted?(lemma_text, reading_text)
+    adopted_variants[lemma_text] == reading_text
+  end
+
+  # Adopt a variant reading for a lemma position
+  # Replaces any previously adopted reading for the same lemma
+  # @param lemma_text [String] the lemma text
+  # @param reading_text [String] the reading text to adopt
+  def adopt_variant!(lemma_text, reading_text)
+    self.adopted_variants = adopted_variants.merge(lemma_text => reading_text)
+    save!
+  end
+
+  # Remove adoption for a lemma position
+  # @param lemma_text [String] the lemma text to unadopt
+  def unadopt_variant!(lemma_text)
+    self.adopted_variants = adopted_variants.except(lemma_text)
+    save!
+  end
+
+  # Get the adopted reading text for a lemma, if any
+  # @param lemma_text [String] the lemma text
+  # @return [String, nil] the adopted reading text, or nil if none adopted
+  def adopted_reading_for(lemma_text)
+    adopted_variants[lemma_text]
+  end
+
+  # Get all adopted variants as ReadingVariant objects
+  # @return [Array<ReadingVariant>] adopted variants with their readings
+  def adopted_reading_variants
+    reading_variants.select(&:adopted?)
+  end
+
   private
 
   def populate_script_field(field, target_script, service)

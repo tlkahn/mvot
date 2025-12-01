@@ -14,7 +14,7 @@
     <h1>All Readings</h1>
   <% end %>
 
-  <% if @readings.any? %>
+  <% if @reading_variants.any? %>
     <div class="readings-list">
       <table class="readings-table">
         <thead>
@@ -28,19 +28,18 @@
           </tr>
         </thead>
         <tbody>
-          <% grouped_readings = @readings.group_by { |r| [r.lemma_text, r.reading_text] } %>
-          <% grouped_readings.each do |(lemma_text, reading_text), readings_group| %>
-            <% lemma_color_class = lemma_highlight_color_class(lemma_text, @readings.map(&:lemma_text).uniq) %>
-            <% first_reading = readings_group.first %>
-            <tr>
+          <% unique_lemmas = @reading_variants.map(&:lemma_text).uniq %>
+          <% @reading_variants.each do |variant| %>
+            <% lemma_color_class = lemma_highlight_color_class(variant.lemma_text, unique_lemmas) %>
+            <tr class="<%= 'adopted-variant' if variant.adopted? %>">
               <td class="reading-id">
-                <% readings_group.each_with_index do |reading, index| %>
+                <% variant.readings.each_with_index do |reading, index| %>
                   <% if index > 0 %> <% end %>
                   <%= link_to reading.id, edit_reading_path(reading) %>
                 <% end %>
               </td>
               <td class="reading-siglum-folio">
-                <% readings_group.each_with_index do |reading, index| %>
+                <% variant.readings.each_with_index do |reading, index| %>
                   <% if index > 0 %> <% end %>
                   <% if reading.skim_url.present? %>
                     <a href="<%= reading.skim_url %>" class="pdf-link"><%= reading.siglum %></a>
@@ -51,21 +50,22 @@
               </td>
               <td class="reading-lemma">
                 <span class="lemma-highlight <%= lemma_color_class %>">
-                  <%= lemma_text %>
+                  <%= variant.lemma_text %>
                 </span>
               </td>
               <td class="reading-text">
-                <%= reading_text %><%= first_reading.certainty_symbol %>
+                <%= variant.reading_text %><%= variant.certainty_symbol %>
+                <% if variant.adopted? %>
+                  <span class="adopted-badge" title="Editor's adopted reading">✓</span>
+                <% end %>
               </td>
               <td class="reading-diff">
-                <%= text_diff(lemma_text, reading_text) %>
+                <%= text_diff(variant.lemma_text, variant.reading_text) %>
               </td>
               <td class="reading-editorial-notes">
-                <% editorial_notes = readings_group.map(&:editorial_notes).compact_blank %>
-                <% combined_notes = editorial_notes.join("\n\n---\n\n") %>
-                <% if combined_notes.present? %>
+                <% if variant.editorial_notes.present? %>
                   <div class="editorial-notes-content">
-                    <%= markdown(combined_notes) %>
+                    <%= markdown(variant.editorial_notes) %>
                   </div>
                 <% end %>
               </td>

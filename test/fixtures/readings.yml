@@ -35,3 +35,59 @@ corrected_reading:
   collation_data: '{"variant_type": "orthographic", "significance": "minor"}'
   images: '{}'
   pdf_link: '{}'
+
+# Same variant as orthographic_variant from different manuscript (for testing grouping)
+kashmir_orthographic_variant:
+  manuscript: kashmir_manuscript
+  line: one
+  lemma_text: श्रुतं
+  reading_text: श्रुतम्
+  lemma_occurrence:
+  certainty: certain
+  witness_type: primary
+  folio_reference: 2v
+  scripts: '{}'
+  lemma_context: '{}'
+  textual_features: '{"type": "orthographic"}'
+  apparatus_notes: '{}'
+  collation_data: '{}'
+  images: '{}'
+  pdf_link: '{}'
+  editorial_notes: "Kashmir witness confirms this reading"
+
+# Different variant for same lemma (for testing multiple variants per lemma)
+nepal_different_variant:
+  manuscript: nepal_manuscript
+  line: one
+  lemma_text: श्रुतं
+  reading_text: श्रुतो
+  lemma_occurrence:
+  certainty: uncertain
+  witness_type: primary
+  folio_reference: 3r
+  scripts: '{}'
+  lemma_context: '{}'
+  textual_features: '{"type": "substantive"}'
+  apparatus_notes: '{}'
+  collation_data: '{}'
+  images: '{}'
+  pdf_link: '{}'
+  editorial_notes: "Unusual reading, possibly scribal error"
+
+# Reading for a different lemma (for testing isolation)
+different_lemma_reading:
+  manuscript: nepal_manuscript
+  line: one
+  lemma_text: देवी
+  reading_text: देव्या
+  lemma_occurrence:
+  certainty: certain
+  witness_type: primary
+  folio_reference: 3r
+  scripts: '{}'
+  lemma_context: '{}'
+  textual_features: '{}'
+  apparatus_notes: '{}'
+  collation_data: '{}'
+  images: '{}'
+  pdf_link: '{}'

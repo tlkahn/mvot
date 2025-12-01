@@ -44,4 +44,34 @@ vijnanabhairava_manuscript:
       fungus: false
       stuck: false
     date_of_manuscript: null
-    cataloging_source: Descriptive 
+    cataloging_source: Descriptive
+
+# Second manuscript for testing reading variants
+kashmir_manuscript:
+  work: one
+  title: kashmir_copy
+  folios_count: 42
+  pages_count: 84
+  completeness: complete
+  condition: good
+  material: Paper
+  identifiers:
+    items:
+      - type: siglum
+        value: K1
+        source: null
+
+# Third manuscript for testing reading variants
+nepal_manuscript:
+  work: one
+  title: nepal_copy
+  folios_count: 35
+  pages_count: 70
+  completeness: incomplete
+  condition: fair
+  material: Paper
+  identifiers:
+    items:
+      - type: siglum
+        value: N2
+        source: null

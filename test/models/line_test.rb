@@ -130,4 +130,127 @@ class LineTest < ActiveSupport::TestCase
     line = Line.new(locus: nil, raw_line: "test", work: @work)
     assert_nil line.chapter
   end
+
+  # Tests for reading_variants method
+  test "reading_variants groups readings into ReadingVariant objects" do
+    line = lines(:one)
+    variants = line.reading_variants
+
+    assert_kind_of Array, variants
+    assert variants.all? { |v| v.is_a?(ReadingVariant) }
+  end
+
+  test "reading_variants returns empty array for line with no readings" do
+    line = lines(:two)
+    assert_empty line.reading_variants
+  end
+
+  # Tests for variant_adopted? method
+  test "variant_adopted? returns false when no variants adopted" do
+    line = lines(:one)
+    assert_not line.variant_adopted?("श्रुतं", "श्रुतम्")
+  end
+
+  test "variant_adopted? returns true for adopted variant" do
+    line = lines(:one)
+    line.adopt_variant!("श्रुतं", "श्रुतम्")
+    assert line.variant_adopted?("श्रुतं", "श्रुतम्")
+  end
+
+  test "variant_adopted? returns false for non-adopted variant with same lemma" do
+    line = lines(:one)
+    line.adopt_variant!("श्रुतं", "श्रुतम्")
+    assert_not line.variant_adopted?("श्रुतं", "श्रुतो")
+  end
+
+  # Tests for adopt_variant! method
+  test "adopt_variant! sets the adopted reading for a lemma" do
+    line = lines(:one)
+    line.adopt_variant!("श्रुतं", "श्रुतम्")
+
+    assert_equal "श्रुतम्", line.adopted_variants["श्रुतं"]
+  end
+
+  test "adopt_variant! replaces previously adopted reading for same lemma" do
+    line = lines(:one)
+    line.adopt_variant!("श्रुतं", "श्रुतम्")
+    line.adopt_variant!("श्रुतं", "श्रुतो")
+
+    assert_equal "श्रुतो", line.adopted_variants["श्रुतं"]
+    assert_equal 1, line.adopted_variants.size
+  end
+
+  test "adopt_variant! allows multiple lemmas to have adopted variants" do
+    line = lines(:one)
+    line.adopt_variant!("श्रुतं", "श्रुतम्")
+    line.adopt_variant!("देवी", "देव्या")
+
+    assert_equal "श्रुतम्", line.adopted_variants["श्रुतं"]
+    assert_equal "देव्या", line.adopted_variants["देवी"]
+    assert_equal 2, line.adopted_variants.size
+  end
+
+  test "adopt_variant! persists to database" do
+    line = lines(:one)
+    line.adopt_variant!("श्रुतं", "श्रुतम्")
+
+    line.reload
+    assert_equal "श्रुतम्", line.adopted_variants["श्रुतं"]
+  end
+
+  # Tests for unadopt_variant! method
+  test "unadopt_variant! removes adoption for a lemma" do
+    line = lines(:one)
+    line.adopt_variant!("श्रुतं", "श्रुतम्")
+    line.unadopt_variant!("श्रुतं")
+
+    assert_nil line.adopted_variants["श्रुतं"]
+  end
+
+  test "unadopt_variant! does nothing for non-adopted lemma" do
+    line = lines(:one)
+    line.unadopt_variant!("nonexistent")
+
+    assert_empty line.adopted_variants
+  end
+
+  test "unadopt_variant! preserves other adoptions" do
+    line = lines(:one)
+    line.adopt_variant!("श्रुतं", "श्रुतम्")
+    line.adopt_variant!("देवी", "देव्या")
+    line.unadopt_variant!("श्रुतं")
+
+    assert_nil line.adopted_variants["श्रुतं"]
+    assert_equal "देव्या", line.adopted_variants["देवी"]
+  end
+
+  # Tests for adopted_reading_for method
+  test "adopted_reading_for returns adopted reading text" do
+    line = lines(:one)
+    line.adopt_variant!("श्रुतं", "श्रुतम्")
+
+    assert_equal "श्रुतम्", line.adopted_reading_for("श्रुतं")
+  end
+
+  test "adopted_reading_for returns nil for non-adopted lemma" do
+    line = lines(:one)
+    assert_nil line.adopted_reading_for("श्रुतं")
+  end
+
+  # Tests for adopted_reading_variants method
+  test "adopted_reading_variants returns adopted variants" do
+    line = lines(:one)
+    line.adopt_variant!("श्रुतं", "श्रुतम्")
+
+    adopted = line.adopted_reading_variants
+
+    assert_equal 1, adopted.size
+    assert_equal "श्रुतं", adopted.first.lemma_text
+    assert_equal "श्रुतम्", adopted.first.reading_text
+  end
+
+  test "adopted_reading_variants returns empty array when none adopted" do
+    line = lines(:one)
+    assert_empty line.adopted_reading_variants
+  end
 end
