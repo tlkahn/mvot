@@ -38,6 +38,41 @@ class TransliterationService
     false
   end
 
+  # Transliterate a markdown file from one script to another
+  # Reads the file, transliterates all text, and writes to output_path
+  # By default, creates a new file with "_output" added before the extension
+  #
+  # Usage:
+  #   service = TransliterationService.new
+  #   service.transliterate_file("path/to/file.md", from: "Devanagari", to: "IAST")
+  #   # Creates: path/to/file_output.md
+  #
+  #   service.transliterate_file("path/to/file.md", from: "Devanagari", to: "IAST", output_path: "path/to/custom.md")
+  def transliterate_file(file_path, from:, to:, output_path: nil)
+    unless File.exist?(file_path)
+      raise TransliterationError, "File not found: #{file_path}"
+    end
+
+    content = File.read(file_path)
+    transliterated_content = transliterate(content, from: from, to: to)
+
+    # Generate default output path if not provided
+    if output_path.nil?
+      dir = File.dirname(file_path)
+      basename = File.basename(file_path, ".*")
+      ext = File.extname(file_path)
+      output_path = File.join(dir, "#{basename}_output#{ext}")
+    end
+
+    File.write(output_path, transliterated_content)
+
+    Rails.logger.info "Transliterated file from #{from} to #{to}: #{file_path} -> #{output_path}"
+    output_path
+  rescue StandardError => e
+    Rails.logger.error "File transliteration failed: #{e.message}"
+    raise TransliterationError, "Failed to transliterate file: #{e.message}"
+  end
+
   private
 
   def post_json(path, payload)
