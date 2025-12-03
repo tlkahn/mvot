@@ -1,4 +1,19 @@
 module ReadingsHelper
+  # Allowed URL protocols for skim links
+  SAFE_SKIM_PROTOCOLS = %w[skim].freeze
+
+  # Sanitize skim URL to prevent XSS - only allow safe protocols
+  # Returns nil for invalid or unsafe URLs
+  def safe_skim_url(reading)
+    url = reading.skim_url
+    return nil if url.blank?
+
+    uri = URI.parse(url)
+    uri.scheme&.downcase&.in?(SAFE_SKIM_PROTOCOLS) ? url : nil
+  rescue URI::InvalidURIError
+    nil
+  end
+
   # Generate a consistent color class for each lemma based on its position in the unique lemmas list
   def lemma_highlight_color_class(lemma_text, all_unique_lemmas)
     index = all_unique_lemmas.index(lemma_text) || 0

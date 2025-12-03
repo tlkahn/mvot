@@ -72,8 +72,8 @@
               </td>
               <td>
                 <div class="action-links">
-                  <% if reading.pdf_link.present? && reading.skim_url %>
-                    <%= link_to "View", reading.skim_url, class: "btn btn-sm", target: "_blank", rel: "noopener" %>
+                  <% if (url = safe_skim_url(reading)) %>
+                    <%= link_to "View", url, class: "btn btn-sm", target: "_blank", rel: "noopener" %>
                   <% else %>
                     <%= link_to "View", reading, class: "btn btn-sm" %>
                   <% end %>
