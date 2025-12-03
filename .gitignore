@@ -41,3 +41,6 @@ vendor
 
 # Claude code
 CLAUDE.md
+
+# bibtex files
+lib/bibliography/*
