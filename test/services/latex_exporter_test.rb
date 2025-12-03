@@ -1147,11 +1147,22 @@ class LatexExporterTest < ActiveSupport::TestCase
   end
 
   test "default options include bibliography enabled" do
-    exporter = LatexExporter.new(@line)
-    latex = exporter.export
+    # Create a temporary bib file for this test
+    bib_dir = Rails.root.join("lib/bibliography")
+    FileUtils.mkdir_p(bib_dir)
+    temp_bib = bib_dir.join("temp_test.bib")
 
-    # Bibliography should be included by default
-    assert_includes latex, "biblatex"
+    begin
+      File.write(temp_bib, "@book{test2020, author={Test}, title={Test}, year={2020}}")
+
+      exporter = LatexExporter.new(@line)
+      latex = exporter.export
+
+      # Bibliography should be included by default
+      assert_includes latex, "biblatex"
+    ensure
+      File.delete(temp_bib) if File.exist?(temp_bib)
+    end
   end
 
   # Tests for preventing nested \var{} commands
