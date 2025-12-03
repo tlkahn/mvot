@@ -38,6 +38,42 @@ class TransliterationService
     false
   end
 
+  # Transliterate a file in place, creating a backup with the original script name
+  # Backup format: ${basename}-${from}.${ext} (e.g., file-Devanagari.md)
+  #
+  # Usage:
+  #   service = TransliterationService.new
+  #   service.transliterate_file_in_place("path/to/file.md", from: "Devanagari", to: "IAST")
+  #   # Creates backup: path/to/file-Devanagari.md
+  #   # Overwrites original: path/to/file.md with IAST content
+  def transliterate_file_in_place(file_path, from: "Devanagari", to: "IAST")
+    unless File.exist?(file_path)
+      raise TransliterationError, "File not found: #{file_path}"
+    end
+
+    content = File.read(file_path)
+    transliterated_content = transliterate(content, from: from, to: to)
+
+    # Create backup path: ${basename}-${from}.${ext}
+    dir = File.dirname(file_path)
+    basename = File.basename(file_path, ".*")
+    ext = File.extname(file_path)
+    backup_path = File.join(dir, "#{basename}-#{from}#{ext}")
+
+    # Backup original file
+    FileUtils.cp(file_path, backup_path)
+    Rails.logger.info "Created backup: #{backup_path}"
+
+    # Overwrite original with transliterated content
+    File.write(file_path, transliterated_content)
+
+    Rails.logger.info "Transliterated file in place from #{from} to #{to}: #{file_path}"
+    { file_path: file_path, backup_path: backup_path }
+  rescue StandardError => e
+    Rails.logger.error "File transliteration in place failed: #{e.message}"
+    raise TransliterationError, "Failed to transliterate file in place: #{e.message}"
+  end
+
   # Transliterate a markdown file from one script to another
   # Reads the file, transliterates all text, and writes to output_path
   # By default, creates a new file with "_output" added before the extension
