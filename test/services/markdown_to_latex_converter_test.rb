@@ -484,15 +484,15 @@ class MarkdownToLatexConverterTest < ActiveSupport::TestCase
 
     latex = @converter.convert(markdown, for_footnote: true)
 
-    # Should have quote environment
-    assert_includes latex, "\\begin{quote}"
-    assert_includes latex, "\\end{quote}"
+    # Should use quoting environment (not quote) in footnote mode for better spacing control
+    assert_includes latex, "\\begin{quoting}"
+    assert_includes latex, "\\end{quoting}"
 
-    # Should NOT have \par immediately before \begin{quote}
-    refute_match(/\\par\s*\\begin\{quote\}/, latex)
+    # Should NOT have \par immediately before \begin{quoting}
+    refute_match(/\\par\s*\\begin\{quoting\}/, latex)
 
-    # Should NOT have \par immediately after \end{quote}
-    refute_match(/\\end\{quote\}\s*\\par/, latex)
+    # Should NOT have \par immediately after \end{quoting}
+    refute_match(/\\end\{quoting\}\s*\\par/, latex)
   end
 
   test "handles blockquote with multiple paragraphs in footnote mode" do
@@ -508,16 +508,17 @@ class MarkdownToLatexConverterTest < ActiveSupport::TestCase
 
     latex = @converter.convert(markdown, for_footnote: true)
 
-    assert_includes latex, "\\begin{quote}"
-    assert_includes latex, "\\end{quote}"
+    # Should use quoting environment in footnote mode
+    assert_includes latex, "\\begin{quoting}"
+    assert_includes latex, "\\end{quoting}"
 
     # Paragraphs inside the quote can have \par
     assert_includes latex, "First quoted paragraph"
     assert_includes latex, "Second quoted paragraph"
 
-    # But not around the quote environment itself
-    refute_match(/\\par\s*\\begin\{quote\}/, latex)
-    refute_match(/\\end\{quote\}\s*\\par/, latex)
+    # But not around the quoting environment itself
+    refute_match(/\\par\s*\\begin\{quoting\}/, latex)
+    refute_match(/\\end\{quoting\}\s*\\par/, latex)
   end
 
   test "handles multiple blockquotes in footnote mode" do
@@ -535,13 +536,13 @@ class MarkdownToLatexConverterTest < ActiveSupport::TestCase
 
     latex = @converter.convert(markdown, for_footnote: true)
 
-    # Should have two quote environments
-    assert_equal 2, latex.scan(/\\begin\{quote\}/).length
-    assert_equal 2, latex.scan(/\\end\{quote\}/).length
+    # Should have two quoting environments
+    assert_equal 2, latex.scan(/\\begin\{quoting\}/).length
+    assert_equal 2, latex.scan(/\\end\{quoting\}/).length
 
     # Should have \par between middle text and surrounding content
-    # but not adjacent to quote environments
-    refute_match(/\\par\s*\\begin\{quote\}/, latex)
-    refute_match(/\\end\{quote\}\s*\\par/, latex)
+    # but not adjacent to quoting environments
+    refute_match(/\\par\s*\\begin\{quoting\}/, latex)
+    refute_match(/\\end\{quoting\}\s*\\par/, latex)
   end
 end

@@ -143,6 +143,7 @@ class LatexExporter
       \\usepackage{fancyhdr}
       \\usepackage{xspace}
       \\usepackage{hyperref}
+      \\usepackage[vskip=0pt,leftmargin=1em,rightmargin=0pt]{quoting}
 #{biblatex_config}
       \\setdefaultlanguage{english}
       \\setotherlanguage{sanskrit}
