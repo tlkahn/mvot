@@ -45,7 +45,7 @@
 
       <div style="margin-bottom: 20px;">
         <%= form.check_box :include_translations,
-            { checked: params[:include_translations] || session.dig(:pdf_export_options, :include_translations) },
+            { checked: params[:include_translations].nil? ? true : params[:include_translations] || session.dig(:pdf_export_options, :include_translations) },
             "true", "false" %>
         <%= form.label :include_translations, "Include translations", style: "margin-left: 5px;" %>
       </div>
