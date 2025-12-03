@@ -982,19 +982,41 @@ class LatexExporterTest < ActiveSupport::TestCase
   # Bibliography integration tests
 
   test "includes biblatex package in preamble when bibliography enabled" do
-    exporter = LatexExporter.new(@line, include_bibliography: true)
-    latex = exporter.export
+    # Create a temporary bib file for this test
+    bib_dir = Rails.root.join("lib/bibliography")
+    FileUtils.mkdir_p(bib_dir)
+    temp_bib = bib_dir.join("temp_test.bib")
 
-    assert_includes latex, "\\usepackage[style=authoryear, backend=biber]{biblatex}"
+    begin
+      File.write(temp_bib, "@book{test2020, author={Test}, title={Test}, year={2020}}")
+
+      exporter = LatexExporter.new(@line, include_bibliography: true)
+      latex = exporter.export
+
+      assert_includes latex, "\\usepackage[style=authoryear, backend=biber]{biblatex}"
+    ensure
+      File.delete(temp_bib) if File.exist?(temp_bib)
+    end
   end
 
   test "includes addbibresource commands for bib files" do
-    exporter = LatexExporter.new(@line, include_bibliography: true)
-    latex = exporter.export
+    # Create a temporary bib file for this test
+    bib_dir = Rails.root.join("lib/bibliography")
+    FileUtils.mkdir_p(bib_dir)
+    temp_bib = bib_dir.join("temp_test.bib")
 
-    # Should include addbibresource pointing to lib/bibliography/*.bib (absolute path)
-    assert_includes latex, "\\addbibresource{"
-    assert_includes latex, "lib/bibliography/"
+    begin
+      File.write(temp_bib, "@book{test2020, author={Test}, title={Test}, year={2020}}")
+
+      exporter = LatexExporter.new(@line, include_bibliography: true)
+      latex = exporter.export
+
+      # Should include addbibresource pointing to lib/bibliography/*.bib (absolute path)
+      assert_includes latex, "\\addbibresource{"
+      assert_includes latex, "lib/bibliography/"
+    ensure
+      File.delete(temp_bib) if File.exist?(temp_bib)
+    end
   end
 
   test "excludes biblatex when bibliography disabled" do
@@ -1006,10 +1028,21 @@ class LatexExporterTest < ActiveSupport::TestCase
   end
 
   test "includes printbibliography in postamble when enabled" do
-    exporter = LatexExporter.new(@line, include_bibliography: true, print_bibliography: true)
-    latex = exporter.export
+    # Create a temporary bib file for this test
+    bib_dir = Rails.root.join("lib/bibliography")
+    FileUtils.mkdir_p(bib_dir)
+    temp_bib = bib_dir.join("temp_test.bib")
 
-    assert_includes latex, "\\printbibliography"
+    begin
+      File.write(temp_bib, "@book{test2020, author={Test}, title={Test}, year={2020}}")
+
+      exporter = LatexExporter.new(@line, include_bibliography: true, print_bibliography: true)
+      latex = exporter.export
+
+      assert_includes latex, "\\printbibliography"
+    ensure
+      File.delete(temp_bib) if File.exist?(temp_bib)
+    end
   end
 
   test "excludes printbibliography when print_bibliography is false" do
@@ -1020,10 +1053,21 @@ class LatexExporterTest < ActiveSupport::TestCase
   end
 
   test "uses specified bibliography style" do
-    exporter = LatexExporter.new(@line, include_bibliography: true, bibliography_style: :numeric)
-    latex = exporter.export
+    # Create a temporary bib file for this test
+    bib_dir = Rails.root.join("lib/bibliography")
+    FileUtils.mkdir_p(bib_dir)
+    temp_bib = bib_dir.join("temp_test.bib")
 
-    assert_includes latex, "\\usepackage[style=numeric, backend=biber]{biblatex}"
+    begin
+      File.write(temp_bib, "@book{test2020, author={Test}, title={Test}, year={2020}}")
+
+      exporter = LatexExporter.new(@line, include_bibliography: true, bibliography_style: :numeric)
+      latex = exporter.export
+
+      assert_includes latex, "\\usepackage[style=numeric, backend=biber]{biblatex}"
+    ensure
+      File.delete(temp_bib) if File.exist?(temp_bib)
+    end
   end
 
   test "processes citations in translation notes" do

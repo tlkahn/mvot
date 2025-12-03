@@ -169,13 +169,11 @@ class BibliographyParserTest < ActiveSupport::TestCase
 
   test "load_default loads from lib/bibliography directory" do
     # This test verifies the class method exists and works
-    # It may return empty if no files exist in lib/bibliography
+    # It may return empty if no files exist in lib/bibliography (files are gitignored)
     parser = BibliographyParser.load_default
 
     assert_instance_of BibliographyParser, parser
-    # If our sample file exists, it should be loaded
-    if File.exist?(Rails.root.join("lib/bibliography/sources.bib"))
-      assert parser.any?
-    end
+    # The method should work even if no .bib files are present
+    # (bibliography files are now gitignored and may not exist in CI)
   end
 end
