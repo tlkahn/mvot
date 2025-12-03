@@ -1,6 +1,15 @@
 class MarkdownImporter
   attr_reader :markdown_text, :logs
 
+  # Placeholders for LaTeX delimiters that CommonMarker would escape
+  # Using Unicode private use area characters that won't appear in normal text
+  LATEX_PLACEHOLDERS = {
+    "\\[" => "\uE000LATEXDISPLAYOPEN\uE000",
+    "\\]" => "\uE001LATEXDISPLAYCLOSE\uE001",
+    "\\(" => "\uE002LATEXINLINEOPEN\uE002",
+    "\\)" => "\uE003LATEXINLINECLOSE\uE003"
+  }.freeze
+
   def initialize(markdown_text, transliteration_service: nil)
     @markdown_text = markdown_text
     @logs = []
@@ -37,6 +46,24 @@ class MarkdownImporter
   def log_info(message)
     @logs << { level: :info, message: message }
     Rails.logger.info message
+  end
+
+  # Protect LaTeX delimiters from CommonMarker escaping
+  def protect_latex_delimiters(text)
+    result = text.dup
+    LATEX_PLACEHOLDERS.each do |delimiter, placeholder|
+      result = result.gsub(delimiter, placeholder)
+    end
+    result
+  end
+
+  # Restore LaTeX delimiters after CommonMarker processing
+  def restore_latex_delimiters(text)
+    result = text.dup
+    LATEX_PLACEHOLDERS.each do |delimiter, placeholder|
+      result = result.gsub(placeholder, delimiter)
+    end
+    result
   end
 
   def log_warn(message)
@@ -116,8 +143,11 @@ class MarkdownImporter
 
     log_info "Parsing markdown with commonmarker"
 
+    # Preprocess: protect LaTeX delimiters from CommonMarker escaping
+    protected_text = protect_latex_delimiters(@markdown_text)
+
     # Preprocess: concatenate multi-line verses before parsing
-    preprocessed_text = concatenate_verse_lines(@markdown_text)
+    preprocessed_text = concatenate_verse_lines(protected_text)
 
     # Parse markdown into AST
     doc = Commonmarker.parse(preprocessed_text, options: { parse: { smart: true } })
@@ -198,7 +228,8 @@ class MarkdownImporter
         text += extract_text(child)
       end
     end
-    text
+    # Restore LaTeX delimiters that were protected before parsing
+    restore_latex_delimiters(text)
   end
 
   def attach_anchors!(items)

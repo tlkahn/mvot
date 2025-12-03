@@ -749,4 +749,98 @@ class MarkdownImporterTest < ActiveSupport::TestCase
     assert_includes items[4][:text], "tasyānāvṛtarūpatvān"
     assert_equal "VSpk 1.2", items[4][:locus]
   end
+
+  # LaTeX preservation tests
+
+  test "preserves inline LaTeX with dollar signs" do
+    markdown = <<~MD
+      # Test Work
+
+      The formula $E = mc^2$ is famous // 1.1
+    MD
+
+    importer = MarkdownImporter.new(markdown, transliteration_service: @stub_transliteration_service)
+    items = importer.send(:parse_markdown)
+
+    assert_equal 1, items.length
+    assert_equal "The formula $E = mc^2$ is famous", items[0][:text]
+  end
+
+  test "preserves display LaTeX with backslash brackets" do
+    markdown = <<~MD
+      # Test Work
+
+      The equation \\[x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}\\] solves quadratics // 1.1
+    MD
+
+    importer = MarkdownImporter.new(markdown, transliteration_service: @stub_transliteration_service)
+    items = importer.send(:parse_markdown)
+
+    assert_equal 1, items.length
+    assert_includes items[0][:text], "\\["
+    assert_includes items[0][:text], "\\]"
+    assert_includes items[0][:text], "\\frac"
+  end
+
+  test "preserves inline LaTeX with backslash parentheses" do
+    markdown = <<~MD
+      # Test Work
+
+      Inline math \\(a^2 + b^2 = c^2\\) here // 1.1
+    MD
+
+    importer = MarkdownImporter.new(markdown, transliteration_service: @stub_transliteration_service)
+    items = importer.send(:parse_markdown)
+
+    assert_equal 1, items.length
+    assert_includes items[0][:text], "\\("
+    assert_includes items[0][:text], "\\)"
+    assert_includes items[0][:text], "a^2 + b^2 = c^2"
+  end
+
+  test "preserves LaTeX commands with backslashes" do
+    markdown = <<~MD
+      # Test Work
+
+      Use \\textbf{bold} and \\textit{italic} // 1.1
+    MD
+
+    importer = MarkdownImporter.new(markdown, transliteration_service: @stub_transliteration_service)
+    items = importer.send(:parse_markdown)
+
+    assert_equal 1, items.length
+    assert_includes items[0][:text], "\\textbf"
+    assert_includes items[0][:text], "\\textit"
+  end
+
+  test "preserves multiple LaTeX expressions in same line" do
+    markdown = <<~MD
+      # Test Work
+
+      Both $\\alpha$ and $\\beta$ are Greek letters // 1.1
+    MD
+
+    importer = MarkdownImporter.new(markdown, transliteration_service: @stub_transliteration_service)
+    items = importer.send(:parse_markdown)
+
+    assert_equal 1, items.length
+    assert_includes items[0][:text], "$\\alpha$"
+    assert_includes items[0][:text], "$\\beta$"
+  end
+
+  test "preserves LaTeX in multi-line verses" do
+    markdown = <<~MD
+      # Test Work
+
+      First line with $x$ /
+      Second line with $y$ // 1.1
+    MD
+
+    importer = MarkdownImporter.new(markdown, transliteration_service: @stub_transliteration_service)
+    items = importer.send(:parse_markdown)
+
+    assert_equal 1, items.length
+    assert_includes items[0][:text], "$x$"
+    assert_includes items[0][:text], "$y$"
+  end
 end
