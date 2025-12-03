@@ -1,0 +1,4 @@
+# Development services
+web: bin/rails server -p 3000
+jobs: bin/jobs
+transliteration: ./lib/transliteration_api/start.sh
