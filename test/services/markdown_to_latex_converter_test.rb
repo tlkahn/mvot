@@ -454,4 +454,94 @@ class MarkdownToLatexConverterTest < ActiveSupport::TestCase
     assert_includes latex, "\\parencite[p. 100]{jones2019}"
     assert_includes latex, "\\parencites{taylor2018}{brown2021}"
   end
+
+  # Blockquote tests
+
+  test "converts blockquote to quote environment" do
+    markdown = <<~MD
+      Some text.
+
+      > This is a quoted line.
+
+      More text.
+    MD
+
+    latex = @converter.convert(markdown)
+
+    assert_includes latex, "\\begin{quote}"
+    assert_includes latex, "\\end{quote}"
+    assert_includes latex, "This is a quoted line"
+  end
+
+  test "does not add extra \\par around blockquotes in footnote mode" do
+    markdown = <<~MD
+      Some text.
+
+      > This is a quoted line.
+
+      More text.
+    MD
+
+    latex = @converter.convert(markdown, for_footnote: true)
+
+    # Should have quote environment
+    assert_includes latex, "\\begin{quote}"
+    assert_includes latex, "\\end{quote}"
+
+    # Should NOT have \par immediately before \begin{quote}
+    refute_match(/\\par\s*\\begin\{quote\}/, latex)
+
+    # Should NOT have \par immediately after \end{quote}
+    refute_match(/\\end\{quote\}\s*\\par/, latex)
+  end
+
+  test "handles blockquote with multiple paragraphs in footnote mode" do
+    markdown = <<~MD
+      Before.
+
+      > First quoted paragraph.
+      >
+      > Second quoted paragraph.
+
+      After.
+    MD
+
+    latex = @converter.convert(markdown, for_footnote: true)
+
+    assert_includes latex, "\\begin{quote}"
+    assert_includes latex, "\\end{quote}"
+
+    # Paragraphs inside the quote can have \par
+    assert_includes latex, "First quoted paragraph"
+    assert_includes latex, "Second quoted paragraph"
+
+    # But not around the quote environment itself
+    refute_match(/\\par\s*\\begin\{quote\}/, latex)
+    refute_match(/\\end\{quote\}\s*\\par/, latex)
+  end
+
+  test "handles multiple blockquotes in footnote mode" do
+    markdown = <<~MD
+      Before.
+
+      > First quote.
+
+      Middle text.
+
+      > Second quote.
+
+      After.
+    MD
+
+    latex = @converter.convert(markdown, for_footnote: true)
+
+    # Should have two quote environments
+    assert_equal 2, latex.scan(/\\begin\{quote\}/).length
+    assert_equal 2, latex.scan(/\\end\{quote\}/).length
+
+    # Should have \par between middle text and surrounding content
+    # but not adjacent to quote environments
+    refute_match(/\\par\s*\\begin\{quote\}/, latex)
+    refute_match(/\\end\{quote\}\s*\\par/, latex)
+  end
 end

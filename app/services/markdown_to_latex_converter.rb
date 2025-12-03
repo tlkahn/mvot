@@ -96,6 +96,12 @@ class MarkdownToLatexConverter
     # Clean up extra spaces around \par (again with word boundary)
     latex = latex.gsub(/\s*\\par(?![a-zA-Z])\s*/, ' \\par ')
 
+    # Remove \par before \begin{quote} - the environment provides its own spacing
+    latex = latex.gsub(/\s*\\par(?![a-zA-Z])\s*(\\begin\{quote\})/, ' \1')
+
+    # Remove \par after \end{quote} - the environment provides its own spacing
+    latex = latex.gsub(/(\\end\{quote\})\s*\\par(?![a-zA-Z])\s*/, '\1 ')
+
     # Remove leading/trailing \par
     latex = latex.gsub(/^\s*\\par(?![a-zA-Z])\s*/, "")
                  .gsub(/\s*\\par(?![a-zA-Z])\s*$/, "")
