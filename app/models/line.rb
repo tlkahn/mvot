@@ -285,6 +285,44 @@ class Line < ApplicationRecord
     reading_variants.select(&:adopted?)
   end
 
+  # Detect lemmas that overlap with each other in the IAST line
+  # @return [Array<Hash>] array of overlap info hashes with :lemma1, :lemma2, :range1, :range2
+  def overlapping_lemmas
+    return [] if iast.blank?
+
+    lemmas = unique_lemmas_by_iast_position
+    return [] if lemmas.size < 2
+
+    # Calculate ranges for each lemma in the IAST text
+    lemma_ranges = {}
+    lemmas.each do |lemma_text|
+      pos = iast.index(lemma_text)
+      next unless pos
+      lemma_ranges[lemma_text] = pos...(pos + lemma_text.length)
+    end
+
+    # Find overlaps
+    overlaps = []
+    lemma_texts = lemma_ranges.keys
+    lemma_texts.each_with_index do |lemma1, i|
+      range1 = lemma_ranges[lemma1]
+      lemma_texts[(i + 1)..].each do |lemma2|
+        range2 = lemma_ranges[lemma2]
+        # Check if ranges overlap (one starts before the other ends)
+        if range1.begin < range2.end && range2.begin < range1.end
+          overlaps << {
+            lemma1: lemma1,
+            lemma2: lemma2,
+            range1: range1,
+            range2: range2
+          }
+        end
+      end
+    end
+
+    overlaps
+  end
+
   # Get the next line in the work by id order
   # @return [Line, nil] the next line, or nil if this is the last line
   def next_line

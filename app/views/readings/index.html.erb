@@ -18,6 +18,15 @@
         <p id="line-iast-<%= @line.id %>" class="line-iast" data-iast-text="<%= @line.iast %>"><%= render_iast_with_lemma_highlights(@line, @readings) %></p>
       <% end %>
     </div>
+    <% overlaps = @line.overlapping_lemmas %>
+    <% if overlaps.any? %>
+      <div class="overlap-notice">
+        <span class="overlap-notice-label">Overlapping lemmas:</span>
+        <% overlaps.each_with_index do |overlap, i| %>
+          <span class="overlap-pair">"<%= overlap[:lemma1] %>" ∩ "<%= overlap[:lemma2] %>"</span><% if i < overlaps.size - 1 %><span class="overlap-separator">·</span><% end %>
+        <% end %>
+      </div>
+    <% end %>
   <% else %>
     <h1>All Readings</h1>
   <% end %>

@@ -377,4 +377,124 @@ class LineTest < ActiveSupport::TestCase
     # Should return same as reading_variants (no sorting by IAST)
     assert_equal line.reading_variants.map(&:lemma_text), line.reading_variants_by_iast_position.map(&:lemma_text)
   end
+
+  # Tests for overlapping_lemmas method
+  test "overlapping_lemmas returns empty array when IAST is blank" do
+    line = Line.create!(
+      work: @work,
+      locus: "test.overlap.1",
+      raw_line: "test",
+      iast: nil
+    )
+    assert_empty line.overlapping_lemmas
+  end
+
+  test "overlapping_lemmas returns empty array when fewer than 2 unique lemmas" do
+    line = Line.create!(
+      work: @work,
+      locus: "test.overlap.2",
+      raw_line: "test",
+      iast: "hello world"
+    )
+
+    manuscript = manuscripts(:vijnanabhairava_manuscript)
+    line.readings.create!(manuscript: manuscript, lemma_text: "hello", reading_text: "hi")
+
+    assert_empty line.overlapping_lemmas
+  end
+
+  test "overlapping_lemmas returns empty array for non-overlapping lemmas" do
+    line = Line.create!(
+      work: @work,
+      locus: "test.overlap.3",
+      raw_line: "test",
+      iast: "hello world goodbye"
+    )
+
+    manuscript = manuscripts(:vijnanabhairava_manuscript)
+    line.readings.create!(manuscript: manuscript, lemma_text: "hello", reading_text: "hi")
+    line.readings.create!(manuscript: manuscript, lemma_text: "goodbye", reading_text: "bye")
+
+    assert_empty line.overlapping_lemmas
+  end
+
+  test "overlapping_lemmas detects when one lemma contains another" do
+    line = Line.create!(
+      work: @work,
+      locus: "test.overlap.4",
+      raw_line: "test",
+      iast: "hello world"
+    )
+
+    manuscript = manuscripts(:vijnanabhairava_manuscript)
+    # "hello" and "hello world" overlap because "hello world" contains "hello"
+    line.readings.create!(manuscript: manuscript, lemma_text: "hello", reading_text: "hi")
+    line.readings.create!(manuscript: manuscript, lemma_text: "hello world", reading_text: "hi world")
+
+    overlaps = line.overlapping_lemmas
+
+    assert_equal 1, overlaps.size
+    overlap = overlaps.first
+    # Shorter lemma "hello" comes first by IAST position (both start at 0)
+    assert_includes [ overlap[:lemma1], overlap[:lemma2] ], "hello"
+    assert_includes [ overlap[:lemma1], overlap[:lemma2] ], "hello world"
+  end
+
+  test "overlapping_lemmas detects partial overlaps" do
+    line = Line.create!(
+      work: @work,
+      locus: "test.overlap.5",
+      raw_line: "test",
+      iast: "abcdefghij"
+    )
+
+    manuscript = manuscripts(:vijnanabhairava_manuscript)
+    # "abcde" (0-5) and "cdefg" (2-7) overlap at positions 2-5
+    line.readings.create!(manuscript: manuscript, lemma_text: "abcde", reading_text: "a")
+    line.readings.create!(manuscript: manuscript, lemma_text: "cdefg", reading_text: "c")
+
+    overlaps = line.overlapping_lemmas
+
+    assert_equal 1, overlaps.size
+    overlap = overlaps.first
+    assert_includes [ overlap[:lemma1], overlap[:lemma2] ], "abcde"
+    assert_includes [ overlap[:lemma1], overlap[:lemma2] ], "cdefg"
+  end
+
+  test "overlapping_lemmas returns multiple overlaps when present" do
+    line = Line.create!(
+      work: @work,
+      locus: "test.overlap.6",
+      raw_line: "test",
+      iast: "abcdefghij klmnopqrst"
+    )
+
+    manuscript = manuscripts(:vijnanabhairava_manuscript)
+    # First pair: "abcde" and "cdefg" overlap
+    line.readings.create!(manuscript: manuscript, lemma_text: "abcde", reading_text: "a")
+    line.readings.create!(manuscript: manuscript, lemma_text: "cdefg", reading_text: "c")
+    # Second pair: "klmno" and "mnopq" overlap
+    line.readings.create!(manuscript: manuscript, lemma_text: "klmno", reading_text: "k")
+    line.readings.create!(manuscript: manuscript, lemma_text: "mnopq", reading_text: "m")
+
+    overlaps = line.overlapping_lemmas
+
+    assert_equal 2, overlaps.size
+  end
+
+  test "overlapping_lemmas handles lemmas not found in IAST" do
+    line = Line.create!(
+      work: @work,
+      locus: "test.overlap.7",
+      raw_line: "test",
+      iast: "hello world"
+    )
+
+    manuscript = manuscripts(:vijnanabhairava_manuscript)
+    line.readings.create!(manuscript: manuscript, lemma_text: "hello", reading_text: "hi")
+    line.readings.create!(manuscript: manuscript, lemma_text: "notfound", reading_text: "n")
+
+    # "notfound" is not in IAST, so no overlap should be detected
+    assert_empty line.overlapping_lemmas
+  end
 end

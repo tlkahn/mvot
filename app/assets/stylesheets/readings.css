@@ -834,3 +834,30 @@
     background-color: rgba(40, 167, 69, 0.2) !important;
   }
 }
+
+/* ==========================================================================
+   Overlap Notice
+   ========================================================================== */
+
+.overlap-notice {
+  font-size: 0.85rem;
+  color: red;
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+  border-top: 1px dashed var(--rule);
+}
+
+.overlap-notice-label {
+  font-style: italic;
+  margin-right: 0.5rem;
+}
+
+.overlap-pair {
+  font-family: inherit;
+}
+
+.overlap-separator {
+  margin: 0 0.5rem;
+  color: var(--rule);
+}
