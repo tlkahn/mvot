@@ -4,14 +4,16 @@ module ReadingsHelper
 
   # Sanitize skim URL to prevent XSS - only allow safe protocols
   # Returns nil for invalid or unsafe URLs
+  # Note: We use a simple prefix check instead of URI.parse because skim URLs
+  # often contain non-ASCII characters and spaces in file paths which cause
+  # URI::InvalidURIError
   def safe_skim_url(reading)
     url = reading.skim_url
     return nil if url.blank?
 
-    uri = URI.parse(url)
-    uri.scheme&.downcase&.in?(SAFE_SKIM_PROTOCOLS) ? url : nil
-  rescue URI::InvalidURIError
-    nil
+    # Simple prefix check for allowed protocols
+    # This avoids URI.parse which fails on non-ASCII chars and spaces
+    SAFE_SKIM_PROTOCOLS.any? { |protocol| url.start_with?("#{protocol}://") } ? url : nil
   end
 
   # Generate a consistent color class for each lemma based on its position in the unique lemmas list
