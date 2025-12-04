@@ -285,6 +285,18 @@ class Line < ApplicationRecord
     reading_variants.select(&:adopted?)
   end
 
+  # Get the next line in the work by id order
+  # @return [Line, nil] the next line, or nil if this is the last line
+  def next_line
+    work.lines.where("id > ?", id).order(:id).first
+  end
+
+  # Get the previous line in the work by id order
+  # @return [Line, nil] the previous line, or nil if this is the first line
+  def previous_line
+    work.lines.where("id < ?", id).order(id: :desc).first
+  end
+
   private
 
   def populate_script_field(field, target_script, service)

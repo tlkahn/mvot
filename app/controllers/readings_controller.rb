@@ -9,6 +9,8 @@ class ReadingsController < ApplicationController
       @line = Line.find(params[:line_id])
       @readings = @line.readings.includes(:manuscript).by_position
       @reading_variants = @line.reading_variants_by_iast_position
+      @next_line = @line.next_line
+      @previous_line = @line.previous_line
     else
       @readings = Reading.includes(:manuscript, :line).order(created_at: :desc)
       @reading_variants = ReadingVariant.group_readings(@readings)

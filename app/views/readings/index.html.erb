@@ -2,7 +2,15 @@
   <% if @line %>
     <div class="header-with-action">
       <h1>Readings for <%= link_to "#{@line.locus}", work_lines_path(@line.work, anchor: "line-#{@line.id}") %></h1>
-      <%= link_to "New Reading", new_line_reading_path(@line), class: "btn btn-primary" %>
+      <div style="display: flex; gap: 0.5rem; align-items: center;">
+        <%= link_to "New Reading", new_line_reading_path(@line), class: "btn btn-primary" %>
+        <% if @previous_line %>
+          <%= link_to "← Previous", line_readings_path(@previous_line), class: "btn btn-secondary", title: @previous_line.locus %>
+        <% end %>
+        <% if @next_line %>
+          <%= link_to "Next →", line_readings_path(@next_line), class: "btn btn-secondary", title: @next_line.locus %>
+        <% end %>
+      </div>
     </div>
     <div class="line-context">
       <p class="line-text"><%= @line.raw_line %></p>
