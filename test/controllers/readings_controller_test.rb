@@ -1,0 +1,182 @@
+require "test_helper"
+
+class ReadingsControllerTest < ActionDispatch::IntegrationTest
+  setup do
+    @reading = readings(:orthographic_variant)
+    @line = lines(:one)
+  end
+
+  test "should get index for line" do
+    get line_readings_path(@line)
+    assert_response :success
+  end
+
+  test "should get new" do
+    get new_line_reading_path(@line)
+    assert_response :success
+  end
+
+  test "should get show" do
+    # Create a fresh reading with properly structured data
+    reading = Reading.create!(
+      manuscript: @reading.manuscript,
+      line: @line,
+      lemma_text: "टेस्ट",
+      reading_text: "टेस्टम्",
+      certainty: "certain",
+      witness_type: "primary",
+      scripts: { "iast" => "test" },
+      pdf_link: { "url" => "skim:///test.pdf", "page" => 1 }
+    )
+    get reading_path(reading)
+    assert_response :success
+  end
+
+  test "should get edit" do
+    get edit_reading_path(@reading)
+    assert_response :success
+  end
+
+  test "should create reading with JSON string fields" do
+    pdf_link_json = '{"url": "skim:///test.pdf", "page": 5, "point": [100, 200]}'
+    scripts_json = '{"iast": "testaṃ"}'
+
+    assert_difference("Reading.count") do
+      post line_readings_path(@line), params: {
+        reading: {
+          manuscript_id: @reading.manuscript_id,
+          lemma_text: "टेस्ट",
+          reading_text: "टेस्टम्",
+          certainty: "certain",
+          witness_type: "primary",
+          pdf_link: pdf_link_json,
+          scripts: scripts_json
+        }
+      }
+    end
+
+    created_reading = Reading.last
+    # pdf_link should be stored as a hash, not a string
+    assert_kind_of Hash, created_reading.pdf_link
+    assert_equal "skim:///test.pdf", created_reading.pdf_link["url"]
+    assert_equal 5, created_reading.pdf_link["page"]
+    assert_equal [ 100, 200 ], created_reading.pdf_link["point"]
+
+    # scripts should also be a hash
+    assert_kind_of Hash, created_reading.scripts
+    assert_equal "testaṃ", created_reading.scripts["iast"]
+  end
+
+  test "should update reading with JSON string fields and not double-stringify" do
+    pdf_link_json = '{"url": "skim:///updated.pdf", "page": 10, "point": [300, 400]}'
+
+    patch reading_path(@reading), params: {
+      reading: {
+        pdf_link: pdf_link_json
+      }
+    }
+
+    assert_redirected_to reading_path(@reading)
+
+    @reading.reload
+    # pdf_link should be stored as a hash, not a double-stringified string
+    assert_kind_of Hash, @reading.pdf_link
+    assert_equal "skim:///updated.pdf", @reading.pdf_link["url"]
+    assert_equal 10, @reading.pdf_link["page"]
+    assert_equal [ 300, 400 ], @reading.pdf_link["point"]
+  end
+
+  test "should handle empty JSON fields" do
+    patch reading_path(@reading), params: {
+      reading: {
+        pdf_link: "",
+        scripts: ""
+      }
+    }
+
+    assert_redirected_to reading_path(@reading)
+  end
+
+  test "should handle all JSONB fields" do
+    lemma_context_json = '{"preceding_text": "foo", "following_text": "bar"}'
+    textual_features_json = '{"type": "substantive"}'
+    apparatus_notes_json = '{"note": "test note"}'
+    collation_data_json = '{"variant_type": "orthographic"}'
+    images_json = '{"urls": ["https://example.com/img.jpg"]}'
+
+    patch reading_path(@reading), params: {
+      reading: {
+        lemma_context: lemma_context_json,
+        textual_features: textual_features_json,
+        apparatus_notes: apparatus_notes_json,
+        collation_data: collation_data_json,
+        images: images_json
+      }
+    }
+
+    assert_redirected_to reading_path(@reading)
+
+    @reading.reload
+    assert_kind_of Hash, @reading.lemma_context
+    assert_equal "foo", @reading.lemma_context["preceding_text"]
+
+    assert_kind_of Hash, @reading.textual_features
+    assert_equal "substantive", @reading.textual_features["type"]
+
+    assert_kind_of Hash, @reading.apparatus_notes
+    assert_equal "test note", @reading.apparatus_notes["note"]
+
+    assert_kind_of Hash, @reading.collation_data
+    assert_equal "orthographic", @reading.collation_data["variant_type"]
+
+    assert_kind_of Hash, @reading.images
+    assert_equal [ "https://example.com/img.jpg" ], @reading.images["urls"]
+  end
+
+  test "should handle invalid JSON gracefully" do
+    # Invalid JSON should be left as-is (model validation will catch it if needed)
+    patch reading_path(@reading), params: {
+      reading: {
+        pdf_link: "not valid json {"
+      }
+    }
+
+    # The update should still redirect (the invalid JSON is passed through)
+    # Depending on database constraints, this might fail or store as string
+    # The key is that it doesn't raise an exception
+    assert_response :redirect
+  end
+
+  test "pdf_link should not be double-stringified after multiple edits" do
+    # First update
+    pdf_link_json = '{"url": "skim:///test.pdf", "page": 1}'
+    patch reading_path(@reading), params: {
+      reading: { pdf_link: pdf_link_json }
+    }
+
+    @reading.reload
+    assert_kind_of Hash, @reading.pdf_link
+
+    # Simulate what the form does: JSON.pretty_generate the hash
+    form_value = JSON.pretty_generate(@reading.pdf_link)
+
+    # Second update with the form-generated value
+    patch reading_path(@reading), params: {
+      reading: { pdf_link: form_value }
+    }
+
+    @reading.reload
+    # Should still be a hash, not a string
+    assert_kind_of Hash, @reading.pdf_link
+    assert_equal "skim:///test.pdf", @reading.pdf_link["url"]
+    assert_equal 1, @reading.pdf_link["page"]
+  end
+
+  test "should destroy reading" do
+    assert_difference("Reading.count", -1) do
+      delete reading_path(@reading)
+    end
+
+    assert_redirected_to line_readings_path(@reading.line)
+  end
+end

@@ -80,11 +80,23 @@ class ReadingsController < ApplicationController
   end
 
   def reading_params
-    params.expect(reading: [
+    permitted = params.expect(reading: [
       :manuscript_id, :lemma_text, :reading_text, :lemma_occurrence,
       :certainty, :witness_type, :folio_reference,
       :scripts, :lemma_context, :textual_features, :apparatus_notes,
       :collation_data, :images, :pdf_link, :editorial_notes
     ])
+
+    # Parse JSON string fields that come from text areas
+    json_fields = %i[scripts lemma_context textual_features apparatus_notes collation_data images pdf_link]
+    json_fields.each do |field|
+      if permitted[field].is_a?(String) && permitted[field].present?
+        permitted[field] = JSON.parse(permitted[field])
+      end
+    rescue JSON::ParserError
+      # Leave as-is if invalid JSON; model validation will catch it
+    end
+
+    permitted
   end
 end
