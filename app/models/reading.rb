@@ -105,4 +105,90 @@ class Reading < ApplicationRecord
       occurrences.first
     end
   end
+
+  # === Editorial Notes Generation ===
+
+  # Generate editorial notes for this reading using AI
+  # @param stream [Boolean] whether to use streaming
+  # @param stub [Boolean] whether to use stubbed response
+  # @param persist [Boolean] whether to save to database (default: false)
+  # @param append [Boolean] whether to append to existing notes (default: false)
+  # @return [String] the generated notes
+  def generate_editorial_notes!(stream: true, stub: nil, persist: false, append: false, &block)
+    variants = reading_variants_for_lemma
+    writer = PhilologicalNotesWriter.new(variants, line: line)
+
+    notes = writer.write(stream: stream, stub: stub, &block)
+
+    if persist
+      new_notes = append && editorial_notes.present? ? "#{editorial_notes}\n\n---\n\n#{notes}" : notes
+      update!(editorial_notes: new_notes)
+    end
+
+    notes
+  end
+
+  # Generate editorial notes and populate all sibling readings in the same variant
+  # Skips if any reading in the variant already has notes (unless force: true)
+  # @param stream [Boolean] whether to use streaming
+  # @param stub [Boolean] whether to use stubbed response
+  # @param force [Boolean] whether to regenerate even if notes exist
+  # @return [String, nil] the generated notes, or nil if skipped
+  def generate_editorial_notes_for_variant!(stream: true, stub: nil, force: false, &block)
+    # Skip if any sibling already has notes (unless force)
+    if !force && variant_has_editorial_notes?
+      Rails.logger.info "Skipping editorial notes generation - variant already has notes"
+      return nil
+    end
+
+    variants = reading_variants_for_lemma
+    writer = PhilologicalNotesWriter.new(variants, line: line)
+
+    notes = writer.write(stream: stream, stub: stub, &block)
+
+    # Populate all sibling readings with the same notes
+    sibling_readings_in_variant.each do |reading|
+      reading.update!(editorial_notes: notes)
+    end
+
+    notes
+  end
+
+  # Check if any reading in this variant group has editorial notes
+  # @return [Boolean]
+  def variant_has_editorial_notes?
+    sibling_readings_in_variant.any? { |r| r.editorial_notes.present? }
+  end
+
+  # Get all readings that share the same lemma_text on the same line
+  # This includes readings with different reading_text values
+  # @return [ActiveRecord::Relation<Reading>]
+  def related_variant_readings
+    line.readings.where(lemma_text: lemma_text)
+  end
+
+  # Get all readings that share both lemma_text AND reading_text on the same line
+  # These are "sibling" readings from different manuscripts attesting the same variant
+  # @return [ActiveRecord::Relation<Reading>]
+  def sibling_readings_in_variant
+    line.readings.where(lemma_text: lemma_text, reading_text: reading_text)
+  end
+
+  # Get the primary reading in this variant group (lowest ID)
+  # @return [Reading]
+  def primary_reading_in_variant
+    sibling_readings_in_variant.order(:id).first
+  end
+
+  # Check if this reading is the primary one in its variant group
+  # @return [Boolean]
+  def primary_reading_in_variant?
+    id == primary_reading_in_variant.id
+  end
+
+  # Get ReadingVariant objects for all variants of this lemma
+  # @return [Array<ReadingVariant>]
+  def reading_variants_for_lemma
+    ReadingVariant.group_readings(related_variant_readings, line: line)
+  end
 end

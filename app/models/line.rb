@@ -335,6 +335,63 @@ class Line < ApplicationRecord
     work.lines.where("id < ?", id).order(id: :desc).first
   end
 
+  # === Editorial Notes Generation ===
+
+  # Generate editorial notes for all variants of a specific lemma
+  # This generates notes for each unique reading_text variant of the lemma
+  # Skips variant groups that already have notes on any reading (unless force: true)
+  # @param lemma_text [String] the lemma text to generate notes for
+  # @param stream [Boolean] whether to use streaming
+  # @param stub [Boolean] whether to use stubbed response
+  # @param force [Boolean] whether to regenerate even if notes exist
+  # @return [String, nil] the generated notes from the first variant, or nil if skipped/not found
+  def generate_editorial_notes_for_lemma(lemma_text, stream: true, stub: nil, force: false, &block)
+    readings_for_lemma = readings.where(lemma_text: lemma_text)
+    return nil if readings_for_lemma.empty?
+
+    # Check if any reading for this lemma already has notes
+    if !force && readings_for_lemma.any? { |r| r.editorial_notes.present? }
+      Rails.logger.info "Skipping editorial notes for lemma #{lemma_text} - notes already exist"
+      return nil
+    end
+
+    # Group readings by reading_text (each group is a variant)
+    variant_groups = readings_for_lemma.group_by(&:reading_text)
+    first_notes = nil
+
+    variant_groups.each do |_reading_text, group_readings|
+      # Use the first reading in each variant group to generate notes
+      primary_reading = group_readings.min_by(&:id)
+      notes = primary_reading.generate_editorial_notes_for_variant!(stream: stream, stub: stub, force: true, &block)
+      first_notes ||= notes
+    end
+
+    first_notes
+  end
+
+  # Generate editorial notes for all unique lemmas in this line
+  # Skips lemmas that already have notes on any reading
+  # @param stream [Boolean] whether to use streaming
+  # @param stub [Boolean] whether to use stubbed response
+  # @param force [Boolean] whether to regenerate even if notes exist
+  # @return [Hash] count of processed and skipped lemmas
+  def generate_all_editorial_notes!(stream: true, stub: nil, force: false, &block)
+    unique_lemmas = readings.pluck(:lemma_text).uniq
+    processed = 0
+    skipped = 0
+
+    unique_lemmas.each do |lemma_text|
+      result = generate_editorial_notes_for_lemma(lemma_text, stream: stream, stub: stub, force: force, &block)
+      if result
+        processed += 1
+      else
+        skipped += 1
+      end
+    end
+
+    { processed: processed, skipped: skipped, total: unique_lemmas.size }
+  end
+
   private
 
   def populate_script_field(field, target_script, service)

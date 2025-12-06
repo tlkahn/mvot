@@ -497,4 +497,124 @@ class LineTest < ActiveSupport::TestCase
     # "notfound" is not in IAST, so no overlap should be detected
     assert_empty line.overlapping_lemmas
   end
+
+  # === Tests for generate_editorial_notes_for_lemma ===
+
+  test "generate_editorial_notes_for_lemma generates notes for all variants of a lemma" do
+    line = lines(:one)
+    lemma = "श्रुतं"
+
+    # Clear existing notes
+    line.readings.where(lemma_text: lemma).update_all(editorial_notes: nil)
+
+    notes = line.generate_editorial_notes_for_lemma(lemma, stub: true)
+
+    assert notes.present?
+    # All readings for this lemma should have notes now
+    line.readings.where(lemma_text: lemma).reload.each do |reading|
+      assert reading.editorial_notes.present?, "Reading #{reading.id} should have editorial notes"
+    end
+  end
+
+  test "generate_editorial_notes_for_lemma returns nil when lemma not found" do
+    line = lines(:one)
+
+    result = line.generate_editorial_notes_for_lemma("nonexistent_lemma", stub: true)
+
+    assert_nil result
+  end
+
+  test "generate_editorial_notes_for_lemma skips if any reading already has notes" do
+    line = lines(:one)
+    lemma = "श्रुतं"
+
+    # Set notes on one reading
+    reading = line.readings.where(lemma_text: lemma).first
+    reading.update!(editorial_notes: "Pre-existing notes")
+
+    result = line.generate_editorial_notes_for_lemma(lemma, stub: true)
+
+    assert_nil result, "Should skip when notes already exist"
+  end
+
+  test "generate_editorial_notes_for_lemma proceeds with force option even when notes exist" do
+    line = lines(:one)
+    lemma = "श्रुतं"
+
+    # Set notes on one reading
+    reading = line.readings.where(lemma_text: lemma).first
+    reading.update!(editorial_notes: "Old notes")
+
+    result = line.generate_editorial_notes_for_lemma(lemma, stub: true, force: true)
+
+    assert result.present?, "Should proceed when force is true"
+    reading.reload
+    refute_equal "Old notes", reading.editorial_notes
+  end
+
+  # === Tests for generate_all_editorial_notes! ===
+
+  test "generate_all_editorial_notes! generates notes for all unique lemmas" do
+    line = lines(:one)
+
+    # Clear all existing notes
+    line.readings.update_all(editorial_notes: nil)
+
+    unique_lemmas = line.readings.pluck(:lemma_text).uniq
+    assert unique_lemmas.size > 1, "Test requires multiple unique lemmas"
+
+    line.generate_all_editorial_notes!(stub: true)
+
+    # All readings should have notes
+    line.readings.reload.each do |reading|
+      assert reading.editorial_notes.present?, "Reading #{reading.id} (lemma: #{reading.lemma_text}) should have notes"
+    end
+  end
+
+  test "generate_all_editorial_notes! skips lemmas that already have notes" do
+    line = lines(:one)
+
+    # Clear all notes first
+    line.readings.update_all(editorial_notes: nil)
+
+    # Set notes for one lemma
+    first_lemma = line.readings.first.lemma_text
+    line.readings.where(lemma_text: first_lemma).update_all(editorial_notes: "Pre-existing")
+
+    # Count how many lemmas have notes before
+    lemmas_with_notes_before = line.readings.where.not(editorial_notes: nil).pluck(:lemma_text).uniq.count
+
+    line.generate_all_editorial_notes!(stub: true)
+
+    # The pre-existing notes should be preserved
+    line.readings.where(lemma_text: first_lemma).reload.each do |r|
+      assert_equal "Pre-existing", r.editorial_notes
+    end
+  end
+
+  test "generate_all_editorial_notes! returns count of lemmas processed" do
+    line = lines(:one)
+
+    # Clear all existing notes
+    line.readings.update_all(editorial_notes: nil)
+
+    unique_lemmas = line.readings.pluck(:lemma_text).uniq
+    result = line.generate_all_editorial_notes!(stub: true)
+
+    assert_equal unique_lemmas.size, result[:processed]
+    assert_equal 0, result[:skipped]
+  end
+
+  test "generate_all_editorial_notes! reports skipped lemmas" do
+    line = lines(:one)
+
+    # Clear all notes then set one
+    line.readings.update_all(editorial_notes: nil)
+    first_reading = line.readings.first
+    first_reading.update!(editorial_notes: "Has notes")
+
+    result = line.generate_all_editorial_notes!(stub: true)
+
+    assert result[:skipped] >= 1, "Should report at least one skipped lemma"
+  end
 end
