@@ -30,7 +30,11 @@ Rails.application.routes.draw do
       post :adopt_variant  # POST /lines/:id/adopt_variant
       delete :unadopt_variant  # DELETE /lines/:id/unadopt_variant
     end
-    resources :readings, shallow: true
+    resources :readings, shallow: true do
+      member do
+        post :generate_editorial_notes  # POST /readings/:id/generate_editorial_notes
+      end
+    end
     collection do
       post :analyze_text  # POST /lines/analyze_text
     end

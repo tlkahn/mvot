@@ -1,5 +1,5 @@
 class ReadingsController < ApplicationController
-  before_action :set_reading, only: %i[show edit update destroy]
+  before_action :set_reading, only: %i[show edit update destroy generate_editorial_notes]
   before_action :set_line, only: %i[new create]
 
   # GET /readings or /readings.json
@@ -66,6 +66,37 @@ class ReadingsController < ApplicationController
     respond_to do |format|
       format.html { redirect_to line_readings_path(line), status: :see_other, notice: "Reading was successfully destroyed." }
       format.json { head :no_content }
+    end
+  end
+
+  # POST /readings/:id/generate_editorial_notes
+  def generate_editorial_notes
+    line = @reading.line
+    force = params[:force] == "true"
+
+    begin
+      notes = @reading.generate_editorial_notes_for_variant!(stream: false, force: force)
+
+      respond_to do |format|
+        if notes
+          format.html { redirect_to line_readings_path(line), notice: "Editorial notes generated successfully." }
+          format.json { render json: { success: true, notes: notes, reading_id: @reading.id } }
+        else
+          format.html { redirect_to line_readings_path(line), notice: "Skipped - editorial notes already exist for this variant." }
+          format.json { render json: { success: false, message: "Notes already exist", reading_id: @reading.id } }
+        end
+      end
+    rescue ArgumentError => e
+      respond_to do |format|
+        format.html { redirect_to line_readings_path(line), alert: "Failed to generate notes: #{e.message}" }
+        format.json { render json: { success: false, error: e.message }, status: :unprocessable_entity }
+      end
+    rescue => e
+      Rails.logger.error "Failed to generate editorial notes for reading #{@reading.id}: #{e.message}"
+      respond_to do |format|
+        format.html { redirect_to line_readings_path(line), alert: "Failed to generate notes: #{e.message}" }
+        format.json { render json: { success: false, error: e.message }, status: :internal_server_error }
+      end
     end
   end
 

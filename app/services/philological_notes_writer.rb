@@ -83,7 +83,7 @@ class PhilologicalNotesWriter
 
   def build_prompt
     prompt_parts = [
-      "As Prof Alexis G. J. S. Sanderson, please write philological/critical notes to compare and decide the choice of readings (or raise a new conjecture reading, if neither readings is preferrable). When applicable, use Pāṇini's grammar framework and terminology to find and support your viewpoints.",
+      "Please write Alexis Sanderson style philological/critical notes to compare and decide the choice of readings (or raise a new conjecture reading, if neither readings is preferrable). When applicable, use Pāṇini's grammar framework and terminology to find and support your viewpoints.",
       "",
       "## Variant Readings to Analyze:",
       "",

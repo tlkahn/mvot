@@ -45,7 +45,7 @@ class PhilologicalNotesWriterTest < ActiveSupport::TestCase
 
   test "prompt includes Sanderson instruction" do
     prompt = @writer.send(:build_prompt)
-    assert_includes prompt, "Prof Alexis G. J. S. Sanderson"
+    assert_includes prompt, "Alexis Sanderson"
     assert_includes prompt, "philological/critical notes"
     assert_includes prompt, "Pāṇini"
   end

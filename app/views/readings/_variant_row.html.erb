@@ -84,5 +84,21 @@
               title: "Mark as editor's adopted reading" %>
       <% end %>
     </td>
+    <td class="reading-ai-notes">
+      <% primary_reading = variant.readings.min_by(&:id) %>
+      <% has_notes = variant.readings.any? { |r| r.editorial_notes.present? } %>
+      <%= button_to generate_editorial_notes_reading_path(primary_reading),
+            method: :post,
+            class: "btn btn-sm #{has_notes ? 'btn-outline-secondary' : 'btn-outline-primary'} ai-notes-btn",
+            title: has_notes ? "Regenerate philological notes (will overwrite existing)" : "Generate philological notes using AI",
+            data: { confirm: has_notes ? "This will overwrite existing editorial notes. Continue?" : nil },
+            params: { force: has_notes ? "true" : "false" } do %>
+        <% if has_notes %>
+          ↻
+        <% else %>
+          ✦
+        <% end %>
+      <% end %>
+    </td>
   <% end %>
 </tr>
