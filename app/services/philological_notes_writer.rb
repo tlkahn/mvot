@@ -116,7 +116,7 @@ class PhilologicalNotesWriter
     grouped = group_readings_by_lemma
 
     grouped.map do |lemma, variants|
-      lines = ["Lemma: #{lemma}"]
+      lines = [ "Lemma: #{lemma}" ]
       variants.each do |variant|
         lines << "  - Reading: #{variant[:reading]} (#{variant[:witnesses]})"
       end

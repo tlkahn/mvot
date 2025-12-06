@@ -92,15 +92,15 @@ class PhilologicalNotesWriterTest < ActiveSupport::TestCase
     variant1 = OpenStruct.new(
       lemma_text: "विद्या",
       reading_text: "विद्याया",
-      sigla: ["N1", "N2"]
+      sigla: [ "N1", "N2" ]
     )
     variant2 = OpenStruct.new(
       lemma_text: "विद्या",
       reading_text: "विद्यायां",
-      sigla: ["K"]
+      sigla: [ "K" ]
     )
 
-    writer = PhilologicalNotesWriter.new([variant1, variant2])
+    writer = PhilologicalNotesWriter.new([ variant1, variant2 ])
     formatted = writer.send(:format_readings_for_prompt)
     assert_includes formatted, "Lemma: विद्या"
     assert_includes formatted, "विद्याया"
@@ -157,7 +157,7 @@ class PhilologicalNotesWriterTest < ActiveSupport::TestCase
         subsection: nil
       )
     )
-    line.define_singleton_method(:respond_to?) { |method| [:commentary, :work, :locus, :chapter].include?(method) || super(method) }
+    line.define_singleton_method(:respond_to?) { |method| [ :commentary, :work, :locus, :chapter ].include?(method) || super(method) }
     line.define_singleton_method(:chapter) { 1 }
     line.define_singleton_method(:commentary) { nil }
     line
