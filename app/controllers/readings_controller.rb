@@ -74,29 +74,22 @@ class ReadingsController < ApplicationController
     line = @reading.line
     force = params[:force] == "true"
 
-    begin
-      notes = @reading.generate_editorial_notes_for_variant!(stream: false, force: force)
+    Rails.logger.info "=== ReadingsController#generate_editorial_notes called for Reading #{@reading.id} ==="
+    Rails.logger.info "Force regenerate: #{force}"
 
-      respond_to do |format|
-        if notes
-          format.html { redirect_to line_readings_path(line), notice: "Editorial notes generated successfully." }
-          format.json { render json: { success: true, notes: notes, reading_id: @reading.id } }
-        else
-          format.html { redirect_to line_readings_path(line), notice: "Skipped - editorial notes already exist for this variant." }
-          format.json { render json: { success: false, message: "Notes already exist", reading_id: @reading.id } }
-        end
+    # Enqueue background job for long-running LLM analysis
+    EditorialNotesJob.perform_later(@reading.id, force: force)
+
+    respond_to do |format|
+      format.turbo_stream do
+        render turbo_stream: turbo_stream.replace(
+          "reading-#{@reading.id}-ai-btn",
+          partial: "readings/ai_notes_button",
+          locals: { reading: @reading, loading: true }
+        )
       end
-    rescue ArgumentError => e
-      respond_to do |format|
-        format.html { redirect_to line_readings_path(line), alert: "Failed to generate notes: #{e.message}" }
-        format.json { render json: { success: false, error: e.message }, status: :unprocessable_entity }
-      end
-    rescue => e
-      Rails.logger.error "Failed to generate editorial notes for reading #{@reading.id}: #{e.message}"
-      respond_to do |format|
-        format.html { redirect_to line_readings_path(line), alert: "Failed to generate notes: #{e.message}" }
-        format.json { render json: { success: false, error: e.message }, status: :internal_server_error }
-      end
+      format.html { redirect_to line_readings_path(line), notice: "Generating editorial notes..." }
+      format.json { render json: { success: true, message: "Job enqueued", reading_id: @reading.id } }
     end
   end
 

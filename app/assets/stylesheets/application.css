@@ -2144,6 +2144,26 @@ body.modal-open .theme-toggle {
   to { transform: rotate(360deg); }
 }
 
+/* AI Notes Button */
+.ai-notes-btn {
+  min-width: 32px;
+  padding: 4px 8px;
+}
+
+.ai-notes-btn.loading {
+  cursor: wait;
+}
+
+.ai-notes-btn .spinner {
+  display: inline-block;
+  animation: spin 1s linear infinite;
+}
+
+.reading-ai-notes {
+  text-align: center;
+  vertical-align: middle;
+}
+
 .search-empty {
   padding: 48px;
   text-align: center;

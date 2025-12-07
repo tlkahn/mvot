@@ -1,5 +1,6 @@
 <div class="readings-index">
   <% if @line %>
+    <%= turbo_stream_from "line_#{@line.id}_readings" %>
     <div class="header-with-action">
       <h1>Readings for <%= link_to "#{@line.locus}", work_lines_path(@line.work, anchor: "line-#{@line.id}") %></h1>
       <div style="display: flex; gap: 0.5rem; align-items: center;">

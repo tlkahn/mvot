@@ -1,0 +1,37 @@
+<span id="reading-<%= reading.id %>-ai-btn">
+  <% if local_assigns[:loading] %>
+    <button type="button"
+            class="btn btn-sm btn-outline-secondary ai-notes-btn loading"
+            disabled
+            title="Generating notes...">
+      <span class="spinner">⟳</span>
+    </button>
+  <% elsif local_assigns[:error] %>
+    <button type="button"
+            class="btn btn-sm btn-outline-danger ai-notes-btn"
+            title="Error: <%= error %>. Click to retry."
+            data-controller="ai-notes"
+            data-ai-notes-reading-id-value="<%= reading.id %>"
+            data-ai-notes-url-value="<%= generate_editorial_notes_reading_path(reading) %>"
+            data-ai-notes-has-notes-value="false"
+            data-action="click->ai-notes#generate">
+      ⚠
+    </button>
+  <% else %>
+    <% has_notes = reading.editorial_notes.present? || reading.sibling_readings_in_variant.any? { |r| r.editorial_notes.present? } %>
+    <button type="button"
+            class="btn btn-sm <%= has_notes ? 'btn-outline-secondary' : 'btn-outline-primary' %> ai-notes-btn"
+            title="<%= has_notes ? 'Regenerate philological notes (will overwrite existing)' : 'Generate philological notes using AI' %>"
+            data-controller="ai-notes"
+            data-ai-notes-reading-id-value="<%= reading.id %>"
+            data-ai-notes-url-value="<%= generate_editorial_notes_reading_path(reading) %>"
+            data-ai-notes-has-notes-value="<%= has_notes %>"
+            data-action="click->ai-notes#generate">
+      <% if has_notes %>
+        ↻
+      <% else %>
+        ✦
+      <% end %>
+    </button>
+  <% end %>
+</span>

@@ -32,42 +32,8 @@
   </td>
   <td class="reading-editorial-notes">
     <% variant.readings.each do |reading| %>
-      <div class="reading-note-entry"
-           data-controller="editorial-notes-editor"
-           data-editorial-notes-editor-reading-id-value="<%= reading.id %>"
-           data-editorial-notes-editor-editorial-notes-value="<%= h(reading.editorial_notes) %>">
-        <% if variant.readings.size > 1 %>
-          <span class="note-siglum"><%= reading.siglum %>:</span>
-        <% end %>
-        <div class="editorial-notes-display" data-editorial-notes-editor-target="display">
-          <% if reading.editorial_notes.present? %>
-            <div class="editorial-notes-content">
-              <%= markdown(reading.editorial_notes) %>
-            </div>
-          <% end %>
-          <button class="editorial-notes-edit-btn"
-                  data-action="click->editorial-notes-editor#edit"
-                  title="Edit editorial notes">
-            ✎
-          </button>
-        </div>
-
-        <div class="editorial-notes-editor hidden" data-editorial-notes-editor-target="editor">
-          <textarea class="editorial-notes-textarea"
-                    data-editorial-notes-editor-target="textarea"
-                    data-action="input->editorial-notes-editor#resizeTextarea keydown->editorial-notes-editor#handleKeydown"
-                    placeholder="Enter editorial notes..."></textarea>
-          <div class="editorial-notes-editor-actions">
-            <button class="btn btn-primary btn-sm"
-                    data-editorial-notes-editor-target="saveButton"
-                    data-action="click->editorial-notes-editor#save">Save</button>
-            <button class="btn btn-secondary btn-sm"
-                    data-editorial-notes-editor-target="cancelButton"
-                    data-action="click->editorial-notes-editor#cancel">Cancel</button>
-            <span class="editor-hint">Cmd/Ctrl+Enter to save, Esc to cancel</span>
-          </div>
-        </div>
-      </div>
+      <%= render partial: "readings/editorial_notes_entry",
+                 locals: { reading: reading, show_siglum: variant.readings.size > 1 } %>
     <% end %>
   </td>
   <% if line %>
@@ -86,19 +52,7 @@
     </td>
     <td class="reading-ai-notes">
       <% primary_reading = variant.readings.min_by(&:id) %>
-      <% has_notes = variant.readings.any? { |r| r.editorial_notes.present? } %>
-      <%= button_to generate_editorial_notes_reading_path(primary_reading),
-            method: :post,
-            class: "btn btn-sm #{has_notes ? 'btn-outline-secondary' : 'btn-outline-primary'} ai-notes-btn",
-            title: has_notes ? "Regenerate philological notes (will overwrite existing)" : "Generate philological notes using AI",
-            data: { confirm: has_notes ? "This will overwrite existing editorial notes. Continue?" : nil },
-            params: { force: has_notes ? "true" : "false" } do %>
-        <% if has_notes %>
-          ↻
-        <% else %>
-          ✦
-        <% end %>
-      <% end %>
+      <%= render partial: "readings/ai_notes_button", locals: { reading: primary_reading } %>
     </td>
   <% end %>
 </tr>
