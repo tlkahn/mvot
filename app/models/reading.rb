@@ -146,10 +146,8 @@ class Reading < ApplicationRecord
 
     notes = writer.write(stream: stream, stub: stub, &block)
 
-    # Populate all sibling readings with the same notes
-    sibling_readings_in_variant.each do |reading|
-      reading.update!(editorial_notes: notes)
-    end
+    # Save notes only to the first sibling reading (primary reading in the variant)
+    primary_reading_in_variant.update!(editorial_notes: notes)
 
     notes
   end

@@ -43,24 +43,22 @@ class EditorialNotesJob < ApplicationJob
   def broadcast_notes_update(reading)
     line = reading.line
 
-    # Get all sibling readings that were updated with the same notes
-    sibling_readings = reading.sibling_readings_in_variant.reload
+    # Get the primary reading that was updated with notes
+    primary_reading = reading.primary_reading_in_variant.reload
 
-    # Broadcast update to each reading's notes cell
-    sibling_readings.each do |sibling|
-      notes_html = ApplicationController.render(
-        partial: "readings/editorial_notes_entry",
-        locals: { reading: sibling, show_siglum: sibling_readings.size > 1 }
-      )
+    # Broadcast update to the primary reading's notes cell
+    notes_html = ApplicationController.render(
+      partial: "readings/editorial_notes_entry",
+      locals: { reading: primary_reading, show_siglum: false }
+    )
 
-      Turbo::StreamsChannel.broadcast_replace_to(
-        "line_#{line.id}_readings",
-        target: "reading-#{sibling.id}-notes",
-        html: notes_html
-      )
+    Turbo::StreamsChannel.broadcast_replace_to(
+      "line_#{line.id}_readings",
+      target: "reading-#{primary_reading.id}-notes",
+      html: notes_html
+    )
 
-      Rails.logger.info "Broadcast notes update for reading #{sibling.id}"
-    end
+    Rails.logger.info "Broadcast notes update for primary reading #{primary_reading.id}"
 
     # Also broadcast to update the AI notes button state
     button_html = ApplicationController.render(
