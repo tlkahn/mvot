@@ -233,7 +233,7 @@ class LatexExporter
       \\newcommand{\\sharada}[1]{{\\sharadafont #1}}
 
       \\providecommand{\\tightlist}{%
-      \\setlength{\\itemsep}{0pt}\\setlength{\\parskip}{0pt}}      
+      \\setlength{\\itemsep}{0pt}\\setlength{\\parskip}{0pt}}#{'      '}
 
       \\Xnolemmaseparator[C]
 
