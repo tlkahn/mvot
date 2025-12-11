@@ -79,6 +79,9 @@ class MarkdownToLatexConverter
     # Always process to handle Sharada in editorial notes
     latex = wrap_script_text(latex)
 
+    # Convert Unicode symbols to TeX macros (uses shared mapping from LatexExporter)
+    latex = convert_unicode_to_tex(latex)
+
     # Trim whitespace
     latex.strip
   end
@@ -125,6 +128,13 @@ class MarkdownToLatexConverter
     latex = latex.gsub(/([\u0900-\u097F]+)/) { "{\\devanagarifont #{$1}}" }
 
     latex
+  end
+
+  # Convert Unicode symbols to TeX macros using shared mapping from LatexExporter
+  def convert_unicode_to_tex(latex)
+    return latex if latex.blank?
+
+    latex.gsub(LatexExporter::UNICODE_TO_TEX_PATTERN) { |ch| LatexExporter::UNICODE_TO_TEX[ch] }
   end
 
   # Escape special LaTeX characters (fallback)

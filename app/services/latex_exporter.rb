@@ -3,6 +3,77 @@
 class LatexExporter
   attr_reader :logs
 
+  # Unicode character to TeX macro mapping
+  # Applied after NFC normalization in escape_latex
+  UNICODE_TO_TEX = {
+    # Arrows (textual / logical)
+    "→" => "\\ensuremath{\\rightarrow}",
+    "←" => "\\ensuremath{\\leftarrow}",
+    "↔" => "\\ensuremath{\\leftrightarrow}",
+    "⇒" => "\\ensuremath{\\Rightarrow}",
+    "⇐" => "\\ensuremath{\\Leftarrow}",
+    "⇔" => "\\ensuremath{\\Leftrightarrow}",
+    "⟶" => "\\ensuremath{\\longrightarrow}",
+    "⟵" => "\\ensuremath{\\longleftarrow}",
+    "⟷" => "\\ensuremath{\\longleftrightarrow}",
+    "↦" => "\\ensuremath{\\mapsto}",
+
+    # Relations / comparison
+    "≥" => "\\ensuremath{\\geq}",
+    "≤" => "\\ensuremath{\\leq}",
+    "≠" => "\\ensuremath{\\neq}",
+    "≈" => "\\ensuremath{\\approx}",
+    "≃" => "\\ensuremath{\\simeq}",
+    "≅" => "\\ensuremath{\\cong}",
+
+    # Basic arithmetic and signs
+    "×" => "\\ensuremath{\\times}",
+    "÷" => "\\ensuremath{\\div}",
+    "±" => "\\ensuremath{\\pm}",
+    "∓" => "\\ensuremath{\\mp}",
+    "·" => "\\ensuremath{\\cdot}",
+
+    # Ellipses
+    "…" => "\\dots{}",
+    "⋯" => "\\cdots{}",
+
+    # Angle brackets (often in apparatus notation)
+    "⟨" => "\\ensuremath{\\langle}",
+    "⟩" => "\\ensuremath{\\rangle}",
+
+    # Bullets and list-ish symbols
+    "•" => "\\textbullet{}",
+    "◦" => "\\textopenbullet{}",
+
+    # Dashes – use TeX's ligatures
+    "–" => "--",
+    "—" => "---",
+
+    # Quotation marks (TeX-style)
+    "\u201C" => "``",   # "
+    "\u201D" => "''",   # "
+    "\u2018" => "`",    # '
+    "\u2019" => "'",    # '
+
+    # Guillemets
+    "«" => "\\guillemotleft{}",
+    "»" => "\\guillemotright{}",
+
+    # Degrees and primes (for folio/line notation etc.)
+    "°" => "\\textdegree{}",
+    "′" => "\\ensuremath{'}",
+    "″" => "\\ensuremath{''}",
+
+    # Section / paragraph marks, daggers (common in apparatus)
+    "§" => "\\S{}",
+    "¶" => "\\P{}",
+    "†" => "\\textdagger{}",
+    "‡" => "\\textdaggerdbl{}"
+  }.freeze
+
+  # Regex pattern for Unicode characters that need TeX conversion
+  UNICODE_TO_TEX_PATTERN = Regexp.union(UNICODE_TO_TEX.keys).freeze
+
   # Initialize with a Work, array of Lines, or single Line
   # @param exportable [Work, Line, Array<Line>] The object(s) to export
   # @param options [Hash] Export options
@@ -144,9 +215,12 @@ class LatexExporter
       \\usepackage{xspace}
       \\usepackage{hyperref}
       \\usepackage[vskip=0pt,leftmargin=1em,rightmargin=0pt]{quoting}
+      \\usepackage{amsmath,amssymb}
+      \\usepackage{textcomp}
 #{biblatex_config}
       \\setdefaultlanguage{english}
       \\setotherlanguage{sanskrit}
+      \\defaultfontfeatures{Renderer=Harfbuzz}
 
       \\setromanfont[SmallCapsFont={SFabiol Small Caps}, ItalicFont={SFabiol Italic}, BoldItalicFont={SFabiol SemiBold Italic}]{SFabiol}
       \\setmonofont[Scale=MatchLowercase]{PragmataPro}
@@ -157,6 +231,9 @@ class LatexExporter
       ]{Satisar Sharada}
 
       \\newcommand{\\sharada}[1]{{\\sharadafont #1}}
+
+      \\providecommand{\\tightlist}{%
+      \\setlength{\\itemsep}{0pt}\\setlength{\\parskip}{0pt}}      
 
       \\Xnolemmaseparator[C]
 
@@ -802,21 +879,40 @@ class LatexExporter
     end
   end
 
-  # Escape special LaTeX characters
+  # Escape special LaTeX characters and convert Unicode symbols to TeX macros
   def escape_latex(text)
     return "" if text.nil?
 
-    text.to_s
-        .gsub(/\\/, '\textbackslash{}')
-        .gsub(/&/, '\\\&')
-        .gsub(/%/, '\\\%')
-        .gsub(/\$/, '\\\$')
-        .gsub(/#/, '\\\#')
-        .gsub(/_/, '\\\_')
-        .gsub(/\{/, '\\\{')
-        .gsub(/\}/, '\\\}')
-        .gsub(/~/, '\textasciitilde{}')
-        .gsub(/\^/, '\textasciicircum{}')
+    # Normalize to NFC to convert decomposed characters (e.g., a + U+0304 combining macron)
+    # into precomposed characters (e.g., ā U+0101). This prevents LaTeX "Missing character"
+    # warnings for combining characters that fonts may not support.
+    result = text.to_s.unicode_normalize(:nfc)
+
+    # Replace Unicode symbols with TeX macros BEFORE escaping special characters
+    # (TeX macros contain backslashes that shouldn't be escaped)
+    result = result.gsub(UNICODE_TO_TEX_PATTERN) { |ch| UNICODE_TO_TEX[ch] }
+
+    # Escape special LaTeX characters (but not the backslashes we just inserted)
+    # We need to be careful not to escape backslashes from our TeX macros
+    # Split on our inserted macros, escape each part, then rejoin
+    parts = result.split(/(\\[a-zA-Z]+(?:\{[^}]*\})?|\{|\})/)
+    parts.map! do |part|
+      if part.match?(/^\\[a-zA-Z]/) || part == "{" || part == "}"
+        # This is a TeX macro or brace from our Unicode conversion - preserve it
+        part
+      else
+        # This is regular text - escape it
+        part.gsub(/\\/, '\textbackslash{}')
+            .gsub(/&/, '\\\&')
+            .gsub(/%/, '\\\%')
+            .gsub(/\$/, '\\\$')
+            .gsub(/#/, '\\\#')
+            .gsub(/_/, '\\\_')
+            .gsub(/~/, '\textasciitilde{}')
+            .gsub(/\^/, '\textasciicircum{}')
+      end
+    end
+    parts.join
   end
 
   def transliterate_to_iast(text)
