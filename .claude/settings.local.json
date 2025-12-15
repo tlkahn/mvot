@@ -1,7 +1,8 @@
 {
   "permissions": {
     "allow": [
-      "Bash(ruby -c:*)"
+      "Bash(ruby -c:*)",
+      "Bash(bin/rails test:*)"
     ],
     "deny": [],
     "ask": []

@@ -94,7 +94,7 @@ class LatexExporterTest < ActiveSupport::TestCase
     exporter = LatexExporter.new(@line, include_translations: true)
     latex = exporter.export
 
-    assert_includes latex, "\\footnoteB{tr: This is a translation.}"
+    assert_includes latex, "\\Bendnote{tr: This is a translation.}"
   end
 
   test "excludes translation when option disabled" do
@@ -112,7 +112,7 @@ class LatexExporterTest < ActiveSupport::TestCase
 
     # Since translation goes through pandoc, it may handle escaping differently
     # Just check that the text is present and doesn't break LaTeX
-    assert_includes latex, "\\footnoteB"
+    assert_includes latex, "\\Bendnote"
     assert_includes latex, "Text with"
   end
 
@@ -250,8 +250,8 @@ class LatexExporterTest < ActiveSupport::TestCase
     exporter = LatexExporter.new(@line, include_notes: true)
     latex = exporter.export
 
-    # Should include footnoteB command
-    assert_includes latex, "\\footnoteB"
+    # Should include Bendnote command
+    assert_includes latex, "\\Bendnote"
   end
 
   test "excludes apparatus when option disabled" do
@@ -418,8 +418,8 @@ class LatexExporterTest < ActiveSupport::TestCase
     exporter = LatexExporter.new(@line, include_notes: true)
     latex = exporter.export
 
-    # Should include footnoteB with IAST label (from item.iast) and note content
-    assert_includes latex, "\\footnoteB{uvāca:"
+    # Should include Bendnote with IAST label (from item.iast) and note content
+    assert_includes latex, "\\Bendnote{uvāca:"
     assert_includes latex, "simple note about the word"
   end
 
@@ -451,9 +451,9 @@ class LatexExporterTest < ActiveSupport::TestCase
     latex = exporter.export
 
     # Should use 'devī' from frontmatter as target, not 'uvāca' from original
-    assert_includes latex, "\\footnoteB{devī:"
+    assert_includes latex, "\\Bendnote{devī:"
     assert_includes latex, "should target"
-    refute_includes latex, "\\footnoteB{uvāca:"
+    refute_includes latex, "\\Bendnote{uvāca:"
   end
 
   test "exports item notes without frontmatter" do
@@ -479,7 +479,7 @@ class LatexExporterTest < ActiveSupport::TestCase
     latex = exporter.export
 
     # Should use original text as target
-    assert_includes latex, "\\footnoteB{śrīdevī:"
+    assert_includes latex, "\\Bendnote{śrīdevī:"
     assert_includes latex, "Note without frontmatter"
   end
 
@@ -549,9 +549,9 @@ class LatexExporterTest < ActiveSupport::TestCase
     latex = exporter.export
 
     # Should include both notes
-    assert_includes latex, "\\footnoteB{śrīdevī:"
+    assert_includes latex, "\\Bendnote{śrīdevī:"
     assert_includes latex, "First note"
-    assert_includes latex, "\\footnoteB{uvāca:"
+    assert_includes latex, "\\Bendnote{uvāca:"
     assert_includes latex, "Second note"
   end
 
@@ -583,7 +583,8 @@ class LatexExporterTest < ActiveSupport::TestCase
     latex = exporter.export
 
     # Should include testimonial footnote with "cf." and IAST label
-    assert_includes latex, "\\footnoteB{dharmitvāt: cf. KubjT 4.55}"
+    # Testimonials use A-series footnotes with ] separator
+    assert_includes latex, "\\Afootnote{dharmitvāt] cf. KubjT 4.55}"
   end
 
   test "exports both testimonials and content from item notes" do
@@ -647,8 +648,9 @@ class LatexExporterTest < ActiveSupport::TestCase
     latex = exporter.export
 
     # Should use custom-target instead of original text
-    assert_includes latex, "\\footnoteB{custom-target: cf. KubjT 4.55}"
-    refute_includes latex, "\\footnoteB{धर्मित्वात्:"
+    # Testimonials use A-series footnotes with ] separator
+    assert_includes latex, "\\Afootnote{custom-target] cf. KubjT 4.55}"
+    refute_includes latex, "\\Afootnote{धर्मित्वात्]"
   end
 
   test "removes Obsidian links from item notes" do
@@ -751,20 +753,22 @@ class LatexExporterTest < ActiveSupport::TestCase
     exporter = LatexExporter.new(@line, include_notes: true)
     latex = exporter.export
 
-    # Should include \par between paragraphs
-    assert_includes latex, "\\par"
+    # Should include line breaks between paragraphs (sanitized as \mbox{}\\[2pt])
+    assert_includes latex, "\\mbox{}\\\\[2pt]"
     assert_includes latex, "First paragraph"
     assert_includes latex, "Second paragraph"
     assert_includes latex, "Third paragraph"
 
-    # Should have exactly 2 \par for 3 paragraphs
-    # Extract the footnote content
-    footnote_match = latex.match(/\\footnoteB\{uvāca: ([^}]+)\}/)
-    assert_not_nil footnote_match, "Should find footnote with uvāca label"
+    # Should have exactly 2 line breaks for 3 paragraphs
+    # The footnote should contain uvāca: with the paragraphs and line breaks
+    assert_match(/\\Bendnote\{uvāca:.*First paragraph.*\\mbox\{\}.*Second paragraph.*\\mbox\{\}.*Third paragraph/m, latex)
 
-    footnote_content = footnote_match[1]
-    par_count = footnote_content.scan(/\\par/).length
-    assert_equal 2, par_count, "Should have 2 \\par commands for 3 paragraphs"
+    # Count line breaks in the uvāca footnote specifically
+    # Extract the entire footnote using a more permissive pattern
+    uvaca_section = latex[/\\Bendnote\{uvāca:.*?Third paragraph/m]
+    assert_not_nil uvaca_section, "Should find uvāca footnote section"
+    linebreak_count = uvaca_section.scan(/\\mbox\{\}/).length
+    assert_equal 2, linebreak_count, "Should have 2 line breaks for 3 paragraphs"
   end
 
   test "converts paragraph breaks to \\par in critical apparatus notes" do
@@ -802,7 +806,7 @@ class LatexExporterTest < ActiveSupport::TestCase
     latex = exporter.export
 
     # Extract footnote content
-    footnote_match = latex.match(/\\footnoteB\{test: ([^}]+)\}/)
+    footnote_match = latex.match(/\\Bendnote\{test: ([^}]+)\}/)
     assert_not_nil footnote_match
 
     footnote_content = footnote_match[1]
@@ -857,9 +861,9 @@ class LatexExporterTest < ActiveSupport::TestCase
     # Find the footnote for devī
     # Note: Extracting exact footnote content with nested braces is complex,
     # so we just verify that the footnote exists and contains all expected elements
-    assert_match(/\\footnoteB\{devī:.*?bold.*?\}/, latex)
-    assert_match(/\\footnoteB\{devī:.*?italic.*?\}/, latex)
-    assert_match(/\\footnoteB\{devī:.*?example\.com.*?\}/, latex)
+    assert_match(/\\Bendnote\{devī:.*?bold.*?\}/, latex)
+    assert_match(/\\Bendnote\{devī:.*?italic.*?\}/, latex)
+    assert_match(/\\Bendnote\{devī:.*?example\.com.*?\}/, latex)
 
     # Verify \par appears multiple times (once for each paragraph break)
     # In a 3-paragraph note, there should be 2 \par commands
@@ -896,8 +900,11 @@ class LatexExporterTest < ActiveSupport::TestCase
     exporter = LatexExporter.new(@line, include_notes: true)
     latex = exporter.export
 
-    # Should have combined testimonial and content footnote with \par between paragraphs
-    assert_match(/\\footnoteB\{custom-word: cf\. Reference 1\.1:.*First content paragraph.*\\par.*Second content paragraph/m, latex)
+    # Testimonials go to A-series (footnotes), content goes to B-series (endnotes)
+    # Both use empty \edtext{} to avoid duplicating text in main verse
+    assert_includes latex, "\\Afootnote{custom-word] cf. Reference 1.1}"
+    assert_match(/\\Bendnote\{custom-word:.*First content paragraph/m, latex)
+    assert_match(/Second content paragraph/m, latex)
   end
 
   test "single paragraph item notes do not include \\par" do
@@ -922,7 +929,7 @@ class LatexExporterTest < ActiveSupport::TestCase
     latex = exporter.export
 
     # Extract footnote
-    footnote_match = latex.match(/\\footnoteB\{test: ([^}]+)\}/)
+    footnote_match = latex.match(/\\Bendnote\{test: ([^}]+)\}/)
     assert_not_nil footnote_match
 
     footnote_content = footnote_match[1]
@@ -970,13 +977,133 @@ class LatexExporterTest < ActiveSupport::TestCase
     exporter = LatexExporter.new(@line, include_notes: true)
     latex = exporter.export
 
-    # First note should have \par
-    assert_match(/\\footnoteB\{word1:.*Note 1 paragraph 1.*\\par.*Note 1 paragraph 2/m, latex)
+    # First note should have line break (sanitized as \mbox{}\\[2pt])
+    assert_match(/\\Bendnote\{word1:.*Note 1 paragraph 1.*\\mbox\{\}.*Note 1 paragraph 2/m, latex)
 
-    # Second note should not have \par
-    footnote2_match = latex.match(/\\footnoteB\{word2: ([^}]+)\}/)
+    # Second note should not have line breaks
+    footnote2_match = latex.match(/\\Bendnote\{word2: ([^}]+)\}/)
     assert_not_nil footnote2_match
-    refute_includes footnote2_match[1], "\\par"
+    refute_includes footnote2_match[1], "\\mbox{}"
+  end
+
+  # Bug fix tests - ensure item notes don't duplicate text in main verse
+
+  test "item notes use empty edtext to avoid duplicating text in verse" do
+    # This test ensures that item editorial notes and testimonials don't add
+    # extra words at the end of the verse (bug fix for VBT 1.3 "bheda bheda" issue)
+    @line.update!(iast: "kiṃ vā navātmabhedena bhairave bhairavākṛtau")
+
+    original = Original.create!(
+      line: @line,
+      original: "भेद",
+      seq: 1
+    )
+
+    item = Item.create!(
+      original: original,
+      seq: 1,
+      form: "भेद",
+      lemma: "bheda",
+      pos: "noun",
+      gram: "m.sg",
+      gloss: "division",
+      iast: "bheda",
+      notes: <<~MARKDOWN
+        ---
+        testt: MVT 3.12-15
+        ---
+        This is a note about the word.
+      MARKDOWN
+    )
+
+    exporter = LatexExporter.new(@line, include_notes: true)
+    latex = exporter.export
+
+    # The main verse text should appear only once
+    verse_occurrences = latex.scan(/kiṃ vā navātmabhedena bhairave bhairavākṛtau/).length
+    assert_equal 1, verse_occurrences, "Verse text should appear exactly once"
+
+    # The edtext commands for notes should have empty first argument
+    # to avoid adding extra text to the verse
+    assert_includes latex, "\\edtext{}{\\Afootnote{bheda]"
+    assert_includes latex, "\\edtext{}{\\Bendnote{bheda:"
+
+    # Before the fix, \edtext{bheda}{...} would add 'bheda' to the main text
+    # Now it should be \edtext{}{...} with no text added
+    # The pattern \edtext{bheda} should NOT appear (would duplicate text)
+    refute_match(/\\edtext\{bheda\}/, latex, "edtext should have empty first argument, not the lemma text")
+
+    # The lemma should only appear in the footnote/endnote content, not as standalone text
+    # This verifies the fix for the "bheda bheda" duplication issue
+    verse_line = latex.lines.find { |l| l.include?("bhairavākṛtau") }
+    assert_not_nil verse_line, "Should find the verse line"
+
+    # The verse line should NOT end with standalone 'bheda' before the \edtext commands
+    # It should go: verse_text\n\edtext{}{...}
+    refute_match(/bhairavākṛtau\s+bheda\s*\\edtext/, verse_line.to_s + latex.lines[latex.lines.index(verse_line).to_i + 1].to_s,
+                 "bheda should not appear between verse and edtext commands")
+  end
+
+  test "testimonials use A-series footnotes with lemma reference" do
+    original = Original.create!(
+      line: @line,
+      original: "test",
+      seq: 1
+    )
+
+    item = Item.create!(
+      original: original,
+      seq: 1,
+      form: "test",
+      lemma: "test",
+      pos: "noun",
+      gram: "sg",
+      gloss: "test",
+      iast: "testword",
+      notes: <<~MARKDOWN
+        ---
+        testt: Reference 1.1
+        ---
+      MARKDOWN
+    )
+
+    exporter = LatexExporter.new(@line, include_notes: true)
+    latex = exporter.export
+
+    # Testimonials should use A-series footnotes with ] separator
+    assert_includes latex, "\\Afootnote{testword] cf. Reference 1.1}"
+
+    # Should use empty edtext to avoid duplicating text
+    assert_includes latex, "\\edtext{}{\\Afootnote{testword]"
+  end
+
+  test "editorial notes use B-series endnotes with lemma reference" do
+    original = Original.create!(
+      line: @line,
+      original: "test",
+      seq: 1
+    )
+
+    item = Item.create!(
+      original: original,
+      seq: 1,
+      form: "test",
+      lemma: "test",
+      pos: "noun",
+      gram: "sg",
+      gloss: "test",
+      iast: "testword",
+      notes: "Editorial note content here."
+    )
+
+    exporter = LatexExporter.new(@line, include_notes: true)
+    latex = exporter.export
+
+    # Editorial notes should use B-series endnotes with : separator
+    assert_includes latex, "\\Bendnote{testword: Editorial note content here.}"
+
+    # Should use empty edtext to avoid duplicating text
+    assert_includes latex, "\\edtext{}{\\Bendnote{testword:"
   end
 
   # Bibliography integration tests

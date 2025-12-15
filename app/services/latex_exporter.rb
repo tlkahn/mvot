@@ -373,16 +373,20 @@ class LatexExporter
             has_content = note_content.present?
 
             # Testimonia go to A-series (footnotes, above critical apparatus)
+            # Use empty \edtext{} to avoid duplicating text in main verse
+            # Include lemma reference in the footnote content instead
             if has_testimonials
               testimonials = sanitize_for_footnote(escape_latex(frontmatter["testt"]))
-              parts << "\\edtext{#{escape_latex(target_text)}}{\\Afootnote{cf. #{testimonials}}}"
+              parts << "\\edtext{}{\\Afootnote{#{escape_latex(target_text)}] cf. #{testimonials}}}"
             end
 
             # Editorial notes go to B-series (endnotes)
+            # Use empty \edtext{} to avoid duplicating text in main verse
+            # Include lemma reference in the endnote content instead
             if has_content
               notes_latex = sanitize_for_footnote(@markdown_converter.convert(note_content, for_footnote: true))
               if notes_latex.present?
-                parts << "\\edtext{#{escape_latex(target_text)}}{\\Bendnote{#{notes_latex}}}"
+                parts << "\\edtext{}{\\Bendnote{#{escape_latex(target_text)}: #{notes_latex}}}"
               end
             end
           end
