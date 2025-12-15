@@ -315,12 +315,12 @@ class LatexExporter
       if translation_sections.any?
         # First section is the translation
         translation_latex = sanitize_for_footnote(@markdown_converter.convert(translation_sections.first, for_footnote: true))
-        parts << "  \\edtext{}{\\Bendnote{tr: #{translation_latex}}}" if translation_latex.present?
+        parts << "\\edtext{}{\\Bendnote{tr: #{translation_latex}}}" if translation_latex.present?
 
         # Remaining sections are editorial notes
         translation_sections[1..].each_with_index do |section, index|
           note_latex = sanitize_for_footnote(@markdown_converter.convert(section, for_footnote: true))
-          parts << "  \\edtext{}{\\Bendnote{#{note_latex}}}" if note_latex.present?
+          parts << "\\edtext{}{\\Bendnote{#{note_latex}}}" if note_latex.present?
         end
       end
     end
@@ -335,7 +335,7 @@ class LatexExporter
             reading_text = escape_latex(reading.reading_text)
             siglum = escape_latex(reading.manuscript.siglum)
             prefix = "#{reading_text} (#{siglum})"
-            parts << "  \\edtext{}{\\Bendnote{#{prefix}: #{notes_latex}}}"
+            parts << "\\edtext{}{\\Bendnote{#{prefix}: #{notes_latex}}}"
           end
         end
       end
@@ -344,7 +344,7 @@ class LatexExporter
     # Critical apparatus notes as endnotes (B-series, from line.critical_apparatus)
     if @options[:include_notes] && line.critical_apparatus.present?
       notes_latex = sanitize_for_footnote(@markdown_converter.convert(line.critical_apparatus, for_footnote: true))
-      parts << "  \\edtext{}{\\Bendnote{#{notes_latex}}}" if notes_latex.present?
+      parts << "\\edtext{}{\\Bendnote{#{notes_latex}}}" if notes_latex.present?
     end
 
     # Item/word notes as editorial notes (from item.notes)
@@ -375,14 +375,14 @@ class LatexExporter
             # Testimonia go to A-series (footnotes, above critical apparatus)
             if has_testimonials
               testimonials = sanitize_for_footnote(escape_latex(frontmatter["testt"]))
-              parts << "  \\edtext{#{escape_latex(target_text)}}{\\Afootnote{cf. #{testimonials}}}"
+              parts << "\\edtext{#{escape_latex(target_text)}}{\\Afootnote{cf. #{testimonials}}}"
             end
 
             # Editorial notes go to B-series (endnotes)
             if has_content
               notes_latex = sanitize_for_footnote(@markdown_converter.convert(note_content, for_footnote: true))
               if notes_latex.present?
-                parts << "  \\edtext{#{escape_latex(target_text)}}{\\Bendnote{#{notes_latex}}}"
+                parts << "\\edtext{#{escape_latex(target_text)}}{\\Bendnote{#{notes_latex}}}"
               end
             end
           end
@@ -989,6 +989,7 @@ class LatexExporter
 
     # Print B-series endnotes (editorial notes, translations)
     parts << "\\section*{Notes}"
+    parts << "\\setlength{\\parindent}{0pt}"
     parts << "\\doendnotes{B}"
 
     # Print bibliography if enabled and we have bibliography files
