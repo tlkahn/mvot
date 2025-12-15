@@ -243,7 +243,7 @@ class LatexExporter
           \\adforn{17} \\quad \\adforn{18}
         \\end{center}
         \\medskip\\par
-      }      
+      }#{'      '}
 
       % Footnote/endnote configuration
       % A-series: testimonia (footnotes, above critical apparatus)
