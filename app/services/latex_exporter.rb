@@ -235,6 +235,25 @@ class LatexExporter
       \\providecommand{\\tightlist}{%
       \\setlength{\\itemsep}{0pt}\\setlength{\\parskip}{0pt}}#{'      '}
 
+      \\usepackage{adforn} % ornaments package
+
+      \\newcommand{\\sectiondivider}{%
+        \\par\\medskip
+        \\begin{center}
+          \\adforn{17} \\quad \\adforn{18}
+        \\end{center}
+        \\medskip\\par
+      }      
+
+      % Footnote/endnote configuration
+      % A-series: testimonia (footnotes, above critical apparatus)
+      % B-series: editorial notes (endnotes) - uses \\Bendnote commands
+      % C-series: critical apparatus (footnotes)
+      \\Xarrangement[B]{paragraph}
+
+      % Lemma separator configuration
+      \\Xlemmaseparator[A]{]}
+      \\Xlemmaseparator[B]{:}
       \\Xnolemmaseparator[C]
 
       % Sanskrit font setup
@@ -260,7 +279,6 @@ class LatexExporter
       \\def\\lem{\\textrm{]}\\hskip.5em plus .1em minus .1em\\xspace}
       \\newcommand{\\kk}{\\textrm{°}}
       \\newcommand{\\var}[1]{\\edtext{}{\\Cfootnote{#1}}}
-      \\newcommand{\\footnoteB}[1]{\\footnote{#1}}
 
       % Manuscript siglum commands
 #{manuscript_commands}
@@ -289,49 +307,49 @@ class LatexExporter
       parts << "  #{format_text(text)}"
     end
 
-    # Translation footnote (split by --- for multiple sections)
+    # Translation endnote (split by --- for multiple sections)
+    # Uses B-series which is configured as endnotes
     if @options[:include_translations] && line.translation_en.present?
       translation_sections = line.translation_en.split(/^---\s*$/m).map(&:strip).reject(&:empty?)
 
       if translation_sections.any?
         # First section is the translation
-        translation_latex = @markdown_converter.convert(translation_sections.first, for_footnote: true)
-        parts << "  \\footnoteB{tr: #{translation_latex}}" if translation_latex.present?
+        translation_latex = sanitize_for_footnote(@markdown_converter.convert(translation_sections.first, for_footnote: true))
+        parts << "  \\edtext{}{\\Bendnote{tr: #{translation_latex}}}" if translation_latex.present?
 
         # Remaining sections are editorial notes
         translation_sections[1..].each_with_index do |section, index|
-          note_latex = @markdown_converter.convert(section, for_footnote: true)
-          parts << "  \\footnoteB{#{note_latex}}" if note_latex.present?
+          note_latex = sanitize_for_footnote(@markdown_converter.convert(section, for_footnote: true))
+          parts << "  \\edtext{}{\\Bendnote{#{note_latex}}}" if note_latex.present?
         end
       end
     end
 
-    # Editorial notes from readings as footnotes
+    # Editorial notes from readings as endnotes (B-series)
     if @options[:include_notes]
       line.readings.each do |reading|
         if reading.editorial_notes.present?
-          notes_latex = @markdown_converter.convert(reading.editorial_notes, for_footnote: true)
+          notes_latex = sanitize_for_footnote(@markdown_converter.convert(reading.editorial_notes, for_footnote: true))
           # Prefix with reading text and manuscript siglum
           if notes_latex.present?
             reading_text = escape_latex(reading.reading_text)
             siglum = escape_latex(reading.manuscript.siglum)
             prefix = "#{reading_text} (#{siglum})"
-            parts << "  \\footnoteB{#{prefix}: #{notes_latex}}"
+            parts << "  \\edtext{}{\\Bendnote{#{prefix}: #{notes_latex}}}"
           end
         end
       end
     end
 
-    # Critical apparatus notes as footnotes (from line.critical_apparatus)
+    # Critical apparatus notes as endnotes (B-series, from line.critical_apparatus)
     if @options[:include_notes] && line.critical_apparatus.present?
-      notes_latex = @markdown_converter.convert(line.critical_apparatus, for_footnote: true)
-      parts << "  \\footnoteB{#{notes_latex}}" if notes_latex.present?
+      notes_latex = sanitize_for_footnote(@markdown_converter.convert(line.critical_apparatus, for_footnote: true))
+      parts << "  \\edtext{}{\\Bendnote{#{notes_latex}}}" if notes_latex.present?
     end
 
     # Item/word notes as editorial notes (from item.notes)
-    # TO-REFACTOR: Testimonials (testt field) should be separated into their own
-    # footnote section or apparatus layer, distinct from editorial notes.
-    # Currently they are mixed with editorial notes for expedience.
+    # Testimonia (testt field) are separated into A-series footnotes (above critical apparatus)
+    # Editorial notes go into B-series endnotes
     if @options[:include_notes]
       line.originals.each do |original|
         original.items.each do |item|
@@ -350,27 +368,22 @@ class LatexExporter
               transliterate_to_iast(original.original)
             end
 
-            # Handle testimonials (testt field)
+            # Handle testimonials (testt field) - A-series footnotes (above critical apparatus)
             has_testimonials = frontmatter && frontmatter["testt"].present?
             has_content = note_content.present?
 
-            if has_testimonials && has_content
-              # If both testimonials and main text exist, create a single testimonial note
-              # Place testimonials before the main text content
-              notes_latex = @markdown_converter.convert(note_content, for_footnote: true)
+            # Testimonia go to A-series (footnotes, above critical apparatus)
+            if has_testimonials
+              testimonials = sanitize_for_footnote(escape_latex(frontmatter["testt"]))
+              parts << "  \\edtext{#{escape_latex(target_text)}}{\\Afootnote{cf. #{testimonials}}}"
+            end
+
+            # Editorial notes go to B-series (endnotes)
+            if has_content
+              notes_latex = sanitize_for_footnote(@markdown_converter.convert(note_content, for_footnote: true))
               if notes_latex.present?
-                testimonials = escape_latex(frontmatter["testt"])
-                combined_note = "cf. #{testimonials}: #{notes_latex}"
-                parts << "  \\footnoteB{#{escape_latex(target_text)}: #{combined_note}}"
+                parts << "  \\edtext{#{escape_latex(target_text)}}{\\Bendnote{#{notes_latex}}}"
               end
-            elsif has_content
-              # Only editorial note content, no testimonials
-              notes_latex = @markdown_converter.convert(note_content, for_footnote: true)
-              parts << "  \\footnoteB{#{escape_latex(target_text)}: #{notes_latex}}" if notes_latex.present?
-            elsif has_testimonials
-              # Only testimonials, no editorial content
-              testimonials = escape_latex(frontmatter["testt"])
-              parts << "  \\footnoteB{#{escape_latex(target_text)}: cf. #{testimonials}}"
             end
           end
         end
@@ -974,6 +987,10 @@ class LatexExporter
   def postamble
     parts = []
 
+    # Print B-series endnotes (editorial notes, translations)
+    parts << "\\section*{Notes}"
+    parts << "\\doendnotes{B}"
+
     # Print bibliography if enabled and we have bibliography files
     if @options[:include_bibliography] && @options[:print_bibliography] && @bibliography&.any?
       parts << "\\printbibliography"
@@ -997,6 +1014,26 @@ class LatexExporter
   def log_error(message)
     @logs << { level: :error, message: message }
     Rails.logger.error(message)
+  end
+
+  # Sanitize content for use inside footnotes/endnotes
+  # Converts \par commands to line breaks with vertical space
+  # Uses \mbox{} to ensure there's content before the line break
+  # @param content [String] The LaTeX content to sanitize
+  # @return [String] Sanitized content safe for footnotes/endnotes
+  def sanitize_for_footnote(content)
+    return "" if content.blank?
+
+    result = content
+      .gsub(/\\par\b/, "\\mbox{}\\\\\\\\[2pt] ")   # Convert \par to safe line break
+      .gsub(/\n{2,}/, "\\mbox{}\\\\\\\\[2pt] ")    # Convert paragraph breaks to safe line break
+
+    # Remove extra spacing around list environments (they have their own spacing)
+    result = result
+      .gsub(/\\mbox\{\}\\\\\[2pt\]\s*\\begin\{/, "\\begin{")      # Before \begin{
+      .gsub(/\\end\{([^}]+)\}\s*\\mbox\{\}\\\\\[2pt\]/, '\\end{\1}')  # After \end{}
+
+    result.strip
   end
 
   # Parse frontmatter from item notes (markdown with optional YAML frontmatter)
