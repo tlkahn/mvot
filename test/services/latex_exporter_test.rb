@@ -1106,6 +1106,116 @@ class LatexExporterTest < ActiveSupport::TestCase
     assert_includes latex, "\\edtext{}{\\Bendnote{testword:"
   end
 
+  # Verse line splitting tests
+
+  test "splits verse on slash separator into multiple lines" do
+    @line.update!(iast: "kiṃ vā navātmabhedena bhairave bhairavākṛtau / triśirobhedabhinnaṃ vā kiṃ vā śaktitrayātmakam")
+
+    exporter = LatexExporter.new(@line, include_apparatus: false)
+    latex = exporter.export
+
+    # Should have line break between padas
+    assert_includes latex, "bhairavākṛtau \\\\\n  triśirobhedabhinnaṃ"
+  end
+
+  test "splits verse on single daṇḍa separator" do
+    @line.update!(raw_line: "प्रथमपाद। द्वितीयपाद")
+
+    exporter = LatexExporter.new(@line, script: :devanagari, include_apparatus: false)
+    latex = exporter.export
+
+    # Should have line break between padas
+    assert_includes latex, "प्रथमपाद \\\\\n  द्वितीयपाद"
+  end
+
+  test "splits verse on double daṇḍa separator" do
+    @line.update!(raw_line: "प्रथमपाद॥ द्वितीयपाद")
+
+    exporter = LatexExporter.new(@line, script: :devanagari, include_apparatus: false)
+    latex = exporter.export
+
+    # Should have line break between padas
+    assert_includes latex, "प्रथमपाद \\\\\n  द्वितीयपाद"
+  end
+
+  test "splits verse on pipe separator" do
+    @line.update!(iast: "first pada | second pada")
+
+    exporter = LatexExporter.new(@line, include_apparatus: false)
+    latex = exporter.export
+
+    # Should have line break between padas
+    assert_includes latex, "first pada \\\\\n  second pada"
+  end
+
+  test "handles verse with multiple padas" do
+    @line.update!(iast: "pada one / pada two / pada three / pada four")
+
+    exporter = LatexExporter.new(@line, include_apparatus: false)
+    latex = exporter.export
+
+    # Should have line breaks between all padas
+    assert_includes latex, "pada one \\\\\n  pada two \\\\\n  pada three \\\\\n  pada four"
+  end
+
+  test "preserves apparatus when splitting verse lines" do
+    # Create a verse with apparatus and separator
+    @line.update!(iast: "kiṃ vā bhairave / triśirobhedabhinnaṃ")
+
+    # Create a manuscript and reading for apparatus
+    manuscript = Manuscript.create!(
+      work: @work,
+      title: "Test MS X1",
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "X1" } ] }
+    )
+
+    Reading.create!(
+      line: @line,
+      manuscript: manuscript,
+      lemma_text: "kiṃ",
+      reading_text: "kaṃ",
+      lemma_occurrence: 1
+    )
+
+    exporter = LatexExporter.new(@line, include_apparatus: true)
+    latex = exporter.export
+
+    # Should have apparatus and line break
+    assert_includes latex, "\\var{"
+    assert_includes latex, "\\\\\n  triśirobhedabhinnaṃ"
+  end
+
+  test "does not split text without separators" do
+    @line.update!(iast: "single line with no separators")
+
+    exporter = LatexExporter.new(@line, include_apparatus: false)
+    latex = exporter.export
+
+    # Should not have line breaks
+    refute_includes latex, "\\\\"
+    assert_includes latex, "single line with no separators"
+  end
+
+  test "handles double slash separator" do
+    @line.update!(iast: "first pada // second pada")
+
+    exporter = LatexExporter.new(@line, include_apparatus: false)
+    latex = exporter.export
+
+    # Should have line break between padas
+    assert_includes latex, "first pada \\\\\n  second pada"
+  end
+
+  test "handles daṇḍa with verse number" do
+    @line.update!(raw_line: "प्रथमपाद॥१॥द्वितीयपाद")
+
+    exporter = LatexExporter.new(@line, script: :devanagari, include_apparatus: false)
+    latex = exporter.export
+
+    # Should have line break, verse number removed
+    assert_includes latex, "प्रथमपाद \\\\\n  द्वितीयपाद"
+  end
+
   # Bibliography integration tests
 
   test "includes biblatex package in preamble when bibliography enabled" do

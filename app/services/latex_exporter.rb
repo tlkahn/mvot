@@ -417,14 +417,74 @@ class LatexExporter
   end
 
   def format_text(text)
+    formatted = format_verse_lines(text)
+    wrap_in_script_font(formatted)
+  end
+
+  # Wrap text in the appropriate script font command
+  def wrap_in_script_font(text)
     case @options[:script]
     when :devanagari
-      "{\\devanagarifont #{escape_latex(text)}}"
+      "{\\devanagarifont #{text}}"
     when :sharada
-      "\\sharada{#{escape_latex(text)}}"
+      "\\sharada{#{text}}"
     else
-      escape_latex(text)
+      text
     end
+  end
+
+  # Split verse text on pada separators and format as multiple lines
+  # Supports: / | । ॥ // ||
+  # Order matters: longer/more specific patterns must come first
+  # Uses [0-9०-९१-९] to match both ASCII and Devanagari digits
+  PADA_SEPARATORS = %r{
+    \s*(?:
+      ॥\s*[0-9०-९]+\s*॥ |  # Double daṇḍa with verse number: ॥1॥ or ॥१॥
+      ।।\s*[0-9०-९]+\s*।। | # Alternative double daṇḍa with number
+      //\s*[0-9०-९]+\s*// | # Double slash with verse number
+      \|\|\s*[0-9०-९]+\s*\|\| | # Double pipe with verse number
+      ॥\s*॥         |  # Double daṇḍa pair: ॥ ॥
+      ।।            |  # Double single daṇḍa: ।।
+      //            |  # Double slash
+      \|\|          |  # Double pipe
+      ॥             |  # Single double daṇḍa: ॥
+      ।             |  # Single daṇḍa: ।
+      /(?!/)        |  # Single slash (not followed by another slash)
+      \|(?!\|)         # Single pipe (not followed by another pipe)
+    )\s*
+  }x
+
+  def format_verse_lines(text)
+    return escape_latex(text) if text.blank?
+
+    # Split on pada separators
+    padas = text.split(PADA_SEPARATORS).map(&:strip).reject(&:empty?)
+
+    # If only one pada (no separators found), return as-is
+    return escape_latex(text) if padas.length <= 1
+
+    # Format each pada on its own line
+    # Use \\ for line breaks within the verse block
+    formatted_padas = padas.map { |pada| escape_latex(pada) }
+
+    # Join with line breaks - use \\ with small vertical space
+    # Indent continuation lines slightly for elegant appearance
+    formatted_padas.join(" \\\\\n  ")
+  end
+
+  # Apply verse line splitting to already-processed text (after apparatus insertion)
+  # This handles the case where apparatus has been inserted and we need to split on padas
+  def apply_verse_splitting(text)
+    return text if text.blank?
+
+    # Split on pada separators, but preserve any LaTeX commands
+    padas = text.split(PADA_SEPARATORS).map(&:strip).reject(&:empty?)
+
+    # If only one pada (no separators found), return as-is
+    return text if padas.length <= 1
+
+    # Join with line breaks
+    padas.join(" \\\\\n  ")
   end
 
   # Format text with inline critical apparatus using \var{} commands
@@ -435,8 +495,8 @@ class LatexExporter
     # If no apparatus, just return formatted text
     return format_text(text) if apparatus.empty?
 
-    # Insert \var{} commands into the text
-    result = format_text(text)
+    # First escape the text WITHOUT verse splitting (to allow lemma matching)
+    result = escape_latex(text)
 
     # Track positions that are already inside \var{} commands to avoid nesting
     replaced_ranges = []
@@ -446,7 +506,7 @@ class LatexExporter
     sorted_apparatus = apparatus.sort_by { |lemma, _| -lemma.length }
 
     sorted_apparatus.each do |lemma, variants|
-      lemma_escaped = Regexp.escape(lemma)
+      lemma_escaped = Regexp.escape(escape_latex(lemma))
       variant_text = format_variants(variants)
 
       # Check if there's an adopted variant - if so, the main text should show the adopted reading
@@ -492,7 +552,11 @@ class LatexExporter
       replaced_ranges << { start: match_start, end: match_start + replacement.length }
     end
 
-    result
+    # Now apply verse splitting to the result (after apparatus insertion)
+    result = apply_verse_splitting(result)
+
+    # Finally wrap in the appropriate script font
+    wrap_in_script_font(result)
   end
 
   # Build merged critical apparatus from readings and critical_apparatus_data
