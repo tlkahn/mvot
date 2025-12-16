@@ -84,7 +84,7 @@ class MarkdownToLatexConverter
     col_widths = Array.new(num_cols, 0)
     parsed_rows.each do |cells|
       cells.each_with_index do |cell, i|
-        col_widths[i] = [col_widths[i], cell.length].max
+        col_widths[i] = [ col_widths[i], cell.length ].max
       end
     end
 
@@ -187,7 +187,7 @@ class MarkdownToLatexConverter
   # Tables cannot be used inside reledmac notes - they cause compilation errors
   def convert_longtable_to_tabular(latex)
     # Remove the \def\LTcaptype{none} wrapper that pandoc adds
-    latex = latex.gsub(/\{\\def\\LTcaptype\{none\}[^\n]*\n/m, '')
+    latex = latex.gsub(/\{\\def\\LTcaptype\{none\}[^\n]*\n/m, "")
 
     # Convert longtable environments to plain text
     # First handle simple longtables
@@ -208,16 +208,16 @@ class MarkdownToLatexConverter
   # Convert table content to plain text format
   def convert_table_to_text(content)
     # Remove table-specific commands
-    content = content.gsub(/\\toprule\\noalign\{\}/, '')
-    content = content.gsub(/\\midrule\\noalign\{\}/, '')
-    content = content.gsub(/\\bottomrule\\noalign\{\}/, '')
-    content = content.gsub(/\\hline/, '')
-    content = content.gsub(/\\endhead/, '')
-    content = content.gsub(/\\endlastfoot/, '')
+    content = content.gsub(/\\toprule\\noalign\{\}/, "")
+    content = content.gsub(/\\midrule\\noalign\{\}/, "")
+    content = content.gsub(/\\bottomrule\\noalign\{\}/, "")
+    content = content.gsub(/\\hline/, "")
+    content = content.gsub(/\\endhead/, "")
+    content = content.gsub(/\\endlastfoot/, "")
 
     # Remove minipage wrappers
-    content = content.gsub(/\\begin\{minipage\}\[[^\]]*\]\{[^}]*\}\\raggedright\s*/, '')
-    content = content.gsub(/\\end\{minipage\}/, '')
+    content = content.gsub(/\\begin\{minipage\}\[[^\]]*\]\{[^}]*\}\\raggedright\s*/, "")
+    content = content.gsub(/\\end\{minipage\}/, "")
 
     # Split into rows (separated by \\)
     rows = content.split(/\s*\\\\\s*/).map(&:strip).reject(&:empty?)
