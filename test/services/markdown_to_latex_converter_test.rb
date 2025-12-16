@@ -270,6 +270,26 @@ class MarkdownToLatexConverterTest < ActiveSupport::TestCase
     refute_includes latex, "\\begin{longtable}"
   end
 
+  test "handles markdown formatting in table cells" do
+    markdown = <<~MARKDOWN
+      | Term | Definition |
+      |------|------------|
+      | *italic* | **bold** text |
+      | `code` | normal |
+    MARKDOWN
+
+    latex = @converter.convert(markdown, for_footnote: true)
+
+    # Markdown formatting should be converted to LaTeX
+    assert_includes latex, "\\emph{italic}"
+    assert_includes latex, "\\textbf{bold}"
+    assert_includes latex, "\\texttt{code}"
+
+    # Raw markdown markers should NOT be present
+    refute_match(/\*italic\*/, latex)
+    refute_match(/\*\*bold\*\*/, latex)
+  end
+
   test "handles mixed content in footnote mode" do
     markdown = <<~MARKDOWN
       This is a note about the word श्री.

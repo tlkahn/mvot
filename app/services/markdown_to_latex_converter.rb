@@ -93,10 +93,27 @@ class MarkdownToLatexConverter
     tab_stops = col_widths[0...-1].map { |w| "\\hspace{#{(w * 0.6).round(1)}em}\\=" }.join
 
     lines = parsed_rows.map do |cells|
-      cells.join(" \\> ")
+      # Convert markdown formatting in each cell to LaTeX
+      cells.map { |cell| convert_markdown_inline_formatting(cell) }.join(" \\> ")
     end
 
     "\\begin{tabbing}\n#{tab_stops}\\kill\n#{lines.join(" \\\\\n")}\n\\end{tabbing}"
+  end
+
+  # Convert markdown inline formatting (bold, italic) to LaTeX
+  def convert_markdown_inline_formatting(text)
+    return text if text.blank?
+
+    # Convert **bold** to \textbf{bold} (must be before italic)
+    text = text.gsub(/\*\*([^*]+)\*\*/, '\\textbf{\1}')
+
+    # Convert *italic* to \emph{italic}
+    text = text.gsub(/\*([^*]+)\*/, '\\emph{\1}')
+
+    # Convert `code` to \texttt{code}
+    text = text.gsub(/`([^`]+)`/, '\\texttt{\1}')
+
+    text
   end
 
   def default_options
