@@ -51,8 +51,20 @@
         </thead>
         <tbody id="reading-variants-tbody">
           <% unique_lemmas = @line&.unique_lemmas_by_iast_position || @readings.map(&:lemma_text).uniq %>
-          <% @reading_variants.each do |variant| %>
-            <%= render partial: "readings/variant_row", locals: { variant: variant, unique_lemmas: unique_lemmas, line: @line } %>
+          <% variants_by_lemma = @reading_variants.group_by(&:lemma_text) %>
+          <% unique_lemmas.each_with_index do |lemma_text, group_index| %>
+            <% variants = variants_by_lemma[lemma_text] || [] %>
+            <% next if variants.empty? %>
+            <% variants.each_with_index do |variant, variant_index| %>
+              <%= render partial: "readings/variant_row", locals: {
+                variant: variant,
+                unique_lemmas: unique_lemmas,
+                line: @line,
+                group_index: group_index,
+                is_first_in_group: variant_index == 0,
+                is_last_in_group: variant_index == variants.size - 1
+              } %>
+            <% end %>
           <% end %>
         </tbody>
       </table>

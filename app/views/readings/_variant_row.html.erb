@@ -1,5 +1,13 @@
 <% lemma_color_class = lemma_highlight_color_class(variant.lemma_text, unique_lemmas) %>
-<tr class="<%= 'adopted-variant' if variant.adopted? %>" id="variant-row-<%= variant.lemma_text.parameterize %>-<%= variant.reading_text.parameterize %>">
+<% group_index ||= 0 %>
+<% is_first_in_group ||= false %>
+<% is_last_in_group ||= false %>
+<% row_classes = [] %>
+<% row_classes << 'adopted-variant' if variant.adopted? %>
+<% row_classes << "lemma-group-#{group_index % 2}" %>
+<% row_classes << 'lemma-group-first' if is_first_in_group %>
+<% row_classes << 'lemma-group-last' if is_last_in_group %>
+<tr class="<%= row_classes.join(' ') %>" id="variant-row-<%= variant.lemma_text.parameterize %>-<%= variant.reading_text.parameterize %>">
   <td class="reading-id">
     <% variant.readings.each_with_index do |reading, index| %>
       <% if index > 0 %> <% end %>

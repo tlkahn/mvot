@@ -117,9 +117,6 @@
   color: var(--ink);
 }
 
-.readings-table tbody tr:hover {
-  background: var(--bg-hover, #f9f9f9);
-}
 
 .reading-lemma {
   white-space: nowrap;
@@ -765,10 +762,6 @@
   background-color: rgba(40, 167, 69, 0.08);
 }
 
-.adopted-variant:hover {
-  background-color: rgba(40, 167, 69, 0.12) !important;
-}
-
 .adopted-badge {
   display: inline-flex;
   align-items: center;
@@ -829,10 +822,6 @@
   .adopted-variant {
     background-color: rgba(40, 167, 69, 0.15);
   }
-
-  .adopted-variant:hover {
-    background-color: rgba(40, 167, 69, 0.2) !important;
-  }
 }
 
 /* ==========================================================================
@@ -860,4 +849,54 @@
 .overlap-separator {
   margin: 0 0.5rem;
   color: var(--rule);
+}
+
+/* ==========================================================================
+   Lemma Grouping
+   ========================================================================== */
+
+/* Alternating background for lemma groups */
+.lemma-group-0 {
+  background-color: var(--bg, #fff);
+}
+
+.lemma-group-1 {
+  background-color: var(--bg-secondary, #f8f9fa);
+}
+
+/* Group boundaries */
+.lemma-group-first {
+  border-top: 2px solid var(--rule, #dee2e6);
+}
+
+.lemma-group-last {
+  border-bottom: 2px solid var(--rule, #dee2e6);
+}
+
+/* Adopted variant overrides for grouped rows */
+.readings-table tbody tr.lemma-group-0.adopted-variant {
+  background-color: rgba(40, 167, 69, 0.08);
+}
+
+.readings-table tbody tr.lemma-group-1.adopted-variant {
+  background-color: rgba(40, 167, 69, 0.12);
+}
+
+/* Dark mode support for lemma groups */
+@media (prefers-color-scheme: dark) {
+  .lemma-group-0 {
+    background-color: var(--bg, #1a1a1a);
+  }
+
+  .lemma-group-1 {
+    background-color: var(--bg-secondary, #2a2a2a);
+  }
+
+  .readings-table tbody tr.lemma-group-0.adopted-variant {
+    background-color: rgba(40, 167, 69, 0.12);
+  }
+
+  .readings-table tbody tr.lemma-group-1.adopted-variant {
+    background-color: rgba(40, 167, 69, 0.18);
+  }
 }
