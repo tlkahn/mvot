@@ -22,6 +22,10 @@ class MarkdownToLatexConverter
       # Remove Obsidian links before conversion (they cause LaTeX compilation issues)
       markdown = remove_obsidian_links(markdown)
 
+      # For footnotes, convert markdown tables to tabbing environment before pandoc
+      # (longtable doesn't work in reledmac notes)
+      markdown = preprocess_tables_for_footnote(markdown) if for_footnote
+
       # Process citations before pandoc conversion (to avoid pandoc escaping @)
       markdown = process_citations(markdown)
 
@@ -50,6 +54,49 @@ class MarkdownToLatexConverter
   def remove_obsidian_links(markdown)
     # Match markdown links with obsidian:// protocol and replace with just the link text
     markdown.gsub(/\[([^\]]+)\]\(obsidian:\/\/[^)]+\)/, '\1')
+  end
+
+  # Convert markdown tables to LaTeX tabbing environment for use in footnotes
+  # This is done before pandoc to prevent longtable generation
+  def preprocess_tables_for_footnote(markdown)
+    markdown.gsub(/^(\|[^\n]+\|\n)+/m) do |table|
+      convert_markdown_table_to_tabbing(table)
+    end
+  end
+
+  # Convert a markdown pipe table to LaTeX tabbing environment
+  def convert_markdown_table_to_tabbing(table)
+    rows = table.strip.split("\n")
+    # Skip separator row (contains only |, -, :, and spaces)
+    rows = rows.reject { |r| r.match?(/^\|[\s\-:]+\|$/) }
+
+    return "" if rows.empty?
+
+    # Parse cells from each row
+    parsed_rows = rows.map do |row|
+      row.split("|").map(&:strip).reject(&:empty?)
+    end
+
+    return "" if parsed_rows.empty?
+
+    # Calculate column widths for alignment
+    num_cols = parsed_rows.map(&:size).max
+    col_widths = Array.new(num_cols, 0)
+    parsed_rows.each do |cells|
+      cells.each_with_index do |cell, i|
+        col_widths[i] = [col_widths[i], cell.length].max
+      end
+    end
+
+    # Build tabbing environment with calculated tab stops
+    # Use \hspace based on max column width (approximate 0.6em per character)
+    tab_stops = col_widths[0...-1].map { |w| "\\hspace{#{(w * 0.6).round(1)}em}\\=" }.join
+
+    lines = parsed_rows.map do |cells|
+      cells.join(" \\> ")
+    end
+
+    "\\begin{tabbing}\n#{tab_stops}\\kill\n#{lines.join(" \\\\\n")}\n\\end{tabbing}"
   end
 
   def default_options
@@ -89,6 +136,10 @@ class MarkdownToLatexConverter
   # Prepare LaTeX text for use in reledmac footnotes
   # Replaces paragraph breaks with \par since \Xfootnote commands don't support paragraph breaks
   def prepare_for_footnote(latex)
+    # Wrap list environments in \parbox to make them work in reledmac notes
+    # Without this, itemize/enumerate cause "No counter 'none' defined" error
+    latex = wrap_lists_in_parbox(latex)
+
     # Replace double newlines (paragraph breaks) with \par
     latex = latex.gsub(/\n\n+/, ' \\par ')
 
@@ -115,6 +166,97 @@ class MarkdownToLatexConverter
                  .gsub(/\s*\\par(?![a-zA-Z])\s*$/, "")
 
     latex
+  end
+
+  # Convert complex environments to footnote-compatible formats
+  # reledmac notes don't support itemize/enumerate/longtable due to counter issues
+  def wrap_lists_in_parbox(latex)
+    # Convert longtable to simple tabular (longtable doesn't work in notes)
+    latex = convert_longtable_to_tabular(latex)
+
+    # Convert itemize to eledmac-compatible format using \lmark for bullets
+    latex = convert_itemize_for_footnote(latex)
+
+    # Convert enumerate to simple numbered format
+    latex = convert_enumerate_for_footnote(latex)
+
+    latex
+  end
+
+  # Convert longtable/tabular environments to plain text format
+  # Tables cannot be used inside reledmac notes - they cause compilation errors
+  def convert_longtable_to_tabular(latex)
+    # Remove the \def\LTcaptype{none} wrapper that pandoc adds
+    latex = latex.gsub(/\{\\def\\LTcaptype\{none\}[^\n]*\n/m, '')
+
+    # Convert longtable environments to plain text
+    # First handle simple longtables
+    latex = latex.gsub(/\\begin\{longtable\}[^\n]*\n(.*?)\\end\{longtable\}\s*\}?/m) do
+      content = $1
+      convert_table_to_text(content)
+    end
+
+    # Handle any tabular environments that might exist
+    latex = latex.gsub(/\\begin\{tabular\}[^\n]*\n(.*?)\\end\{tabular\}/m) do
+      content = $1
+      convert_table_to_text(content)
+    end
+
+    latex
+  end
+
+  # Convert table content to plain text format
+  def convert_table_to_text(content)
+    # Remove table-specific commands
+    content = content.gsub(/\\toprule\\noalign\{\}/, '')
+    content = content.gsub(/\\midrule\\noalign\{\}/, '')
+    content = content.gsub(/\\bottomrule\\noalign\{\}/, '')
+    content = content.gsub(/\\hline/, '')
+    content = content.gsub(/\\endhead/, '')
+    content = content.gsub(/\\endlastfoot/, '')
+
+    # Remove minipage wrappers
+    content = content.gsub(/\\begin\{minipage\}\[[^\]]*\]\{[^}]*\}\\raggedright\s*/, '')
+    content = content.gsub(/\\end\{minipage\}/, '')
+
+    # Split into rows (separated by \\)
+    rows = content.split(/\s*\\\\\s*/).map(&:strip).reject(&:empty?)
+
+    # Process each row - columns are separated by &
+    formatted_rows = rows.map do |row|
+      cells = row.split(/\s*&\s*/).map(&:strip)
+      # Join cells with a separator
+      cells.join(" --- ")
+    end
+
+    # Join rows with line breaks
+    formatted_rows.join(" / ")
+  end
+
+  # Convert itemize to a simple bullet format that works in footnotes
+  def convert_itemize_for_footnote(latex)
+    latex.gsub(/\\begin\{itemize\}\s*\\tightlist\s*(.*?)\\end\{itemize\}/m) do
+      content = $1
+      items = content.split(/\\item\s*/).reject(&:blank?)
+      items.map { |item| "--- #{item.strip}" }.join(" \\\\ ")
+    end.gsub(/\\begin\{itemize\}\s*(.*?)\\end\{itemize\}/m) do
+      content = $1
+      items = content.split(/\\item\s*/).reject(&:blank?)
+      items.map { |item| "--- #{item.strip}" }.join(" \\\\ ")
+    end
+  end
+
+  # Convert enumerate to simple numbered format
+  def convert_enumerate_for_footnote(latex)
+    latex.gsub(/\\begin\{enumerate\}\s*\\tightlist\s*(.*?)\\end\{enumerate\}/m) do
+      content = $1
+      items = content.split(/\\item\s*/).reject(&:blank?)
+      items.each_with_index.map { |item, i| "(#{i + 1}) #{item.strip}" }.join(" \\\\ ")
+    end.gsub(/\\begin\{enumerate\}\s*(.*?)\\end\{enumerate\}/m) do
+      content = $1
+      items = content.split(/\\item\s*/).reject(&:blank?)
+      items.each_with_index.map { |item, i| "(#{i + 1}) #{item.strip}" }.join(" \\\\ ")
+    end
   end
 
   # Wrap Devanagari or Sharada text in appropriate font commands

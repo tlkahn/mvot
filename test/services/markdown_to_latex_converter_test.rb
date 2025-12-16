@@ -233,9 +233,9 @@ class MarkdownToLatexConverterTest < ActiveSupport::TestCase
 
     latex = @converter.convert(markdown, for_footnote: true)
 
-    # Should have list structure
-    assert_includes latex, "\\begin{itemize}"
-    assert_includes latex, "\\end{itemize}"
+    # Lists are converted to --- format for reledmac compatibility
+    assert_includes latex, "--- Item 1"
+    assert_includes latex, "--- Item 2"
 
     # Should have \par separating sections
     assert_includes latex, "\\par"
@@ -248,6 +248,26 @@ class MarkdownToLatexConverterTest < ActiveSupport::TestCase
     # Should not have \par for single paragraph
     refute_includes latex, "\\par"
     assert_includes latex, "single paragraph"
+  end
+
+  test "handles tables in footnote mode with tabbing environment" do
+    markdown = <<~MARKDOWN
+      | Header1 | Header2 |
+      |---------|---------|
+      | Cell1   | Cell2   |
+      | Cell3   | Cell4   |
+    MARKDOWN
+
+    latex = @converter.convert(markdown, for_footnote: true)
+
+    # Tables are converted to tabbing environment for reledmac compatibility
+    assert_includes latex, "\\begin{tabbing}"
+    assert_includes latex, "\\end{tabbing}"
+    assert_includes latex, "Header1"
+    assert_includes latex, "Cell1"
+
+    # Should NOT have longtable (which doesn't work in reledmac notes)
+    refute_includes latex, "\\begin{longtable}"
   end
 
   test "handles mixed content in footnote mode" do

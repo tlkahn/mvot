@@ -217,6 +217,7 @@ class LatexExporter
       \\usepackage[vskip=0pt,leftmargin=1em,rightmargin=0pt]{quoting}
       \\usepackage{amsmath,amssymb}
       \\usepackage{textcomp}
+      \\usepackage{longtable}
 #{biblatex_config}
       \\setdefaultlanguage{english}
       \\setotherlanguage{sanskrit}
