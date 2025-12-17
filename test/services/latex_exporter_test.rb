@@ -3973,4 +3973,34 @@ class LatexExporterTest < ActiveSupport::TestCase
     assert_includes latex, "E-series: paratextual notes"
     assert_includes latex, "\\Xnolemmaseparator[E]"
   end
+
+  test "remaining text preserves markdown table structure when parsing apparatus notes" do
+    exporter = LatexExporter.new(@line)
+    note = <<~NOTE
+      om: C123
+
+      | Mūla | Kṣemarāja's paraphrase |
+      |------|------------------------|
+      | *na nivṛtto me* | *na me śānta* |
+      | *chindhi* | *śamaya* |
+
+      This is some commentary after the table.
+    NOTE
+    result = exporter.send(:parse_apparatus_notes_from_note, note)
+
+    # The om should be extracted
+    assert_equal 1, result[:apparatus_notes].size
+    assert_equal :om, result[:apparatus_notes].first[:type]
+
+    # The remaining text should preserve single newlines within the table
+    remaining = result[:remaining_text]
+
+    # Table rows should have single newlines between them (not double)
+    assert_match(/\| Mūla.*\n\|------/, remaining)
+    assert_match(/\|------.*\n\| \*na nivṛtto/, remaining)
+    assert_match(/\*na nivṛtto.*\n\| \*chindhi/, remaining)
+
+    # But there should still be double newlines between the table and the paragraph after
+    assert_match(/śamaya\* \|\n\nThis is some/, remaining)
+  end
 end

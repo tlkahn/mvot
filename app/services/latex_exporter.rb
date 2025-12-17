@@ -119,7 +119,7 @@ class LatexExporter
       include_translations: false,    # Include translations
       numbering_style: :locus,        # :locus, :sequential, :none
       apparatus_position: :footnote,  # :footnote, :endnote, :margin
-      apparatus_style: :variants_only, # :variants_only (only dissenters), :full (include vlg/silent/supporters)
+      apparatus_style: :full,         # :variants_only (only dissenters), :full (include vlg/silent/supporters)
       consolidate_endnotes: true,     # Consolidate all endnotes per verse into single B-series note with \sectiondivider
       include_locus_in_endnotes: false, # Include verse locus (number) in endnote headers (default: hidden)
       include_preamble: true,         # Include document preamble
@@ -1391,7 +1391,6 @@ class LatexExporter
     return { apparatus_notes: [], remaining_text: note } if note.blank?
 
     apparatus_notes = []
-    remaining_lines = []
 
     # Pattern for lac (lacuna): "1.4d post †kiṃ vā śa…† (S999): lac."
     # Captures: locus + corrupt text (with daggers), siglum
@@ -1406,42 +1405,55 @@ class LatexExporter
     # Pattern for rubric: "rubric: content"
     rubric_pattern = /^rubric:\s*(.+)$/i
 
-    # Split into lines and process each
-    note.split(/\n+/).each do |line|
-      line = line.strip
-      next if line.empty?
+    # Split into paragraphs (double newlines) to preserve markdown table structure
+    # Then process lines within each paragraph
+    remaining_paragraphs = []
 
-      # Try matching each pattern
-      if (match = line.match(lac_pattern))
-        apparatus_notes << {
-          type: :lac,
-          locus_text: match[1].strip,
-          siglum: match[2].strip
-        }
-      elsif (match = line.match(om_pattern))
-        apparatus_notes << {
-          type: :om,
-          siglum: match[1].strip
-        }
-      elsif (match = line.match(inc_pattern))
-        apparatus_notes << {
-          type: :inc,
-          content: match[1].strip,
-          siglum: match[2].strip
-        }
-      elsif (match = line.match(rubric_pattern))
-        apparatus_notes << {
-          type: :rubric,
-          content: match[1].strip
-        }
-      else
-        remaining_lines << line
+    note.split(/\n\n+/).each do |paragraph|
+      paragraph = paragraph.strip
+      next if paragraph.empty?
+
+      # Process each line within the paragraph
+      paragraph_remaining_lines = []
+      paragraph.split(/\n/).each do |line|
+        line = line.strip
+        next if line.empty?
+
+        # Try matching each pattern
+        if (match = line.match(lac_pattern))
+          apparatus_notes << {
+            type: :lac,
+            locus_text: match[1].strip,
+            siglum: match[2].strip
+          }
+        elsif (match = line.match(om_pattern))
+          apparatus_notes << {
+            type: :om,
+            siglum: match[1].strip
+          }
+        elsif (match = line.match(inc_pattern))
+          apparatus_notes << {
+            type: :inc,
+            content: match[1].strip,
+            siglum: match[2].strip
+          }
+        elsif (match = line.match(rubric_pattern))
+          apparatus_notes << {
+            type: :rubric,
+            content: match[1].strip
+          }
+        else
+          paragraph_remaining_lines << line
+        end
       end
+
+      # Preserve the paragraph with single newlines between lines
+      remaining_paragraphs << paragraph_remaining_lines.join("\n") if paragraph_remaining_lines.any?
     end
 
     {
       apparatus_notes: apparatus_notes,
-      remaining_text: remaining_lines.join("\n\n")
+      remaining_text: remaining_paragraphs.join("\n\n")
     }
   end
 end

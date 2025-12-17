@@ -67,8 +67,8 @@ class MarkdownToLatexConverter
   # Convert a markdown pipe table to LaTeX tabbing environment
   def convert_markdown_table_to_tabbing(table)
     rows = table.strip.split("\n")
-    # Skip separator row (contains only |, -, :, and spaces)
-    rows = rows.reject { |r| r.match?(/^\|[\s\-:]+\|$/) }
+    # Skip separator row (contains only |, -, :, and spaces - multi-column tables have internal |)
+    rows = rows.reject { |r| r.match?(/^[\|\s\-:]+$/) && r.include?("-") }
 
     return "" if rows.empty?
 
