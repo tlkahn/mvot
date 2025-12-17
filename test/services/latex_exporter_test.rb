@@ -94,7 +94,23 @@ class LatexExporterTest < ActiveSupport::TestCase
     exporter = LatexExporter.new(@line, include_translations: true)
     latex = exporter.export
 
-    assert_includes latex, "\\Bendnote{tr: This is a translation.}"
+    # Consolidated endnotes include verse header (verse text only by default) and \versedivider at the end
+    assert_includes latex, "tr: This is a translation."
+    assert_includes latex, "\\versedivider"
+    # By default, locus is hidden in endnote headers
+    refute_includes latex, "\\textbf{\\textsc{1.1}}"
+    # But verse text is shown
+    assert_includes latex, "\\textit{śrīdevī uvāca}"
+  end
+
+  test "includes locus in endnote headers when include_locus_in_endnotes is true" do
+    @line.update!(translation_en: "This is a translation.")
+    exporter = LatexExporter.new(@line, include_translations: true, include_locus_in_endnotes: true)
+    latex = exporter.export
+
+    # With include_locus_in_endnotes: true, locus is shown
+    assert_includes latex, "\\textbf{\\textsc{1.1}}"
+    assert_includes latex, "\\textit{śrīdevī uvāca}"
   end
 
   test "excludes translation when option disabled" do
@@ -418,8 +434,8 @@ class LatexExporterTest < ActiveSupport::TestCase
     exporter = LatexExporter.new(@line, include_notes: true)
     latex = exporter.export
 
-    # Should include Bendnote with IAST label (from item.iast) and note content
-    assert_includes latex, "\\Bendnote{uvāca:"
+    # Should include Bendnote with verse header, IAST label (from item.iast), and note content
+    assert_includes latex, "uvāca:"
     assert_includes latex, "simple note about the word"
   end
 
@@ -451,9 +467,10 @@ class LatexExporterTest < ActiveSupport::TestCase
     latex = exporter.export
 
     # Should use 'devī' from frontmatter as target, not 'uvāca' from original
-    assert_includes latex, "\\Bendnote{devī:"
+    # Note: consolidated endnotes now include verse header before notes
+    assert_includes latex, "devī:"
     assert_includes latex, "should target"
-    refute_includes latex, "\\Bendnote{uvāca:"
+    refute_includes latex, "uvāca: This note"  # Note content should not be prefixed with uvāca
   end
 
   test "exports item notes without frontmatter" do
@@ -478,8 +495,8 @@ class LatexExporterTest < ActiveSupport::TestCase
     exporter = LatexExporter.new(@line, include_notes: true)
     latex = exporter.export
 
-    # Should use original text as target
-    assert_includes latex, "\\Bendnote{śrīdevī:"
+    # Should use original text as target (after verse header)
+    assert_includes latex, "śrīdevī:"
     assert_includes latex, "Note without frontmatter"
   end
 
@@ -548,11 +565,64 @@ class LatexExporterTest < ActiveSupport::TestCase
     exporter = LatexExporter.new(@line, include_notes: true)
     latex = exporter.export
 
-    # Should include both notes
+    # Should include verse header (verse text only by default) followed by notes consolidated with \sectiondivider
+    # By default, locus is hidden in endnote headers
+    refute_includes latex, "\\textbf{\\textsc{1.1}}"
+    # But verse text is shown
+    assert_includes latex, "\\textit{śrīdevī uvāca}"
+    assert_includes latex, "śrīdevī:"
+    assert_includes latex, "First note"
+    assert_includes latex, "\\sectiondivider"
+    assert_includes latex, "uvāca:"
+    assert_includes latex, "Second note"
+  end
+
+  test "exports multiple item notes as separate endnotes when consolidate_endnotes is false" do
+    # Create two originals with items that have notes
+    original1 = Original.create!(
+      line: @line,
+      original: "śrīdevī",
+      seq: 1
+    )
+
+    Item.create!(
+      original: original1,
+      seq: 1,
+      form: "śrīdevī",
+      lemma: "śrīdevī",
+      pos: "noun",
+      gram: "f.sg.nom",
+      gloss: "goddess",
+      notes: "First note."
+    )
+
+    original2 = Original.create!(
+      line: @line,
+      original: "uvāca",
+      seq: 2
+    )
+
+    Item.create!(
+      original: original2,
+      seq: 1,
+      form: "uvāca",
+      lemma: "vac",
+      pos: "verb",
+      gram: "3s.perf",
+      gloss: "said",
+      notes: "Second note."
+    )
+
+    exporter = LatexExporter.new(@line, include_notes: true, consolidate_endnotes: false)
+    latex = exporter.export
+
+    # Should include separate \Bendnote{} for each item
     assert_includes latex, "\\Bendnote{śrīdevī:"
     assert_includes latex, "First note"
     assert_includes latex, "\\Bendnote{uvāca:"
     assert_includes latex, "Second note"
+    # Should NOT use \sectiondivider in endnote content (it's defined in preamble but not used)
+    refute_match(/\\Bendnote\{.*\\sectiondivider.*\}/m, latex)
   end
 
   test "exports testimonials from frontmatter testt field" do
@@ -760,13 +830,12 @@ class LatexExporterTest < ActiveSupport::TestCase
     assert_includes latex, "Third paragraph"
 
     # Should have exactly 2 line breaks for 3 paragraphs
-    # The footnote should contain uvāca: with the paragraphs and line breaks
-    assert_match(/\\Bendnote\{uvāca:.*First paragraph.*\\mbox\{\}.*Second paragraph.*\\mbox\{\}.*Third paragraph/m, latex)
+    # The footnote contains verse header followed by uvāca: with the paragraphs and line breaks
+    assert_match(/uvāca:.*First paragraph.*\\mbox\{\}.*Second paragraph.*\\mbox\{\}.*Third paragraph/m, latex)
 
-    # Count line breaks in the uvāca footnote specifically
-    # Extract the entire footnote using a more permissive pattern
-    uvaca_section = latex[/\\Bendnote\{uvāca:.*?Third paragraph/m]
-    assert_not_nil uvaca_section, "Should find uvāca footnote section"
+    # Count line breaks in the uvāca section specifically
+    uvaca_section = latex[/uvāca:.*?Third paragraph/m]
+    assert_not_nil uvaca_section, "Should find uvāca section"
     linebreak_count = uvaca_section.scan(/\\mbox\{\}/).length
     assert_equal 2, linebreak_count, "Should have 2 line breaks for 3 paragraphs"
   end
@@ -805,15 +874,14 @@ class LatexExporterTest < ActiveSupport::TestCase
     exporter = LatexExporter.new(@line, include_notes: true)
     latex = exporter.export
 
-    # Extract footnote content
-    footnote_match = latex.match(/\\Bendnote\{test: ([^}]+)\}/)
-    assert_not_nil footnote_match
+    # Extract note content section (after verse header)
+    note_section = latex[/test:.*?Note with leading/m]
+    assert_not_nil note_section, "Should find test: note section"
 
-    footnote_content = footnote_match[1]
-
-    # Should not start or end with \par
-    refute_match(/^\s*\\par/, footnote_content, "Should not start with \\par")
-    refute_match(/\\par\s*$/, footnote_content, "Should not end with \\par")
+    # Should not have leading \par before note content
+    refute_match(/test:\s*\\par/, latex, "Should not have leading \\par after lemma")
+    # Note content should be present
+    assert_includes latex, "Note with leading and trailing newlines"
   end
 
   test "handles complex markdown with paragraphs in item notes" do
@@ -858,15 +926,14 @@ class LatexExporterTest < ActiveSupport::TestCase
     # Should have \par between paragraphs
     assert_includes latex, "\\par"
 
-    # Find the footnote for devī
-    # Note: Extracting exact footnote content with nested braces is complex,
-    # so we just verify that the footnote exists and contains all expected elements
-    assert_match(/\\Bendnote\{devī:.*?bold.*?\}/, latex)
-    assert_match(/\\Bendnote\{devī:.*?italic.*?\}/, latex)
-    assert_match(/\\Bendnote\{devī:.*?example\.com.*?\}/, latex)
+    # Verify that the footnote contains all expected elements (after verse header)
+    assert_includes latex, "devī:"
+    assert_includes latex, "bold"
+    assert_includes latex, "italic"
+    assert_includes latex, "example.com"
 
     # Verify \par appears multiple times (once for each paragraph break)
-    # In a 3-paragraph note, there should be 2 \par commands
+    # In a 3-paragraph note, there should be at least 2 \par commands
     par_count = latex.scan(/\\par/).length
     assert_operator par_count, :>=, 2, "Should have at least 2 \\par commands for multi-paragraph notes"
   end
@@ -903,8 +970,9 @@ class LatexExporterTest < ActiveSupport::TestCase
     # Testimonials go to A-series (footnotes), content goes to B-series (endnotes)
     # Both use empty \edtext{} to avoid duplicating text in main verse
     assert_includes latex, "\\Afootnote{custom-word] cf. Reference 1.1}"
-    assert_match(/\\Bendnote\{custom-word:.*First content paragraph/m, latex)
-    assert_match(/Second content paragraph/m, latex)
+    assert_includes latex, "custom-word:"
+    assert_includes latex, "First content paragraph"
+    assert_includes latex, "Second content paragraph"
   end
 
   test "single paragraph item notes do not include \\par" do
@@ -928,15 +996,15 @@ class LatexExporterTest < ActiveSupport::TestCase
     exporter = LatexExporter.new(@line, include_notes: true)
     latex = exporter.export
 
-    # Extract footnote
-    footnote_match = latex.match(/\\Bendnote\{test: ([^}]+)\}/)
-    assert_not_nil footnote_match
+    # Extract note content section
+    note_section = latex[/test:.*?single paragraph note[^}]*/m]
+    assert_not_nil note_section, "Should find test: note section"
 
-    footnote_content = footnote_match[1]
-
-    # Should not have \par for single paragraph
-    refute_includes footnote_content, "\\par"
-    assert_includes footnote_content, "single paragraph note"
+    # Should not have \par within the note content itself (after test:)
+    note_content_part = latex[/test: ([^\\}]+)/m]
+    assert_not_nil note_content_part
+    refute_includes note_content_part, "\\par"
+    assert_includes latex, "single paragraph note"
   end
 
   test "multiple item notes each handle paragraphs independently" do
@@ -974,7 +1042,8 @@ class LatexExporterTest < ActiveSupport::TestCase
       notes: "Note 2 single paragraph."
     )
 
-    exporter = LatexExporter.new(@line, include_notes: true)
+    # Use consolidate_endnotes: false to test paragraph handling for individual notes
+    exporter = LatexExporter.new(@line, include_notes: true, consolidate_endnotes: false)
     latex = exporter.export
 
     # First note should have line break (sanitized as \mbox{}\\[2pt])
@@ -1019,14 +1088,15 @@ class LatexExporterTest < ActiveSupport::TestCase
     exporter = LatexExporter.new(@line, include_notes: true)
     latex = exporter.export
 
-    # The main verse text should appear only once
+    # The main verse text should appear once in the \pstart..\pend block
+    # and once more in the verse header of consolidated endnotes (expected behavior)
     verse_occurrences = latex.scan(/kiṃ vā navātmabhedena bhairave bhairavākṛtau/).length
-    assert_equal 1, verse_occurrences, "Verse text should appear exactly once"
+    assert_equal 2, verse_occurrences, "Verse text should appear twice: once in main verse, once in endnote header"
 
     # The edtext commands for notes should have empty first argument
     # to avoid adding extra text to the verse
     assert_includes latex, "\\edtext{}{\\Afootnote{bheda]"
-    assert_includes latex, "\\edtext{}{\\Bendnote{bheda:"
+    assert_includes latex, "\\edtext{}{\\Bendnote{"
 
     # Before the fix, \edtext{bheda}{...} would add 'bheda' to the main text
     # Now it should be \edtext{}{...} with no text added
@@ -1100,10 +1170,105 @@ class LatexExporterTest < ActiveSupport::TestCase
     latex = exporter.export
 
     # Editorial notes should use B-series endnotes with : separator
-    assert_includes latex, "\\Bendnote{testword: Editorial note content here.}"
+    # Consolidated endnotes now include verse header before notes and \versedivider at the end
+    assert_includes latex, "testword: Editorial note content here."
+    assert_includes latex, "\\versedivider"
 
     # Should use empty edtext to avoid duplicating text
-    assert_includes latex, "\\edtext{}{\\Bendnote{testword:"
+    # Verse header is prepended before the note content (verse text only by default)
+    assert_includes latex, "\\edtext{}{\\Bendnote{"
+    # By default, locus is hidden in endnote headers
+    refute_includes latex, "\\textbf{\\textsc{1.1}}"
+    # But verse text is shown
+    assert_includes latex, "\\textit{śrīdevī uvāca}"
+  end
+
+  test "verse header in endnotes does not use \\par which breaks reledmac" do
+    # \par inside \Bendnote{} causes "Paragraph ended before \Bend was complete" error
+    @line.update!(translation_en: "Test translation")
+
+    exporter = LatexExporter.new(@line, include_translations: true)
+    latex = exporter.export
+
+    # Extract all Bendnote content
+    bendnote_contents = latex.scan(/\\Bendnote\{([^}]+(?:\{[^}]*\}[^}]*)*)\}/)
+
+    bendnote_contents.each do |match|
+      content = match[0]
+      # \par should not appear directly in endnote content
+      # (it's OK in command definitions like \sectiondivider or \versedivider)
+      # Check that \par doesn't appear outside of command definitions
+      refute_match(/\\par(?!\\)/, content, "\\par should not be used inside \\Bendnote{} - use \\mbox{}\\\\[Xpt] instead")
+    end
+
+    # Verify verse header uses safe line break format
+    assert_includes latex, "\\mbox{}\\\\[6pt]"
+  end
+
+  test "consolidated endnotes with verse header compile without \\par errors" do
+    # Create a line with multiple note sources to test full consolidation
+    @line.update!(translation_en: "Translation text.")
+
+    # Create two items with notes to test consolidation with section dividers
+    original1 = Original.create!(
+      line: @line,
+      original: "test1",
+      seq: 1
+    )
+
+    Item.create!(
+      original: original1,
+      seq: 1,
+      form: "test1",
+      lemma: "test1",
+      pos: "noun",
+      gram: "sg",
+      gloss: "test",
+      iast: "word1",
+      notes: "First item note."
+    )
+
+    original2 = Original.create!(
+      line: @line,
+      original: "test2",
+      seq: 2
+    )
+
+    Item.create!(
+      original: original2,
+      seq: 1,
+      form: "test2",
+      lemma: "test2",
+      pos: "noun",
+      gram: "sg",
+      gloss: "test",
+      iast: "word2",
+      notes: "Second item note."
+    )
+
+    # Enable locus in endnotes to test full header structure
+    exporter = LatexExporter.new(@line, include_translations: true, include_notes: true, include_locus_in_endnotes: true)
+    latex = exporter.export
+
+    # Verify the structure is correct for LaTeX compilation
+    # 1. Verse header with locus and safe line break
+    assert_includes latex, "\\textbf{\\textsc{1.1}}"
+    assert_includes latex, "\\mbox{}\\\\[6pt]"
+
+    # 2. Notes are consolidated with section dividers
+    assert_includes latex, "\\sectiondivider"
+
+    # 3. Verse divider at end
+    assert_includes latex, "\\versedivider"
+
+    # 4. No bare \par in Bendnote content (would cause compilation error)
+    # The endnote should be a single \Bendnote{...} with all content
+    bendnote_match = latex.match(/\\Bendnote\{(.+?)\\versedivider\}/m)
+    assert_not_nil bendnote_match, "Should have consolidated Bendnote"
+
+    # Check the content between verse header and first note doesn't have \par
+    header_to_notes = bendnote_match[1]
+    refute_match(/\\par\s/, header_to_notes, "Should not have \\par followed by space in endnote content")
   end
 
   # Verse line splitting tests

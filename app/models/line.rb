@@ -285,6 +285,39 @@ class Line < ApplicationRecord
     reading_variants.select(&:adopted?)
   end
 
+  # Get the line text for a given script with adopted variants applied
+  # @param script [Symbol] the script to use (:iast, :devanagari, :sharada)
+  # @return [String, nil] the text with adopted variants applied, or nil if base text is blank
+  def text_with_adopted_variants(script = :iast)
+    base_text = case script
+    when :devanagari
+                  raw_line
+    when :sharada
+                  sharada
+    when :iast
+                  iast
+    else
+                  iast
+    end
+
+    return nil if base_text.blank?
+    return base_text if adopted_variants.blank?
+
+    # For IAST, apply substitutions directly
+    # For other scripts, adopted_variants are stored in IAST so we return base text as-is
+    # (Future enhancement: transliterate lemma/reading for non-IAST scripts)
+    return base_text unless script == :iast
+
+    text = base_text
+    adopted_variants.each do |lemma_text, reading_text|
+      # Allow flexible whitespace matching between words in the lemma
+      lemma_words = lemma_text.split(/\s+/)
+      pattern = lemma_words.map { |w| Regexp.escape(w) }.join('\s*')
+      text = text.sub(/#{pattern}/, reading_text)
+    end
+    text
+  end
+
   # Detect lemmas that overlap with each other in the IAST line
   # @return [Array<Hash>] array of overlap info hashes with :lemma1, :lemma2, :range1, :range2
   def overlapping_lemmas
@@ -333,63 +366,6 @@ class Line < ApplicationRecord
   # @return [Line, nil] the previous line, or nil if this is the first line
   def previous_line
     work.lines.where("id < ?", id).order(id: :desc).first
-  end
-
-  # === Editorial Notes Generation ===
-
-  # Generate editorial notes for all variants of a specific lemma
-  # This generates notes for each unique reading_text variant of the lemma
-  # Skips variant groups that already have notes on any reading (unless force: true)
-  # @param lemma_text [String] the lemma text to generate notes for
-  # @param stream [Boolean] whether to use streaming
-  # @param stub [Boolean] whether to use stubbed response
-  # @param force [Boolean] whether to regenerate even if notes exist
-  # @return [String, nil] the generated notes from the first variant, or nil if skipped/not found
-  def generate_editorial_notes_for_lemma(lemma_text, stream: true, stub: nil, force: false, &block)
-    readings_for_lemma = readings.where(lemma_text: lemma_text)
-    return nil if readings_for_lemma.empty?
-
-    # Check if any reading for this lemma already has notes
-    if !force && readings_for_lemma.any? { |r| r.editorial_notes.present? }
-      Rails.logger.info "Skipping editorial notes for lemma #{lemma_text} - notes already exist"
-      return nil
-    end
-
-    # Group readings by reading_text (each group is a variant)
-    variant_groups = readings_for_lemma.group_by(&:reading_text)
-    first_notes = nil
-
-    variant_groups.each do |_reading_text, group_readings|
-      # Use the first reading in each variant group to generate notes
-      primary_reading = group_readings.min_by(&:id)
-      notes = primary_reading.generate_editorial_notes_for_variant!(stream: stream, stub: stub, force: true, &block)
-      first_notes ||= notes
-    end
-
-    first_notes
-  end
-
-  # Generate editorial notes for all unique lemmas in this line
-  # Skips lemmas that already have notes on any reading
-  # @param stream [Boolean] whether to use streaming
-  # @param stub [Boolean] whether to use stubbed response
-  # @param force [Boolean] whether to regenerate even if notes exist
-  # @return [Hash] count of processed and skipped lemmas
-  def generate_all_editorial_notes!(stream: true, stub: nil, force: false, &block)
-    unique_lemmas = readings.pluck(:lemma_text).uniq
-    processed = 0
-    skipped = 0
-
-    unique_lemmas.each do |lemma_text|
-      result = generate_editorial_notes_for_lemma(lemma_text, stream: stream, stub: stub, force: force, &block)
-      if result
-        processed += 1
-      else
-        skipped += 1
-      end
-    end
-
-    { processed: processed, skipped: skipped, total: unique_lemmas.size }
   end
 
   private

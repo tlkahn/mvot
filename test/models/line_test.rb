@@ -498,123 +498,116 @@ class LineTest < ActiveSupport::TestCase
     assert_empty line.overlapping_lemmas
   end
 
-  # === Tests for generate_editorial_notes_for_lemma ===
+  # === Tests for text_with_adopted_variants ===
 
-  test "generate_editorial_notes_for_lemma generates notes for all variants of a lemma" do
-    line = lines(:one)
-    lemma = "श्रुतं"
+  test "text_with_adopted_variants returns iast when no variants adopted" do
+    line = Line.create!(
+      work: @work,
+      locus: "test.adopted.1",
+      raw_line: "किं वा नवात्मभेदेन",
+      iast: "kiṃ vā navātmabhedena"
+    )
 
-    # Clear existing notes
-    line.readings.where(lemma_text: lemma).update_all(editorial_notes: nil)
-
-    notes = line.generate_editorial_notes_for_lemma(lemma, stub: true)
-
-    assert notes.present?
-    # All readings for this lemma should have notes now
-    line.readings.where(lemma_text: lemma).reload.each do |reading|
-      assert reading.editorial_notes.present?, "Reading #{reading.id} should have editorial notes"
-    end
+    assert_equal "kiṃ vā navātmabhedena", line.text_with_adopted_variants(:iast)
   end
 
-  test "generate_editorial_notes_for_lemma returns nil when lemma not found" do
-    line = lines(:one)
+  test "text_with_adopted_variants applies single adopted variant to iast" do
+    line = Line.create!(
+      work: @work,
+      locus: "test.adopted.2",
+      raw_line: "किं वा नवात्मभेदेन",
+      iast: "kiṃ vā navātmabhedena"
+    )
+    line.adopt_variant!("navātmabhedena", "navātmabhedana")
 
-    result = line.generate_editorial_notes_for_lemma("nonexistent_lemma", stub: true)
-
-    assert_nil result
+    assert_equal "kiṃ vā navātmabhedana", line.text_with_adopted_variants(:iast)
   end
 
-  test "generate_editorial_notes_for_lemma skips if any reading already has notes" do
-    line = lines(:one)
-    lemma = "श्रुतं"
+  test "text_with_adopted_variants applies multiple adopted variants to iast" do
+    line = Line.create!(
+      work: @work,
+      locus: "test.adopted.3",
+      raw_line: "किं वा नवात्मभेदेन",
+      iast: "kiṃ vā navātmabhedena bhairave"
+    )
+    line.adopt_variant!("kiṃ", "kim")
+    line.adopt_variant!("bhairave", "bhairava")
 
-    # Set notes on one reading
-    reading = line.readings.where(lemma_text: lemma).first
-    reading.update!(editorial_notes: "Pre-existing notes")
-
-    result = line.generate_editorial_notes_for_lemma(lemma, stub: true)
-
-    assert_nil result, "Should skip when notes already exist"
+    result = line.text_with_adopted_variants(:iast)
+    assert_includes result, "kim"
+    assert_includes result, "bhairava"
+    refute_includes result, "kiṃ"
+    refute_includes result, "bhairave"
   end
 
-  test "generate_editorial_notes_for_lemma proceeds with force option even when notes exist" do
-    line = lines(:one)
-    lemma = "श्रुतं"
+  test "text_with_adopted_variants handles multi-word lemmas with flexible whitespace" do
+    line = Line.create!(
+      work: @work,
+      locus: "test.adopted.4",
+      raw_line: "test",
+      iast: "kiṃ vā navātmabhedena bhairave"
+    )
+    line.adopt_variant!("kiṃ vā", "kim va")
 
-    # Set notes on one reading
-    reading = line.readings.where(lemma_text: lemma).first
-    reading.update!(editorial_notes: "Old notes")
-
-    result = line.generate_editorial_notes_for_lemma(lemma, stub: true, force: true)
-
-    assert result.present?, "Should proceed when force is true"
-    reading.reload
-    refute_equal "Old notes", reading.editorial_notes
+    assert_equal "kim va navātmabhedena bhairave", line.text_with_adopted_variants(:iast)
   end
 
-  # === Tests for generate_all_editorial_notes! ===
+  test "text_with_adopted_variants returns raw_line for devanagari script" do
+    line = Line.create!(
+      work: @work,
+      locus: "test.adopted.5",
+      raw_line: "किं वा नवात्मभेदेन",
+      iast: "kiṃ vā navātmabhedena"
+    )
 
-  test "generate_all_editorial_notes! generates notes for all unique lemmas" do
-    line = lines(:one)
-
-    # Clear all existing notes
-    line.readings.update_all(editorial_notes: nil)
-
-    unique_lemmas = line.readings.pluck(:lemma_text).uniq
-    assert unique_lemmas.size > 1, "Test requires multiple unique lemmas"
-
-    line.generate_all_editorial_notes!(stub: true)
-
-    # All readings should have notes
-    line.readings.reload.each do |reading|
-      assert reading.editorial_notes.present?, "Reading #{reading.id} (lemma: #{reading.lemma_text}) should have notes"
-    end
+    # Without adopted variants, returns raw_line
+    assert_equal "किं वा नवात्मभेदेन", line.text_with_adopted_variants(:devanagari)
   end
 
-  test "generate_all_editorial_notes! skips lemmas that already have notes" do
-    line = lines(:one)
+  test "text_with_adopted_variants returns sharada field for sharada script" do
+    line = Line.create!(
+      work: @work,
+      locus: "test.adopted.6",
+      raw_line: "किं वा",
+      iast: "kiṃ vā",
+      sharada: "𑆑𑆵𑆁 𑆮𑆳"
+    )
 
-    # Clear all notes first
-    line.readings.update_all(editorial_notes: nil)
-
-    # Set notes for one lemma
-    first_lemma = line.readings.first.lemma_text
-    line.readings.where(lemma_text: first_lemma).update_all(editorial_notes: "Pre-existing")
-
-    # Count how many lemmas have notes before
-    lemmas_with_notes_before = line.readings.where.not(editorial_notes: nil).pluck(:lemma_text).uniq.count
-
-    line.generate_all_editorial_notes!(stub: true)
-
-    # The pre-existing notes should be preserved
-    line.readings.where(lemma_text: first_lemma).reload.each do |r|
-      assert_equal "Pre-existing", r.editorial_notes
-    end
+    assert_equal "𑆑𑆵𑆁 𑆮𑆳", line.text_with_adopted_variants(:sharada)
   end
 
-  test "generate_all_editorial_notes! returns count of lemmas processed" do
-    line = lines(:one)
+  test "text_with_adopted_variants returns nil when base text is blank" do
+    line = Line.create!(
+      work: @work,
+      locus: "test.adopted.7",
+      raw_line: "test",
+      iast: nil
+    )
 
-    # Clear all existing notes
-    line.readings.update_all(editorial_notes: nil)
-
-    unique_lemmas = line.readings.pluck(:lemma_text).uniq
-    result = line.generate_all_editorial_notes!(stub: true)
-
-    assert_equal unique_lemmas.size, result[:processed]
-    assert_equal 0, result[:skipped]
+    assert_nil line.text_with_adopted_variants(:iast)
   end
 
-  test "generate_all_editorial_notes! reports skipped lemmas" do
-    line = lines(:one)
+  test "text_with_adopted_variants preserves original when variant lemma not found in text" do
+    line = Line.create!(
+      work: @work,
+      locus: "test.adopted.8",
+      raw_line: "किं वा",
+      iast: "kiṃ vā"
+    )
+    # Adopt a variant for a lemma that doesn't exist in the text
+    line.adopt_variant!("nonexistent", "replacement")
 
-    # Clear all notes then set one
-    line.readings.update_all(editorial_notes: nil)
-    first_reading = line.readings.first
-    first_reading.update!(editorial_notes: "Has notes")
+    assert_equal "kiṃ vā", line.text_with_adopted_variants(:iast)
+  end
 
-    result = line.generate_all_editorial_notes!(stub: true)
+  test "text_with_adopted_variants defaults to iast script" do
+    line = Line.create!(
+      work: @work,
+      locus: "test.adopted.9",
+      raw_line: "किं वा",
+      iast: "kiṃ vā"
+    )
 
-    assert result[:skipped] >= 1, "Should report at least one skipped lemma"
+    assert_equal "kiṃ vā", line.text_with_adopted_variants
   end
 end

@@ -120,6 +120,8 @@ class LatexExporter
       numbering_style: :locus,        # :locus, :sequential, :none
       apparatus_position: :footnote,  # :footnote, :endnote, :margin
       apparatus_style: :variants_only, # :variants_only (only dissenters), :full (include vlg/silent/supporters)
+      consolidate_endnotes: true,     # Consolidate all endnotes per verse into single B-series note with \sectiondivider
+      include_locus_in_endnotes: false, # Include verse locus (number) in endnote headers (default: hidden)
       include_preamble: true,         # Include document preamble
       include_postamble: true,        # Include document postamble
       max_line_id: nil,               # Maximum line ID to include (nil = all lines)
@@ -238,12 +240,24 @@ class LatexExporter
 
       \\usepackage{adforn} % ornaments package
 
+      % Section divider: subtle separator between notes from the same verse
+      % Uses three spaced asterisks as a simple asterism
       \\newcommand{\\sectiondivider}{%
-        \\par\\medskip
+        \\par\\smallskip
         \\begin{center}
-          \\adforn{17} \\quad \\adforn{18}
+          *\\enspace*\\enspace*
         \\end{center}
-        \\medskip\\par
+        \\smallskip\\par
+      }#{'      '}
+
+      % Verse divider: more prominent separator between different verses' notes
+      % Uses a thin rule with small ornaments
+      \\newcommand{\\versedivider}{%
+        \\par\\bigskip
+        \\begin{center}
+          \\rule{0.15\\textwidth}{0.4pt}\\quad\\adforn{36}\\quad\\rule{0.15\\textwidth}{0.4pt}
+        \\end{center}
+        \\bigskip\\par
       }#{'      '}
 
       % Footnote/endnote configuration
@@ -292,6 +306,13 @@ class LatexExporter
   def format_line(line)
     text = get_line_text(line)
     parts = []
+    # Collect endnote content by source type for consolidation
+    endnote_sources = {
+      translations: [],
+      readings: [],
+      critical_apparatus: [],
+      items: []
+    }
 
     # Start numbered line
     parts << "\\pstart"
@@ -316,12 +337,14 @@ class LatexExporter
       if translation_sections.any?
         # First section is the translation
         translation_latex = sanitize_for_footnote(@markdown_converter.convert(translation_sections.first, for_footnote: true))
-        parts << "\\edtext{}{\\Bendnote{tr: #{translation_latex}}}" if translation_latex.present?
+        if translation_latex.present?
+          add_endnote(parts, endnote_sources, :translations, "tr: #{translation_latex}")
+        end
 
         # Remaining sections are editorial notes
-        translation_sections[1..].each_with_index do |section, index|
+        translation_sections[1..].each do |section|
           note_latex = sanitize_for_footnote(@markdown_converter.convert(section, for_footnote: true))
-          parts << "\\edtext{}{\\Bendnote{#{note_latex}}}" if note_latex.present?
+          add_endnote(parts, endnote_sources, :translations, note_latex) if note_latex.present?
         end
       end
     end
@@ -336,7 +359,7 @@ class LatexExporter
             reading_text = escape_latex(reading.reading_text)
             siglum = escape_latex(reading.manuscript.siglum)
             prefix = "#{reading_text} (#{siglum})"
-            parts << "\\edtext{}{\\Bendnote{#{prefix}: #{notes_latex}}}"
+            add_endnote(parts, endnote_sources, :readings, "#{prefix}: #{notes_latex}")
           end
         end
       end
@@ -345,7 +368,7 @@ class LatexExporter
     # Critical apparatus notes as endnotes (B-series, from line.critical_apparatus)
     if @options[:include_notes] && line.critical_apparatus.present?
       notes_latex = sanitize_for_footnote(@markdown_converter.convert(line.critical_apparatus, for_footnote: true))
-      parts << "\\edtext{}{\\Bendnote{#{notes_latex}}}" if notes_latex.present?
+      add_endnote(parts, endnote_sources, :critical_apparatus, notes_latex) if notes_latex.present?
     end
 
     # Item/word notes as editorial notes (from item.notes)
@@ -387,7 +410,7 @@ class LatexExporter
             if has_content
               notes_latex = sanitize_for_footnote(@markdown_converter.convert(note_content, for_footnote: true))
               if notes_latex.present?
-                parts << "\\edtext{}{\\Bendnote{#{escape_latex(target_text)}: #{notes_latex}}}"
+                add_endnote(parts, endnote_sources, :items, "#{escape_latex(target_text)}: #{notes_latex}")
               end
             end
           end
@@ -395,9 +418,89 @@ class LatexExporter
       end
     end
 
+    # Output consolidated endnote if enabled, or individual endnotes were already added
+    if @options[:consolidate_endnotes]
+      consolidated_content = build_consolidated_endnote(line, endnote_sources)
+      if consolidated_content.present?
+        # Append \versedivider at the end to separate from next verse's notes
+        parts << "\\edtext{}{\\Bendnote{#{consolidated_content}\\versedivider}}"
+      end
+    end
+
     parts << "\\pend"
 
     parts.join("\n")
+  end
+
+  # Helper to add endnote content - either consolidates by source or adds immediately based on option
+  def add_endnote(parts, endnote_sources, source_type, content)
+    return if content.blank?
+
+    if @options[:consolidate_endnotes]
+      endnote_sources[source_type] << content
+    else
+      parts << "\\edtext{}{\\Bendnote{#{content}}}"
+    end
+  end
+
+  # Build consolidated endnote content from grouped sources
+  # Prepends with verse number and final text (with adopted variants applied)
+  # Notes within the same source are joined with \sectiondivider
+  # Different source groups are also joined with \sectiondivider
+  def build_consolidated_endnote(line, endnote_sources)
+    source_groups = []
+
+    # Process each source type in order: translations, readings, critical_apparatus, items
+    %i[translations readings critical_apparatus items].each do |source_type|
+      notes = endnote_sources[source_type]
+      next if notes.empty?
+
+      # Join notes from the same source with \sectiondivider
+      source_groups << notes.join("\\sectiondivider ")
+    end
+
+    return "" if source_groups.empty?
+
+    # Build verse header: locus (bold small caps) and final verse text (italic)
+    verse_header = build_verse_header(line)
+
+    # Join all source groups with \sectiondivider, prepended with verse header
+    notes_content = source_groups.join("\\sectiondivider ")
+    "#{verse_header}#{notes_content}"
+  end
+
+  # Build the verse header for endnotes: optional locus and final text with adopted variants
+  # Format (with locus): **1.1** *kiṃ vā navātmabhedena...*
+  # Format (without locus): *kiṃ vā navātmabhedena...*
+  def build_verse_header(line)
+    parts = []
+
+    # Locus in bold small caps (optional, controlled by include_locus_in_endnotes)
+    if @options[:include_locus_in_endnotes] && line.locus.present?
+      parts << "\\textbf{\\textsc{#{escape_latex(line.locus)}}}"
+    end
+
+    # Final verse text (with adopted variants) in italics
+    final_text = line.text_with_adopted_variants(@options[:script])
+    if final_text.present?
+      formatted_text = escape_latex(final_text)
+      # Wrap in appropriate script font and italics
+      styled_text = case @options[:script]
+      when :devanagari
+                      "{\\devanagarifont #{formatted_text}}"
+      when :sharada
+                      "\\sharada{#{formatted_text}}"
+      else
+                      "\\textit{#{formatted_text}}"
+      end
+      parts << styled_text
+    end
+
+    return "" if parts.empty?
+
+    # Join with thin space and add line break after
+    # Note: \par cannot be used inside \Bendnote{} - use \mbox{}\\[Xpt] for line breaks
+    "#{parts.join('\\enspace')}\\mbox{}\\\\[6pt] "
   end
 
   def get_line_text(line)
