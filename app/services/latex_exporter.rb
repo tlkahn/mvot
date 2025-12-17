@@ -264,12 +264,16 @@ class LatexExporter
       % A-series: testimonia (footnotes, above critical apparatus)
       % B-series: editorial notes (endnotes) - uses \\Bendnote commands
       % C-series: critical apparatus (footnotes)
+      % D-series: manuscript deficiencies - lac/om (footnotes)
+      % E-series: paratextual notes - inc/rubric (footnotes)
       \\Xarrangement[B]{paragraph}
 
       % Lemma separator configuration
       \\Xlemmaseparator[A]{]}
       \\Xlemmaseparator[B]{:}
       \\Xnolemmaseparator[C]
+      \\Xnolemmaseparator[D]
+      \\Xnolemmaseparator[E]
 
       % Sanskrit font setup
       \\newfontfamily\\devanagarifont{Noto Sans Devanagari}[Script=Devanagari]
@@ -1309,8 +1313,12 @@ class LatexExporter
     }
   end
 
-  # Process a note section, extracting testimonia and apparatus notes as A-series footnotes
-  # and remaining content as B-series endnotes
+  # Process a note section, extracting different note types to appropriate footnote series:
+  # - A-series: testimonia (parallel passage references)
+  # - D-series: manuscript deficiencies (lac, om)
+  # - E-series: paratextual notes (inc, rubric)
+  # - B-series: remaining editorial notes (endnotes)
+  #
   # @param parts [Array] The parts array to add footnotes to
   # @param endnote_sources [Hash] The endnote sources hash for consolidated endnotes
   # @param source_type [Symbol] The source type for endnotes (:translations, :readings, :critical_apparatus)
@@ -1322,27 +1330,31 @@ class LatexExporter
     # First, parse apparatus notes (lac, om, inc, rubric)
     apparatus_parsed = parse_apparatus_notes_from_note(note_content)
 
-    # Add apparatus notes as A-series footnotes
+    # Add apparatus notes to appropriate series
     apparatus_parsed[:apparatus_notes].each do |note|
       case note[:type]
       when :lac
+        # D-series: manuscript deficiencies
         # Format: "locus_text] lac. siglum"
         locus_escaped = escape_latex(note[:locus_text])
         siglum_escaped = escape_latex(note[:siglum])
-        parts << "\\edtext{}{\\Afootnote{#{locus_escaped}] lac. #{siglum_escaped}}}"
+        parts << "\\edtext{}{\\Dfootnote{#{locus_escaped}] lac. #{siglum_escaped}}}"
       when :om
+        # D-series: manuscript deficiencies
         # Format: "om. siglum"
         siglum_escaped = escape_latex(note[:siglum])
-        parts << "\\edtext{}{\\Afootnote{om. #{siglum_escaped}}}"
+        parts << "\\edtext{}{\\Dfootnote{om. #{siglum_escaped}}}"
       when :inc
+        # E-series: paratextual notes
         # Format: "inc. content siglum"
         content_escaped = escape_latex(note[:content])
         siglum_escaped = escape_latex(note[:siglum])
-        parts << "\\edtext{}{\\Afootnote{inc. #{content_escaped} #{siglum_escaped}}}"
+        parts << "\\edtext{}{\\Efootnote{inc. #{content_escaped} #{siglum_escaped}}}"
       when :rubric
+        # E-series: paratextual notes
         # Format: "rubric: content"
         content_escaped = escape_latex(note[:content])
-        parts << "\\edtext{}{\\Afootnote{rubric: #{content_escaped}}}"
+        parts << "\\edtext{}{\\Efootnote{rubric: #{content_escaped}}}"
       end
     end
 

@@ -3892,7 +3892,7 @@ class LatexExporterTest < ActiveSupport::TestCase
     assert_includes types, :rubric
   end
 
-  test "apparatus notes are rendered as A-series footnotes in LaTeX output" do
+  test "lac and om are rendered as D-series footnotes in LaTeX output" do
     note_content = <<~NOTE
       1.4d post †kiṃ vā śa…† (S999): lac.
 
@@ -3903,13 +3903,13 @@ class LatexExporterTest < ActiveSupport::TestCase
     exporter = LatexExporter.new(@line.reload, include_notes: true)
     latex = exporter.export
 
-    # lac should appear as Afootnote
-    assert_match(/\\Afootnote\{.*lac\..*S999/, latex)
-    # om should appear as Afootnote
-    assert_match(/\\Afootnote\{om\..*C123/, latex)
+    # lac should appear as Dfootnote (manuscript deficiencies)
+    assert_match(/\\Dfootnote\{.*lac\..*S999/, latex)
+    # om should appear as Dfootnote (manuscript deficiencies)
+    assert_match(/\\Dfootnote\{om\..*C123/, latex)
   end
 
-  test "inc and rubric are rendered as A-series footnotes" do
+  test "inc and rubric are rendered as E-series footnotes" do
     note_content = <<~NOTE
       inc.: vijñānabhairavabhaṭṭārakoyaṃ likhyate (C4245)
 
@@ -3920,11 +3920,13 @@ class LatexExporterTest < ActiveSupport::TestCase
     exporter = LatexExporter.new(@line.reload, include_notes: true)
     latex = exporter.export
 
-    assert_match(/\\Afootnote\{inc\..*C4245/, latex)
-    assert_match(/\\Afootnote\{rubric:.*S779/, latex)
+    # inc should appear as Efootnote (paratextual)
+    assert_match(/\\Efootnote\{inc\..*C4245/, latex)
+    # rubric should appear as Efootnote (paratextual)
+    assert_match(/\\Efootnote\{rubric:.*S779/, latex)
   end
 
-  test "apparatus notes mixed with testimonia and editorial notes" do
+  test "apparatus notes use separate series from testimonia and editorial notes" do
     note_content = <<~NOTE
       om: C123
 
@@ -3937,11 +3939,11 @@ class LatexExporterTest < ActiveSupport::TestCase
     exporter = LatexExporter.new(@line.reload, include_notes: true)
     latex = exporter.export
 
-    # om as apparatus note (A-series)
-    assert_match(/\\Afootnote\{om\..*C123/, latex)
-    # testimonia (A-series)
+    # om as D-series (manuscript deficiencies)
+    assert_match(/\\Dfootnote\{om\..*C123/, latex)
+    # testimonia as A-series
     assert_match(/\\Afootnote\{navātmakabhedena\] cf\. MVT/, latex)
-    # editorial note (B-series endnote)
+    # editorial note as B-series endnote
     assert_match(/\\Bendnote\{.*editorial note/, latex)
   end
 
@@ -3956,7 +3958,19 @@ class LatexExporterTest < ActiveSupport::TestCase
     exporter = LatexExporter.new(@line.reload, include_notes: true)
     latex = exporter.export
 
-    assert_match(/\\Afootnote\{om\..*C123/, latex)
+    assert_match(/\\Dfootnote\{om\..*C123/, latex)
     assert_match(/\\Bendnote\{.*editorial note should remain/, latex)
+  end
+
+  test "preamble includes D and E series configuration" do
+    exporter = LatexExporter.new(@line, include_preamble: true)
+    latex = exporter.export
+
+    # D-series for manuscript deficiencies (lac/om)
+    assert_includes latex, "D-series: manuscript deficiencies"
+    assert_includes latex, "\\Xnolemmaseparator[D]"
+    # E-series for paratextual (inc/rubric)
+    assert_includes latex, "E-series: paratextual notes"
+    assert_includes latex, "\\Xnolemmaseparator[E]"
   end
 end
