@@ -3802,4 +3802,161 @@ class LatexExporterTest < ActiveSupport::TestCase
     result = exporter.send(:parse_testimonia_from_note, "navātmakabhedena cf: MVT 9.33")
     assert_equal 1, result[:testimonia].size
   end
+
+  # === parse_apparatus_notes_from_note tests ===
+
+  test "parses lac (lacuna) pattern with locus and siglum" do
+    exporter = LatexExporter.new(@line)
+    note = "1.4d post †kiṃ vā śa…† (S999): lac."
+    result = exporter.send(:parse_apparatus_notes_from_note, note)
+
+    assert_equal 1, result[:apparatus_notes].size
+    assert_equal :lac, result[:apparatus_notes].first[:type]
+    assert_equal "1.4d post †kiṃ vā śa…†", result[:apparatus_notes].first[:locus_text]
+    assert_equal "S999", result[:apparatus_notes].first[:siglum]
+  end
+
+  test "parses multiple lac patterns from one note" do
+    exporter = LatexExporter.new(@line)
+    note = <<~NOTE
+      1.4d post †kiṃ vā śa…† (S999): lac.
+      1.5bc †ś ca vā punaḥ / parā† (S999): lac.
+      1.6a †na hi varṇa† (S999): lac.
+    NOTE
+    result = exporter.send(:parse_apparatus_notes_from_note, note)
+
+    assert_equal 3, result[:apparatus_notes].size
+    result[:apparatus_notes].each do |note_item|
+      assert_equal :lac, note_item[:type]
+    end
+  end
+
+  test "parses om (omit) pattern with siglum" do
+    exporter = LatexExporter.new(@line)
+    note = "om: C123"
+    result = exporter.send(:parse_apparatus_notes_from_note, note)
+
+    assert_equal 1, result[:apparatus_notes].size
+    assert_equal :om, result[:apparatus_notes].first[:type]
+    assert_equal "C123", result[:apparatus_notes].first[:siglum]
+  end
+
+  test "parses om with period" do
+    exporter = LatexExporter.new(@line)
+    note = "om.: S779 S999"
+    result = exporter.send(:parse_apparatus_notes_from_note, note)
+
+    assert_equal 1, result[:apparatus_notes].size
+    assert_equal :om, result[:apparatus_notes].first[:type]
+    assert_equal "S779 S999", result[:apparatus_notes].first[:siglum]
+  end
+
+  test "parses inc (incipit) pattern with content and siglum" do
+    exporter = LatexExporter.new(@line)
+    note = "inc.: vijñānabhairavabhaṭṭārakoyaṃ likhyate | oṃ namaḥ parama bhairavāya || (C4245)"
+    result = exporter.send(:parse_apparatus_notes_from_note, note)
+
+    assert_equal 1, result[:apparatus_notes].size
+    assert_equal :inc, result[:apparatus_notes].first[:type]
+    assert_equal "vijñānabhairavabhaṭṭārakoyaṃ likhyate | oṃ namaḥ parama bhairavāya ||", result[:apparatus_notes].first[:content]
+    assert_equal "C4245", result[:apparatus_notes].first[:siglum]
+  end
+
+  test "parses rubric pattern" do
+    exporter = LatexExporter.new(@line)
+    note = "rubric: śrīgurave śivāyāṃnamaḥ (S779), oṃ śrī gaṇeśaya namaḥ (S979)"
+    result = exporter.send(:parse_apparatus_notes_from_note, note)
+
+    assert_equal 1, result[:apparatus_notes].size
+    assert_equal :rubric, result[:apparatus_notes].first[:type]
+    assert_equal "śrīgurave śivāyāṃnamaḥ (S779), oṃ śrī gaṇeśaya namaḥ (S979)", result[:apparatus_notes].first[:content]
+  end
+
+  test "parses multiple apparatus note types from single note" do
+    exporter = LatexExporter.new(@line)
+    note = <<~NOTE
+      1.4d post †kiṃ vā śa…† (S999): lac.
+
+      om: C123
+
+      inc.: oṃ namaḥ parama bhairavāya || (C4245)
+
+      rubric: śrīgurave śivāyāṃnamaḥ (S779)
+    NOTE
+    result = exporter.send(:parse_apparatus_notes_from_note, note)
+
+    types = result[:apparatus_notes].map { |n| n[:type] }
+    assert_includes types, :lac
+    assert_includes types, :om
+    assert_includes types, :inc
+    assert_includes types, :rubric
+  end
+
+  test "apparatus notes are rendered as A-series footnotes in LaTeX output" do
+    note_content = <<~NOTE
+      1.4d post †kiṃ vā śa…† (S999): lac.
+
+      om: C123
+    NOTE
+    # Use update_column to bypass validation (we're testing exporter parsing, not Line model)
+    @line.update_column(:critical_apparatus, note_content)
+    exporter = LatexExporter.new(@line.reload, include_notes: true)
+    latex = exporter.export
+
+    # lac should appear as Afootnote
+    assert_match(/\\Afootnote\{.*lac\..*S999/, latex)
+    # om should appear as Afootnote
+    assert_match(/\\Afootnote\{om\..*C123/, latex)
+  end
+
+  test "inc and rubric are rendered as A-series footnotes" do
+    note_content = <<~NOTE
+      inc.: vijñānabhairavabhaṭṭārakoyaṃ likhyate (C4245)
+
+      rubric: śrīgurave śivāyāṃnamaḥ (S779)
+    NOTE
+    # Use update_column to bypass validation (we're testing exporter parsing, not Line model)
+    @line.update_column(:critical_apparatus, note_content)
+    exporter = LatexExporter.new(@line.reload, include_notes: true)
+    latex = exporter.export
+
+    assert_match(/\\Afootnote\{inc\..*C4245/, latex)
+    assert_match(/\\Afootnote\{rubric:.*S779/, latex)
+  end
+
+  test "apparatus notes mixed with testimonia and editorial notes" do
+    note_content = <<~NOTE
+      om: C123
+
+      navātmakabhedena cf: MVT vv 9.33-34
+
+      This is a regular editorial note that should go to endnotes.
+    NOTE
+    # Use update_column to bypass validation (we're testing exporter parsing, not Line model)
+    @line.update_column(:critical_apparatus, note_content)
+    exporter = LatexExporter.new(@line.reload, include_notes: true)
+    latex = exporter.export
+
+    # om as apparatus note (A-series)
+    assert_match(/\\Afootnote\{om\..*C123/, latex)
+    # testimonia (A-series)
+    assert_match(/\\Afootnote\{navātmakabhedena\] cf\. MVT/, latex)
+    # editorial note (B-series endnote)
+    assert_match(/\\Bendnote\{.*editorial note/, latex)
+  end
+
+  test "remaining text after apparatus notes goes to endnotes" do
+    note_content = <<~NOTE
+      om: C123
+
+      This editorial note should remain.
+    NOTE
+    # Use update_column to bypass validation (we're testing exporter parsing, not Line model)
+    @line.update_column(:critical_apparatus, note_content)
+    exporter = LatexExporter.new(@line.reload, include_notes: true)
+    latex = exporter.export
+
+    assert_match(/\\Afootnote\{om\..*C123/, latex)
+    assert_match(/\\Bendnote\{.*editorial note should remain/, latex)
+  end
 end

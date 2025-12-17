@@ -1309,7 +1309,8 @@ class LatexExporter
     }
   end
 
-  # Process a note section, extracting testimonia as A-series footnotes and remaining content as endnotes
+  # Process a note section, extracting testimonia and apparatus notes as A-series footnotes
+  # and remaining content as B-series endnotes
   # @param parts [Array] The parts array to add footnotes to
   # @param endnote_sources [Hash] The endnote sources hash for consolidated endnotes
   # @param source_type [Symbol] The source type for endnotes (:translations, :readings, :critical_apparatus)
@@ -1318,7 +1319,35 @@ class LatexExporter
   def process_note_with_testimonia(parts, endnote_sources, source_type, note_content, prefix: nil)
     return if note_content.blank?
 
-    parsed = parse_testimonia_from_note(note_content)
+    # First, parse apparatus notes (lac, om, inc, rubric)
+    apparatus_parsed = parse_apparatus_notes_from_note(note_content)
+
+    # Add apparatus notes as A-series footnotes
+    apparatus_parsed[:apparatus_notes].each do |note|
+      case note[:type]
+      when :lac
+        # Format: "locus_text] lac. siglum"
+        locus_escaped = escape_latex(note[:locus_text])
+        siglum_escaped = escape_latex(note[:siglum])
+        parts << "\\edtext{}{\\Afootnote{#{locus_escaped}] lac. #{siglum_escaped}}}"
+      when :om
+        # Format: "om. siglum"
+        siglum_escaped = escape_latex(note[:siglum])
+        parts << "\\edtext{}{\\Afootnote{om. #{siglum_escaped}}}"
+      when :inc
+        # Format: "inc. content siglum"
+        content_escaped = escape_latex(note[:content])
+        siglum_escaped = escape_latex(note[:siglum])
+        parts << "\\edtext{}{\\Afootnote{inc. #{content_escaped} #{siglum_escaped}}}"
+      when :rubric
+        # Format: "rubric: content"
+        content_escaped = escape_latex(note[:content])
+        parts << "\\edtext{}{\\Afootnote{rubric: #{content_escaped}}}"
+      end
+    end
+
+    # Then, parse testimonia from remaining text
+    parsed = parse_testimonia_from_note(apparatus_parsed[:remaining_text])
 
     # Add testimonia as A-series footnotes
     parsed[:testimonia].each do |t|
@@ -1335,5 +1364,72 @@ class LatexExporter
         add_endnote(parts, endnote_sources, source_type, content)
       end
     end
+  end
+
+  # Parse critical apparatus notes (lac, om, inc, rubric) from verse-level notes
+  # These are standard philological apparatus note types:
+  # - lac (lacuna): text missing/illegible in manuscript
+  # - om (omit): text omitted in manuscript
+  # - inc (incipit): opening formula/beginning of text
+  # - rubric: manuscript rubrics/headings
+  #
+  # @param note [String] The note content to parse
+  # @return [Hash] { apparatus_notes: [{type:, ...}], remaining_text: String }
+  def parse_apparatus_notes_from_note(note)
+    return { apparatus_notes: [], remaining_text: note } if note.blank?
+
+    apparatus_notes = []
+    remaining_lines = []
+
+    # Pattern for lac (lacuna): "1.4d post †kiṃ vā śa…† (S999): lac."
+    # Captures: locus + corrupt text (with daggers), siglum
+    lac_pattern = /^([\d.]+[a-z]*\s+(?:post\s+|ante\s+|ad\s+)?†[^†]+†)\s*\(([^)]+)\):\s*lac\.?$/i
+
+    # Pattern for om (omit): "om: C123" or "om.: S779 S999"
+    om_pattern = /^om\.?:\s*(.+)$/i
+
+    # Pattern for inc (incipit): "inc.: content (siglum)"
+    inc_pattern = /^inc\.?:\s*(.+?)\s*\(([^)]+)\)$/i
+
+    # Pattern for rubric: "rubric: content"
+    rubric_pattern = /^rubric:\s*(.+)$/i
+
+    # Split into lines and process each
+    note.split(/\n+/).each do |line|
+      line = line.strip
+      next if line.empty?
+
+      # Try matching each pattern
+      if (match = line.match(lac_pattern))
+        apparatus_notes << {
+          type: :lac,
+          locus_text: match[1].strip,
+          siglum: match[2].strip
+        }
+      elsif (match = line.match(om_pattern))
+        apparatus_notes << {
+          type: :om,
+          siglum: match[1].strip
+        }
+      elsif (match = line.match(inc_pattern))
+        apparatus_notes << {
+          type: :inc,
+          content: match[1].strip,
+          siglum: match[2].strip
+        }
+      elsif (match = line.match(rubric_pattern))
+        apparatus_notes << {
+          type: :rubric,
+          content: match[1].strip
+        }
+      else
+        remaining_lines << line
+      end
+    end
+
+    {
+      apparatus_notes: apparatus_notes,
+      remaining_text: remaining_lines.join("\n\n")
+    }
   end
 end
