@@ -3649,4 +3649,157 @@ class LatexExporterTest < ActiveSupport::TestCase
     # The original lemma should appear with its supporting MS
     assert_match(/sārāt sāra \\B/, latex, "Original reading should be shown with its supporting MS")
   end
+
+  # Tests for parsing testimonia from verse-level notes
+
+  test "parses testimonia pattern from translation notes" do
+    # Pattern: "lemma cf: Reference" should be extracted as A-series footnote
+    @line.update!(translation_en: "This is a translation.\n---\nnavātmakabhedena cf: MVT vv 9.33-34")
+
+    exporter = LatexExporter.new(@line, include_translations: true)
+    latex = exporter.export
+
+    # Testimonia should appear as A-series footnote
+    assert_includes latex, "\\Afootnote{navātmakabhedena] cf. MVT vv 9.33-34}"
+    # The testimonia should NOT appear in B-series endnote
+    refute_match(/\\Bendnote\{.*navātmakabhedena cf: MVT/, latex)
+  end
+
+  test "parses testimonia with cf. (dot) from translation notes" do
+    @line.update!(translation_en: "Translation.\n---\nbhairave cf. AbhTs 5.2")
+
+    exporter = LatexExporter.new(@line, include_translations: true)
+    latex = exporter.export
+
+    assert_includes latex, "\\Afootnote{bhairave] cf. AbhTs 5.2}"
+  end
+
+  test "parses testimonia from reading editorial notes" do
+    Reading.create!(
+      line: @line,
+      manuscript: @manuscript,
+      lemma_text: "uvāca",
+      reading_text: "uvāca",
+      editorial_notes: "kiṃcit cf: Reference 1.2.3"
+    )
+
+    exporter = LatexExporter.new(@line, include_notes: true)
+    latex = exporter.export
+
+    # Testimonia should appear as A-series footnote
+    assert_includes latex, "\\Afootnote{kiṃcit] cf. Reference 1.2.3}"
+  end
+
+  test "parses multiple testimonia from single note section" do
+    @line.update!(translation_en: "Translation.\n---\nfirst cf: Ref1\n\nsecond cf: Ref2")
+
+    exporter = LatexExporter.new(@line, include_translations: true)
+    latex = exporter.export
+
+    # Both testimonia should appear as A-series footnotes
+    assert_includes latex, "\\Afootnote{first] cf. Ref1}"
+    assert_includes latex, "\\Afootnote{second] cf. Ref2}"
+  end
+
+  test "mixed testimonia and regular notes in same section" do
+    @line.update!(translation_en: "Translation.\n---\nword cf: MVT 1.1\n\nThis is a regular note that should go to endnotes.")
+
+    exporter = LatexExporter.new(@line, include_translations: true)
+    latex = exporter.export
+
+    # Testimonia in A-series
+    assert_includes latex, "\\Afootnote{word] cf. MVT 1.1}"
+    # Regular note in B-series
+    assert_includes latex, "This is a regular note that should go to endnotes."
+  end
+
+  test "testimonia pattern requires word before cf" do
+    # Lines without a clear lemma word should not be parsed as testimonia
+    @line.update!(translation_en: "Translation.\n---\ncf: This should not be parsed as testimonia")
+
+    exporter = LatexExporter.new(@line, include_translations: true)
+    latex = exporter.export
+
+    # Should NOT appear as A-series footnote
+    refute_match(/\\Afootnote.*cf: This should not be parsed/, latex)
+    # Should appear in B-series as regular note
+    assert_includes latex, "cf: This should not be parsed as testimonia"
+  end
+
+  test "testimonia handles multiple words as lemma" do
+    @line.update!(translation_en: "Translation.\n---\nśrīdevī uvāca cf: Source 1.1")
+
+    exporter = LatexExporter.new(@line, include_translations: true)
+    latex = exporter.export
+
+    assert_includes latex, "\\Afootnote{śrīdevī uvāca] cf. Source 1.1}"
+  end
+
+  test "parse_testimonia_from_note method" do
+    exporter = LatexExporter.new(@line)
+
+    # Test basic pattern
+    result = exporter.send(:parse_testimonia_from_note, "word cf: Reference")
+    assert_equal 1, result[:testimonia].size
+    assert_equal "word", result[:testimonia].first[:lemma]
+    assert_equal "Reference", result[:testimonia].first[:reference]
+    assert result[:remaining_text].empty?
+
+    # Test with dot separator
+    result = exporter.send(:parse_testimonia_from_note, "lemma cf. Source 1.1")
+    assert_equal 1, result[:testimonia].size
+    assert_equal "lemma", result[:testimonia].first[:lemma]
+    assert_equal "Source 1.1", result[:testimonia].first[:reference]
+
+    # Test with mixed content
+    result = exporter.send(:parse_testimonia_from_note, "testimonia cf: Ref\n\nRegular note content.")
+    assert_equal 1, result[:testimonia].size
+    assert_includes result[:remaining_text], "Regular note content."
+
+    # Test with no testimonia
+    result = exporter.send(:parse_testimonia_from_note, "Just a regular note without testimonia pattern")
+    assert result[:testimonia].empty?
+    assert_includes result[:remaining_text], "Just a regular note"
+
+    # Test long paragraph with cf. in the middle - should NOT be parsed as testimonia
+    long_note = "*Morphology.* The compound *sārāsāra* follows the standard *dvandva* pattern for polar opposites:] cf. *sukhā-sukha* (\"pleasure and pain\"), *arthānartha* (\"benefit and harm\")."
+    result = exporter.send(:parse_testimonia_from_note, long_note)
+    assert result[:testimonia].empty?, "Long paragraph with cf. in middle should not be testimonia"
+    assert_includes result[:remaining_text], "*Morphology.*"
+  end
+
+  test "long paragraphs with cf in middle are not parsed as testimonia" do
+    # This is a real-world example of a morphological note that contains "cf." as a parenthetical reference
+    long_note = <<~NOTE
+      *Morphology.* The compound *sārāsāra* follows the standard *dvandva* pattern for polar opposites:] cf. *sukhā-
+      sukha* ("pleasure and pain"), *arthānartha* ("benefit and harm"), *śubhāśubha* ("auspicious and inauspicious"). The
+      full compound *sārāsāravibhāgaśaḥ* then yields "by distinguishing essence from non-essence."
+    NOTE
+
+    @line.update!(translation_en: "Translation.\n---\n#{long_note}")
+
+    exporter = LatexExporter.new(@line, include_translations: true)
+    latex = exporter.export
+
+    # Should NOT appear as A-series footnote
+    refute_match(/\\Afootnote\{.*Morphology/, latex)
+    # Should appear in B-series as regular note
+    assert_includes latex, "Morphology"
+  end
+
+  test "testimonia must have word-like lemma not sentence" do
+    exporter = LatexExporter.new(@line)
+
+    # Sentence ending with punctuation before cf should not match
+    result = exporter.send(:parse_testimonia_from_note, "The pattern follows this:] cf. some reference")
+    assert result[:testimonia].empty?
+
+    # Period before cf should not match
+    result = exporter.send(:parse_testimonia_from_note, "This is explained. cf. reference")
+    assert result[:testimonia].empty?
+
+    # Valid short testimonia should still work
+    result = exporter.send(:parse_testimonia_from_note, "navātmakabhedena cf: MVT 9.33")
+    assert_equal 1, result[:testimonia].size
+  end
 end

@@ -17,3 +17,18 @@ two:
   pos: MyString
   gram: MyString
   gloss: MyText
+
+item_with_notes:
+  original: one
+  seq: 2
+  form: भेद
+  lemma: भेद
+  pos: noun
+  gram: m.sg.nom
+  gloss: division
+  notes: |
+    ---
+    sv: triśirobhedabhinnaṃ
+    ref: MVT 3.12-15
+    ---
+    This is a searchable philological note about śaktibheda.

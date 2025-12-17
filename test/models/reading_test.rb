@@ -112,14 +112,16 @@ class ReadingTest < ActiveSupport::TestCase
   end
 
   test "generate_editorial_notes_for_variant! proceeds if force option is true even when notes exist" do
-    @reading.update!(editorial_notes: "Old notes to be replaced.")
-    @kashmir_reading.update!(editorial_notes: nil)
+    # Set notes on the primary reading (lowest ID) - @kashmir_reading is primary
+    @kashmir_reading.update!(editorial_notes: "Old notes to be replaced.")
+    @reading.update!(editorial_notes: nil)
 
     result = @reading.generate_editorial_notes_for_variant!(stub: true, force: true)
 
     assert result.present?, "Should return notes when force is true"
-    @reading.reload
-    refute_equal "Old notes to be replaced.", @reading.editorial_notes
+    @kashmir_reading.reload
+    refute_equal "Old notes to be replaced.", @kashmir_reading.editorial_notes,
+      "Primary reading's notes should be replaced when force is true"
   end
 
   test "variant_has_editorial_notes? returns true if any sibling has notes" do
@@ -164,7 +166,7 @@ class ReadingTest < ActiveSupport::TestCase
     assert_nil second_reading.editorial_notes, "Second reading should not automatically get notes"
   end
 
-  test "generate_editorial_notes_for_variant! populates all readings sharing same lemma and reading text" do
+  test "generate_editorial_notes_for_variant! populates only primary reading in variant" do
     # orthographic_variant and kashmir_orthographic_variant share BOTH lemma_text AND reading_text
     assert_equal @reading.lemma_text, @kashmir_reading.lemma_text
     assert_equal @reading.reading_text, @kashmir_reading.reading_text
@@ -173,17 +175,15 @@ class ReadingTest < ActiveSupport::TestCase
     @reading.update!(editorial_notes: nil)
     @kashmir_reading.update!(editorial_notes: nil)
 
-    # Generate notes for all readings in this variant group
+    # Generate notes - only primary reading (lowest ID) gets notes
     @reading.generate_editorial_notes_for_variant!(stub: true)
 
     @reading.reload
     @kashmir_reading.reload
 
-    # Both readings should have the same notes
-    assert @reading.editorial_notes.present?, "First reading should have editorial notes"
-    assert @kashmir_reading.editorial_notes.present?, "Second reading should have editorial notes"
-    assert_equal @reading.editorial_notes, @kashmir_reading.editorial_notes,
-      "Both readings in the variant should have identical editorial notes"
+    # Only the primary reading (@kashmir_reading has lower ID) should have notes
+    assert @kashmir_reading.editorial_notes.present?, "Primary reading should have editorial notes"
+    assert_nil @reading.editorial_notes, "Non-primary reading should not have editorial notes"
   end
 
   test "sibling_readings_in_variant returns readings with same lemma_text AND reading_text" do

@@ -12,4 +12,12 @@ two:
   locus: "1.2"
   raw_line: "तारकं तारकान्तकम्"
   translation_en: "The savior, destroyer of Tāraka"
-  meta: {} 
+  meta: {}
+
+line_with_apparatus:
+  work: one
+  locus: "1.3"
+  raw_line: "किं वा नवात्मभेदेन"
+  translation_en: "Or with the ninefold division"
+  meta: {}
+  critical_apparatus: "This verse has a parallel in Svacchandatantra 4.25 which reads navātmabhedena differently." 

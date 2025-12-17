@@ -5,6 +5,78 @@ class SearchService
     @query = query.to_s.strip
   end
 
+  # Search all notes sources from Rails console:
+  #   SearchService.search_notes("vācakatvena")
+  #   SearchService.search_notes("vācakatvena", quiet: true)  # suppress output
+  def self.search_notes(term, quiet: false)
+    results = []
+
+    # Items notes (text field)
+    Item.where("notes LIKE ?", "%#{term}%").find_each do |item|
+      line = item.original.line
+      results << {
+        source: "item",
+        id: item.id,
+        content: item.notes,
+        form: item.form,
+        locus: line.locus,
+        work: line.work.name
+      }
+    end
+
+    # Lines critical_apparatus (text field)
+    Line.where("critical_apparatus LIKE ?", "%#{term}%").find_each do |line|
+      results << {
+        source: "line",
+        id: line.id,
+        content: line.critical_apparatus,
+        locus: line.locus,
+        work: line.work.name
+      }
+    end
+
+    # Readings editorial_notes (text field)
+    Reading.where("editorial_notes LIKE ?", "%#{term}%").includes(:line, :manuscript).find_each do |r|
+      results << {
+        source: "reading_editorial",
+        id: r.id,
+        content: r.editorial_notes,
+        locus: r.line.locus,
+        manuscript: r.manuscript.title
+      }
+    end
+
+    # Readings apparatus_notes (jsonb field - cast to text)
+    Reading.where("apparatus_notes::text LIKE ?", "%#{term}%").includes(:line, :manuscript).find_each do |r|
+      results << {
+        source: "reading_apparatus",
+        id: r.id,
+        content: r.apparatus_notes,
+        locus: r.line.locus,
+        manuscript: r.manuscript.title
+      }
+    end
+
+    unless quiet
+      if results.empty?
+        puts "No results found for '#{term}'"
+      else
+        results.each do |r|
+          puts "=" * 60
+          puts "Source: #{r[:source]} | ID: #{r[:id]}"
+          puts "Location: #{r[:locus]} (#{r[:work] || r[:manuscript]})"
+          puts "Form: #{r[:form]}" if r[:form]
+          puts "-" * 40
+          puts r[:content].to_s[0..500]
+        end
+        puts "=" * 60
+        puts "Found #{results.size} result(s)"
+      end
+    end
+
+    results
+  end
+
   def search
     return empty_results if query.blank?
 

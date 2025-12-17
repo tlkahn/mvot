@@ -91,3 +91,22 @@ different_lemma_reading:
   collation_data: '{}'
   images: '{}'
   pdf_link: '{}'
+
+# Reading with searchable apparatus_notes (jsonb)
+reading_with_apparatus_notes:
+  manuscript: vijnanabhairava_manuscript
+  line: two
+  lemma_text: तारकं
+  reading_text: तारकम्
+  lemma_occurrence:
+  certainty: certain
+  witness_type: primary
+  folio_reference: 2r
+  scripts: '{}'
+  lemma_context: '{}'
+  textual_features: '{}'
+  apparatus_notes: '{"paleographic_notes": "This reading shows Śāradā ligature for tāraka", "scribal_corrections": {}}'
+  collation_data: '{}'
+  images: '{}'
+  pdf_link: '{}'
+  editorial_notes: "Cf. Abhinavagupta commentary on tārakatva concept"

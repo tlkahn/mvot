@@ -331,44 +331,45 @@ class LatexExporter
 
     # Translation endnote (split by --- for multiple sections)
     # Uses B-series which is configured as endnotes
+    # Testimonia patterns (word cf: reference) are extracted as A-series footnotes
     if @options[:include_translations] && line.translation_en.present?
       translation_sections = line.translation_en.split(/^---\s*$/m).map(&:strip).reject(&:empty?)
 
       if translation_sections.any?
-        # First section is the translation
+        # First section is the translation (not checked for testimonia)
         translation_latex = sanitize_for_footnote(@markdown_converter.convert(translation_sections.first, for_footnote: true))
         if translation_latex.present?
           add_endnote(parts, endnote_sources, :translations, "tr: #{translation_latex}")
         end
 
-        # Remaining sections are editorial notes
+        # Remaining sections are editorial notes - check for testimonia patterns
         translation_sections[1..].each do |section|
-          note_latex = sanitize_for_footnote(@markdown_converter.convert(section, for_footnote: true))
-          add_endnote(parts, endnote_sources, :translations, note_latex) if note_latex.present?
+          process_note_with_testimonia(parts, endnote_sources, :translations, section)
         end
       end
     end
 
     # Editorial notes from readings as endnotes (B-series)
+    # Testimonia patterns (word cf: reference) are extracted as A-series footnotes
     if @options[:include_notes]
       line.readings.each do |reading|
         if reading.editorial_notes.present?
-          notes_latex = sanitize_for_footnote(@markdown_converter.convert(reading.editorial_notes, for_footnote: true))
-          # Prefix with reading text and manuscript siglum
-          if notes_latex.present?
-            reading_text = escape_latex(reading.reading_text)
-            siglum = escape_latex(reading.manuscript.siglum)
-            prefix = "#{reading_text} (#{siglum})"
-            add_endnote(parts, endnote_sources, :readings, "#{prefix}: #{notes_latex}")
-          end
+          # Check for testimonia patterns in reading notes
+          process_note_with_testimonia(
+            parts,
+            endnote_sources,
+            :readings,
+            reading.editorial_notes,
+            prefix: "#{escape_latex(reading.reading_text)} (#{escape_latex(reading.manuscript.siglum)})"
+          )
         end
       end
     end
 
     # Critical apparatus notes as endnotes (B-series, from line.critical_apparatus)
+    # Testimonia patterns (word cf: reference) are extracted as A-series footnotes
     if @options[:include_notes] && line.critical_apparatus.present?
-      notes_latex = sanitize_for_footnote(@markdown_converter.convert(line.critical_apparatus, for_footnote: true))
-      add_endnote(parts, endnote_sources, :critical_apparatus, notes_latex) if notes_latex.present?
+      process_note_with_testimonia(parts, endnote_sources, :critical_apparatus, line.critical_apparatus)
     end
 
     # Item/word notes as editorial notes (from item.notes)
@@ -1237,5 +1238,102 @@ class LatexExporter
 
     # No frontmatter found
     [ nil, notes ]
+  end
+
+  # Parse testimonia patterns from verse-level notes
+  # Matches pattern: "lemma cf: reference" or "lemma cf. reference"
+  # A testimonia is a short reference like "navātmakabhedena cf: MVT vv 9.33-34"
+  # NOT a long paragraph that happens to contain "cf." in the middle
+  # @param note [String] The note content to parse
+  # @return [Hash] { testimonia: [{lemma:, reference:}], remaining_text: String }
+  def parse_testimonia_from_note(note)
+    return { testimonia: [], remaining_text: note } if note.blank?
+
+    testimonia = []
+    remaining_lines = []
+
+    # Pattern: "word(s) cf: reference" or "word(s) cf. reference"
+    # The lemma must be:
+    # - One or more Sanskrit words (Unicode letters, combining marks, hyphens, spaces)
+    # - Optionally wrapped in markdown italics (*word*)
+    # - NO sentence punctuation (. : ] ) before cf
+    # The reference should look like a citation (short, text + numbers)
+    #
+    # Valid: "navātmakabhedena cf: MVT vv 9.33-34"
+    # Valid: "śrīdevī uvāca cf. Source 1.1"
+    # Invalid: "The compound follows the pattern:] cf. explanation..."
+    #
+    # Lemma pattern: words with diacritics, optional markdown italics, no sentence punctuation
+    # Reference pattern: relatively short citation (< 100 chars, no multiple sentences)
+    testimonia_pattern = /^(\*?[\p{L}\p{M}\s\-]+\*?)\s+cf[:.]\s*(.{1,100})$/i
+
+    # Split note into lines/paragraphs and process each
+    note.split(/\n\n+/).each do |paragraph|
+      paragraph = paragraph.strip
+      next if paragraph.empty?
+
+      # Skip if paragraph is too long to be a testimonia (> 200 chars suggests a full note)
+      if paragraph.length > 200
+        remaining_lines << paragraph
+        next
+      end
+
+      # Skip if paragraph contains sentence-ending punctuation before "cf"
+      # This catches cases like "follows the pattern:] cf." or "The compound. cf."
+      before_cf = paragraph.split(/\s+cf[:.]/i, 2).first
+      if before_cf&.match?(/[.:;\]\)]\s*$/)
+        remaining_lines << paragraph
+        next
+      end
+
+      match = paragraph.match(testimonia_pattern)
+      if match
+        lemma = match[1].strip
+        reference = match[2].strip
+
+        # Additional validation: lemma should be word-like, not a sentence
+        # Reject if lemma contains multiple sentence-like patterns
+        if lemma.present? && !lemma.match?(/[.:;]\s/) && lemma.length < 80
+          testimonia << { lemma: lemma, reference: reference }
+        else
+          remaining_lines << paragraph
+        end
+      else
+        remaining_lines << paragraph
+      end
+    end
+
+    {
+      testimonia: testimonia,
+      remaining_text: remaining_lines.join("\n\n")
+    }
+  end
+
+  # Process a note section, extracting testimonia as A-series footnotes and remaining content as endnotes
+  # @param parts [Array] The parts array to add footnotes to
+  # @param endnote_sources [Hash] The endnote sources hash for consolidated endnotes
+  # @param source_type [Symbol] The source type for endnotes (:translations, :readings, :critical_apparatus)
+  # @param note_content [String] The note content to process
+  # @param prefix [String, nil] Optional prefix for endnote content
+  def process_note_with_testimonia(parts, endnote_sources, source_type, note_content, prefix: nil)
+    return if note_content.blank?
+
+    parsed = parse_testimonia_from_note(note_content)
+
+    # Add testimonia as A-series footnotes
+    parsed[:testimonia].each do |t|
+      lemma_escaped = escape_latex(t[:lemma])
+      reference_escaped = sanitize_for_footnote(escape_latex(t[:reference]))
+      parts << "\\edtext{}{\\Afootnote{#{lemma_escaped}] cf. #{reference_escaped}}}"
+    end
+
+    # Add remaining content as B-series endnote
+    if parsed[:remaining_text].present?
+      remaining_latex = sanitize_for_footnote(@markdown_converter.convert(parsed[:remaining_text], for_footnote: true))
+      if remaining_latex.present?
+        content = prefix.present? ? "#{prefix}: #{remaining_latex}" : remaining_latex
+        add_endnote(parts, endnote_sources, source_type, content)
+      end
+    end
   end
 end
