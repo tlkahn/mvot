@@ -3916,6 +3916,148 @@ class LatexExporterTest < ActiveSupport::TestCase
     assert_includes types, :rubric
   end
 
+  # === Emendation (em) parsing tests ===
+
+  test "parses em (emendation) pattern with locus, lemma, and readings" do
+    exporter = LatexExporter.new(@line)
+    note = "1.42a piṇḍa ] em.; pi।ṅda vulg."
+    result = exporter.send(:parse_apparatus_notes_from_note, note)
+
+    assert_equal 1, result[:apparatus_notes].size
+    assert_equal :em, result[:apparatus_notes].first[:type]
+    assert_equal "1.42a", result[:apparatus_notes].first[:locus]
+    assert_equal "piṇḍa", result[:apparatus_notes].first[:lemma]
+    assert_equal "pi।ṅda vulg.", result[:apparatus_notes].first[:readings]
+    assert_nil result[:apparatus_notes].first[:comment]
+    assert_empty result[:remaining_text]
+  end
+
+  test "parses em with trailing parenthetical comment" do
+    exporter = LatexExporter.new(@line)
+    note = "1.42a piṇḍa ] em.; pi।ṅda vulg. (daṇḍa susp., fort. ex err. OCR)"
+    result = exporter.send(:parse_apparatus_notes_from_note, note)
+
+    assert_equal 1, result[:apparatus_notes].size
+    assert_equal :em, result[:apparatus_notes].first[:type]
+    assert_equal "1.42a", result[:apparatus_notes].first[:locus]
+    assert_equal "piṇḍa", result[:apparatus_notes].first[:lemma]
+    assert_equal "pi।ṅda vulg.", result[:apparatus_notes].first[:readings]
+    assert_equal "(daṇḍa susp., fort. ex err. OCR)", result[:apparatus_notes].first[:comment]
+  end
+
+  test "parses em with pada range locus" do
+    exporter = LatexExporter.new(@line)
+    note = "2.3cd navātman ] em.; navātmān vulg."
+    result = exporter.send(:parse_apparatus_notes_from_note, note)
+
+    assert_equal 1, result[:apparatus_notes].size
+    assert_equal :em, result[:apparatus_notes].first[:type]
+    assert_equal "2.3cd", result[:apparatus_notes].first[:locus]
+    assert_equal "navātman", result[:apparatus_notes].first[:lemma]
+    assert_equal "navātmān vulg.", result[:apparatus_notes].first[:readings]
+  end
+
+  test "parses em with Sanskrit diacritics in lemma" do
+    exporter = LatexExporter.new(@line)
+    note = "1.5a śrīdevī ] em.; śrīdevi vulg."
+    result = exporter.send(:parse_apparatus_notes_from_note, note)
+
+    assert_equal 1, result[:apparatus_notes].size
+    assert_equal :em, result[:apparatus_notes].first[:type]
+    assert_equal "śrīdevī", result[:apparatus_notes].first[:lemma]
+    assert_equal "śrīdevi vulg.", result[:apparatus_notes].first[:readings]
+  end
+
+  test "parses multiple em patterns from one note" do
+    exporter = LatexExporter.new(@line)
+    note = <<~NOTE
+      1.42a piṇḍa ] em.; pi।ṅda vulg.
+      1.43b śakti ] em.; śaktī vulg. (vowel length error)
+      2.1a bhairava ] em.; bherava vulg.
+    NOTE
+    result = exporter.send(:parse_apparatus_notes_from_note, note)
+
+    assert_equal 3, result[:apparatus_notes].size
+    result[:apparatus_notes].each do |note_item|
+      assert_equal :em, note_item[:type]
+    end
+
+    # Check the second one has a comment
+    assert_equal "(vowel length error)", result[:apparatus_notes][1][:comment]
+  end
+
+  test "parses em mixed with other apparatus note types" do
+    exporter = LatexExporter.new(@line)
+    note = <<~NOTE
+      1.4d post †kiṃ vā śa…† (S999): lac.
+
+      1.42a piṇḍa ] em.; pi।ṅda vulg.
+
+      om: C123
+    NOTE
+    result = exporter.send(:parse_apparatus_notes_from_note, note)
+
+    types = result[:apparatus_notes].map { |n| n[:type] }
+    assert_includes types, :lac
+    assert_includes types, :em
+    assert_includes types, :om
+    assert_equal 3, result[:apparatus_notes].size
+  end
+
+  test "em is rendered as C-series footnotes in LaTeX output" do
+    note_content = "1.42a piṇḍa ] em.; pi।ṅda vulg. (daṇḍa susp.)"
+    @line.update_column(:critical_apparatus, note_content)
+    exporter = LatexExporter.new(@line.reload, include_notes: true)
+    latex = exporter.export
+
+    # em should appear as Cfootnote (critical apparatus)
+    assert_match(/\\Cfootnote\{piṇḍa\] em\.; pi।ṅda vulg\. \(daṇḍa susp\.\)\}/, latex)
+  end
+
+  test "em without comment is rendered correctly" do
+    note_content = "1.5a śrīdevī ] em.; śrīdevi vulg."
+    @line.update_column(:critical_apparatus, note_content)
+    exporter = LatexExporter.new(@line.reload, include_notes: true)
+    latex = exporter.export
+
+    # em should appear as Cfootnote without trailing comment
+    assert_match(/\\Cfootnote\{śrīdevī\] em\.; śrīdevi vulg\.\}/, latex)
+  end
+
+  test "em uses separate C-series from D-series (lac/om) and E-series (inc/rubric)" do
+    note_content = <<~NOTE
+      1.42a piṇḍa ] em.; pi।ṅda vulg.
+
+      om: C123
+
+      rubric: śrīgurave namaḥ
+    NOTE
+    @line.update_column(:critical_apparatus, note_content)
+    exporter = LatexExporter.new(@line.reload, include_notes: true)
+    latex = exporter.export
+
+    # em as C-series (critical apparatus)
+    assert_match(/\\Cfootnote\{piṇḍa\] em\./, latex)
+    # om as D-series (manuscript deficiencies)
+    assert_match(/\\Dfootnote\{om\..*C123/, latex)
+    # rubric as E-series (paratextual)
+    assert_match(/\\Efootnote\{rubric:/, latex)
+  end
+
+  test "remaining text after em notes goes to endnotes" do
+    note_content = <<~NOTE
+      1.42a piṇḍa ] em.; pi।ṅda vulg.
+
+      This editorial note should remain.
+    NOTE
+    @line.update_column(:critical_apparatus, note_content)
+    exporter = LatexExporter.new(@line.reload, include_notes: true)
+    latex = exporter.export
+
+    assert_match(/\\Cfootnote\{piṇḍa\] em\./, latex)
+    assert_match(/\\Bendnote\{.*editorial note should remain/, latex)
+  end
+
   test "lac and om are rendered as D-series footnotes in LaTeX output" do
     note_content = <<~NOTE
       1.4d post †kiṃ vā śa…† (S999): lac.

@@ -1327,7 +1327,7 @@ class LatexExporter
   def process_note_with_testimonia(parts, endnote_sources, source_type, note_content, prefix: nil)
     return if note_content.blank?
 
-    # First, parse apparatus notes (lac, om, inc, rubric)
+    # First, parse apparatus notes (lac, om, inc, rubric, em)
     apparatus_parsed = parse_apparatus_notes_from_note(note_content)
 
     # Add apparatus notes to appropriate series
@@ -1355,6 +1355,20 @@ class LatexExporter
         # Format: "rubric: content"
         content_escaped = escape_latex(note[:content])
         parts << "\\edtext{}{\\Efootnote{rubric: #{content_escaped}}}"
+      when :em
+        # C-series: critical apparatus (emendations)
+        # Format: "lemma] em.; readings (comment)"
+        # Example output: "piṇḍa] em.; pi।ṅda vulg. (daṇḍa susp., fort. ex err. OCR)"
+        lemma_escaped = escape_latex(note[:lemma])
+        readings_escaped = escape_latex(note[:readings])
+
+        apparatus_content = "#{lemma_escaped}] em.; #{readings_escaped}"
+        if note[:comment].present?
+          comment_escaped = escape_latex(note[:comment])
+          apparatus_content += " #{comment_escaped}"
+        end
+
+        parts << "\\edtext{}{\\Cfootnote{#{apparatus_content}}}"
       end
     end
 
@@ -1378,12 +1392,13 @@ class LatexExporter
     end
   end
 
-  # Parse critical apparatus notes (lac, om, inc, rubric) from verse-level notes
+  # Parse critical apparatus notes (lac, om, inc, rubric, em) from verse-level notes
   # These are standard philological apparatus note types:
   # - lac (lacuna): text missing/illegible in manuscript
   # - om (omit): text omitted in manuscript
   # - inc (incipit): opening formula/beginning of text
   # - rubric: manuscript rubrics/headings
+  # - em (emendation): editorial emendation with apparatus entry
   #
   # @param note [String] The note content to parse
   # @return [Hash] { apparatus_notes: [{type:, ...}], remaining_text: String }
@@ -1411,6 +1426,23 @@ class LatexExporter
 
     # Pattern for rubric: "rubric: content"
     rubric_pattern = /^rubric:\s*(.+)$/i
+
+    # Pattern for em (emendation) - manual editorial corrections:
+    # Format: "1.42a piṇḍa ] em.; pi।ṅda vulg. (daṇḍa susp., fort. ex err. OCR)"
+    # Or simpler: "1.42a piṇḍa ] em.; pi।ṅda vulg."
+    #
+    # Structure: <locus> <lemma> ] em.; <readings_and_sigla> (optional comment)
+    # - locus: verse.pada reference (e.g., 1.42a, 2.3cd)
+    # - lemma: the adopted reading (Sanskrit text)
+    # - ] em.; - standard emendation marker
+    # - readings_and_sigla: variant readings with sigla (e.g., "pi।ṅda vulg.")
+    # - optional comment in parentheses at the end
+    #
+    # The regex captures:
+    # 1. locus (e.g., "1.42a")
+    # 2. lemma (e.g., "piṇḍa")
+    # 3. readings and sigla, potentially with trailing comment (e.g., "pi।ṅda vulg. (daṇḍa susp., fort. ex err. OCR)")
+    em_pattern = /^([\d.]+[a-z]*(?:-[a-z])?)\s+([\p{L}\p{M}\s।\-°]+?)\s*\]\s*em\.?;\s*(.+)$/i
 
     # Split into paragraphs (double newlines) to preserve markdown table structure
     # Then process lines within each paragraph
@@ -1448,6 +1480,26 @@ class LatexExporter
           apparatus_notes << {
             type: :rubric,
             content: match[1].strip
+          }
+        elsif (match = line.match(em_pattern))
+          # Parse the readings/sigla portion, separating optional trailing comment
+          readings_part = match[3].strip
+          comment = nil
+
+          # Check for trailing parenthetical comment (must be at end of line)
+          # This handles cases like "pi।ṅda vulg. (daṇḍa susp., fort. ex err. OCR)"
+          if readings_part.match?(/\([^)]+\)$/)
+            readings_part, comment = readings_part.match(/^(.+?)\s*(\([^)]+\))$/).captures
+            readings_part = readings_part.strip
+            comment = comment.strip
+          end
+
+          apparatus_notes << {
+            type: :em,
+            locus: match[1].strip,
+            lemma: match[2].strip,
+            readings: readings_part,
+            comment: comment
           }
         else
           paragraph_remaining_lines << line
