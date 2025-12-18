@@ -1392,9 +1392,16 @@ class LatexExporter
 
     apparatus_notes = []
 
-    # Pattern for lac (lacuna): "1.4d post †kiṃ vā śa…† (S999): lac."
-    # Captures: locus + corrupt text (with daggers), siglum
-    lac_pattern = /^([\d.]+[a-z]*\s+(?:post\s+|ante\s+|ad\s+)?†[^†]+†)\s*\(([^)]+)\):\s*lac\.?$/i
+    # Pattern for lac (lacuna) - multiple formats:
+    # 1. "1.4d post †kiṃ vā śa…† (S999): lac." - single corrupt text with optional prefix
+    # 2. "1.11a †ttvato†, c †rā devo†, d †śakti† (S999): lac." - multiple pada-specific corrupt texts
+    # 3. "1.14c-1.15b (IM127): lac." - entire verse range missing in manuscript (lacuna spans 1.14c through 1.15b)
+    #
+    # Structure: <locus_info> (<siglum>): lac.
+    # where locus_info can be:
+    #   - verse.pada range indicating entire span is missing (e.g., 1.14c-1.15b)
+    #   - verse.pada with optional corrupt text and comma-separated additional padas
+    lac_pattern = /^([\d.]+[a-z]*(?:-[\d.]+[a-z]*)?(?:\s+(?:post\s+|ante\s+|ad\s+)?†[^†]+†)?(?:,\s*[a-z]+\s*†[^†]+†)*)\s*\(([^)]+)\):\s*lac\.?$/i
 
     # Pattern for om (omit): "om: C123" or "om.: S779 S999"
     om_pattern = /^om\.?:\s*(.+)$/i

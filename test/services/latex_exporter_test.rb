@@ -3831,6 +3831,30 @@ class LatexExporterTest < ActiveSupport::TestCase
     end
   end
 
+  test "parses lac with multiple pada-specific corrupt texts" do
+    exporter = LatexExporter.new(@line)
+    note = "1.11a †ttvato†, c †rā devo†, d †śakti† (S999): lac."
+    result = exporter.send(:parse_apparatus_notes_from_note, note)
+
+    assert_equal 1, result[:apparatus_notes].size
+    assert_equal :lac, result[:apparatus_notes].first[:type]
+    assert_equal "1.11a †ttvato†, c †rā devo†, d †śakti†", result[:apparatus_notes].first[:locus_text]
+    assert_equal "S999", result[:apparatus_notes].first[:siglum]
+    assert_empty result[:remaining_text]
+  end
+
+  test "parses lac with verse range indicating entire span missing in manuscript" do
+    exporter = LatexExporter.new(@line)
+    note = "1.14c-1.15b (IM127): lac."
+    result = exporter.send(:parse_apparatus_notes_from_note, note)
+
+    assert_equal 1, result[:apparatus_notes].size
+    assert_equal :lac, result[:apparatus_notes].first[:type]
+    assert_equal "1.14c-1.15b", result[:apparatus_notes].first[:locus_text]
+    assert_equal "IM127", result[:apparatus_notes].first[:siglum]
+    assert_empty result[:remaining_text]
+  end
+
   test "parses om (omit) pattern with siglum" do
     exporter = LatexExporter.new(@line)
     note = "om: C123"
