@@ -20,4 +20,11 @@ line_with_apparatus:
   raw_line: "किं वा नवात्मभेदेन"
   translation_en: "Or with the ninefold division"
   meta: {}
-  critical_apparatus: "This verse has a parallel in Svacchandatantra 4.25 which reads navātmabhedena differently." 
+  critical_apparatus: "This verse has a parallel in Svacchandatantra 4.25 which reads navātmabhedena differently."
+
+line_without_readings:
+  work: one
+  locus: "1.4"
+  raw_line: "शिवशक्त्यात्मकं विश्वम्"
+  translation_en: "The universe consists of Śiva and Śakti"
+  meta: {} 

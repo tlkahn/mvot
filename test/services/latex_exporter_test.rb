@@ -3038,11 +3038,11 @@ class LatexExporterTest < ActiveSupport::TestCase
 
   # Tests for apparatus_style option
 
-  test "apparatus_style defaults to variants_only" do
+  test "apparatus_style defaults to full" do
     exporter = LatexExporter.new(@line)
     # Access the options through instance variable
     options = exporter.instance_variable_get(:@options)
-    assert_equal :variants_only, options[:apparatus_style]
+    assert_equal :full, options[:apparatus_style]
   end
 
   test "apparatus_style variants_only excludes silent manuscripts from lemma" do

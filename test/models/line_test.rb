@@ -141,7 +141,7 @@ class LineTest < ActiveSupport::TestCase
   end
 
   test "reading_variants returns empty array for line with no readings" do
-    line = lines(:two)
+    line = lines(:line_without_readings)
     assert_empty line.reading_variants
   end
 
@@ -299,7 +299,7 @@ class LineTest < ActiveSupport::TestCase
   end
 
   test "unique_lemmas_by_iast_position returns empty array for line with no readings" do
-    line = lines(:two)
+    line = lines(:line_without_readings)
     assert_empty line.unique_lemmas_by_iast_position
   end
 
