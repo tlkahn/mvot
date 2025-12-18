@@ -17,9 +17,20 @@ export default class extends Controller {
   initialize() {
     try {
       this.isExpanded = false
-      // Load saved theme preference or default to light
-      const savedTheme = localStorage.getItem("theme") || "light"
-      this.setTheme(savedTheme)
+
+      // Set up system theme preference detection
+      this.systemThemeQuery = window.matchMedia('(prefers-color-scheme: dark)')
+      this.handleSystemThemeChange = this.handleSystemThemeChange.bind(this)
+      this.systemThemeQuery.addEventListener('change', this.handleSystemThemeChange)
+
+      // Load saved theme preference or follow system preference
+      const savedTheme = localStorage.getItem("theme")
+      if (savedTheme) {
+        this.setTheme(savedTheme)
+      } else {
+        // No saved preference - follow system
+        this.setTheme(this.getSystemTheme())
+      }
       this.updateChapterNav()
 
       // Bind event handlers
@@ -36,6 +47,21 @@ export default class extends Controller {
     // Clean up event listeners
     document.removeEventListener('click', this.handleClickOutside)
     document.removeEventListener('keydown', this.handleEscKey)
+    // Clean up system theme listener
+    if (this.systemThemeQuery) {
+      this.systemThemeQuery.removeEventListener('change', this.handleSystemThemeChange)
+    }
+  }
+
+  getSystemTheme() {
+    return this.systemThemeQuery?.matches ? "night" : "light"
+  }
+
+  handleSystemThemeChange() {
+    // Only auto-switch if user hasn't set a manual preference
+    if (!localStorage.getItem("theme")) {
+      this.setTheme(this.getSystemTheme())
+    }
   }
 
   toggleMenu(event) {
