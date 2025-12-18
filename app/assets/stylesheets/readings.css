@@ -798,18 +798,26 @@
 
 .btn-outline-primary {
   color: #28a745;
+  background: rgba(40, 167, 69, 0.1);
+  border: 1px solid rgba(40, 167, 69, 0.3);
+  border-radius: 4px;
 }
 
 .btn-outline-primary:hover {
   color: #28a745;
+  background: rgba(40, 167, 69, 0.2);
 }
 
 .btn-outline-secondary {
-  color: #dc3545;
+  color: #6c757d;
+  background: rgba(108, 117, 125, 0.1);
+  border: 1px solid rgba(108, 117, 125, 0.3);
+  border-radius: 4px;
 }
 
 .btn-outline-secondary:hover {
-  color: #dc3545;
+  color: #5a6268;
+  background: rgba(108, 117, 125, 0.2);
 }
 
 .btn-sm {
@@ -898,5 +906,46 @@
 
   .readings-table tbody tr.lemma-group-1.adopted-variant {
     background-color: rgba(40, 167, 69, 0.18);
+  }
+
+  /* AI Notes button colors for dark mode */
+  .btn-outline-primary {
+    color: #5dd879;
+    background: rgba(40, 167, 69, 0.2);
+    border-color: rgba(40, 167, 69, 0.4);
+  }
+
+  .btn-outline-primary:hover {
+    color: #7de895;
+    background: rgba(40, 167, 69, 0.35);
+  }
+
+  .btn-outline-secondary {
+    color: #adb5bd;
+    background: rgba(108, 117, 125, 0.2);
+    border-color: rgba(108, 117, 125, 0.4);
+  }
+
+  .btn-outline-secondary:hover {
+    color: #ced4da;
+    background: rgba(108, 117, 125, 0.35);
+  }
+
+  /* Lemma highlight colors for dark mode - deeper, muted tones */
+  .lemma-color-0 { background-color: #8B6914; color: #fff; }  /* Deep Gold */
+  .lemma-color-1 { background-color: #2E5A7C; color: #fff; }  /* Deep Blue */
+  .lemma-color-2 { background-color: #3D6B3D; color: #fff; }  /* Forest Green */
+  .lemma-color-3 { background-color: #7C3E6B; color: #fff; }  /* Deep Magenta */
+  .lemma-color-4 { background-color: #8B5A2B; color: #fff; }  /* Burnt Sienna */
+  .lemma-color-5 { background-color: #5A3E7C; color: #fff; }  /* Deep Purple */
+  .lemma-color-6 { background-color: #2B6B5A; color: #fff; }  /* Teal */
+  .lemma-color-7 { background-color: #8B3D3D; color: #fff; }  /* Deep Red */
+  .lemma-color-8 { background-color: #6B6B2B; color: #fff; }  /* Olive */
+  .lemma-color-9 { background-color: #3D5A8B; color: #fff; }  /* Steel Blue */
+  .lemma-color-10 { background-color: #8B4D6B; color: #fff; } /* Dusty Rose */
+  .lemma-color-11 { background-color: #5A4D8B; color: #fff; } /* Slate Purple */
+
+  .lemma-highlight:hover {
+    box-shadow: 0 2px 6px rgba(255, 255, 255, 0.15);
   }
 }
