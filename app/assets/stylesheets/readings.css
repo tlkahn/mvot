@@ -36,6 +36,12 @@
   line-height: 1.8;
 }
 
+.inline-error-msg {
+  color: #c00;
+  font-style: italic;
+  margin: 0;
+}
+
 .lemma-highlight {
   font-weight: 500;
   transition: all 0.2s;
@@ -611,6 +617,16 @@
   }
 }
 
+/* Hide columns on narrow screens */
+@media (max-width: 1024px) {
+  .hide-on-narrow,
+  .reading-editorial-notes,
+  .reading-adopt,
+  .reading-ai-notes {
+    display: none;
+  }
+}
+
 /* ==========================================================================
    Editorial Notes Editor
    ========================================================================== */
@@ -726,6 +742,10 @@
 
   .btn-secondary:hover {
     background: #4a4a4a;
+  }
+
+  .inline-error-msg {
+    color: #ff6b6b;
   }
 }
 

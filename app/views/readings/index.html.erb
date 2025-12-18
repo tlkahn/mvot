@@ -14,9 +14,10 @@
       </div>
     </div>
     <div class="line-context">
-      <p class="line-text"><%= @line.raw_line %></p>
       <% if @line.iast.present? %>
         <p id="line-iast-<%= @line.id %>" class="line-iast" data-iast-text="<%= @line.iast %>"><%= render_iast_with_lemma_highlights(@line, @readings) %></p>
+      <% else %>
+        <p class="inline-error-msg">IAST text is missing for this line.</p>
       <% end %>
     </div>
     <% overlaps = @line.overlapping_lemmas %>
@@ -42,10 +43,10 @@
             <th>Lemma</th>
             <th>Reading</th>
             <th>Diff</th>
-            <th>Editorial Notes</th>
+            <th class="hide-on-narrow">Editorial Notes</th>
             <% if @line %>
-              <th>Adopt</th>
-              <th title="Generate philological notes using AI">AI Notes</th>
+              <th class="hide-on-narrow">Adopt</th>
+              <th class="hide-on-narrow" title="Generate philological notes using AI">AI Notes</th>
             <% end %>
           </tr>
         </thead>
