@@ -23,6 +23,28 @@ class Reading < ApplicationRecord
 
   # Scopes
   scope :by_position, -> { order(:lemma_occurrence, :id) }
+  scope :with_pdf_link, -> { where.not(pdf_link: nil) }
+  scope :with_pdf_url_containing, ->(pattern) { where("pdf_link->>'url' LIKE ?", "%#{pattern}%") }
+
+  # PDF link query class methods
+  def self.pdf_url_contains?(pattern)
+    with_pdf_url_containing(pattern).exists?
+  end
+
+  def self.unique_pdf_urls
+    with_pdf_link.pluck(Arel.sql("pdf_link->>'url'")).compact.uniq
+  end
+
+  def self.count_by_pdf_url
+    with_pdf_link.group(Arel.sql("pdf_link->>'url'")).count
+  end
+
+  def pdf_url
+    return nil if pdf_link.blank?
+
+    link_data = pdf_link.is_a?(String) ? JSON.parse(pdf_link) : pdf_link
+    link_data["url"]
+  end
 
   # Generate siglum for this reading (MS identifier + witness type marker)
   def siglum
