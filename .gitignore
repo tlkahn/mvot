@@ -44,3 +44,6 @@ CLAUDE.md
 
 # bibtex files
 lib/bibliography/*
+
+.RData
+.Rhistory
