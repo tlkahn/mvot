@@ -10,6 +10,17 @@
 
     <%= yield :head %>
 
+    <%# Prevent flash of wrong theme by setting data-theme before page renders %>
+    <script>
+      (function() {
+        var savedTheme = localStorage.getItem("theme");
+        var theme = savedTheme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? "night" : "light");
+        if (theme === "night") {
+          document.documentElement.setAttribute("data-theme", "night");
+        }
+      })();
+    </script>
+
     <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
     <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
 
@@ -33,6 +44,11 @@
           <button class="nav-menu-item" data-action="click->navigation#toggleTheme" aria-label="Toggle theme">
             <span data-navigation-target="themeIcon">☾</span>
             <span class="nav-menu-label">Theme</span>
+          </button>
+
+          <button class="nav-menu-item" data-action="click->navigation#resetToSystem" aria-label="Reset to system theme">
+            <span>⟲</span>
+            <span class="nav-menu-label">System</span>
           </button>
 
           <button class="nav-menu-item meta-toggle"

@@ -115,6 +115,11 @@ export default class extends Controller {
     localStorage.setItem("theme", newTheme)
   }
 
+  resetToSystem() {
+    localStorage.removeItem("theme")
+    this.setTheme(this.getSystemTheme())
+  }
+
   setTheme(theme) {
     if (theme === "night") {
       document.documentElement.setAttribute("data-theme", "night")
