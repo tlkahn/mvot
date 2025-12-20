@@ -85,16 +85,7 @@ class SkimNotesDumper
   end
 
   def find_skim_file_with_retry(paths, max_retries: 3, delay: 1)
-    max_retries.times do |attempt|
-      found = paths.find { |f| File.exist?(f) }
-      return found if found
-
-      if attempt < max_retries - 1
-        puts "Waiting for .skim file... (attempt #{attempt + 1}/#{max_retries})"
-        sleep(delay)
-      end
-    end
-    nil
+    paths.find { |f| File.exist?(f) }
   end
 
   def convert_skim_file_to_xml(skim_file)
