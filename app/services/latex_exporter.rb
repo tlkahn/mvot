@@ -1378,10 +1378,17 @@ class LatexExporter
         siglum_formatted = format_siglum_with_mathfrak(note[:siglum])
         parts << "\\edtext{}{\\Dfootnote{#{locus_escaped}] lac. #{siglum_formatted}}}"
       when :om
-        # D-series: manuscript deficiencies
+        # D-series: manuscript deficiencies (entire verse/line omitted)
         # Format: "om. siglum"
         siglum_formatted = format_siglum_with_mathfrak(note[:siglum])
         parts << "\\edtext{}{\\Dfootnote{om. #{siglum_formatted}}}"
+      when :om_verse_level
+        # D-series: manuscript deficiencies (specific word omitted at locus)
+        # Format: "lemma] om. siglum"
+        lemma_escaped = escape_latex(note[:lemma])
+        # Handle multiple sigla separated by spaces
+        sigla_formatted = note[:siglum].split(/\s+/).map { |s| format_siglum_with_mathfrak(s) }.join(" ")
+        parts << "\\edtext{}{\\Dfootnote{#{lemma_escaped}] om. #{sigla_formatted}}}"
       when :inc
         # E-series: paratextual notes
         # Format: "inc. content siglum"
@@ -1456,8 +1463,16 @@ class LatexExporter
     #   - verse.pada with optional corrupt text and comma-separated additional padas
     lac_pattern = /^([\d.]+[a-z]*(?:-[\d.]+[a-z]*)?(?:\s+(?:post\s+|ante\s+|ad\s+)?†[^†]+†)?(?:,\s*[a-z]+\s*†[^†]+†)*)\s*\(([^)]+)\):\s*lac\.?$/i
 
-    # Pattern for om (omit): "om: C123" or "om.: S779 S999"
+    # Pattern for om (omit) - multiple formats:
+    # 1. Simple format: "om: C123" or "om.: S779 S999" (entire verse/line omitted)
+    # 2. Verse-level format: "1.4a uvāca ] om. S999" (specific word omitted at locus)
+    #
+    # The verse-level format captures:
+    # - locus (e.g., "1.4a")
+    # - lemma (e.g., "uvāca") - the word that is omitted
+    # - siglum(s) (e.g., "S999" or "S779 S999")
     om_pattern = /^om\.?:\s*(.+)$/i
+    om_verse_level_pattern = /^([\d.]+[a-z]*(?:-[a-z])?)\s+([\p{L}\p{M}\s।\-°]+?)\s*\]\s*om\.?\s+(.+)$/i
 
     # Pattern for inc (incipit): "inc.: content (siglum)"
     inc_pattern = /^inc\.?:\s*(.+?)\s*\(([^)]+)\)$/i
@@ -1502,6 +1517,14 @@ class LatexExporter
             type: :lac,
             locus_text: match[1].strip,
             siglum: match[2].strip
+          }
+        elsif (match = line.match(om_verse_level_pattern))
+          # Verse-level omission: "1.4a uvāca ] om. S999"
+          apparatus_notes << {
+            type: :om_verse_level,
+            locus: match[1].strip,
+            lemma: match[2].strip,
+            siglum: match[3].strip
           }
         elsif (match = line.match(om_pattern))
           apparatus_notes << {

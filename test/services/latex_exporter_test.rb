@@ -3875,6 +3875,83 @@ class LatexExporterTest < ActiveSupport::TestCase
     assert_equal "S779 S999", result[:apparatus_notes].first[:siglum]
   end
 
+  test "parses verse-level om pattern with locus and lemma" do
+    exporter = LatexExporter.new(@line)
+    note = "1.4a uvāca ] om. S999"
+    result = exporter.send(:parse_apparatus_notes_from_note, note)
+
+    assert_equal 1, result[:apparatus_notes].size
+    assert_equal :om_verse_level, result[:apparatus_notes].first[:type]
+    assert_equal "1.4a", result[:apparatus_notes].first[:locus]
+    assert_equal "uvāca", result[:apparatus_notes].first[:lemma]
+    assert_equal "S999", result[:apparatus_notes].first[:siglum]
+  end
+
+  test "parses verse-level om pattern with multiple sigla" do
+    exporter = LatexExporter.new(@line)
+    note = "2.3b śrīdevī ] om. S779 S999"
+    result = exporter.send(:parse_apparatus_notes_from_note, note)
+
+    assert_equal 1, result[:apparatus_notes].size
+    assert_equal :om_verse_level, result[:apparatus_notes].first[:type]
+    assert_equal "2.3b", result[:apparatus_notes].first[:locus]
+    assert_equal "śrīdevī", result[:apparatus_notes].first[:lemma]
+    assert_equal "S779 S999", result[:apparatus_notes].first[:siglum]
+  end
+
+  test "parses verse-level om pattern with multi-word lemma" do
+    exporter = LatexExporter.new(@line)
+    note = "1.5cd kiṃ vā ] om. C123"
+    result = exporter.send(:parse_apparatus_notes_from_note, note)
+
+    assert_equal 1, result[:apparatus_notes].size
+    assert_equal :om_verse_level, result[:apparatus_notes].first[:type]
+    assert_equal "1.5cd", result[:apparatus_notes].first[:locus]
+    assert_equal "kiṃ vā", result[:apparatus_notes].first[:lemma]
+    assert_equal "C123", result[:apparatus_notes].first[:siglum]
+  end
+
+  test "parses verse-level om without period after om" do
+    exporter = LatexExporter.new(@line)
+    note = "1.4a uvāca ] om S999"
+    result = exporter.send(:parse_apparatus_notes_from_note, note)
+
+    assert_equal 1, result[:apparatus_notes].size
+    assert_equal :om_verse_level, result[:apparatus_notes].first[:type]
+    assert_equal "uvāca", result[:apparatus_notes].first[:lemma]
+    assert_equal "S999", result[:apparatus_notes].first[:siglum]
+  end
+
+  test "parses multiple verse-level om patterns" do
+    exporter = LatexExporter.new(@line)
+    note = <<~NOTE
+      1.4a uvāca ] om. S999
+      1.4b devī ] om. C123
+    NOTE
+    result = exporter.send(:parse_apparatus_notes_from_note, note)
+
+    assert_equal 2, result[:apparatus_notes].size
+    result[:apparatus_notes].each do |note_item|
+      assert_equal :om_verse_level, note_item[:type]
+    end
+    assert_equal "uvāca", result[:apparatus_notes].first[:lemma]
+    assert_equal "devī", result[:apparatus_notes].last[:lemma]
+  end
+
+  test "parses mixed om patterns (simple and verse-level)" do
+    exporter = LatexExporter.new(@line)
+    note = <<~NOTE
+      om: C123
+      1.4a uvāca ] om. S999
+    NOTE
+    result = exporter.send(:parse_apparatus_notes_from_note, note)
+
+    assert_equal 2, result[:apparatus_notes].size
+    types = result[:apparatus_notes].map { |n| n[:type] }
+    assert_includes types, :om
+    assert_includes types, :om_verse_level
+  end
+
   test "parses inc (incipit) pattern with content and siglum" do
     exporter = LatexExporter.new(@line)
     note = "inc.: vijñānabhairavabhaṭṭārakoyaṃ likhyate | oṃ namaḥ parama bhairavāya || (C4245)"
@@ -4127,6 +4204,48 @@ class LatexExporterTest < ActiveSupport::TestCase
     # siglum uses $\mathfrak{}_{...}$
     assert_match(/\\Dfootnote\{om\..*\$\\mathfrak\{C\}_\{123\}\$/, latex)
     assert_match(/\\Bendnote\{.*editorial note should remain/, latex)
+  end
+
+  test "verse-level om notes are rendered as D-series footnotes with lemma" do
+    note_content = <<~NOTE
+      1.4a uvāca ] om. S999
+
+      This editorial note should remain.
+    NOTE
+    @line.update_column(:critical_apparatus, note_content)
+    exporter = LatexExporter.new(@line.reload, include_notes: true)
+    latex = exporter.export
+
+    # verse-level om should appear as Dfootnote with lemma
+    # Format: "lemma] om. siglum"
+    assert_match(/\\Dfootnote\{uvāca\] om\. \$\\mathfrak\{S\}_\{999\}\$\}/, latex)
+    # editorial note should still go to endnotes
+    assert_match(/\\Bendnote\{.*editorial note should remain/, latex)
+  end
+
+  test "verse-level om with multiple sigla renders correctly" do
+    note_content = "2.3b śrīdevī ] om. S779 S999"
+    @line.update_column(:critical_apparatus, note_content)
+    exporter = LatexExporter.new(@line.reload, include_notes: true)
+    latex = exporter.export
+
+    # Should have lemma and each siglum formatted individually with mathfrak
+    assert_match(/\\Dfootnote\{śrīdevī\] om\. \$\\mathfrak\{S\}_\{779\}\$ \$\\mathfrak\{S\}_\{999\}\$\}/, latex)
+  end
+
+  test "mixed simple and verse-level om notes both render as D-series" do
+    note_content = <<~NOTE
+      om: C123
+      1.4a uvāca ] om. S999
+    NOTE
+    @line.update_column(:critical_apparatus, note_content)
+    exporter = LatexExporter.new(@line.reload, include_notes: true)
+    latex = exporter.export
+
+    # Simple om (entire verse omitted)
+    assert_match(/\\Dfootnote\{om\. \$\\mathfrak\{C\}_\{123\}\$\}/, latex)
+    # Verse-level om (specific word omitted)
+    assert_match(/\\Dfootnote\{uvāca\] om\. \$\\mathfrak\{S\}_\{999\}\$\}/, latex)
   end
 
   test "preamble includes D and E series configuration" do
