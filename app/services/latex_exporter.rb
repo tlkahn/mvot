@@ -364,7 +364,7 @@ class LatexExporter
             endnote_sources,
             :readings,
             reading.editorial_notes,
-            prefix: "#{escape_latex(reading.reading_text)} (#{escape_latex(reading.manuscript.siglum)})"
+            prefix: "#{escape_latex(reading.reading_text)} (#{format_siglum_with_mathfrak(reading.manuscript.siglum)})"
           )
         end
       end
@@ -1064,8 +1064,43 @@ class LatexExporter
     when "conj", "conj."
       "\\conj"
     else
-      # For external sources, just output as text
-      "\\textrm{\\textsc{#{sigla}}}"
+      # For external sources, use mathfrak formatting for letter prefix
+      format_siglum_with_mathfrak(sigla)
+    end
+  end
+
+  # Format a raw siglum string with \mathfrak{} for the leading letter group
+  # The first letter group goes in \mathfrak{}, everything after goes in subscript
+  # Examples:
+  #   S1409 -> \mathfrak{S}_{1409}
+  #   IM127 -> \mathfrak{IM}_{127}
+  #   N_A276_14 -> \mathfrak{N}_{A276\_14}
+  #   G -> \mathfrak{G}
+  # @param siglum [String] The raw siglum string
+  # @return [String] LaTeX-formatted siglum with mathfrak letters
+  def format_siglum_with_mathfrak(siglum)
+    return "" if siglum.blank?
+
+    # Match leading letters and the rest
+    if siglum.match(/^([A-Za-z]+)(.*)$/)
+      letters = $1
+      rest = $2
+
+      if rest.blank?
+        # No rest, just letters
+        "\\mathfrak{#{letters}}"
+      elsif rest.start_with?("_")
+        # Explicit underscore: remove leading underscore and escape remaining underscores
+        subscript_content = rest[1..].gsub("_", "\\_")
+        "\\mathfrak{#{letters}}_{#{subscript_content}}"
+      else
+        # Implicit underscore: digits or other characters follow letters directly
+        subscript_content = rest.gsub("_", "\\_")
+        "\\mathfrak{#{letters}}_{#{subscript_content}}"
+      end
+    else
+      # No letters at start, just escape the whole thing
+      escape_latex(siglum)
     end
   end
 
@@ -1337,19 +1372,19 @@ class LatexExporter
         # D-series: manuscript deficiencies
         # Format: "locus_text] lac. siglum"
         locus_escaped = escape_latex(note[:locus_text])
-        siglum_escaped = escape_latex(note[:siglum])
-        parts << "\\edtext{}{\\Dfootnote{#{locus_escaped}] lac. #{siglum_escaped}}}"
+        siglum_formatted = format_siglum_with_mathfrak(note[:siglum])
+        parts << "\\edtext{}{\\Dfootnote{#{locus_escaped}] lac. #{siglum_formatted}}}"
       when :om
         # D-series: manuscript deficiencies
         # Format: "om. siglum"
-        siglum_escaped = escape_latex(note[:siglum])
-        parts << "\\edtext{}{\\Dfootnote{om. #{siglum_escaped}}}"
+        siglum_formatted = format_siglum_with_mathfrak(note[:siglum])
+        parts << "\\edtext{}{\\Dfootnote{om. #{siglum_formatted}}}"
       when :inc
         # E-series: paratextual notes
         # Format: "inc. content siglum"
         content_escaped = escape_latex(note[:content])
-        siglum_escaped = escape_latex(note[:siglum])
-        parts << "\\edtext{}{\\Efootnote{inc. #{content_escaped} #{siglum_escaped}}}"
+        siglum_formatted = format_siglum_with_mathfrak(note[:siglum])
+        parts << "\\edtext{}{\\Efootnote{inc. #{content_escaped} #{siglum_formatted}}}"
       when :rubric
         # E-series: paratextual notes
         # Format: "rubric: content"

@@ -4038,8 +4038,8 @@ class LatexExporterTest < ActiveSupport::TestCase
 
     # em as C-series (critical apparatus)
     assert_match(/\\Cfootnote\{piṇḍa\] em\./, latex)
-    # om as D-series (manuscript deficiencies)
-    assert_match(/\\Dfootnote\{om\..*C123/, latex)
+    # om as D-series (manuscript deficiencies) - siglum uses \mathfrak{} with subscript
+    assert_match(/\\Dfootnote\{om\..*\\mathfrak\{C\}_\{123\}/, latex)
     # rubric as E-series (paratextual)
     assert_match(/\\Efootnote\{rubric:/, latex)
   end
@@ -4069,10 +4069,10 @@ class LatexExporterTest < ActiveSupport::TestCase
     exporter = LatexExporter.new(@line.reload, include_notes: true)
     latex = exporter.export
 
-    # lac should appear as Dfootnote (manuscript deficiencies)
-    assert_match(/\\Dfootnote\{.*lac\..*S999/, latex)
-    # om should appear as Dfootnote (manuscript deficiencies)
-    assert_match(/\\Dfootnote\{om\..*C123/, latex)
+    # lac should appear as Dfootnote (manuscript deficiencies) - siglum uses \mathfrak{} with subscript
+    assert_match(/\\Dfootnote\{.*lac\..*\\mathfrak\{S\}_\{999\}/, latex)
+    # om should appear as Dfootnote (manuscript deficiencies) - siglum uses \mathfrak{} with subscript
+    assert_match(/\\Dfootnote\{om\..*\\mathfrak\{C\}_\{123\}/, latex)
   end
 
   test "inc and rubric are rendered as E-series footnotes" do
@@ -4086,9 +4086,9 @@ class LatexExporterTest < ActiveSupport::TestCase
     exporter = LatexExporter.new(@line.reload, include_notes: true)
     latex = exporter.export
 
-    # inc should appear as Efootnote (paratextual)
-    assert_match(/\\Efootnote\{inc\..*C4245/, latex)
-    # rubric should appear as Efootnote (paratextual)
+    # inc should appear as Efootnote (paratextual) - siglum uses \mathfrak{} with subscript
+    assert_match(/\\Efootnote\{inc\..*\\mathfrak\{C\}_\{4245\}/, latex)
+    # rubric should appear as Efootnote (paratextual) - note: siglum (S779) is part of content, not formatted
     assert_match(/\\Efootnote\{rubric:.*S779/, latex)
   end
 
@@ -4105,8 +4105,8 @@ class LatexExporterTest < ActiveSupport::TestCase
     exporter = LatexExporter.new(@line.reload, include_notes: true)
     latex = exporter.export
 
-    # om as D-series (manuscript deficiencies)
-    assert_match(/\\Dfootnote\{om\..*C123/, latex)
+    # om as D-series (manuscript deficiencies) - siglum uses \mathfrak{} with subscript
+    assert_match(/\\Dfootnote\{om\..*\\mathfrak\{C\}_\{123\}/, latex)
     # testimonia as A-series
     assert_match(/\\Afootnote\{navātmakabhedena\] cf\. MVT/, latex)
     # editorial note as B-series endnote
@@ -4124,7 +4124,8 @@ class LatexExporterTest < ActiveSupport::TestCase
     exporter = LatexExporter.new(@line.reload, include_notes: true)
     latex = exporter.export
 
-    assert_match(/\\Dfootnote\{om\..*C123/, latex)
+    # siglum uses \mathfrak{} with subscript
+    assert_match(/\\Dfootnote\{om\..*\\mathfrak\{C\}_\{123\}/, latex)
     assert_match(/\\Bendnote\{.*editorial note should remain/, latex)
   end
 
