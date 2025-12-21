@@ -842,16 +842,17 @@ class LatexExporter
   end
 
   # Generate LaTeX command definitions for manuscripts
-  # Uses manuscript.latex_alias and manuscript.latex_display
+  # Uses manuscript.latex_alias and formats siglum with mathfrak
   def generate_manuscript_commands(manuscripts)
     return "" if manuscripts.empty?
 
     commands = manuscripts.map do |manuscript|
       alias_name = manuscript.latex_alias
-      display_text = manuscript.latex_display
-      next if alias_name.blank? || display_text.blank?
+      next if alias_name.blank? || manuscript.siglum.blank?
 
-      "      \\newcommand{\\#{alias_name}}{#{display_text}}"
+      # Use mathfrak formatting for the siglum display
+      display_text = format_siglum_with_mathfrak(manuscript.siglum)
+      "      \\newcommand{\\#{alias_name}}{#{display_text}\\xspace}"
     end
 
     commands.compact.join("\n")
