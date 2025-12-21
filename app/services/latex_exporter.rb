@@ -1071,11 +1071,12 @@ class LatexExporter
 
   # Format a raw siglum string with \mathfrak{} for the leading letter group
   # The first letter group goes in \mathfrak{}, everything after goes in subscript
+  # Entire expression is wrapped in $...$ for proper math mode
   # Examples:
-  #   S1409 -> \mathfrak{S}_{1409}
-  #   IM127 -> \mathfrak{IM}_{127}
-  #   N_A276_14 -> \mathfrak{N}_{A276\_14}
-  #   G -> \mathfrak{G}
+  #   S1409 -> $\mathfrak{S}_{1409}$
+  #   IM127 -> $\mathfrak{IM}_{127}$
+  #   N_A276_14 -> $\mathfrak{N}_{\mathrm{A276\_14}}$
+  #   G -> $\mathfrak{G}$
   # @param siglum [String] The raw siglum string
   # @return [String] LaTeX-formatted siglum with mathfrak letters
   def format_siglum_with_mathfrak(siglum)
@@ -1088,15 +1089,16 @@ class LatexExporter
 
       if rest.blank?
         # No rest, just letters
-        "\\mathfrak{#{letters}}"
+        "$\\mathfrak{#{letters}}$"
       elsif rest.start_with?("_")
-        # Explicit underscore: remove leading underscore and escape remaining underscores
+        # Explicit underscore: remove leading underscore and escape remaining underscores for math mode
+        # Use \mathrm{} for the subscript content to handle letters properly
         subscript_content = rest[1..].gsub("_", "\\_")
-        "\\mathfrak{#{letters}}_{#{subscript_content}}"
+        "$\\mathfrak{#{letters}}_{\\mathrm{#{subscript_content}}}$"
       else
         # Implicit underscore: digits or other characters follow letters directly
         subscript_content = rest.gsub("_", "\\_")
-        "\\mathfrak{#{letters}}_{#{subscript_content}}"
+        "$\\mathfrak{#{letters}}_{#{subscript_content}}$"
       end
     else
       # No letters at start, just escape the whole thing
