@@ -125,11 +125,11 @@ class CollationExporter
     # Write CSV
     CSV.open(@output_path, "w") do |csv|
       # Header row
-      csv << ["locus"] + sigla
+      csv << [ "locus" ] + sigla
 
       # Data rows
       collation_matrix.each do |locus_key, readings|
-        row = [locus_key]
+        row = [ locus_key ]
         sigla.each do |siglum|
           value = readings[siglum]
           row << (value.nil? ? "NA" : value)
