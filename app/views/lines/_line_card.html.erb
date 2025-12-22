@@ -15,8 +15,8 @@
       <div class="line-header-info">
         <% if line.locus.present? %>
           <span><%= line.locus %></span>
-        <% elsif line.meta["anchor"].present? %>
-          <span><%= "• #{line.meta["anchor"]["prev"]}–#{line.meta["anchor"]["next"]} [#{line.meta["anchor"]["gap_index"]}/#{line.meta["anchor"]["gap_count"]}]" %></span>
+        <% elsif line.anchor_range.present? %>
+          <span>• <%= line.anchor_range %></span>
         <% end %>
         <% readings_count = @readings_counts[line.id] || 0 %>
         <% if readings_count > 0 %>

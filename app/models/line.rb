@@ -368,6 +368,15 @@ class Line < ApplicationRecord
     work.lines.where("id < ?", id).order(id: :desc).first
   end
 
+  # Format anchor metadata for display
+  # @return [String, nil] formatted anchor range string, or nil if no anchor present
+  def anchor_range
+    anchor = meta["anchor"]
+    return nil if anchor.blank?
+
+    "#{anchor["prev"]}–#{anchor["next"]} [#{anchor["gap_index"]}/#{anchor["gap_count"]}]"
+  end
+
   private
 
   def populate_script_field(field, target_script, service)
