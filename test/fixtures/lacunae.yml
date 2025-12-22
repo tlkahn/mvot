@@ -1,0 +1,73 @@
+# Lacunae fixtures for testing
+# Format examples from the LaTeX exporter:
+# 1. "1.4d post †kiṃ vā śa…† (S999): lac." - single corrupt text with optional prefix
+# 2. "1.11a †ttvato†, c †rā devo†, d †śakti† (S999): lac." - multiple pada-specific corrupt texts
+# 3. "1.14c-1.15b (IM127): lac." - entire verse range missing
+
+# Simple range lacuna - entire verse range missing in manuscript
+range_lacuna:
+  line_id: <%= ActiveRecord::FixtureSet.identify(:one) %>
+  manuscript_id: <%= ActiveRecord::FixtureSet.identify(:vijnanabhairava_manuscript) %>
+  start_locus: "1.14c"
+  end_locus: "1.15b"
+  position_modifier: null
+  corrupt_segments: []
+  raw_note: "1.14c-1.15b (S. 617): lac."
+  note_fingerprint: <%= Digest::SHA256.hexdigest("1.14c-1.15b (S. 617): lac.") %>
+  stale: false
+  last_synced_at: <%= Time.current %>
+  created_at: <%= Time.current %>
+  updated_at: <%= Time.current %>
+
+# Single locus with corrupt text and position modifier
+single_with_corrupt_text:
+  line_id: <%= ActiveRecord::FixtureSet.identify(:two) %>
+  manuscript_id: <%= ActiveRecord::FixtureSet.identify(:kashmir_manuscript) %>
+  start_locus: "1.4d"
+  end_locus: null
+  position_modifier: "post"
+  corrupt_segments:
+    - pada: null
+      text: "kiṃ vā śa…"
+  raw_note: "1.4d post †kiṃ vā śa…† (K1): lac."
+  note_fingerprint: <%= Digest::SHA256.hexdigest("1.4d post †kiṃ vā śa…† (K1): lac.") %>
+  stale: false
+  last_synced_at: <%= Time.current %>
+  created_at: <%= Time.current %>
+  updated_at: <%= Time.current %>
+
+# Multiple pada-specific corrupt texts
+multiple_padas_corrupt:
+  line_id: <%= ActiveRecord::FixtureSet.identify(:line_with_apparatus) %>
+  manuscript_id: <%= ActiveRecord::FixtureSet.identify(:nepal_manuscript) %>
+  start_locus: "1.11a"
+  end_locus: null
+  position_modifier: null
+  corrupt_segments:
+    - pada: "a"
+      text: "ttvato"
+    - pada: "c"
+      text: "rā devo"
+    - pada: "d"
+      text: "śakti"
+  raw_note: "1.11a †ttvato†, c †rā devo†, d †śakti† (N2): lac."
+  note_fingerprint: <%= Digest::SHA256.hexdigest("1.11a †ttvato†, c †rā devo†, d †śakti† (N2): lac.") %>
+  stale: false
+  last_synced_at: <%= Time.current %>
+  created_at: <%= Time.current %>
+  updated_at: <%= Time.current %>
+
+# A stale lacuna (no longer in source)
+stale_lacuna:
+  line_id: <%= ActiveRecord::FixtureSet.identify(:one) %>
+  manuscript_id: <%= ActiveRecord::FixtureSet.identify(:kashmir_manuscript) %>
+  start_locus: "2.1a"
+  end_locus: null
+  position_modifier: null
+  corrupt_segments: []
+  raw_note: "2.1a (K1): lac."
+  note_fingerprint: <%= Digest::SHA256.hexdigest("2.1a (K1): lac.") %>
+  stale: true
+  last_synced_at: <%= 1.day.ago %>
+  created_at: <%= 2.days.ago %>
+  updated_at: <%= 1.day.ago %>

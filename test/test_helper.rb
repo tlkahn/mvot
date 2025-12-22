@@ -10,6 +10,9 @@ module ActiveSupport
     # Setup all fixtures in test/fixtures/*.yml for all tests in alphabetical order.
     fixtures :all
 
+    # Configure fixture class mappings for irregular plurals
+    set_fixture_class lacunae: Lacuna
+
     # Add more helper methods to be used by all tests here...
   end
 end

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_12_01_091626) do
+ActiveRecord::Schema[8.0].define(version: 2025_12_22_204528) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -36,6 +36,26 @@ ActiveRecord::Schema[8.0].define(version: 2025_12_01_091626) do
     t.index ["original_id", "seq"], name: "index_items_on_original_id_and_seq", unique: true
     t.index ["original_id"], name: "index_items_on_original_id"
     t.index ["pos"], name: "index_items_on_pos"
+  end
+
+  create_table "lacunae", force: :cascade do |t|
+    t.bigint "line_id", null: false
+    t.bigint "manuscript_id", null: false
+    t.string "start_locus", null: false
+    t.string "end_locus"
+    t.string "position_modifier"
+    t.jsonb "corrupt_segments", default: [], null: false
+    t.text "raw_note", null: false
+    t.string "note_fingerprint", null: false
+    t.boolean "stale", default: false, null: false
+    t.datetime "last_synced_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["line_id", "manuscript_id", "note_fingerprint"], name: "idx_lacunae_unique_note", unique: true
+    t.index ["line_id"], name: "index_lacunae_on_line_id"
+    t.index ["manuscript_id"], name: "index_lacunae_on_manuscript_id"
+    t.index ["stale"], name: "index_lacunae_on_stale"
+    t.index ["start_locus"], name: "index_lacunae_on_start_locus"
   end
 
   create_table "lemmas", force: :cascade do |t|
@@ -330,6 +350,8 @@ ActiveRecord::Schema[8.0].define(version: 2025_12_01_091626) do
   end
 
   add_foreign_key "items", "originals", on_delete: :cascade
+  add_foreign_key "lacunae", "lines"
+  add_foreign_key "lacunae", "manuscripts"
   add_foreign_key "lines", "works"
   add_foreign_key "manuscripts", "works"
   add_foreign_key "originals", "lines", on_delete: :cascade
