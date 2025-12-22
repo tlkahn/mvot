@@ -218,7 +218,7 @@ class LacunaTest < ActiveSupport::TestCase
 
   test "mark_stale_except marks records not in given IDs as stale" do
     # Keep only @range_lacuna active
-    Lacuna.mark_stale_except([@range_lacuna.id])
+    Lacuna.mark_stale_except([ @range_lacuna.id ])
 
     @range_lacuna.reload
     @single_with_corrupt.reload

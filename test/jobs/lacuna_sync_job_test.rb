@@ -155,7 +155,7 @@ class LacunaSyncJobTest < ActiveJob::TestCase
   test "scopes sync to specific work when work_id provided" do
     # Create a second work with a manuscript
     other_work = Work.create!(name: "Other Work", slug: "other-work")
-    other_manuscript = Manuscript.create!(work: other_work, identifiers: { items: [{ type: "siglum", value: "X1" }] })
+    other_manuscript = Manuscript.create!(work: other_work, identifiers: { items: [ { type: "siglum", value: "X1" } ] })
     other_line = Line.create!(work: other_work, raw_line: "test")
     set_critical_apparatus(other_line, "1.1a (X1): lac.")
 
@@ -173,7 +173,7 @@ class LacunaSyncJobTest < ActiveJob::TestCase
   test "syncs all works when no work_id provided" do
     # Create a second work with a manuscript and line
     other_work = Work.create!(name: "Other Work", slug: "other-work")
-    other_manuscript = Manuscript.create!(work: other_work, identifiers: { items: [{ type: "siglum", value: "X1" }] })
+    other_manuscript = Manuscript.create!(work: other_work, identifiers: { items: [ { type: "siglum", value: "X1" } ] })
     other_line = Line.create!(work: other_work, raw_line: "test")
     set_critical_apparatus(other_line, "1.1a (X1): lac.")
 
@@ -202,7 +202,7 @@ class LacunaSyncJobTest < ActiveJob::TestCase
 
   test "matches siglum case-insensitively" do
     # Create a manuscript with lowercase siglum
-    ms = Manuscript.create!(work: @work, identifiers: { items: [{ type: "siglum", value: "test1" }] })
+    ms = Manuscript.create!(work: @work, identifiers: { items: [ { type: "siglum", value: "test1" } ] })
     set_critical_apparatus(@line, "1.1a (TEST1): lac.")
     Lacuna.delete_all
 

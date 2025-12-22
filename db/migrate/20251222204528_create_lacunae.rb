@@ -25,7 +25,7 @@ class CreateLacunae < ActiveRecord::Migration[8.0]
     end
 
     # Unique constraint to prevent duplicate notes
-    add_index :lacunae, [:line_id, :manuscript_id, :note_fingerprint],
+    add_index :lacunae, [ :line_id, :manuscript_id, :note_fingerprint ],
               unique: true,
               name: "idx_lacunae_unique_note"
 
