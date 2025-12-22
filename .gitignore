@@ -48,4 +48,6 @@ lib/bibliography/*
 .RData
 .Rhistory
 
-stemmatology/
+stemmatology/*
+!stemmatology/stemma_analysis.ipynb
+!stemmatology/stemmatology.md
