@@ -12,6 +12,13 @@ class CollationExporterWithAncestor
   def initialize(work_id, output_path = nil)
     @work = Work.find(work_id)
     @output_path = output_path || "vbh_collation_with_ancestor.csv"
+    @lacunae_by_manuscript = load_lacunae
+  end
+
+  # Load all active lacunae for this work, grouped by manuscript
+  def load_lacunae
+    lacunae = Lacuna.active.for_work(@work).includes(:manuscript)
+    lacunae.group_by(&:manuscript)
   end
 
   def export
@@ -41,6 +48,7 @@ class CollationExporterWithAncestor
 
     puts "Found #{readings.count} readings across #{sigla.count} manuscripts"
     puts "Manuscripts: #{sigla.join(', ')}"
+    puts "Lacunae loaded for #{@lacunae_by_manuscript.count} manuscripts"
     puts
 
     # Group readings by locus
@@ -82,6 +90,7 @@ class CollationExporterWithAncestor
     reading_legend = {}
     ancestor_readings = {}  # Track adopted readings for Ancestor column
     adoption_stats = { matched: 0, unmatched: 0, no_adoption: 0 }
+    lacuna_stats = { affected: 0 }
 
     loci.each do |locus_key, manuscript_readings|
       unique_readings = manuscript_readings.values.uniq.compact
@@ -95,14 +104,27 @@ class CollationExporterWithAncestor
 
       reading_legend[locus_key] = reading_codes.invert
 
+      # Get line and lemma for lacuna checking
+      line = loci_line[locus_key]
+      lemma_text = loci_lemma[locus_key]
+      verse_locus = extract_verse_locus(line)
+
       # Build row for this locus
       collation_matrix[locus_key] = {}
       sigla.each do |siglum|
-        reading_text = manuscript_readings[siglum]
-        if reading_text.present?
-          collation_matrix[locus_key][siglum] = reading_codes[reading_text]
+        manuscript = manuscripts.find { |m| m.siglum == siglum }
+
+        # Check if this locus/lemma is affected by a lacuna for this manuscript
+        if manuscript && lacuna_affects?(manuscript, verse_locus, lemma_text)
+          collation_matrix[locus_key][siglum] = :lacuna
+          lacuna_stats[:affected] += 1
         else
-          collation_matrix[locus_key][siglum] = nil
+          reading_text = manuscript_readings[siglum]
+          if reading_text.present?
+            collation_matrix[locus_key][siglum] = reading_codes[reading_text]
+          else
+            collation_matrix[locus_key][siglum] = nil
+          end
         end
       end
 
@@ -165,6 +187,9 @@ class CollationExporterWithAncestor
     puts "  Unmatched: #{adoption_stats[:unmatched]}"
     puts "  No adoption (using vulgate): #{adoption_stats[:no_adoption]}"
     puts
+    puts "Lacuna stats:"
+    puts "  Readings marked NA due to lacunae: #{lacuna_stats[:affected]}"
+    puts
 
     # Write CSV with Ancestor column
     CSV.open(@output_path, "w") do |csv|
@@ -177,7 +202,12 @@ class CollationExporterWithAncestor
         row = [ locus_key, ancestor_val.nil? ? "NA" : ancestor_val ]
         sigla.each do |siglum|
           value = readings[siglum]
-          row << (value.nil? ? "NA" : value)
+          # Handle lacuna (:lacuna), missing (nil), or numeric code
+          row << case value
+                 when :lacuna then "NA"
+                 when nil then "NA"
+                 else value
+                 end
         end
         csv << row
       end
@@ -258,6 +288,28 @@ class CollationExporterWithAncestor
     return "" if text.blank?
     # Normalize whitespace and remove trailing punctuation for fuzzy matching
     text.strip.gsub(/\s+/, " ").gsub(/[।॥,\.]+$/, "")
+  end
+
+  # Extract verse locus from line for lacuna checking
+  # Converts "VBT 1.4" to "1.4" format expected by Lacuna
+  def extract_verse_locus(line)
+    return nil unless line&.locus.present?
+
+    # Extract numeric locus pattern (e.g., "1.4" from "VBT 1.4")
+    match = line.locus.match(/(\d+\.\d+[a-z]*)/)
+    match ? match[1] : nil
+  end
+
+  # Check if a locus/lemma is affected by any lacuna for the given manuscript
+  def lacuna_affects?(manuscript, verse_locus, lemma_text)
+    return false if verse_locus.blank?
+
+    lacunae = @lacunae_by_manuscript[manuscript]
+    return false if lacunae.blank?
+
+    lacunae.any? do |lacuna|
+      lacuna.missing?(verse_locus, lemma_text: lemma_text)
+    end
   end
 end
 

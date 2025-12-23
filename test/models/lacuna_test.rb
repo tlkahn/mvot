@@ -355,6 +355,29 @@ class LacunaTest < ActiveSupport::TestCase
     assert_not @range_lacuna.covers_locus?("invalid")
   end
 
+  test "covers_locus? with no pada returns true when verse overlaps lacuna range" do
+    # @range_lacuna spans 1.14c to 1.15b
+    # Verse 1.14 overlaps (1.14c and 1.14d are in range)
+    assert @range_lacuna.covers_locus?("1.14")
+    # Verse 1.15 overlaps (1.15a and 1.15b are in range)
+    assert @range_lacuna.covers_locus?("1.15")
+  end
+
+  test "covers_locus? with no pada returns false when verse does not overlap lacuna" do
+    # @range_lacuna spans 1.14c to 1.15b
+    assert_not @range_lacuna.covers_locus?("1.13")  # before range
+    assert_not @range_lacuna.covers_locus?("1.16")  # after range
+    assert_not @range_lacuna.covers_locus?("2.14")  # different chapter
+  end
+
+  test "covers_locus? with no pada works for single-locus lacunae" do
+    # @single_with_corrupt has start_locus "1.4d" (single pada)
+    # Verse 1.4 should overlap because 1.4d is in it
+    assert @single_with_corrupt.covers_locus?("1.4")
+    assert_not @single_with_corrupt.covers_locus?("1.3")
+    assert_not @single_with_corrupt.covers_locus?("1.5")
+  end
+
   # === covers_lemma? ===
 
   test "covers_lemma? returns true when lemma in corrupt segments" do

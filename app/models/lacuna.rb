@@ -100,8 +100,11 @@ class Lacuna < ApplicationRecord
   end
 
   # Check if a given locus falls within this lacuna
-  # @param locus [String] The locus to check (e.g., "1.4d", "1.14c")
+  # @param locus [String] The locus to check (e.g., "1.4d", "1.14c", "1.4")
   # @return [Boolean] true if the locus is covered by this lacuna
+  #
+  # When the input locus has no pada (e.g., "1.4"), it represents the entire verse
+  # and matches if any pada of that verse falls within the lacuna range.
   def covers_locus?(locus)
     return false if locus.blank?
 
@@ -110,6 +113,11 @@ class Lacuna < ApplicationRecord
 
     parsed_start = self.class.parse_locus(start_locus)
     return false unless parsed_start
+
+    # If input has no pada, check if any part of the verse overlaps with lacuna
+    if parsed_locus[:pada].blank?
+      return verse_overlaps_lacuna?(parsed_locus, parsed_start, range? ? self.class.parse_locus(end_locus) : parsed_start)
+    end
 
     if range?
       parsed_end = self.class.parse_locus(end_locus)
@@ -120,6 +128,22 @@ class Lacuna < ApplicationRecord
     else
       self.class.locus_compare(parsed_start, parsed_locus) == 0
     end
+  end
+
+  # Check if a verse (without pada) overlaps with a lacuna range
+  # @param verse [Hash] Parsed locus with empty pada
+  # @param lac_start [Hash] Parsed lacuna start
+  # @param lac_end [Hash] Parsed lacuna end
+  # @return [Boolean] true if any pada of the verse falls within the lacuna
+  def verse_overlaps_lacuna?(verse, lac_start, lac_end)
+    # Verse range: verse.a through verse.z (effectively)
+    verse_start = { chapter: verse[:chapter], verse: verse[:verse], pada: "a" }
+    verse_end = { chapter: verse[:chapter], verse: verse[:verse], pada: "z" }
+
+    # Check if ranges overlap: verse overlaps lacuna if
+    # verse_start <= lac_end AND lac_start <= verse_end
+    self.class.locus_compare(verse_start, lac_end) <= 0 &&
+      self.class.locus_compare(lac_start, verse_end) <= 0
   end
 
   # Check if a lemma (identified by text and optional occurrence) falls within corrupt segments
