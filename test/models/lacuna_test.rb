@@ -254,4 +254,209 @@ class LacunaTest < ActiveSupport::TestCase
   test "uses lacunae table name" do
     assert_equal "lacunae", Lacuna.table_name
   end
+
+  # === Locus Parsing and Comparison ===
+
+  test "parse_locus parses simple locus" do
+    result = Lacuna.parse_locus("1.4d")
+    assert_equal({ chapter: 1, verse: 4, pada: "d" }, result)
+  end
+
+  test "parse_locus parses multi-digit chapter and verse" do
+    result = Lacuna.parse_locus("12.145c")
+    assert_equal({ chapter: 12, verse: 145, pada: "c" }, result)
+  end
+
+  test "parse_locus parses locus without pada" do
+    result = Lacuna.parse_locus("1.4")
+    assert_equal({ chapter: 1, verse: 4, pada: "" }, result)
+  end
+
+  test "parse_locus parses multi-character pada" do
+    result = Lacuna.parse_locus("1.4ab")
+    assert_equal({ chapter: 1, verse: 4, pada: "ab" }, result)
+  end
+
+  test "parse_locus returns nil for blank input" do
+    assert_nil Lacuna.parse_locus(nil)
+    assert_nil Lacuna.parse_locus("")
+  end
+
+  test "parse_locus returns nil for invalid format" do
+    assert_nil Lacuna.parse_locus("invalid")
+    assert_nil Lacuna.parse_locus("1.4.5a")
+  end
+
+  test "locus_compare orders by chapter first" do
+    a = Lacuna.parse_locus("1.99z")
+    b = Lacuna.parse_locus("2.1a")
+    assert_equal(-1, Lacuna.locus_compare(a, b))
+    assert_equal(1, Lacuna.locus_compare(b, a))
+  end
+
+  test "locus_compare orders by verse within same chapter" do
+    a = Lacuna.parse_locus("1.4d")
+    b = Lacuna.parse_locus("1.14c")
+    assert_equal(-1, Lacuna.locus_compare(a, b))
+    assert_equal(1, Lacuna.locus_compare(b, a))
+  end
+
+  test "locus_compare orders by pada within same verse" do
+    a = Lacuna.parse_locus("1.4a")
+    b = Lacuna.parse_locus("1.4d")
+    assert_equal(-1, Lacuna.locus_compare(a, b))
+    assert_equal(1, Lacuna.locus_compare(b, a))
+  end
+
+  test "locus_compare returns 0 for equal loci" do
+    a = Lacuna.parse_locus("1.4d")
+    b = Lacuna.parse_locus("1.4d")
+    assert_equal(0, Lacuna.locus_compare(a, b))
+  end
+
+  test "locus_compare puts empty pada before any pada" do
+    a = Lacuna.parse_locus("1.4")
+    b = Lacuna.parse_locus("1.4a")
+    assert_equal(-1, Lacuna.locus_compare(a, b))
+  end
+
+  # === covers_locus? ===
+
+  test "covers_locus? returns true for exact match on single lacuna" do
+    assert @single_with_corrupt.covers_locus?("1.4d")
+  end
+
+  test "covers_locus? returns false for non-matching single lacuna" do
+    assert_not @single_with_corrupt.covers_locus?("1.4c")
+    assert_not @single_with_corrupt.covers_locus?("1.5a")
+  end
+
+  test "covers_locus? returns true for locus within range" do
+    # @range_lacuna spans 1.14c to 1.15b
+    assert @range_lacuna.covers_locus?("1.14c")  # start
+    assert @range_lacuna.covers_locus?("1.14d")  # middle
+    assert @range_lacuna.covers_locus?("1.15a")  # middle
+    assert @range_lacuna.covers_locus?("1.15b")  # end
+  end
+
+  test "covers_locus? returns false for locus outside range" do
+    assert_not @range_lacuna.covers_locus?("1.14b")  # before
+    assert_not @range_lacuna.covers_locus?("1.15c")  # after
+    assert_not @range_lacuna.covers_locus?("1.13d")  # different verse
+    assert_not @range_lacuna.covers_locus?("2.14c")  # different chapter
+  end
+
+  test "covers_locus? returns false for blank locus" do
+    assert_not @range_lacuna.covers_locus?(nil)
+    assert_not @range_lacuna.covers_locus?("")
+  end
+
+  test "covers_locus? returns false for invalid locus format" do
+    assert_not @range_lacuna.covers_locus?("invalid")
+  end
+
+  # === covers_lemma? ===
+
+  test "covers_lemma? returns true when lemma in corrupt segments" do
+    # @single_with_corrupt has corrupt_segments: [{pada: nil, text: "kiṃ vā śa…"}]
+    assert @single_with_corrupt.covers_lemma?("kiṃ")
+    assert @single_with_corrupt.covers_lemma?("vā")
+    assert @single_with_corrupt.covers_lemma?("kiṃ vā")
+  end
+
+  test "covers_lemma? returns false when lemma not in corrupt segments" do
+    assert_not @single_with_corrupt.covers_lemma?("something_else")
+    assert_not @single_with_corrupt.covers_lemma?("xyz")
+  end
+
+  test "covers_lemma? returns false when no corrupt segments" do
+    assert_not @range_lacuna.covers_lemma?("any_text")
+  end
+
+  test "covers_lemma? returns false for blank lemma" do
+    assert_not @single_with_corrupt.covers_lemma?(nil)
+    assert_not @single_with_corrupt.covers_lemma?("")
+  end
+
+  test "covers_lemma? checks all corrupt segments" do
+    # @multiple_padas has multiple corrupt segments
+    assert @multiple_padas.covers_lemma?("ttvato")
+    assert @multiple_padas.covers_lemma?("rā devo")
+    assert @multiple_padas.covers_lemma?("śakti")
+  end
+
+  # === missing? ===
+
+  test "missing? returns true when locus covered and no lemma specified" do
+    assert @single_with_corrupt.missing?("1.4d")
+    assert @range_lacuna.missing?("1.14c")
+    assert @range_lacuna.missing?("1.15a")
+  end
+
+  test "missing? returns false when locus not covered" do
+    assert_not @single_with_corrupt.missing?("1.4c")
+    assert_not @range_lacuna.missing?("1.16a")
+  end
+
+  test "missing? with lemma returns true when lemma in corrupt segments" do
+    assert @single_with_corrupt.missing?("1.4d", lemma_text: "kiṃ")
+  end
+
+  test "missing? with lemma returns false when lemma not in corrupt segments" do
+    assert_not @single_with_corrupt.missing?("1.4d", lemma_text: "something_else")
+  end
+
+  test "missing? with lemma returns true for range lacuna without corrupt segments" do
+    # Range lacunae without corrupt segments mean entire range is missing
+    assert @range_lacuna.missing?("1.14c", lemma_text: "any_lemma")
+  end
+
+  # === Class Methods: affecting and missing_from? ===
+
+  test "affecting returns lacunae that affect a manuscript at given locus" do
+    manuscript = @single_with_corrupt.manuscript
+    lacunae = Lacuna.affecting(manuscript: manuscript, locus: "1.4d")
+
+    assert_includes lacunae, @single_with_corrupt
+  end
+
+  test "affecting returns empty array when no lacunae affect locus" do
+    manuscript = @single_with_corrupt.manuscript
+    lacunae = Lacuna.affecting(manuscript: manuscript, locus: "9.99a")
+
+    assert_empty lacunae
+  end
+
+  test "affecting excludes stale lacunae" do
+    manuscript = @stale_lacuna.manuscript
+    lacunae = Lacuna.affecting(manuscript: manuscript, locus: "2.1a")
+
+    assert_not_includes lacunae, @stale_lacuna
+  end
+
+  test "affecting with lemma filters by corrupt segments" do
+    manuscript = @single_with_corrupt.manuscript
+    lacunae_matching = Lacuna.affecting(manuscript: manuscript, locus: "1.4d", lemma_text: "kiṃ")
+    lacunae_not_matching = Lacuna.affecting(manuscript: manuscript, locus: "1.4d", lemma_text: "xyz")
+
+    assert_includes lacunae_matching, @single_with_corrupt
+    assert_not_includes lacunae_not_matching, @single_with_corrupt
+  end
+
+  test "missing_from? returns true when locus is in lacuna" do
+    manuscript = @range_lacuna.manuscript
+    assert Lacuna.missing_from?(manuscript: manuscript, locus: "1.14c")
+    assert Lacuna.missing_from?(manuscript: manuscript, locus: "1.15a")
+  end
+
+  test "missing_from? returns false when locus is not in any lacuna" do
+    manuscript = @range_lacuna.manuscript
+    assert_not Lacuna.missing_from?(manuscript: manuscript, locus: "9.99a")
+  end
+
+  test "missing_from? with lemma checks corrupt segments" do
+    manuscript = @single_with_corrupt.manuscript
+    assert Lacuna.missing_from?(manuscript: manuscript, locus: "1.4d", lemma_text: "kiṃ")
+    assert_not Lacuna.missing_from?(manuscript: manuscript, locus: "1.4d", lemma_text: "xyz")
+  end
 end

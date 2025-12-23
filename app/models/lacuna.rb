@@ -98,4 +98,117 @@ class Lacuna < ApplicationRecord
   def self.cleanup_stale_older_than(duration)
     stale_records.where("updated_at < ?", duration.ago).delete_all
   end
+
+  # Check if a given locus falls within this lacuna
+  # @param locus [String] The locus to check (e.g., "1.4d", "1.14c")
+  # @return [Boolean] true if the locus is covered by this lacuna
+  def covers_locus?(locus)
+    return false if locus.blank?
+
+    parsed_locus = self.class.parse_locus(locus)
+    return false unless parsed_locus
+
+    parsed_start = self.class.parse_locus(start_locus)
+    return false unless parsed_start
+
+    if range?
+      parsed_end = self.class.parse_locus(end_locus)
+      return false unless parsed_end
+
+      self.class.locus_compare(parsed_start, parsed_locus) <= 0 &&
+        self.class.locus_compare(parsed_locus, parsed_end) <= 0
+    else
+      self.class.locus_compare(parsed_start, parsed_locus) == 0
+    end
+  end
+
+  # Check if a lemma (identified by text and optional occurrence) falls within corrupt segments
+  # @param lemma_text [String] The lemma text to check
+  # @param occurrence [Integer, nil] The occurrence number (1-indexed) if lemma appears multiple times
+  # @return [Boolean] true if the lemma appears in corrupt segments
+  def covers_lemma?(lemma_text, occurrence: nil)
+    return false if lemma_text.blank? || corrupt_segments.blank?
+
+    corrupt_segments.any? do |segment|
+      text = segment["text"].to_s
+      # Check if lemma_text appears in the corrupt text
+      text.include?(lemma_text)
+    end
+  end
+
+  # Check if a locus and optionally a lemma are missing from this manuscript due to lacuna
+  # @param locus [String] The locus to check
+  # @param lemma_text [String, nil] Optional lemma text
+  # @param occurrence [Integer, nil] Optional occurrence number
+  # @return [Boolean] true if the content is missing due to this lacuna
+  def missing?(locus, lemma_text: nil, occurrence: nil)
+    return false unless covers_locus?(locus)
+
+    # If no lemma specified, the entire locus is considered missing
+    return true if lemma_text.nil?
+
+    # If lacuna has corrupt segments, check if lemma is in them
+    # Otherwise, entire locus is missing
+    return true unless has_corrupt_text?
+
+    covers_lemma?(lemma_text, occurrence: occurrence)
+  end
+
+  # Class method: Find lacunae that cause a locus to be missing from a manuscript
+  # @param manuscript [Manuscript] The manuscript to check
+  # @param locus [String] The locus to check
+  # @param lemma_text [String, nil] Optional lemma text
+  # @param occurrence [Integer, nil] Optional occurrence number
+  # @return [ActiveRecord::Relation] Lacunae that affect this locus
+  def self.affecting(manuscript:, locus:, lemma_text: nil, occurrence: nil)
+    lacunae = active.for_manuscript(manuscript)
+
+    lacunae.select do |lacuna|
+      lacuna.missing?(locus, lemma_text: lemma_text, occurrence: occurrence)
+    end
+  end
+
+  # Class method: Check if a locus is missing from a manuscript due to any lacuna
+  # @param manuscript [Manuscript] The manuscript to check
+  # @param locus [String] The locus to check
+  # @param lemma_text [String, nil] Optional lemma text
+  # @param occurrence [Integer, nil] Optional occurrence number
+  # @return [Boolean] true if missing
+  def self.missing_from?(manuscript:, locus:, lemma_text: nil, occurrence: nil)
+    affecting(manuscript: manuscript, locus: locus, lemma_text: lemma_text, occurrence: occurrence).any?
+  end
+
+  # Parse a locus string into comparable components
+  # @param locus [String] e.g., "1.4d", "1.14c", "2.3a"
+  # @return [Hash, nil] { chapter:, verse:, pada: } or nil if invalid
+  def self.parse_locus(locus)
+    return nil if locus.blank?
+
+    # Match patterns like "1.4d", "1.14c", "2.3", "12.145ab"
+    match = locus.match(/^(\d+)\.(\d+)([a-z]*)$/)
+    return nil unless match
+
+    {
+      chapter: match[1].to_i,
+      verse: match[2].to_i,
+      pada: match[3].presence || ""
+    }
+  end
+
+  # Compare two parsed loci
+  # @param a [Hash] First parsed locus
+  # @param b [Hash] Second parsed locus
+  # @return [Integer] -1 if a < b, 0 if a == b, 1 if a > b
+  def self.locus_compare(a, b)
+    # Compare chapter
+    chapter_cmp = a[:chapter] <=> b[:chapter]
+    return chapter_cmp unless chapter_cmp == 0
+
+    # Compare verse
+    verse_cmp = a[:verse] <=> b[:verse]
+    return verse_cmp unless verse_cmp == 0
+
+    # Compare pada (empty string comes before any pada)
+    a[:pada] <=> b[:pada]
+  end
 end
