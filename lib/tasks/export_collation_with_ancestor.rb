@@ -204,10 +204,10 @@ class CollationExporterWithAncestor
           value = readings[siglum]
           # Handle lacuna (:lacuna), missing (nil), or numeric code
           row << case value
-                 when :lacuna then "NA"
-                 when nil then "NA"
-                 else value
-                 end
+          when :lacuna then "NA"
+          when nil then "NA"
+          else value
+          end
         end
         csv << row
       end
