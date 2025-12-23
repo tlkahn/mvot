@@ -1,0 +1,70 @@
+# Book Structure Configuration
+# Defines the structure of exported LaTeX/PDF documents
+
+title: "Vijñānabhairava Critical Edition"
+subtitle: "A Critical Edition with Apparatus"
+work_id: 6
+
+# Directory containing chapter markdown files
+chapters_dir: "/Users/toeinriver/Documents/Ekuro/VBh Critical Edition chapters"
+
+# Document structure - ordered list of content sections
+# Types:
+#   - chapter: A markdown file to be converted to LaTeX
+#   - main: The collation export from LatexExporter (critical edition text with apparatus)
+#   - frontmatter/backmatter: Special sections (title page, bibliography, indices)
+
+structure:
+  - type: frontmatter
+    content: title_page
+
+  - type: chapter
+    file: "Editorial-Principles-and-Policies.md"
+    title: "Editorial Principles and Policies"
+    latex_options:
+      numbering: false  # Don't number this chapter
+
+  - type: chapter
+    file: "Historical-Context-and-Textual-Lineage.md"
+    title: "Historical Context and Textual Lineage"
+
+  - type: chapter
+    file: "Manuscript-Sources-for-the-Vij--nabhairava.md"
+    title: "Manuscript Sources for the Vijñānabhairava"
+
+  - type: main
+    title: "Text and Critical Apparatus"
+    # Options passed to LatexExporter
+    export_options:
+      script: iast
+      include_apparatus: true
+      include_notes: true
+      include_morphology: false
+      include_translations: false
+      numbering_style: locus
+      apparatus_position: footnote
+      apparatus_style: full
+      consolidate_endnotes: true
+      include_locus_in_endnotes: false
+      # Note: include_preamble and include_postamble will be false
+      # when bundled, as the book wrapper provides these
+
+  - type: backmatter
+    content: bibliography
+
+# Document-level LaTeX options
+document_options:
+  documentclass: book
+  paper: a4paper
+  fontsize: 11pt
+  twoside: true
+  bibliography_style: authoryear
+
+# Metadata
+metadata:
+  author: ""
+  editor: ""
+  publisher: ""
+  year: 2025
+  language: english
+  secondary_language: sanskrit

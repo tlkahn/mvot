@@ -1,0 +1,53 @@
+# Book Structure Template
+# Copy this file and customize for your edition
+
+title: "Work Title"
+subtitle: "A Critical Edition"
+work_id: 0  # Replace with actual Work ID from database
+
+# Directory containing chapter markdown files
+chapters_dir: "/path/to/chapters"
+
+# Document structure - ordered list of content sections
+structure:
+  - type: frontmatter
+    content: title_page
+
+  # Add chapter entries for each markdown file
+  # - type: chapter
+  #   file: "Chapter-Name.md"
+  #   title: "Optional Title Override"
+
+  - type: main
+    title: "Text and Critical Apparatus"
+    export_options:
+      script: iast
+      include_apparatus: true
+      include_notes: true
+      include_morphology: false
+      include_translations: false
+      numbering_style: locus
+      apparatus_position: footnote
+      apparatus_style: full
+      consolidate_endnotes: true
+      include_locus_in_endnotes: false
+
+  - type: backmatter
+    content: bibliography
+
+# Document-level LaTeX options
+document_options:
+  documentclass: book
+  paper: a4paper
+  fontsize: 11pt
+  twoside: true
+  bibliography_style: authoryear
+
+# Metadata
+metadata:
+  author: ""
+  editor: ""
+  publisher: ""
+  year: 2025
+  language: english
+  secondary_language: sanskrit
