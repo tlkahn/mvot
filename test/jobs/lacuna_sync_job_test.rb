@@ -10,9 +10,16 @@ class LacunaSyncJobTest < ActiveJob::TestCase
     @manuscript = manuscripts(:vijnanabhairava_manuscript)
   end
 
-  # Helper to set critical_apparatus bypassing validation
+  # Helper to set translation_en with apparatus section
+  # LacunaSyncJob reads from translation_en, splitting on "---"
   def set_critical_apparatus(line, text)
-    line.update_columns(critical_apparatus: text, critical_apparatus_data: {})
+    if text.present?
+      # Format: English translation section + separator + apparatus notes
+      translation_en = "English translation\n---\n#{text}"
+    else
+      translation_en = nil
+    end
+    line.update_columns(translation_en: translation_en)
   end
 
   # === Basic Job Behavior ===
@@ -24,8 +31,8 @@ class LacunaSyncJobTest < ActiveJob::TestCase
   end
 
   test "job runs without errors for empty database" do
-    # Clear all lines' critical_apparatus
-    Line.update_all(critical_apparatus: nil)
+    # Clear all lines' translation_en (job reads apparatus from there)
+    Line.update_all(translation_en: nil)
 
     assert_nothing_raised do
       LacunaSyncJob.perform_now
