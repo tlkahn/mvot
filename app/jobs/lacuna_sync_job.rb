@@ -1,7 +1,9 @@
-# Job to sync Lacuna records from Line.critical_apparatus text
+# Job to sync Lacuna records from Line.translation_en text
 #
-# This job parses lacuna notes from the critical_apparatus field of lines
-# and creates/updates Lacuna records accordingly.
+# This job parses lacuna notes from the translation_en field of lines.
+# The translation_en field uses markdown format with sections split by "---":
+# - First section: English translation
+# - Remaining sections: Critical apparatus notes (including lacuna notes)
 #
 # Features:
 # - Creates new Lacuna records for new lacuna notes
@@ -41,8 +43,9 @@ class LacunaSyncJob < ApplicationJob
   private
 
   # Build the line scope based on work_id
+  # Queries lines with translation_en containing "---" (indicating apparatus sections)
   def build_scope(work_id)
-    scope = Line.where.not(critical_apparatus: [ nil, "" ])
+    scope = Line.where("translation_en LIKE ?", "%---%")
 
     if work_id.present?
       scope = scope.where(work_id: work_id)
@@ -51,15 +54,16 @@ class LacunaSyncJob < ApplicationJob
     scope.includes(:work)
   end
 
-  # Process a single line's critical_apparatus for lacuna notes
+  # Process a single line's translation_en for lacuna notes
   # @param line [Line] The line to process
   # @return [Array<Integer>] IDs of synced Lacuna records
   def process_line(line)
     synced_ids = []
-    return synced_ids if line.critical_apparatus.blank?
+    apparatus_text = extract_apparatus_text(line.translation_en)
+    return synced_ids if apparatus_text.blank?
 
-    # Parse all lacuna notes from the critical_apparatus
-    parsed_notes = LacunaParser.parse_all(line.critical_apparatus)
+    # Parse all lacuna notes from the apparatus sections
+    parsed_notes = LacunaParser.parse_all(apparatus_text)
 
     parsed_notes.each do |parsed|
       lacuna = sync_lacuna(line, parsed)
@@ -67,6 +71,20 @@ class LacunaSyncJob < ApplicationJob
     end
 
     synced_ids
+  end
+
+  # Extract critical apparatus text from translation_en
+  # The field is split by "---": first section is translation, rest are apparatus
+  # @param translation_en [String] The translation_en field content
+  # @return [String] The apparatus sections joined together
+  def extract_apparatus_text(translation_en)
+    return "" if translation_en.blank?
+
+    sections = translation_en.split(/^---+$/m)
+    return "" if sections.size <= 1
+
+    # Skip first section (English translation), join remaining sections
+    sections[1..].map(&:strip).reject(&:blank?).join("\n")
   end
 
   # Sync a single parsed lacuna note to a Lacuna record
