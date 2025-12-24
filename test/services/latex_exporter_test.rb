@@ -1279,8 +1279,9 @@ class LatexExporterTest < ActiveSupport::TestCase
     exporter = LatexExporter.new(@line, include_apparatus: false)
     latex = exporter.export
 
-    # Should have line break between padas
-    assert_includes latex, "bhairavākṛtau \\\\\n  triśirobhedabhinnaṃ"
+    # Should have line break with daṇḍas wrapped in devanagarifont, left-aligned
+    assert_includes latex, "bhairavākṛtau {\\devanagarifont।}"
+    assert_includes latex, "śaktitrayātmakam {\\devanagarifont॥}"
   end
 
   test "splits verse on single daṇḍa separator" do
@@ -1289,8 +1290,9 @@ class LatexExporterTest < ActiveSupport::TestCase
     exporter = LatexExporter.new(@line, script: :devanagari, include_apparatus: false)
     latex = exporter.export
 
-    # Should have line break between padas
-    assert_includes latex, "प्रथमपाद \\\\\n  द्वितीयपाद"
+    # Should have line break with daṇḍas wrapped in devanagarifont, left-aligned
+    assert_includes latex, "प्रथमपाद {\\devanagarifont।}"
+    assert_includes latex, "द्वितीयपाद {\\devanagarifont॥}"
   end
 
   test "splits verse on double daṇḍa separator" do
@@ -1299,28 +1301,33 @@ class LatexExporterTest < ActiveSupport::TestCase
     exporter = LatexExporter.new(@line, script: :devanagari, include_apparatus: false)
     latex = exporter.export
 
-    # Should have line break between padas
-    assert_includes latex, "प्रथमपाद \\\\\n  द्वितीयपाद"
+    # Should have line break with daṇḍas wrapped in devanagarifont, left-aligned
+    assert_includes latex, "प्रथमपाद {\\devanagarifont।}"
+    assert_includes latex, "द्वितीयपाद {\\devanagarifont॥}"
   end
 
   test "splits verse on pipe separator" do
-    @line.update!(iast: "first pada | second pada")
+    @line.update!(iast: "first hemistich | second hemistich")
 
     exporter = LatexExporter.new(@line, include_apparatus: false)
     latex = exporter.export
 
-    # Should have line break between padas
-    assert_includes latex, "first pada \\\\\n  second pada"
+    # Should have line break with daṇḍas wrapped in devanagarifont, left-aligned
+    assert_includes latex, "first hemistich {\\devanagarifont।}"
+    assert_includes latex, "second hemistich {\\devanagarifont॥}"
   end
 
-  test "handles verse with multiple padas" do
-    @line.update!(iast: "pada one / pada two / pada three / pada four")
+  test "handles verse with multiple hemistichs" do
+    @line.update!(iast: "hemistich one / hemistich two / hemistich three / hemistich four")
 
     exporter = LatexExporter.new(@line, include_apparatus: false)
     latex = exporter.export
 
-    # Should have line breaks between all padas
-    assert_includes latex, "pada one \\\\\n  pada two \\\\\n  pada three \\\\\n  pada four"
+    # Should have line breaks with daṇḍas wrapped in devanagarifont between all hemistichs, left-aligned
+    assert_includes latex, "hemistich one {\\devanagarifont।}"
+    assert_includes latex, "hemistich two {\\devanagarifont।}"
+    assert_includes latex, "hemistich three {\\devanagarifont।}"
+    assert_includes latex, "hemistich four {\\devanagarifont॥}"
   end
 
   test "preserves apparatus when splitting verse lines" do
@@ -1345,9 +1352,10 @@ class LatexExporterTest < ActiveSupport::TestCase
     exporter = LatexExporter.new(@line, include_apparatus: true)
     latex = exporter.export
 
-    # Should have apparatus and line break
+    # Should have apparatus, line break, and daṇḍas wrapped in devanagarifont
     assert_includes latex, "\\var{"
-    assert_includes latex, "\\\\\n  triśirobhedabhinnaṃ"
+    assert_includes latex, "bhairave {\\devanagarifont।}"
+    assert_includes latex, "triśirobhedabhinnaṃ {\\devanagarifont॥}"
   end
 
   test "does not split text without separators" do
@@ -1357,18 +1365,19 @@ class LatexExporterTest < ActiveSupport::TestCase
     latex = exporter.export
 
     # Should not have line breaks
-    refute_includes latex, "\\\\"
+    refute_includes latex, "\\\\[0.3ex]"
     assert_includes latex, "single line with no separators"
   end
 
   test "handles double slash separator" do
-    @line.update!(iast: "first pada // second pada")
+    @line.update!(iast: "first hemistich // second hemistich")
 
     exporter = LatexExporter.new(@line, include_apparatus: false)
     latex = exporter.export
 
-    # Should have line break between padas
-    assert_includes latex, "first pada \\\\\n  second pada"
+    # Should have line break with daṇḍas wrapped in devanagarifont, left-aligned
+    assert_includes latex, "first hemistich {\\devanagarifont।}"
+    assert_includes latex, "second hemistich {\\devanagarifont॥}"
   end
 
   test "handles daṇḍa with verse number" do
@@ -1377,8 +1386,9 @@ class LatexExporterTest < ActiveSupport::TestCase
     exporter = LatexExporter.new(@line, script: :devanagari, include_apparatus: false)
     latex = exporter.export
 
-    # Should have line break, verse number removed
-    assert_includes latex, "प्रथमपाद \\\\\n  द्वितीयपाद"
+    # Should have line break with daṇḍas wrapped in devanagarifont, verse number removed, left-aligned
+    assert_includes latex, "प्रथमपाद {\\devanagarifont।}"
+    assert_includes latex, "द्वितीयपाद {\\devanagarifont॥}"
   end
 
   # Bibliography integration tests
@@ -4289,5 +4299,139 @@ class LatexExporterTest < ActiveSupport::TestCase
 
     # But there should still be double newlines between the table and the paragraph after
     assert_match(/śamaya\* \|\n\nThis is some/, remaining)
+  end
+
+  # Tests for format_verse_lines method
+
+  test "format_verse_lines returns escaped text when blank" do
+    exporter = LatexExporter.new(@line)
+
+    assert_equal "", exporter.send(:format_verse_lines, nil)
+    assert_equal "", exporter.send(:format_verse_lines, "")
+  end
+
+  test "format_verse_lines returns text as-is when no hemistich separators" do
+    exporter = LatexExporter.new(@line)
+
+    result = exporter.send(:format_verse_lines, "simple text without separators")
+    assert_equal "simple text without separators", result
+  end
+
+  test "format_verse_lines splits with devanagarifont-wrapped daṇḍas" do
+    exporter = LatexExporter.new(@line)
+
+    result = exporter.send(:format_verse_lines, "hemistich one / hemistich two")
+    # Daṇḍas wrapped in devanagarifont for proper rendering
+    assert_includes result, "{\\devanagarifont।}"
+    assert_includes result, "{\\devanagarifont॥}"
+  end
+
+  test "format_verse_lines splits on various separators" do
+    exporter = LatexExporter.new(@line)
+
+    # Single daṇḍa
+    result = exporter.send(:format_verse_lines, "one । two")
+    assert_includes result, "one {\\devanagarifont।}"
+    assert_includes result, "two {\\devanagarifont॥}"
+
+    # Double daṇḍa
+    result = exporter.send(:format_verse_lines, "one ॥ two")
+    assert_includes result, "one {\\devanagarifont।}"
+
+    # Slash
+    result = exporter.send(:format_verse_lines, "one / two")
+    assert_includes result, "one {\\devanagarifont।}"
+
+    # Pipe
+    result = exporter.send(:format_verse_lines, "one | two")
+    assert_includes result, "one {\\devanagarifont।}"
+  end
+
+  test "format_verse_lines handles multiple hemistichs" do
+    exporter = LatexExporter.new(@line)
+
+    result = exporter.send(:format_verse_lines, "a / b / c / d")
+    # Single daṇḍa after a, b, c; double daṇḍa after d
+    assert_equal 3, result.scan("{\\devanagarifont।}").count
+    assert_equal 1, result.scan("{\\devanagarifont॥}").count
+  end
+
+  test "format_verse_lines escapes LaTeX special characters" do
+    exporter = LatexExporter.new(@line)
+
+    result = exporter.send(:format_verse_lines, "text with % special / chars & more")
+    assert_includes result, "\\%"
+    assert_includes result, "\\&"
+    assert_includes result, "{\\devanagarifont।}"
+    assert_includes result, "{\\devanagarifont॥}"
+  end
+
+  test "format_verse_lines left-aligns all hemistichs" do
+    exporter = LatexExporter.new(@line)
+
+    result = exporter.send(:format_verse_lines, "first / second / third")
+    refute_includes result, "\\quad"
+  end
+
+  test "format_verse_lines includes verse number for single-chapter work" do
+    # Line with locus "1.5" in single-chapter work
+    @line.update!(locus: "1.5")
+    exporter = LatexExporter.new(@line)
+
+    result = exporter.send(:format_verse_lines, "hemistich one / hemistich two", "1.5")
+    # Should include verse number between double daṇḍas
+    assert_includes result, "{\\devanagarifont॥} 5 {\\devanagarifont॥}"
+  end
+
+  test "format_verse_lines excludes verse number for multi-chapter work" do
+    # Create a second line with different chapter to make it multi-chapter
+    Line.create!(work: @work, locus: "2.1", raw_line: "test")
+    @line.update!(locus: "1.5")
+    exporter = LatexExporter.new(@work)
+
+    result = exporter.send(:format_verse_lines, "hemistich one / hemistich two", "1.5")
+    # Should NOT include verse number (multi-chapter)
+    refute_includes result, "5 {\\devanagarifont॥}"
+    assert_includes result, "hemistich two {\\devanagarifont॥}"
+  end
+
+  # Tests for extract_verse_number method
+
+  test "extract_verse_number returns verse number for single-chapter work" do
+    @line.update!(locus: "1.23")
+    exporter = LatexExporter.new(@line)
+
+    assert_equal "23", exporter.send(:extract_verse_number, "1.23")
+    assert_equal "5", exporter.send(:extract_verse_number, "1.5")
+    assert_equal "42ab", exporter.send(:extract_verse_number, "1.42ab")
+  end
+
+  test "extract_verse_number returns nil for multi-chapter work" do
+    Line.create!(work: @work, locus: "2.1", raw_line: "test")
+    @line.update!(locus: "1.5")
+    exporter = LatexExporter.new(@work)
+
+    assert_nil exporter.send(:extract_verse_number, "1.5")
+  end
+
+  test "extract_verse_number returns nil for blank locus" do
+    exporter = LatexExporter.new(@line)
+
+    assert_nil exporter.send(:extract_verse_number, nil)
+    assert_nil exporter.send(:extract_verse_number, "")
+  end
+
+  test "extract_verse_number handles locus without chapter prefix" do
+    @line.update!(locus: "23")
+    exporter = LatexExporter.new(@line)
+
+    assert_equal "23", exporter.send(:extract_verse_number, "23")
+  end
+
+  test "extract_verse_number handles locus with text prefix" do
+    @line.update!(locus: "VBT 1.23")
+    exporter = LatexExporter.new(@line)
+
+    assert_equal "23", exporter.send(:extract_verse_number, "VBT 1.23")
   end
 end

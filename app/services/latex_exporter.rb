@@ -91,6 +91,36 @@ class LatexExporter
       script: @options[:script],
       bibliography: @bibliography
     )
+
+    # Determine if work is single-chapter (for verse numbering format)
+    @single_chapter = determine_single_chapter
+  end
+
+  # Check if the exportable is a single-chapter work
+  # Single-chapter: all lines have same chapter prefix (e.g., all "1.x")
+  def determine_single_chapter
+    lines = case @exportable
+            when Work then @exportable.lines
+            when Array, ActiveRecord::Relation then @exportable
+            when Line then [ @exportable ]
+            else []
+            end
+
+    return true if lines.empty?
+
+    # Extract chapter prefixes from locus values
+    chapters = lines.map do |line|
+      next nil if line.locus.blank?
+      # Extract chapter number: "1.23" -> "1", "VBT 1.23" -> "1"
+      if line.locus =~ /(\d+)\.\d+/
+        $1
+      else
+        nil
+      end
+    end.compact.uniq
+
+    # Single chapter if all lines have same chapter or no chapter prefix
+    chapters.length <= 1
   end
 
   # Main export method
@@ -329,9 +359,9 @@ class LatexExporter
 
     # Main text with embedded critical apparatus
     if @options[:include_apparatus]
-      parts << "  #{format_text_with_apparatus(line, text)}"
+      parts << "  #{format_text_with_apparatus(line, text, line.locus)}"
     else
-      parts << "  #{format_text(text)}"
+      parts << "  #{format_text(text, line.locus)}"
     end
 
     # Translation endnote (split by --- for multiple sections)
@@ -526,8 +556,8 @@ class LatexExporter
     "\\ledsidenote{#{escape_latex(line.locus)}}"
   end
 
-  def format_text(text)
-    formatted = format_verse_lines(text)
+  def format_text(text, locus = nil)
+    formatted = format_verse_lines(text, locus)
     wrap_in_script_font(formatted)
   end
 
@@ -543,11 +573,12 @@ class LatexExporter
     end
   end
 
-  # Split verse text on pada separators and format as multiple lines
+  # Split verse text on hemistich separators and format as multiple lines
+  # Hemistichs are half-verses; in anuṣṭubh meter each hemistich contains two pādas
   # Supports: / | । ॥ // ||
   # Order matters: longer/more specific patterns must come first
   # Uses [0-9०-९१-९] to match both ASCII and Devanagari digits
-  PADA_SEPARATORS = %r{
+  HEMISTICH_SEPARATORS = %r{
     \s*(?:
       ॥\s*[0-9०-९]+\s*॥ |  # Double daṇḍa with verse number: ॥1॥ or ॥१॥
       ।।\s*[0-9०-९]+\s*।। | # Alternative double daṇḍa with number
@@ -564,46 +595,102 @@ class LatexExporter
     )\s*
   }x
 
-  def format_verse_lines(text)
+  def format_verse_lines(text, locus = nil)
     return escape_latex(text) if text.blank?
 
-    # Split on pada separators
-    padas = text.split(PADA_SEPARATORS).map(&:strip).reject(&:empty?)
+    # Split on hemistich separators
+    hemistichs = text.split(HEMISTICH_SEPARATORS).map(&:strip).reject(&:empty?)
 
-    # If only one pada (no separators found), return as-is
-    return escape_latex(text) if padas.length <= 1
+    # If only one hemistich (no separators found), return as-is
+    return escape_latex(text) if hemistichs.length <= 1
 
-    # Format each pada on its own line
-    # Use \\ for line breaks within the verse block
-    formatted_padas = padas.map { |pada| escape_latex(pada) }
+    # Format each hemistich with professional philological styling:
+    # - All hemistichs left-aligned (no indentation)
+    # - Daṇḍa placement (traditional Sanskrit manuscript style):
+    #   - Single daṇḍa (।) at hemistich boundaries
+    #   - Double daṇḍa with verse number at end: ॥ 23 ॥
+    # - Daṇḍas wrapped in Devanagari font for proper rendering in IAST text
+    # - Use \\[0.3ex] for subtle vertical spacing between hemistichs
+    last_index = hemistichs.length - 1
+    formatted_hemistichs = hemistichs.map.with_index do |hemistich, index|
+      escaped = escape_latex(hemistich)
 
-    # Join with line breaks - use \\ with small vertical space
-    # Indent continuation lines slightly for elegant appearance
-    formatted_padas.join(" \\\\\n  ")
+      # Determine daṇḍa: double with verse number at end, single at hemistich boundaries
+      danda = if index == last_index
+                verse_number = extract_verse_number(locus)
+                if verse_number.present?
+                  " {\\devanagarifont॥} #{verse_number} {\\devanagarifont॥}"
+                else
+                  " {\\devanagarifont॥}"
+                end
+              else
+                " {\\devanagarifont।}"
+              end
+
+      "#{escaped}#{danda}"
+    end
+
+    # Join with line breaks - subtle vertical spacing for elegance
+    formatted_hemistichs.join(" \\\\[0.3ex]\n")
+  end
+
+  # Extract verse number from locus for display in traditional Sanskrit format
+  # For single-chapter works: "1.23" -> "23", "VBT 1.23ab" -> "23ab"
+  # For multi-chapter works: returns nil (verse number not shown in ॥ ॥ format)
+  def extract_verse_number(locus)
+    return nil if locus.blank?
+    return nil unless @single_chapter
+
+    # Extract just the verse number (after the last period, or the whole number)
+    # "1.23" -> "23", "VBT 1.23ab" -> "23ab", "23" -> "23"
+    if locus =~ /\.(\d+[a-z]*)\s*$/i
+      $1
+    elsif locus =~ /(\d+[a-z]*)\s*$/i
+      $1
+    else
+      nil
+    end
   end
 
   # Apply verse line splitting to already-processed text (after apparatus insertion)
-  # This handles the case where apparatus has been inserted and we need to split on padas
-  def apply_verse_splitting(text)
+  # This handles the case where apparatus has been inserted and we need to split on hemistichs
+  # Adds daṇḍas for professional philological appearance
+  def apply_verse_splitting(text, locus = nil)
     return text if text.blank?
 
-    # Split on pada separators, but preserve any LaTeX commands
-    padas = text.split(PADA_SEPARATORS).map(&:strip).reject(&:empty?)
+    # Split on hemistich separators, but preserve any LaTeX commands
+    hemistichs = text.split(HEMISTICH_SEPARATORS).map(&:strip).reject(&:empty?)
 
-    # If only one pada (no separators found), return as-is
-    return text if padas.length <= 1
+    # If only one hemistich (no separators found), return as-is
+    return text if hemistichs.length <= 1
 
-    # Join with line breaks
-    padas.join(" \\\\\n  ")
+    # Add daṇḍas: single at hemistich boundaries, double with verse number at end
+    last_index = hemistichs.length - 1
+    formatted = hemistichs.map.with_index do |hemistich, index|
+      danda = if index == last_index
+                verse_number = extract_verse_number(locus)
+                if verse_number.present?
+                  " {\\devanagarifont॥} #{verse_number} {\\devanagarifont॥}"
+                else
+                  " {\\devanagarifont॥}"
+                end
+              else
+                " {\\devanagarifont।}"
+              end
+      "#{hemistich}#{danda}"
+    end
+
+    # Join with line breaks - all hemistichs left-aligned
+    formatted.join(" \\\\[0.3ex]\n")
   end
 
   # Format text with inline critical apparatus using \var{} commands
-  def format_text_with_apparatus(line, text)
+  def format_text_with_apparatus(line, text, locus = nil)
     # Build apparatus from both readings and critical_apparatus_data
     apparatus = build_merged_apparatus(line)
 
     # If no apparatus, just return formatted text
-    return format_text(text) if apparatus.empty?
+    return format_text(text, locus) if apparatus.empty?
 
     # First escape the text WITHOUT verse splitting (to allow lemma matching)
     result = escape_latex(text)
@@ -663,7 +750,7 @@ class LatexExporter
     end
 
     # Now apply verse splitting to the result (after apparatus insertion)
-    result = apply_verse_splitting(result)
+    result = apply_verse_splitting(result, locus)
 
     # Finally wrap in the appropriate script font
     wrap_in_script_font(result)

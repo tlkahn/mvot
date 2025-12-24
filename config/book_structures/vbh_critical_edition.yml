@@ -46,6 +46,7 @@ structure:
       apparatus_style: full
       consolidate_endnotes: true
       include_locus_in_endnotes: false
+      max_line_id: 1957  # Maximum Line ID to include (optional)
       # Note: include_preamble and include_postamble will be false
       # when bundled, as the book wrapper provides these
 
