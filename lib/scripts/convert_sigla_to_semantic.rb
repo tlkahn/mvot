@@ -84,7 +84,7 @@ def main
 
   # Process Line.translation_en
   puts "Scanning Line.translation_en..."
-  Line.where.not(translation_en: [nil, ""]).find_each do |line|
+  Line.where.not(translation_en: [ nil, "" ]).find_each do |line|
     converted = convert_all_sigla(line.translation_en)
     if converted != line.translation_en
       changes = count_changes(line.translation_en, converted)
@@ -95,7 +95,7 @@ def main
 
   # Process Line.critical_apparatus
   puts "Scanning Line.critical_apparatus..."
-  Line.where.not(critical_apparatus: [nil, ""]).find_each do |line|
+  Line.where.not(critical_apparatus: [ nil, "" ]).find_each do |line|
     converted = convert_all_sigla(line.critical_apparatus)
     if converted != line.critical_apparatus
       changes = count_changes(line.critical_apparatus, converted)
@@ -106,7 +106,7 @@ def main
 
   # Process Item.notes
   puts "Scanning Item.notes..."
-  Item.where.not(notes: [nil, ""]).find_each do |item|
+  Item.where.not(notes: [ nil, "" ]).find_each do |item|
     converted = convert_all_sigla(item.notes)
     if converted != item.notes
       changes = count_changes(item.notes, converted)
@@ -117,7 +117,7 @@ def main
 
   # Process Reading.editorial_notes
   puts "Scanning Reading.editorial_notes..."
-  Reading.where.not(editorial_notes: [nil, ""]).find_each do |reading|
+  Reading.where.not(editorial_notes: [ nil, "" ]).find_each do |reading|
     converted = convert_all_sigla(reading.editorial_notes)
     if converted != reading.editorial_notes
       changes = count_changes(reading.editorial_notes, converted)
