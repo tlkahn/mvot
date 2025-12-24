@@ -3260,9 +3260,9 @@ class LatexExporterTest < ActiveSupport::TestCase
     assert_match(/\\kk\\lem\s+\\SIL/, latex)
   end
 
-  # Tests for collect_all_sigla method
+  # Tests for collect_all_manuscripts method
 
-  test "collect_all_sigla returns all manuscripts from work not just those with readings" do
+  test "collect_all_manuscripts returns all manuscripts from work not just those with readings" do
     # Remove the default manuscript from setup to have clean slate
     @work.update!(vulgate_manuscript: nil)
     @manuscript.destroy
@@ -3297,7 +3297,7 @@ class LatexExporterTest < ActiveSupport::TestCase
     )
 
     exporter = LatexExporter.new(@line)
-    result = exporter.send(:collect_all_sigla, [ @line ])
+    result = exporter.send(:collect_all_manuscripts, [ @line ])
 
     # Should include ALL manuscripts from the work, not just ms_with_reading
     assert_equal 3, result.size, "Should include all manuscripts from work"
@@ -3306,18 +3306,18 @@ class LatexExporterTest < ActiveSupport::TestCase
     assert_includes result, ms_silent
   end
 
-  test "collect_all_sigla returns empty array when no manuscripts exist" do
+  test "collect_all_manuscripts returns empty array when no manuscripts exist" do
     # Remove the default manuscript
     @work.update!(vulgate_manuscript: nil)
     @manuscript.destroy
 
     exporter = LatexExporter.new(@line)
-    result = exporter.send(:collect_all_sigla, [ @line ])
+    result = exporter.send(:collect_all_manuscripts, [ @line ])
 
     assert_empty result
   end
 
-  test "collect_all_sigla deduplicates manuscripts across multiple lines" do
+  test "collect_all_manuscripts deduplicates manuscripts across multiple lines" do
     # Remove the default manuscript from setup
     @work.update!(vulgate_manuscript: nil)
     @manuscript.destroy
@@ -3344,7 +3344,7 @@ class LatexExporterTest < ActiveSupport::TestCase
     )
 
     exporter = LatexExporter.new(@work)
-    result = exporter.send(:collect_all_sigla, [ @line, line2 ])
+    result = exporter.send(:collect_all_manuscripts, [ @line, line2 ])
 
     # Should deduplicate - both lines belong to same work with same manuscripts
     assert_equal 2, result.size
@@ -3352,7 +3352,7 @@ class LatexExporterTest < ActiveSupport::TestCase
     assert_includes result, ms2
   end
 
-  test "collect_all_sigla returns manuscripts sorted by id" do
+  test "collect_all_manuscripts returns manuscripts sorted by id" do
     # Remove the default manuscript
     @work.update!(vulgate_manuscript: nil)
     @manuscript.destroy
@@ -3377,13 +3377,13 @@ class LatexExporterTest < ActiveSupport::TestCase
     )
 
     exporter = LatexExporter.new(@line)
-    result = exporter.send(:collect_all_sigla, [ @line ])
+    result = exporter.send(:collect_all_manuscripts, [ @line ])
 
     # Should be sorted by ID
     assert_equal [ ms1, ms2, ms3 ], result
   end
 
-  test "collect_all_sigla ensures silent manuscripts get LaTeX commands in preamble" do
+  test "collect_all_manuscripts ensures silent manuscripts get LaTeX commands in preamble" do
     # This is an integration test to verify the fix for undefined \G control sequence
     # Remove the default manuscript
     @work.update!(vulgate_manuscript: nil)

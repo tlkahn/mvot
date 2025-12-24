@@ -144,10 +144,10 @@ class LatexExporter
       lines = lines.where("id <= ?", @options[:max_line_id])
     end
 
-    # Collect all manuscript sigla for command definitions
-    sigla = collect_all_sigla(lines)
+    # Collect all manuscripts for command definitions
+    manuscripts = collect_all_manuscripts(lines)
 
-    latex << preamble(sigla, work) if @options[:include_preamble]
+    latex << preamble(manuscripts, work) if @options[:include_preamble]
     latex << "\\beginnumbering"
 
     lines.each do |line|
@@ -165,13 +165,13 @@ class LatexExporter
     # Eager load associations to avoid N+1 queries
     lines = lines.includes(originals: :items, readings: :manuscript) if lines.respond_to?(:includes)
 
-    # Collect all manuscript sigla for command definitions
-    sigla = collect_all_sigla(lines)
+    # Collect all manuscripts for command definitions
+    manuscripts = collect_all_manuscripts(lines)
 
     # Get work from first line (all lines should belong to the same work)
     work = lines.first&.work
 
-    latex << preamble(sigla, work) if @options[:include_preamble]
+    latex << preamble(manuscripts, work) if @options[:include_preamble]
     latex << "\\beginnumbering"
 
     lines.each do |line|
@@ -186,10 +186,10 @@ class LatexExporter
   def export_line(line)
     latex = []
 
-    # Collect all manuscript sigla for command definitions
-    sigla = collect_all_sigla([ line ])
+    # Collect all manuscripts for command definitions
+    manuscripts = collect_all_manuscripts([ line ])
 
-    latex << preamble(sigla, line.work) if @options[:include_preamble]
+    latex << preamble(manuscripts, line.work) if @options[:include_preamble]
     latex << "\\beginnumbering"
     latex << format_line(line)
     latex << "\\endnumbering"
@@ -197,8 +197,8 @@ class LatexExporter
     latex.compact.join("\n\n")
   end
 
-  def preamble(sigla = [], work = nil)
-    manuscript_commands = generate_manuscript_commands(sigla)
+  def preamble(manuscripts = [], work = nil)
+    manuscript_commands = generate_manuscript_commands(manuscripts)
     work_name = work&.name || "Untitled Work"
 
     # Use custom title and author if provided in options
@@ -827,13 +827,12 @@ class LatexExporter
     apparatus
   end
 
-  # Collect all unique manuscripts from lines for command generation
-  # Includes all manuscripts from the work (for silent manuscript support)
-  def collect_all_sigla(lines)
+  # Collect all manuscripts from the work for command generation
+  # Includes all manuscripts (for silent manuscript support)
+  def collect_all_manuscripts(lines)
     manuscripts = Set.new
 
     lines.each do |line|
-      # Collect all manuscripts from the work (needed for silent manuscripts)
       line.work.manuscripts.each do |manuscript|
         manuscripts.add(manuscript)
       end
