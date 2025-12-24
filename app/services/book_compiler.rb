@@ -377,19 +377,10 @@ class BookCompiler
     LATEX
   end
 
+  # Collect all manuscripts from the work (not just those with readings)
+  # This ensures silent manuscripts are also included in the preamble
   def collect_all_sigla
-    sigla = []
-
-    @work.lines.includes(readings: :manuscript).find_each do |line|
-      line.readings.each do |reading|
-        next unless reading.manuscript
-
-        siglum = reading.manuscript.siglum
-        sigla << siglum if siglum.present? && !sigla.include?(siglum)
-      end
-    end
-
-    sigla
+    @work.manuscripts.to_a.sort_by(&:id)
   end
 
   # Reserved LaTeX command names that cannot be used for manuscript sigla
@@ -399,25 +390,50 @@ class BookCompiler
     ss SS oe OE ae AE
   ].freeze
 
-  def generate_manuscript_commands(sigla)
-    return "" if sigla.empty?
+  # Get the LaTeX command name for a manuscript, with "ms" prefix if needed
+  # This ensures consistency between preamble definitions and body references
+  def latex_command_name(manuscript)
+    alias_name = manuscript.latex_alias
+    return nil if alias_name.blank?
 
-    sigla.map do |siglum|
-      # Find manuscript to get latex_alias
-      ms = Manuscript.joins(:work).where(works: { id: @work.id }).find_by(
-        "identifiers->'items' @> ?",
-        [ { type: "siglum", value: siglum } ].to_json
-      )
+    if RESERVED_LATEX_COMMANDS.include?(alias_name) || alias_name.length <= 2
+      "ms#{alias_name}"
+    else
+      alias_name
+    end
+  end
 
-      command_name = ms&.latex_alias.presence || siglum.gsub(/[^a-zA-Z]/, "")
-      next if command_name.blank?
+  # Format siglum with mathfrak for proper display
+  def format_siglum_with_mathfrak(siglum)
+    return "" if siglum.blank?
 
-      # Prefix with "ms" if command name is reserved or too short (likely to conflict)
-      if RESERVED_LATEX_COMMANDS.include?(command_name) || command_name.length <= 2
-        command_name = "ms#{command_name}"
+    if siglum.match(/^([A-Za-z]+)(.*)$/)
+      letters = $1
+      rest = $2
+
+      if rest.blank?
+        "$\\mathfrak{#{letters}}$"
+      elsif rest.start_with?("_")
+        subscript_content = rest[1..].gsub("_", "\\_")
+        "$\\mathfrak{#{letters}}_{\\mathrm{#{subscript_content}}}$"
+      else
+        subscript_content = rest.gsub("_", "\\_")
+        "$\\mathfrak{#{letters}}_{#{subscript_content}}$"
       end
+    else
+      escape_latex(siglum)
+    end
+  end
 
-      "      \\newcommand{\\#{command_name}}{\\ensuremath{\\mathfrak{#{escape_latex(siglum)}}}\\xspace}"
+  def generate_manuscript_commands(manuscripts)
+    return "" if manuscripts.empty?
+
+    manuscripts.map do |manuscript|
+      command_name = latex_command_name(manuscript)
+      next if command_name.blank? || manuscript.siglum.blank?
+
+      display_text = format_siglum_with_mathfrak(manuscript.siglum)
+      "      \\newcommand{\\#{command_name}}{#{display_text}\\xspace}"
     end.compact.join("\n")
   end
 
