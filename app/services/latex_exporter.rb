@@ -100,11 +100,11 @@ class LatexExporter
   # Single-chapter: all lines have same chapter prefix (e.g., all "1.x")
   def determine_single_chapter
     lines = case @exportable
-            when Work then @exportable.lines
-            when Array, ActiveRecord::Relation then @exportable
-            when Line then [ @exportable ]
-            else []
-            end
+    when Work then @exportable.lines
+    when Array, ActiveRecord::Relation then @exportable
+    when Line then [ @exportable ]
+    else []
+    end
 
     return true if lines.empty?
 
@@ -623,9 +623,9 @@ class LatexExporter
                 else
                   " {\\devanagarifont॥}"
                 end
-              else
+      else
                 " {\\devanagarifont।}"
-              end
+      end
 
       "#{escaped}#{danda}"
     end
@@ -674,9 +674,9 @@ class LatexExporter
                 else
                   " {\\devanagarifont॥}"
                 end
-              else
+      else
                 " {\\devanagarifont।}"
-              end
+      end
       "#{hemistich}#{danda}"
     end
 
