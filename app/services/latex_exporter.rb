@@ -849,23 +849,34 @@ class LatexExporter
     ss SS oe OE ae AE
   ].freeze
 
+  # Get the LaTeX command name for a manuscript, with "ms" prefix if needed
+  # This ensures consistency between preamble definitions and body references
+  # @param manuscript [Manuscript] The manuscript
+  # @return [String] The command name (without leading backslash)
+  def latex_command_name(manuscript)
+    alias_name = manuscript.latex_alias
+    return nil if alias_name.blank?
+
+    # Prefix with "ms" if command name is reserved or too short (likely to conflict)
+    if RESERVED_LATEX_COMMANDS.include?(alias_name) || alias_name.length <= 2
+      "ms#{alias_name}"
+    else
+      alias_name
+    end
+  end
+
   # Generate LaTeX command definitions for manuscripts
   # Uses manuscript.latex_alias and formats siglum with mathfrak
   def generate_manuscript_commands(manuscripts)
     return "" if manuscripts.empty?
 
     commands = manuscripts.map do |manuscript|
-      alias_name = manuscript.latex_alias
-      next if alias_name.blank? || manuscript.siglum.blank?
-
-      # Prefix with "ms" if command name is reserved or too short (likely to conflict)
-      if RESERVED_LATEX_COMMANDS.include?(alias_name) || alias_name.length <= 2
-        alias_name = "ms#{alias_name}"
-      end
+      command_name = latex_command_name(manuscript)
+      next if command_name.blank? || manuscript.siglum.blank?
 
       # Use mathfrak formatting for the siglum display
       display_text = format_siglum_with_mathfrak(manuscript.siglum)
-      "      \\newcommand{\\#{alias_name}}{#{display_text}\\xspace}"
+      "      \\newcommand{\\#{command_name}}{#{display_text}\\xspace}"
     end
 
     commands.compact.join("\n")
@@ -1038,10 +1049,10 @@ class LatexExporter
   def format_readings_for_apparatus(readings)
     readings.map do |reading|
       manuscript = reading.manuscript
-      alias_name = manuscript.latex_alias
+      command_name = latex_command_name(manuscript)
 
       # Build the full siglum with witness type markers
-      base_cmd = "\\#{alias_name}"
+      base_cmd = "\\#{command_name}"
 
       # Add witness type marker if not primary
       case reading.witness_type
@@ -1064,8 +1075,8 @@ class LatexExporter
   # and does not include witness type or certainty markers
   def format_manuscripts_for_apparatus(manuscripts)
     manuscripts.map do |manuscript|
-      alias_name = manuscript.latex_alias
-      "\\#{alias_name}"
+      command_name = latex_command_name(manuscript)
+      "\\#{command_name}"
     end.join(" ")
   end
 

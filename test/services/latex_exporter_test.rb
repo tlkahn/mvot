@@ -2511,7 +2511,7 @@ class LatexExporterTest < ActiveSupport::TestCase
     ms = Manuscript.create!(
       work: @work,
       title: "MS Format Test",
-      identifiers: { "items" => [ { "type" => "siglum", "value" => "FT" } ] }
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "FMT" } ] }
     )
 
     supporting_reading = Reading.create!(
@@ -2532,14 +2532,14 @@ class LatexExporterTest < ActiveSupport::TestCase
 
     # Should include the manuscript's latex alias
     assert_includes result, "\\kk\\lem"
-    assert_includes result, "\\FT"
+    assert_includes result, "\\FMT"
   end
 
   test "format_variants includes silent manuscripts in full mode" do
     ms_silent = Manuscript.create!(
       work: @work,
       title: "MS Silent Format",
-      identifiers: { "items" => [ { "type" => "siglum", "value" => "SF" } ] }
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "SLT" } ] }
     )
 
     variants = [
@@ -2550,7 +2550,7 @@ class LatexExporterTest < ActiveSupport::TestCase
     result = exporter.send(:format_variants, variants)
 
     # Should have silent manuscript (vulgate is only used when no silent MSS)
-    assert_includes result, "\\kk\\lem \\SF"
+    assert_includes result, "\\kk\\lem \\SLT"
   end
 
   test "format_variants includes silent manuscripts after explicit supporters in full mode" do
@@ -2593,7 +2593,7 @@ class LatexExporterTest < ActiveSupport::TestCase
     ms = Manuscript.create!(
       work: @work,
       title: "MS Variant Format",
-      identifiers: { "items" => [ { "type" => "siglum", "value" => "VF" } ] }
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "VAR" } ] }
     )
 
     variant_reading = Reading.create!(
@@ -2615,7 +2615,7 @@ class LatexExporterTest < ActiveSupport::TestCase
 
     # Should have lemma with vulgate manuscript and variant separated by comma
     assert_includes result, "\\kk\\lem \\Tone"
-    assert_includes result, "ūce\\kk\\ \\VF"
+    assert_includes result, "ūce\\kk\\ \\VAR"
     assert_includes result, ", "
   end
 
@@ -2695,13 +2695,13 @@ class LatexExporterTest < ActiveSupport::TestCase
     ms1 = Manuscript.create!(
       work: @work,
       title: "MS Group A",
-      identifiers: { "items" => [ { "type" => "siglum", "value" => "GA" } ] }
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "GPA" } ] }
     )
 
     ms2 = Manuscript.create!(
       work: @work,
       title: "MS Group B",
-      identifiers: { "items" => [ { "type" => "siglum", "value" => "GB" } ] }
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "GPB" } ] }
     )
 
     reading1 = Reading.create!(
@@ -2732,17 +2732,17 @@ class LatexExporterTest < ActiveSupport::TestCase
     result = exporter.send(:format_variants, variants)
 
     # Both sigla should appear together
-    assert_includes result, "\\GA"
-    assert_includes result, "\\GB"
+    assert_includes result, "\\GPA"
+    assert_includes result, "\\GPB"
     # Should be space-separated, not comma-separated
-    assert_match(/ūce\\kk\\\s+\\GA\s+\\GB/, result)
+    assert_match(/ūce\\kk\\\s+\\GPA\s+\\GPB/, result)
   end
 
   test "format_variants includes witness type markers for corrected readings" do
     ms = Manuscript.create!(
       work: @work,
       title: "MS Corrected",
-      identifiers: { "items" => [ { "type" => "siglum", "value" => "CR" } ] }
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "COR" } ] }
     )
 
     corrected_reading = Reading.create!(
@@ -2763,14 +2763,14 @@ class LatexExporterTest < ActiveSupport::TestCase
     result = exporter.send(:format_variants, variants)
 
     # Should include superscript 2 for corrected
-    assert_includes result, "\\CR²"
+    assert_includes result, "\\COR²"
   end
 
   test "format_variants includes certainty markers for uncertain readings" do
     ms = Manuscript.create!(
       work: @work,
       title: "MS Uncertain",
-      identifiers: { "items" => [ { "type" => "siglum", "value" => "UC" } ] }
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "UNC" } ] }
     )
 
     uncertain_reading = Reading.create!(
@@ -2792,7 +2792,7 @@ class LatexExporterTest < ActiveSupport::TestCase
 
     # Should include certainty symbol (check what certainty_symbol returns for uncertain)
     # The exact symbol depends on the Reading model's certainty_symbol method
-    assert_includes result, "\\UC"
+    assert_includes result, "\\UNC"
   end
 
   test "format_variants escapes special LaTeX characters in variant text" do
@@ -2813,19 +2813,19 @@ class LatexExporterTest < ActiveSupport::TestCase
     ms_silent1 = Manuscript.create!(
       work: @work,
       title: "MS Silent A",
-      identifiers: { "items" => [ { "type" => "siglum", "value" => "SA" } ] }
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "SLA" } ] }
     )
 
     ms_silent2 = Manuscript.create!(
       work: @work,
       title: "MS Silent B",
-      identifiers: { "items" => [ { "type" => "siglum", "value" => "SB" } ] }
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "SLB" } ] }
     )
 
     ms_silent3 = Manuscript.create!(
       work: @work,
       title: "MS Silent C",
-      identifiers: { "items" => [ { "type" => "siglum", "value" => "SC" } ] }
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "SLC" } ] }
     )
 
     variants = [
@@ -2836,11 +2836,11 @@ class LatexExporterTest < ActiveSupport::TestCase
     result = exporter.send(:format_variants, variants)
 
     # All silent manuscripts should appear (vulgate not needed since we have silent MSS)
-    assert_includes result, "\\SA"
-    assert_includes result, "\\SB"
-    assert_includes result, "\\SC"
+    assert_includes result, "\\SLA"
+    assert_includes result, "\\SLB"
+    assert_includes result, "\\SLC"
     # Should be space-separated
-    assert_match(/\\SA\s+\\SB\s+\\SC/, result)
+    assert_match(/\\SLA\s+\\SLB\s+\\SLC/, result)
   end
 
   # Tests for adopted variants in apparatus
@@ -2852,24 +2852,24 @@ class LatexExporterTest < ActiveSupport::TestCase
     ms_adopted = Manuscript.create!(
       work: @work,
       title: "MS Adopted",
-      identifiers: { "items" => [ { "type" => "siglum", "value" => "A" } ] }
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "ADT" } ] }
     )
 
     ms_other = Manuscript.create!(
       work: @work,
       title: "MS Other",
-      identifiers: { "items" => [ { "type" => "siglum", "value" => "B" } ] }
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "OTH" } ] }
     )
 
     # Create a vulgate manuscript (silent for this lemma)
     ms_vulgate = Manuscript.create!(
       work: @work,
       title: "MS Vulgate",
-      identifiers: { "items" => [ { "type" => "siglum", "value" => "V" } ] }
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "VLG" } ] }
     )
     @work.update!(vulgate_manuscript: ms_vulgate)
 
-    # MS A has the variant that will be adopted
+    # MS ADT has the variant that will be adopted
     Reading.create!(
       line: @line,
       manuscript: ms_adopted,
@@ -2879,7 +2879,7 @@ class LatexExporterTest < ActiveSupport::TestCase
       witness_type: :primary
     )
 
-    # MS B has a different variant
+    # MS OTH has a different variant
     Reading.create!(
       line: @line,
       manuscript: ms_other,
@@ -2898,9 +2898,9 @@ class LatexExporterTest < ActiveSupport::TestCase
     # When a variant is adopted, apparatus should switch to full mode for that lemma
     # showing: adopted_text\var{adopted_text\kk\lem \MS_adopted, original_text \silent_MS, other_variant \MS_other}
     # The adopted text appears in the main line and at start of \var{}, then \lem is followed by sigla
-    assert_match(/\\kk\\lem \\A/, latex, "Adopted variant sigla should appear after \\lem")
-    # Original lemma text should be shown with silent manuscript (V is silent)
-    assert_match(/uvāca\s+\\V/, latex, "Should include silent MS for original lemma text")
+    assert_match(/\\kk\\lem \\ADT/, latex, "Adopted variant sigla should appear after \\lem")
+    # Original lemma text should be shown with silent manuscript (VLG is silent)
+    assert_match(/uvāca\s+\\VLG/, latex, "Should include silent MS for original lemma text")
     assert_includes latex, "avocat", "Should include other variants"
   end
 
@@ -2975,19 +2975,19 @@ class LatexExporterTest < ActiveSupport::TestCase
     ms_adopted = Manuscript.create!(
       work: @work,
       title: "MS Adopted",
-      identifiers: { "items" => [ { "type" => "siglum", "value" => "A" } ] }
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "ADT" } ] }
     )
 
     ms_silent = Manuscript.create!(
       work: @work,
       title: "MS Silent",
-      identifiers: { "items" => [ { "type" => "siglum", "value" => "S" } ] }
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "SLT" } ] }
     )
 
     # Set silent MS as vulgate
     @work.update!(vulgate_manuscript: ms_silent)
 
-    # Only MS A has a reading (which will be adopted)
+    # Only MS ADT has a reading (which will be adopted)
     Reading.create!(
       line: @line,
       manuscript: ms_adopted,
@@ -3004,8 +3004,8 @@ class LatexExporterTest < ActiveSupport::TestCase
     latex = exporter.export
 
     # Should show: \lem with sigla, then original lemma with silent MS
-    assert_match(/\\kk\\lem \\A/, latex, "Adopted reading sigla should follow \\lem")
-    assert_match(/uvāca\s+\\S/, latex, "Silent MS should appear with original lemma")
+    assert_match(/\\kk\\lem \\ADT/, latex, "Adopted reading sigla should follow \\lem")
+    assert_match(/uvāca\s+\\SLT/, latex, "Silent MS should appear with original lemma")
   end
 
   test "apparatus without adopted variants uses variants_only mode" do
@@ -3015,7 +3015,7 @@ class LatexExporterTest < ActiveSupport::TestCase
     ms_variant = Manuscript.create!(
       work: @work,
       title: "MS Variant",
-      identifiers: { "items" => [ { "type" => "siglum", "value" => "V" } ] }
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "VAR" } ] }
     )
 
     Reading.create!(
@@ -3601,16 +3601,16 @@ class LatexExporterTest < ActiveSupport::TestCase
     ms_adopted = Manuscript.create!(
       work: @work,
       title: "MS Adopted",
-      identifiers: { "items" => [ { "type" => "siglum", "value" => "A" } ] }
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "ADT" } ] }
     )
 
     ms_other = Manuscript.create!(
       work: @work,
       title: "MS Other",
-      identifiers: { "items" => [ { "type" => "siglum", "value" => "B" } ] }
+      identifiers: { "items" => [ { "type" => "siglum", "value" => "OTH" } ] }
     )
 
-    # MS A has the variant that will be adopted
+    # MS ADT has the variant that will be adopted
     Reading.create!(
       line: line,
       manuscript: ms_adopted,
@@ -3620,7 +3620,7 @@ class LatexExporterTest < ActiveSupport::TestCase
       witness_type: :primary
     )
 
-    # MS B has the vulgate/original reading
+    # MS OTH has the vulgate/original reading
     Reading.create!(
       line: line,
       manuscript: ms_other,
@@ -3645,10 +3645,10 @@ class LatexExporterTest < ActiveSupport::TestCase
     refute_match(/sārāt sāra\\var\{/, latex, "Main text should not show original lemma")
 
     # Inside the apparatus, we should see \lem followed by sigla (adopted text is already shown)
-    assert_match(/\\kk\\lem \\A/, latex, "Apparatus should show sigla after \\lem")
+    assert_match(/\\kk\\lem \\ADT/, latex, "Apparatus should show sigla after \\lem")
 
     # The original lemma should appear with its supporting MS
-    assert_match(/sārāt sāra \\B/, latex, "Original reading should be shown with its supporting MS")
+    assert_match(/sārāt sāra \\OTH/, latex, "Original reading should be shown with its supporting MS")
   end
 
   # Tests for parsing testimonia from verse-level notes
