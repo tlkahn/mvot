@@ -744,4 +744,242 @@ class MarkdownToLatexConverterTest < ActiveSupport::TestCase
     # Regular braces should be preserved (may be escaped by pandoc)
     assert_includes latex, "text"
   end
+
+  # === Raw LaTeX block tests (latex:table and latex:raw directives) ===
+
+  test "passes through raw LaTeX table unchanged" do
+    markdown = <<~MARKDOWN
+      Some text before.
+
+      <!-- latex:table -->
+      \\begin{tabular}{ll}
+      A & B \\\\
+      C & D \\\\
+      \\end{tabular}
+      <!-- /latex:table -->
+
+      Some text after.
+    MARKDOWN
+
+    latex = @converter.convert(markdown)
+
+    assert_includes latex, "\\begin{tabular}{ll}"
+    assert_includes latex, "A & B"
+    assert_includes latex, "C & D"
+    assert_includes latex, "\\end{tabular}"
+    assert_includes latex, "Some text before"
+    assert_includes latex, "Some text after"
+  end
+
+  test "passes through raw LaTeX with latex:raw directive" do
+    markdown = <<~MARKDOWN
+      <!-- latex:raw -->
+      \\vspace{2cm}
+      \\noindent\\textbf{Custom LaTeX}
+      <!-- /latex:raw -->
+    MARKDOWN
+
+    latex = @converter.convert(markdown)
+
+    assert_includes latex, "\\vspace{2cm}"
+    assert_includes latex, "\\noindent\\textbf{Custom LaTeX}"
+  end
+
+  test "handles landscape environment in raw LaTeX" do
+    markdown = <<~MARKDOWN
+      <!-- latex:table -->
+      \\begin{landscape}
+      \\begin{longtable}{lccc}
+      Header1 & Header2 & Header3 & Header4 \\\\
+      Data1 & Data2 & Data3 & Data4 \\\\
+      \\end{longtable}
+      \\end{landscape}
+      <!-- /latex:table -->
+    MARKDOWN
+
+    latex = @converter.convert(markdown)
+
+    assert_includes latex, "\\begin{landscape}"
+    assert_includes latex, "\\end{landscape}"
+    assert_includes latex, "\\begin{longtable}"
+    assert_includes latex, "\\end{longtable}"
+  end
+
+  test "handles multiple raw LaTeX blocks" do
+    markdown = <<~MARKDOWN
+      First paragraph.
+
+      <!-- latex:table -->
+      \\begin{tabular}{l}
+      Table 1 \\\\
+      \\end{tabular}
+      <!-- /latex:table -->
+
+      Middle paragraph.
+
+      <!-- latex:raw -->
+      \\clearpage
+      <!-- /latex:raw -->
+
+      <!-- latex:table -->
+      \\begin{tabular}{l}
+      Table 2 \\\\
+      \\end{tabular}
+      <!-- /latex:table -->
+
+      Last paragraph.
+    MARKDOWN
+
+    latex = @converter.convert(markdown)
+
+    assert_includes latex, "Table 1"
+    assert_includes latex, "Table 2"
+    assert_includes latex, "\\clearpage"
+    assert_includes latex, "First paragraph"
+    assert_includes latex, "Middle paragraph"
+    assert_includes latex, "Last paragraph"
+  end
+
+  test "raw LaTeX blocks are not processed by pandoc" do
+    markdown = <<~MARKDOWN
+      <!-- latex:raw -->
+      This has *asterisks* and **double asterisks** that should NOT be converted.
+      <!-- /latex:raw -->
+    MARKDOWN
+
+    latex = @converter.convert(markdown)
+
+    # The raw content should be preserved as-is, not converted to \emph or \textbf
+    assert_includes latex, "*asterisks*"
+    assert_includes latex, "**double asterisks**"
+    refute_includes latex, "\\emph{asterisks}"
+    refute_includes latex, "\\textbf{double asterisks}"
+  end
+
+  test "raw LaTeX preserves special characters" do
+    markdown = <<~MARKDOWN
+      <!-- latex:table -->
+      \\begin{tabular}{l}
+      Item with \\& ampersand \\\\
+      Item with \\% percent \\\\
+      Item with \\$ dollar \\\\
+      \\end{tabular}
+      <!-- /latex:table -->
+    MARKDOWN
+
+    latex = @converter.convert(markdown)
+
+    # Special characters should be preserved as-is (already escaped for LaTeX)
+    assert_includes latex, "\\&"
+    assert_includes latex, "\\%"
+    assert_includes latex, "\\$"
+  end
+
+  test "raw LaTeX with caption and label" do
+    markdown = <<~MARKDOWN
+      <!-- latex:table -->
+      \\begin{table}[htbp]
+      \\centering
+      \\caption{My Table Caption}
+      \\label{tab:mytable}
+      \\begin{tabular}{ll}
+      A & B \\\\
+      \\end{tabular}
+      \\end{table}
+      <!-- /latex:table -->
+    MARKDOWN
+
+    latex = @converter.convert(markdown)
+
+    assert_includes latex, "\\caption{My Table Caption}"
+    assert_includes latex, "\\label{tab:mytable}"
+  end
+
+  test "raw LaTeX in footnote mode" do
+    markdown = <<~MARKDOWN
+      First paragraph.
+
+      <!-- latex:raw -->
+      \\textsc{Small Caps Text}
+      <!-- /latex:raw -->
+
+      Second paragraph.
+    MARKDOWN
+
+    latex = @converter.convert(markdown, for_footnote: true)
+
+    assert_includes latex, "\\textsc{Small Caps Text}"
+    assert_includes latex, "\\par"
+  end
+
+  test "empty raw LaTeX block produces no output" do
+    markdown = <<~MARKDOWN
+      Before.
+
+      <!-- latex:raw -->
+      <!-- /latex:raw -->
+
+      After.
+    MARKDOWN
+
+    latex = @converter.convert(markdown)
+
+    assert_includes latex, "Before"
+    assert_includes latex, "After"
+    # Should not have any placeholder artifacts
+    refute_includes latex, "LATEXBLOCKPLACEHOLDER"
+  end
+
+  test "raw LaTeX mixed with manuscript sigla and citations" do
+    markdown = <<~MARKDOWN
+      The reading in {ms:S1409} is shown below.
+
+      <!-- latex:table -->
+      \\begin{tabular}{ll}
+      Manuscript & Reading \\\\
+      S1409 & devī \\\\
+      \\end{tabular}
+      <!-- /latex:table -->
+
+      See @smith2020 for discussion.
+    MARKDOWN
+
+    latex = @converter.convert(markdown)
+
+    assert_includes latex, "\\mathfrak{S}_{1409}"
+    assert_includes latex, "\\begin{tabular}"
+    assert_includes latex, "\\cite{smith2020}"
+  end
+
+  test "logs extraction of raw LaTeX blocks" do
+    markdown = <<~MARKDOWN
+      <!-- latex:table -->
+      \\begin{tabular}{l}
+      Test \\\\
+      \\end{tabular}
+      <!-- /latex:table -->
+    MARKDOWN
+
+    @converter.convert(markdown)
+
+    assert @converter.logs.any? { |log| log[:level] == :info && log[:message].include?("Extracted raw LaTeX") }
+  end
+
+  # === LTcaptype wrapper removal tests ===
+
+  test "removes \\def\\LTcaptype{none} wrapper from pandoc output" do
+    # Simulate what pandoc generates for tables without captions
+    markdown = <<~MARKDOWN
+      | A | B |
+      |---|---|
+      | 1 | 2 |
+    MARKDOWN
+
+    latex = @converter.convert(markdown)
+
+    # The wrapper should be removed
+    refute_includes latex, "\\def\\LTcaptype{none}"
+    # But the table content should remain
+    # (pandoc may generate longtable or other format)
+  end
 end

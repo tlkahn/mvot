@@ -23,6 +23,9 @@ class MarkdownToLatexConverter
       # Remove Obsidian links before conversion (they cause LaTeX compilation issues)
       markdown = remove_obsidian_links(markdown)
 
+      # Extract raw LaTeX blocks before Pandoc processing (they'll be restored after)
+      markdown, latex_blocks = extract_raw_latex_blocks(markdown)
+
       # Process latex:figure directives (replace code blocks with images)
       markdown = process_latex_figure_directives(markdown)
 
@@ -44,6 +47,9 @@ class MarkdownToLatexConverter
       # Post-process the LaTeX output
       latex = post_process(latex, for_footnote: for_footnote)
 
+      # Restore raw LaTeX blocks
+      latex = restore_raw_latex_blocks(latex, latex_blocks)
+
       log_info("Successfully converted markdown to LaTeX (#{markdown.length} chars -> #{latex.length} chars)")
       latex
     rescue StandardError => e
@@ -61,6 +67,43 @@ class MarkdownToLatexConverter
   def remove_obsidian_links(markdown)
     # Match markdown links with obsidian:// protocol and replace with just the link text
     markdown.gsub(/\[([^\]]+)\]\(obsidian:\/\/[^)]+\)/, '\1')
+  end
+
+  # Extract raw LaTeX blocks from markdown before Pandoc processing
+  # Syntax: <!-- latex:table --> ... <!-- /latex:table -->
+  #     or: <!-- latex:raw --> ... <!-- /latex:raw -->
+  # The content between these tags is passed through as-is to LaTeX output
+  # @param markdown [String] The markdown text
+  # @return [Array<String, Hash>] The modified markdown and a hash of placeholders to LaTeX content
+  def extract_raw_latex_blocks(markdown)
+    blocks = {}
+    counter = 0
+
+    # Match <!-- latex:table --> or <!-- latex:raw --> blocks
+    processed = markdown.gsub(%r{<!--\s*latex:(table|raw)\s*-->\s*\n?(.*?)\n?<!--\s*/latex:\1\s*-->}m) do
+      block_type = $1
+      content = $2.strip
+      # Use a placeholder without underscores to avoid Pandoc escaping them
+      placeholder = "LATEXBLOCKPLACEHOLDER#{counter}XEND"
+      counter += 1
+      blocks[placeholder] = content
+      log_info("Extracted raw LaTeX #{block_type} block (#{content.length} chars)")
+      placeholder
+    end
+
+    [ processed, blocks ]
+  end
+
+  # Restore raw LaTeX blocks after Pandoc processing
+  # @param latex [String] The LaTeX output from Pandoc
+  # @param blocks [Hash] Hash mapping placeholders to raw LaTeX content
+  # @return [String] LaTeX with raw blocks restored
+  def restore_raw_latex_blocks(latex, blocks)
+    blocks.each do |placeholder, content|
+      # Use block form to avoid backreference interpretation of \& \1 etc in content
+      latex = latex.gsub(placeholder) { content }
+    end
+    latex
   end
 
   # Process latex:figure directives to replace code blocks with images
@@ -129,6 +172,35 @@ class MarkdownToLatexConverter
       log_warn("Image not found: #{resolved}")
       image_path
     end
+  end
+
+  # Resolve relative image paths in \includegraphics commands from Pandoc output
+  # Converts relative paths to absolute paths based on base_path
+  def resolve_includegraphics_paths(latex)
+    return latex if @base_path.blank?
+
+    # Match \includegraphics with optional arguments and capture the path
+    # Pattern: \includegraphics[...]{path} or \includegraphics{path}
+    latex.gsub(/\\includegraphics(\[[^\]]*\])?\{([^}]+)\}/) do |_match|
+      options = $1 || ""
+      image_path = $2
+
+      resolved_path = resolve_image_path(image_path)
+      "\\includegraphics#{options}{#{resolved_path}}"
+    end
+  end
+
+  # Remove Pandoc's \def\LTcaptype{none} wrapper around longtables
+  # Pandoc wraps captionless longtables like: {\def\LTcaptype{none} ... \end{longtable}}
+  # This causes "No counter 'none' defined" errors in LaTeX
+  def remove_ltcaptype_wrapper(latex)
+    # Remove the opening wrapper: {\def\LTcaptype{none}...
+    latex = latex.gsub(/\{\\def\\LTcaptype\{none\}[^\n]*\n/, "")
+
+    # Remove the closing brace after \end{longtable}
+    latex = latex.gsub(/(\\end\{longtable\})\s*\}/, '\1')
+
+    latex
   end
 
   # Convert markdown tables to LaTeX tabbing environment for use in footnotes
@@ -207,6 +279,13 @@ class MarkdownToLatexConverter
                  .gsub(/\\begin\{document\}/, "")
                  .gsub(/\\end\{document\}/, "")
                  .gsub(/\\usepackage\{.*?\}/, "")
+
+    # Remove Pandoc's \def\LTcaptype{none} wrapper around longtables
+    # This causes "No counter 'none' defined" errors
+    latex = remove_ltcaptype_wrapper(latex)
+
+    # Resolve relative image paths in \includegraphics commands
+    latex = resolve_includegraphics_paths(latex)
 
     # Clean up excessive newlines
     latex = latex.gsub(/\n{3,}/, "\n\n")

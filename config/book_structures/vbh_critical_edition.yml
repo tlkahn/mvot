@@ -19,18 +19,16 @@ structure:
     content: title_page
 
   - type: chapter
-    file: "Editorial-Principles-and-Policies.md"
-    title: "Editorial Principles and Policies"
-    latex_options:
-      numbering: false  # Don't number this chapter
-
-  - type: chapter
     file: "Historical-Context-and-Textual-Lineage.md"
     title: "Historical Context and Textual Lineage"
 
   - type: chapter
     file: "Manuscript-Sources-for-the-Vij--nabhairava.md"
     title: "Manuscript Sources for the Vijñānabhairava"
+
+  - type: chapter
+    file: "Editorial-Principles-and-Policies.md"
+    title: "Editorial Principles and Policies"
 
   - type: main
     title: "Text and Critical Apparatus"
@@ -41,7 +39,7 @@ structure:
       include_notes: true
       include_morphology: false
       include_translations: false
-      numbering_style: locus
+      numbering_style: none
       apparatus_position: footnote
       apparatus_style: full
       consolidate_endnotes: true
@@ -52,6 +50,10 @@ structure:
 
   - type: backmatter
     content: bibliography
+
+  - type: appendix
+    file: "stemma_analysis/stemma_analysis.md"
+    title: "Appendix A: Stemmatological Analysis"
 
 # Document-level LaTeX options
 document_options:

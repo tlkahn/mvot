@@ -65,8 +65,8 @@ class BookCompiler
     # Extract title from YAML config or markdown heading
     title = chapter_section["title"] || extract_title_from_markdown(markdown_content)
 
-    # Create converter with base_path set to chapters directory for image path resolution
-    converter = MarkdownToLatexConverter.new(base_path: chapters_dir.to_s)
+    # Create converter with base_path set to the markdown file's directory for image path resolution
+    converter = MarkdownToLatexConverter.new(base_path: chapter_path.dirname.to_s)
 
     # Convert markdown to LaTeX (without document structure)
     latex_body = converter.convert(markdown_content)
@@ -108,6 +108,9 @@ class BookCompiler
     # Begin document
     parts << "\\begin{document}"
 
+    # Track if we've started appendix mode
+    appendix_started = false
+
     # Process each structure section
     structure.each do |section|
       case section["type"]
@@ -117,6 +120,13 @@ class BookCompiler
         parts << convert_chapter(section)
       when "main"
         parts << generate_main_section(section)
+      when "appendix"
+        # Start appendix mode if not already started (changes numbering to A, B, C...)
+        unless appendix_started
+          parts << "\\appendix"
+          appendix_started = true
+        end
+        parts << convert_chapter(section)
       when "backmatter"
         parts << generate_backmatter(section)
       end
@@ -283,8 +293,15 @@ class BookCompiler
       \\usepackage[vskip=0pt,leftmargin=1em,rightmargin=0pt]{quoting}
       \\usepackage{amsmath,amssymb}
       \\usepackage{textcomp}
+      \\usepackage{array}
       \\usepackage{longtable}
+      \\usepackage{booktabs}
       \\usepackage{graphicx}
+      \\usepackage{calc}
+      \\usepackage{pdflscape}
+      \\usepackage{adjustbox}
+      \\usepackage{rotating}
+      \\graphicspath{{#{chapters_dir}/}}
 #{biblatex_config}
       \\setdefaultlanguage{english}
       \\setotherlanguage{sanskrit}
@@ -302,6 +319,23 @@ class BookCompiler
 
       \\providecommand{\\tightlist}{%
       \\setlength{\\itemsep}{0pt}\\setlength{\\parskip}{0pt}}
+
+      % Pandoc image handling
+      \\makeatletter
+      \\newsavebox\\pandoc@box
+      \\newcommand*\\pandocbounded[1]{%
+        \\sbox\\pandoc@box{#1}%
+        \\Gscale@div\\@tempa{\\textheight}{\\dimexpr\\ht\\pandoc@box+\\dp\\pandoc@box\\relax}%
+        \\Gscale@div\\@tempb{\\linewidth}{\\wd\\pandoc@box}%
+        \\ifdim\\@tempb\\p@<\\@tempa\\p@\\let\\@tempa\\@tempb\\fi
+        \\ifdim\\@tempa\\p@<\\p@\\scalebox{\\@tempa}{\\usebox\\pandoc@box}%
+        \\else\\usebox{\\pandoc@box}%
+        \\fi
+      }
+      \\makeatother
+
+      % Pandoc longtable handling - define 'none' counter for captionless tables
+      \\newcounter{none}
 
       \\usepackage{adforn}
 
@@ -330,6 +364,9 @@ class BookCompiler
       \\Xnolemmaseparator[C]
       \\Xnolemmaseparator[D]
       \\Xnolemmaseparator[E]
+
+      % No paragraph indentation in numbered verses (Sanskrit verse style)
+      \\setlength{\\parindent}{0pt}
 
       % Sanskrit font setup
       \\newfontfamily\\devanagarifont{Noto Sans Devanagari}[Script=Devanagari]

@@ -147,7 +147,7 @@ class LatexExporter
       include_notes: true,            # Include editorial notes
       include_morphology: false,      # Include morphological annotations
       include_translations: false,    # Include translations
-      numbering_style: :locus,        # :locus, :sequential, :none
+      numbering_style: :none,        # :locus, :sequential, :none
       apparatus_position: :footnote,  # :footnote, :endnote, :margin
       apparatus_style: :full,         # :variants_only (only dissenters), :full (include vlg/silent/supporters)
       consolidate_endnotes: true,     # Consolidate all endnotes per verse into single B-series note with \sectiondivider
