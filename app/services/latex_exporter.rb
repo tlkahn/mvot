@@ -306,6 +306,9 @@ class LatexExporter
       \\Xnolemmaseparator[D]
       \\Xnolemmaseparator[E]
 
+      % No paragraph indentation in numbered verses (Sanskrit verse style)
+      \\setlength{\\parindent}{0pt}
+
       % Sanskrit font setup
       \\newfontfamily\\devanagarifont{Noto Sans Devanagari}[Script=Devanagari]
 
@@ -358,10 +361,11 @@ class LatexExporter
     end
 
     # Main text with embedded critical apparatus
+    # No leading spaces - ledsidenote ends with % to eat newline
     if @options[:include_apparatus]
-      parts << "  #{format_text_with_apparatus(line, text, line.locus)}"
+      parts << format_text_with_apparatus(line, text, line.locus)
     else
-      parts << "  #{format_text(text, line.locus)}"
+      parts << format_text(text, line.locus)
     end
 
     # Translation endnote (split by --- for multiple sections)
@@ -553,7 +557,8 @@ class LatexExporter
   end
 
   def format_line_number(line)
-    "\\ledsidenote{#{escape_latex(line.locus)}}"
+    # Add % at end to eat the newline and prevent extra space before verse text
+    "\\ledsidenote{#{escape_latex(line.locus)}}%"
   end
 
   def format_text(text, locus = nil)
@@ -631,7 +636,8 @@ class LatexExporter
     end
 
     # Join with line breaks - subtle vertical spacing for elegance
-    formatted_hemistichs.join(" \\\\[0.3ex]\n")
+    # Add \noindent after line breaks to prevent paragraph indentation on continuation lines
+    formatted_hemistichs.join(" \\\\[0.3ex]\n\\noindent ")
   end
 
   # Extract verse number from locus for display in traditional Sanskrit format
@@ -681,7 +687,8 @@ class LatexExporter
     end
 
     # Join with line breaks - all hemistichs left-aligned
-    formatted.join(" \\\\[0.3ex]\n")
+    # Add \noindent after line breaks to prevent paragraph indentation on continuation lines
+    formatted.join(" \\\\[0.3ex]\n\\noindent ")
   end
 
   # Format text with inline critical apparatus using \var{} commands
