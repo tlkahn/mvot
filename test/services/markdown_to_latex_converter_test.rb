@@ -658,4 +658,90 @@ class MarkdownToLatexConverterTest < ActiveSupport::TestCase
     assert_includes latex, "$\\beta$"
     assert_includes latex, "$\\gamma$"
   end
+
+  # === Manuscript siglum tests ===
+  # Note: Pandoc converts $...$ to \(...\) format, so we check for either format
+
+  test "converts {ms:SIGLUM} to mathfrak formatted LaTeX" do
+    markdown = "The reading in {ms:S1409} differs from {ms:B28}."
+    latex = @converter.convert(markdown)
+
+    # S1409 should become \mathfrak{S}_{1409} (pandoc wraps in \( \) instead of $ $)
+    assert_includes latex, "\\mathfrak{S}_{1409}"
+    # B28 should become \mathfrak{B}_{28}
+    assert_includes latex, "\\mathfrak{B}_{28}"
+    refute_includes latex, "{ms:S1409}"
+    refute_includes latex, "{ms:B28}"
+  end
+
+  test "converts manuscript siglum with letters only" do
+    markdown = "Manuscript {ms:G} is the oldest witness."
+    latex = @converter.convert(markdown)
+
+    # G should become \mathfrak{G}
+    assert_includes latex, "\\mathfrak{G}"
+    refute_includes latex, "{ms:G}"
+  end
+
+  test "converts manuscript siglum with underscore notation" do
+    markdown = "See {ms:N_A276_14} for this reading."
+    latex = @converter.convert(markdown)
+
+    # N_A276_14 should become \mathfrak{N}_{\mathrm{A276\_14}}
+    assert_includes latex, "\\mathfrak{N}_{\\mathrm{A276\\_14}}"
+    refute_includes latex, "{ms:N_A276_14}"
+  end
+
+  test "converts manuscript siglum with multi-letter prefix" do
+    markdown = "The {ms:IM127} manuscript shows lacunae."
+    latex = @converter.convert(markdown)
+
+    # IM127 should become \mathfrak{IM}_{127}
+    assert_includes latex, "\\mathfrak{IM}_{127}"
+    refute_includes latex, "{ms:IM127}"
+  end
+
+  test "handles multiple manuscript sigla in same text" do
+    markdown = "Comparing {ms:S617}, {ms:S779}, and {ms:S999} reveals patterns."
+    latex = @converter.convert(markdown)
+
+    assert_includes latex, "\\mathfrak{S}_{617}"
+    assert_includes latex, "\\mathfrak{S}_{779}"
+    assert_includes latex, "\\mathfrak{S}_{999}"
+  end
+
+  test "handles manuscript sigla in bold text" do
+    markdown = "The primary witness **{ms:C4245}** is important."
+    latex = @converter.convert(markdown)
+
+    assert_includes latex, "\\mathfrak{C}_{4245}"
+  end
+
+  test "handles manuscript sigla in footnote mode" do
+    markdown = "First paragraph with {ms:B}.\n\nSecond paragraph with {ms:C}."
+    latex = @converter.convert(markdown, for_footnote: true)
+
+    assert_includes latex, "\\mathfrak{B}"
+    assert_includes latex, "\\mathfrak{C}"
+    assert_includes latex, "\\par"
+  end
+
+  test "handles manuscript sigla with Devanagari text" do
+    markdown = "The word देवी in {ms:S1328} differs from {ms:S2145}."
+    latex = @converter.convert(markdown)
+
+    assert_includes latex, "{\\devanagarifont देवी}"
+    assert_includes latex, "\\mathfrak{S}_{1328}"
+    assert_includes latex, "\\mathfrak{S}_{2145}"
+  end
+
+  test "preserves curly braces not matching manuscript siglum pattern" do
+    markdown = "Regular {text} and {ms:S1409} siglum."
+    latex = @converter.convert(markdown)
+
+    # Should convert the siglum
+    assert_includes latex, "\\mathfrak{S}_{1409}"
+    # Regular braces should be preserved (may be escaped by pandoc)
+    assert_includes latex, "text"
+  end
 end

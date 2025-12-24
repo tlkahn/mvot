@@ -406,7 +406,7 @@ class LatexExporter
             # Use empty \edtext{} to avoid duplicating text in main verse
             # Include lemma reference in the footnote content instead
             if has_testimonials
-              testimonials = sanitize_for_footnote(escape_latex(frontmatter["testt"]))
+              testimonials = sanitize_for_footnote(process_manuscript_sigla(escape_latex(frontmatter["testt"])))
               parts << "\\edtext{}{\\Afootnote{#{escape_latex(target_text)}] cf. #{testimonials}}}"
             end
 
@@ -1080,6 +1080,19 @@ class LatexExporter
     else
       # For external sources, use mathfrak formatting for letter prefix
       format_siglum_with_mathfrak(sigla)
+    end
+  end
+
+  # Process manuscript siglum syntax {ms:SIGLUM} in text
+  # Converts to mathfrak-formatted LaTeX
+  # @param text [String] Text potentially containing {ms:SIGLUM} patterns
+  # @return [String] Text with sigla converted to LaTeX mathfrak format
+  def process_manuscript_sigla(text)
+    return text if text.blank?
+
+    text.gsub(/\{ms:([A-Za-z0-9_]+)\}/) do |_match|
+      siglum = $1
+      format_siglum_with_mathfrak(siglum)
     end
   end
 

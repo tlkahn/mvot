@@ -33,6 +33,9 @@ class MarkdownToLatexConverter
       # Process citations before pandoc conversion (to avoid pandoc escaping @)
       markdown = process_citations(markdown)
 
+      # Process manuscript sigla before pandoc conversion
+      markdown = process_manuscript_sigla(markdown)
+
       # Use pandoc to convert markdown to LaTeX
       converter = PandocRuby.new(markdown, from: :markdown, to: :latex)
       converter.convert(*@options[:pandoc_options])
@@ -453,6 +456,58 @@ class MarkdownToLatexConverter
         .gsub(/\}/, '\\\}')
         .gsub(/~/, '\textasciitilde{}')
         .gsub(/\^/, '\textasciicircum{}')
+  end
+
+  # Process manuscript siglum syntax and convert to LaTeX \mathfrak formatting
+  # Syntax: {ms:SIGLUM}
+  # Examples:
+  #   {ms:S1409}    -> $\mathfrak{S}_{1409}$
+  #   {ms:G}        -> $\mathfrak{G}$
+  #   {ms:IM127}    -> $\mathfrak{IM}_{127}$
+  #   {ms:N_A276_14} -> $\mathfrak{N}_{\mathrm{A276\_14}}$
+  # @param text [String] The markdown text with manuscript sigla
+  # @return [String] Text with sigla converted to LaTeX mathfrak commands
+  def process_manuscript_sigla(text)
+    return text if text.blank?
+
+    # Match {ms:SIGLUM} patterns
+    # Siglum can contain letters, numbers, and underscores
+    text.gsub(/\{ms:([A-Za-z0-9_]+)\}/) do |_match|
+      siglum = $1
+      format_siglum_with_mathfrak(siglum)
+    end
+  end
+
+  # Format siglum with \mathfrak{} for the leading letter group
+  # The first letter group goes in \mathfrak{}, everything after goes in subscript
+  # Entire expression is wrapped in $...$ for proper math mode
+  # @param siglum [String] The raw siglum string
+  # @return [String] LaTeX-formatted siglum with mathfrak letters
+  def format_siglum_with_mathfrak(siglum)
+    return "" if siglum.blank?
+
+    # Match leading letters and the rest
+    if siglum.match(/^([A-Za-z]+)(.*)$/)
+      letters = $1
+      rest = $2
+
+      if rest.blank?
+        # No rest, just letters
+        "$\\mathfrak{#{letters}}$"
+      elsif rest.start_with?("_")
+        # Explicit underscore: remove leading underscore and escape remaining underscores for math mode
+        # Use \mathrm{} for the subscript content to handle letters properly
+        subscript_content = rest[1..].gsub("_", "\\_")
+        "$\\mathfrak{#{letters}}_{\\mathrm{#{subscript_content}}}$"
+      else
+        # Implicit underscore: digits or other characters follow letters directly
+        subscript_content = rest.gsub("_", "\\_")
+        "$\\mathfrak{#{letters}}_{#{subscript_content}}$"
+      end
+    else
+      # No letters at start, just escape the whole thing
+      escape_latex(siglum)
+    end
   end
 
   # Process citation syntax and convert to LaTeX \cite commands
