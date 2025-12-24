@@ -266,8 +266,8 @@ class BookCompiler
 
     document_class = doc_options["documentclass"] || "book"
 
-    # Collect all manuscript sigla for commands
-    sigla = collect_all_sigla
+    # Collect all manuscripts for commands
+    manuscripts = collect_all_manuscripts
 
     # Build biblatex config
     biblatex_config = build_biblatex_config(doc_options["bibliography_style"])
@@ -356,7 +356,7 @@ class BookCompiler
       \\newcommand{\\var}[1]{\\edtext{}{\\Cfootnote{#1}}}
 
       % Manuscript siglum commands
-#{generate_manuscript_commands(sigla)}
+#{generate_manuscript_commands(manuscripts)}
     LATEX
   end
 
@@ -379,7 +379,7 @@ class BookCompiler
 
   # Collect all manuscripts from the work (not just those with readings)
   # This ensures silent manuscripts are also included in the preamble
-  def collect_all_sigla
+  def collect_all_manuscripts
     @work.manuscripts.to_a.sort_by(&:id)
   end
 
