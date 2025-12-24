@@ -286,6 +286,76 @@ class MarkdownToLatexConverter
     # Wrap Devanagari Unicode text (U+0900-U+097F)
     latex = latex.gsub(/([\u0900-\u097F]+)/) { "{\\devanagarifont #{$1}}" }
 
+    # Convert Greek letters to LaTeX math mode equivalents
+    # This ensures they render correctly regardless of main font's Greek support
+    latex = convert_greek_to_latex(latex)
+
+    latex
+  end
+
+  # Convert Unicode Greek letters to LaTeX math mode
+  # Handles both lowercase and uppercase Greek letters commonly used in stemmatology
+  GREEK_TO_LATEX = {
+    # Lowercase
+    "α" => "$\\alpha$",
+    "β" => "$\\beta$",
+    "γ" => "$\\gamma$",
+    "δ" => "$\\delta$",
+    "ε" => "$\\epsilon$",
+    "ζ" => "$\\zeta$",
+    "η" => "$\\eta$",
+    "θ" => "$\\theta$",
+    "ι" => "$\\iota$",
+    "κ" => "$\\kappa$",
+    "λ" => "$\\lambda$",
+    "μ" => "$\\mu$",
+    "ν" => "$\\nu$",
+    "ξ" => "$\\xi$",
+    "ο" => "o",  # omicron - use regular o
+    "π" => "$\\pi$",
+    "ρ" => "$\\rho$",
+    "σ" => "$\\sigma$",
+    "ς" => "$\\varsigma$",
+    "τ" => "$\\tau$",
+    "υ" => "$\\upsilon$",
+    "φ" => "$\\phi$",
+    "χ" => "$\\chi$",
+    "ψ" => "$\\psi$",
+    "ω" => "$\\omega$",
+    # Uppercase
+    "Α" => "A",  # Alpha - use regular A
+    "Β" => "B",  # Beta - use regular B
+    "Γ" => "$\\Gamma$",
+    "Δ" => "$\\Delta$",
+    "Ε" => "E",  # Epsilon - use regular E
+    "Ζ" => "Z",  # Zeta - use regular Z
+    "Η" => "H",  # Eta - use regular H
+    "Θ" => "$\\Theta$",
+    "Ι" => "I",  # Iota - use regular I
+    "Κ" => "K",  # Kappa - use regular K
+    "Λ" => "$\\Lambda$",
+    "Μ" => "M",  # Mu - use regular M
+    "Ν" => "N",  # Nu - use regular N
+    "Ξ" => "$\\Xi$",
+    "Ο" => "O",  # Omicron - use regular O
+    "Π" => "$\\Pi$",
+    "Ρ" => "P",  # Rho - use regular P
+    "Σ" => "$\\Sigma$",
+    "Τ" => "T",  # Tau - use regular T
+    "Υ" => "$\\Upsilon$",
+    "Φ" => "$\\Phi$",
+    "Χ" => "X",  # Chi - use regular X
+    "Ψ" => "$\\Psi$",
+    "Ω" => "$\\Omega$"
+  }.freeze
+
+  def convert_greek_to_latex(latex)
+    return latex if latex.blank?
+
+    GREEK_TO_LATEX.each do |greek, tex|
+      latex = latex.gsub(greek, tex)
+    end
+
     latex
   end
 
