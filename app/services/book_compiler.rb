@@ -365,15 +365,16 @@ class BookCompiler
 
     # Find bibliography files
     bib_dir = Rails.root.join("lib", "bibliography")
-    bib_files = Dir.glob(bib_dir.join("*.bib")).map { |f| File.basename(f, ".bib") }
+    bib_files = Dir.glob(bib_dir.join("*.bib"))
 
     return "" if bib_files.empty?
 
-    resources = bib_files.join(",")
+    # Use absolute paths so biber can find the files when compiling from tmp directory
+    resource_lines = bib_files.map { |f| "\\addbibresource{#{f}}" }.join("\n  ")
 
     <<~LATEX
       \\usepackage[backend=biber,style=#{style}]{biblatex}
-      \\addbibresource{#{resources}.bib}
+      #{resource_lines}
     LATEX
   end
 
