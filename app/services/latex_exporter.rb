@@ -220,6 +220,7 @@ class LatexExporter
       \\usepackage{amsmath,amssymb}
       \\usepackage{textcomp}
       \\usepackage{longtable}
+      \\usepackage{graphicx}
 #{biblatex_config}
       \\setdefaultlanguage{english}
       \\setotherlanguage{sanskrit}
@@ -841,6 +842,13 @@ class LatexExporter
     manuscripts.to_a.sort_by(&:id)
   end
 
+  # Reserved LaTeX command names that cannot be used for manuscript sigla
+  RESERVED_LATEX_COMMANDS = %w[
+    S P L R C O A B D E F G H I J K L M N Q T U V W X Y Z
+    a b c d e f g h i j k l m n o p q r s t u v w x y z
+    ss SS oe OE ae AE
+  ].freeze
+
   # Generate LaTeX command definitions for manuscripts
   # Uses manuscript.latex_alias and formats siglum with mathfrak
   def generate_manuscript_commands(manuscripts)
@@ -849,6 +857,11 @@ class LatexExporter
     commands = manuscripts.map do |manuscript|
       alias_name = manuscript.latex_alias
       next if alias_name.blank? || manuscript.siglum.blank?
+
+      # Prefix with "ms" if command name is reserved or too short (likely to conflict)
+      if RESERVED_LATEX_COMMANDS.include?(alias_name) || alias_name.length <= 2
+        alias_name = "ms#{alias_name}"
+      end
 
       # Use mathfrak formatting for the siglum display
       display_text = format_siglum_with_mathfrak(manuscript.siglum)

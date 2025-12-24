@@ -9,6 +9,7 @@ class MarkdownToLatexConverter
     @logs = []
     @script = options[:script] || :iast
     @bibliography = options[:bibliography]
+    @base_path = options[:base_path]  # Base directory for resolving relative paths (e.g., images)
   end
 
   # Convert markdown text to LaTeX
@@ -21,6 +22,9 @@ class MarkdownToLatexConverter
     begin
       # Remove Obsidian links before conversion (they cause LaTeX compilation issues)
       markdown = remove_obsidian_links(markdown)
+
+      # Process latex:figure directives (replace code blocks with images)
+      markdown = process_latex_figure_directives(markdown)
 
       # For footnotes, convert markdown tables to tabbing environment before pandoc
       # (longtable doesn't work in reledmac notes)
@@ -54,6 +58,74 @@ class MarkdownToLatexConverter
   def remove_obsidian_links(markdown)
     # Match markdown links with obsidian:// protocol and replace with just the link text
     markdown.gsub(/\[([^\]]+)\]\(obsidian:\/\/[^)]+\)/, '\1')
+  end
+
+  # Process latex:figure directives to replace code blocks with images
+  # Syntax: <!-- latex:figure path/to/image.png "Optional caption" -->
+  # The directive must immediately precede a fenced code block (```)
+  # The code block will be replaced with a LaTeX figure environment
+  #
+  # Example:
+  #   <!-- latex:figure assets/diagram.png "Textual Lineage" -->
+  #   ```
+  #   ASCII diagram here...
+  #   ```
+  #
+  # Becomes:
+  #   \begin{figure}[htbp]
+  #   \centering
+  #   \includegraphics[width=\textwidth]{assets/diagram.png}
+  #   \caption{Textual Lineage}
+  #   \end{figure}
+  def process_latex_figure_directives(markdown)
+    # Pattern matches:
+    # - HTML comment with latex:figure directive
+    # - Optional caption in quotes
+    # - Followed by a fenced code block (``` with optional language, content, closing ```)
+    pattern = /
+      <!--\s*latex:figure\s+    # Opening comment with directive
+      ([^\s"]+)                 # Image path (no spaces or quotes)
+      (?:\s+"([^"]*)")?         # Optional caption in quotes
+      \s*-->\s*\n               # Closing comment and newline
+      ```[^\n]*\n               # Opening fence with optional language
+      .*?                       # Code block content (non-greedy)
+      ```                       # Closing fence
+    /mx
+
+    markdown.gsub(pattern) do
+      image_path = $1
+      caption = $2
+
+      # Resolve relative paths using base_path if provided
+      resolved_path = resolve_image_path(image_path)
+
+      # Build LaTeX figure environment
+      latex = "\\begin{figure}[htbp]\n"
+      latex += "\\centering\n"
+      latex += "\\includegraphics[width=0.9\\textwidth]{#{resolved_path}}\n"
+      latex += "\\caption{#{caption}}\n" if caption.present?
+      latex += "\\end{figure}"
+
+      latex
+    end
+  end
+
+  # Resolve image path relative to base_path
+  # Returns absolute path if base_path is set, otherwise returns the original path
+  def resolve_image_path(image_path)
+    return image_path if @base_path.blank?
+    return image_path if Pathname.new(image_path).absolute?
+
+    # Resolve relative to base_path
+    resolved = Pathname.new(@base_path).join(image_path)
+
+    # Return absolute path if file exists, otherwise return original
+    if resolved.exist?
+      resolved.to_s
+    else
+      log_warn("Image not found: #{resolved}")
+      image_path
+    end
   end
 
   # Convert markdown tables to LaTeX tabbing environment for use in footnotes

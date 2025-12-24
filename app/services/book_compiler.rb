@@ -65,8 +65,11 @@ class BookCompiler
     # Extract title from YAML config or markdown heading
     title = chapter_section["title"] || extract_title_from_markdown(markdown_content)
 
+    # Create converter with base_path set to chapters directory for image path resolution
+    converter = MarkdownToLatexConverter.new(base_path: chapters_dir.to_s)
+
     # Convert markdown to LaTeX (without document structure)
-    latex_body = @markdown_converter.convert(markdown_content)
+    latex_body = converter.convert(markdown_content)
 
     # Remove the heading from body if we extracted it as title
     if title.present?
@@ -281,6 +284,7 @@ class BookCompiler
       \\usepackage{amsmath,amssymb}
       \\usepackage{textcomp}
       \\usepackage{longtable}
+      \\usepackage{graphicx}
 #{biblatex_config}
       \\setdefaultlanguage{english}
       \\setotherlanguage{sanskrit}
@@ -388,6 +392,13 @@ class BookCompiler
     sigla
   end
 
+  # Reserved LaTeX command names that cannot be used for manuscript sigla
+  RESERVED_LATEX_COMMANDS = %w[
+    S P L R C O A B D E F G H I J K L M N Q T U V W X Y Z
+    a b c d e f g h i j k l m n o p q r s t u v w x y z
+    ss SS oe OE ae AE
+  ].freeze
+
   def generate_manuscript_commands(sigla)
     return "" if sigla.empty?
 
@@ -400,6 +411,11 @@ class BookCompiler
 
       command_name = ms&.latex_alias.presence || siglum.gsub(/[^a-zA-Z]/, "")
       next if command_name.blank?
+
+      # Prefix with "ms" if command name is reserved or too short (likely to conflict)
+      if RESERVED_LATEX_COMMANDS.include?(command_name) || command_name.length <= 2
+        command_name = "ms#{command_name}"
+      end
 
       "      \\newcommand{\\#{command_name}}{\\ensuremath{\\mathfrak{#{escape_latex(siglum)}}}\\xspace}"
     end.compact.join("\n")

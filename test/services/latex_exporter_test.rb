@@ -3417,8 +3417,9 @@ class LatexExporterTest < ActiveSupport::TestCase
 
     # The preamble should include commands for BOTH manuscripts
     # Even though ms_silent has no reading, it should still get a command
-    assert_includes latex, "\\newcommand{\\A}"
-    assert_includes latex, "\\newcommand{\\G}"
+    # Single-letter sigla get prefixed with "ms" to avoid conflicts with reserved LaTeX commands
+    assert_includes latex, "\\newcommand{\\msA}"
+    assert_includes latex, "\\newcommand{\\msG}"
   end
 
   # Tests for grouping identical variant readings

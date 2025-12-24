@@ -585,4 +585,77 @@ class MarkdownToLatexConverterTest < ActiveSupport::TestCase
     refute_match(/\\par\s*\\begin\{quoting\}/, latex)
     refute_match(/\\end\{quoting\}\s*\\par/, latex)
   end
+
+  # === latex:figure directive tests ===
+
+  test "replaces code block with figure when latex:figure directive is present" do
+    markdown = <<~MARKDOWN
+      Some text before.
+
+      <!-- latex:figure assets/diagram.png "Textual Lineage" -->
+      ```
+      ASCII diagram here
+      ```
+
+      Some text after.
+    MARKDOWN
+
+    latex = @converter.convert(markdown)
+
+    assert_includes latex, "\\begin{figure}[htbp]"
+    assert_includes latex, "\\centering"
+    assert_includes latex, "\\includegraphics[width=0.9\\textwidth]{assets/diagram.png}"
+    assert_includes latex, "\\caption{Textual Lineage}"
+    assert_includes latex, "\\end{figure}"
+    refute_includes latex, "ASCII diagram here"
+  end
+
+  test "latex:figure directive works without caption" do
+    markdown = <<~MARKDOWN
+      <!-- latex:figure path/to/image.png -->
+      ```
+      diagram content
+      ```
+    MARKDOWN
+
+    latex = @converter.convert(markdown)
+
+    assert_includes latex, "\\begin{figure}[htbp]"
+    assert_includes latex, "\\includegraphics[width=0.9\\textwidth]{path/to/image.png}"
+    refute_includes latex, "\\caption"
+    refute_includes latex, "diagram content"
+  end
+
+  test "latex:figure directive preserves other code blocks" do
+    markdown = <<~MARKDOWN
+      <!-- latex:figure diagram.png -->
+      ```
+      replaced diagram
+      ```
+
+      Regular code block:
+
+      ```ruby
+      def hello
+        puts "Hello"
+      end
+      ```
+    MARKDOWN
+
+    latex = @converter.convert(markdown)
+
+    assert_includes latex, "\\begin{figure}[htbp]"
+    refute_includes latex, "replaced diagram"
+    # The regular code block should still be present (as verbatim or similar)
+    assert_includes latex, "hello"
+  end
+
+  test "converts Greek letters to LaTeX math mode" do
+    markdown = "The **α** branch and **β** witness show **γ** transmission."
+    latex = @converter.convert(markdown)
+
+    assert_includes latex, "$\\alpha$"
+    assert_includes latex, "$\\beta$"
+    assert_includes latex, "$\\gamma$"
+  end
 end
