@@ -1,9 +1,27 @@
 # Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
 
 one:
-  text: MyText
-  text_hash: hash_one
+  text: "धर्मो रक्षति रक्षितः"
+  text_hash: "abc123def456"
+  analysis_data: >
+    [{"original": "धर्मो रक्षति रक्षितः", "items": [
+      {"form": "धर्मः", "lemma": "धर्म", "pos": "n", "gram": "m.sg.nom", "gloss": "dharma"},
+      {"form": "रक्षति", "lemma": "रक्ष्", "pos": "v", "gram": "3.sg.pres", "gloss": "protects"},
+      {"form": "रक्षितः", "lemma": "रक्षित", "pos": "ppp", "gram": "m.sg.acc", "gloss": "the protected one"}
+    ]}]
 
 two:
-  text: MyText
-  text_hash: hash_two
+  text: "यथा राजा तथा प्रजाः"
+  text_hash: "xyz789uvw012"
+  analysis_data: >
+    [{"original": "यथा राजा तथा प्रजाः", "items": [
+      {"form": "यथा", "lemma": "यथा", "pos": "adv", "gram": "", "gloss": "as"},
+      {"form": "राजा", "lemma": "राजन्", "pos": "n", "gram": "m.sg.nom", "gloss": "king"},
+      {"form": "तथा", "lemma": "तथा", "pos": "adv", "gram": "", "gloss": "so"},
+      {"form": "प्रजाः", "lemma": "प्रजा", "pos": "n", "gram": "f.pl.nom", "gloss": "subjects"}
+    ]}]
+
+empty_analysis:
+  text: "अनालिज़्ड"
+  text_hash: "empty123"
+  analysis_data: "[]"
