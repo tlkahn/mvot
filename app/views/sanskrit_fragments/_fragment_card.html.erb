@@ -1,0 +1,126 @@
+<%# app/views/sanskrit_fragments/_fragment_card.html.erb %>
+<%# Renders a SanskritFragment with the same UI behavior as line cards %>
+<% fragment_id = "fragment-#{fragment.id}" %>
+<div id="<%= fragment_id %>" class="line-card devanagari"
+     data-controller="line-card"
+     data-line-card-fragment-id-value="<%= fragment.id %>"
+     tabindex="0">
+
+  <!-- header -->
+  <div class="line-header" data-meta>
+    <div class="line-header-content">
+      <div class="line-header-info">
+        <span class="fragment-label">Fragment #<%= fragment.id %></span>
+      </div>
+
+      <!-- Script selector -->
+      <div class="line-controls">
+        <div class="line-script-selector"
+             data-controller="line-script-selector"
+             data-line-script-selector-scripts-value="<%= Line::SCRIPT_FIELDS.to_json %>"
+             data-action="click->line-card#stop">
+          <%
+            script_chars = { devanagari: 'd', iast: 'I', sharada: 's' }
+            Line::SCRIPT_FIELDS.each do |key, config|
+          %>
+            <label class="line-script-radio-label" title="<%= config[:label] %>">
+              <input type="radio"
+                     name="fragment-script-<%= fragment.id %>"
+                     value="<%= key %>"
+                     data-line-script-selector-target="radio"
+                     data-action="change->line-script-selector#selectScript click->line-card#stop"
+                     <%= 'checked' if key == :devanagari %>
+                     class="line-script-radio">
+              <span class="line-script-label-text"><%= script_chars[key] %></span>
+            </label>
+          <% end %>
+        </div>
+
+        <button class="copy-btn decompose-button"
+          data-action="click->line-card#copyRawLine click->line-card#stop"
+          title="Copy raw verse">
+          c
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- original text -->
+  <div data-line-card-target="original" class="orig-text verse">
+    <p data-devanagari="<%= h(fragment.text) %>"
+       data-iast=""
+       data-sharada=""><%= fragment.text %></p>
+  </div>
+
+  <hr class="section-divider">
+
+  <!-- decomposed (dash-joined) -->
+  <% has_analysis = fragment.analysis_data.present? %>
+  <div id="<%= fragment_id %>-decomp"
+       data-line-card-target="decomp"
+       class="decomp-text decomp-text--md verse hidden"
+       data-loaded="<%= has_analysis ? 'true' : 'false' %>">
+    <% if has_analysis %>
+      <p>
+        <% fragment.analysis_data.each_with_index do |group, gi| %>
+          <% items = group.fetch("items", []).flatten.compact %>
+          <% items.each_with_index do |it, ii| %>
+            <% if ii > 0 %>
+              <span class="hyphen">-</span>
+            <% end %>
+            <a href="#"
+               class="token"
+               data-line-card-target="token"
+               data-action="click->line-card#showItemDetails click->line-card#stop"
+               data-form="<%= h(it.fetch('form', '')) %>"
+               data-lemma="<%= h(it.fetch('lemma', '')) %>"
+               data-pos="<%= h(it.fetch('pos', '')) %>"
+               data-iast="<%= h(it['iast'] || '') %>"
+               data-sharada="<%= h(it['sharada'] || '') %>"
+               data-gram="<%= h(it.fetch('gram', '')) %>"
+               data-gloss="<%= h(it.fetch('gloss', '')) %>"
+               ><%= it.fetch("form", "") %></a>
+          <% end %>
+          <% if gi < fragment.analysis_data.size - 1 %> <span class="pada-gap"></span> <% end %>
+        <% end %>
+      </p>
+    <% end %>
+  </div>
+
+  <hr class="section-divider">
+
+  <!-- word-by-word analysis view -->
+  <% if has_analysis %>
+    <div class="word-by-word-container" data-line-card-target="wordByWord" data-meta>
+      <% fragment.analysis_data.each_with_index do |group, oi| %>
+        <% items = group.fetch("items", []).flatten.compact %>
+        <% items.each_with_index do |item, ii| %>
+          <span class="word-entry">
+            <a href="#"
+               class="word-entry-form"
+               data-line-card-target="token"
+               data-action="click->line-card#showItemDetails click->line-card#stop"
+               data-form="<%= h(item.fetch('form', '')) %>"
+               data-lemma="<%= h(item.fetch('lemma', '')) %>"
+               data-pos="<%= h(item.fetch('pos', '')) %>"
+               data-iast="<%= h(item['iast'] || '') %>"
+               data-sharada="<%= h(item['sharada'] || '') %>"
+               data-gram="<%= h(item.fetch('gram', '')) %>"
+               data-gloss="<%= h(item.fetch('gloss', '')) %>">
+              <%= item.fetch("form", "") %>
+            </a>
+            <%= item.fetch("lemma", "") %>
+            <%= item.fetch("pos", "") %>.
+            <% if item.fetch("gram", "").present? %><%= item.fetch("gram", "") %>.<% end %>
+            "<%= item.fetch("gloss", "") %>"
+          </span><% if ii < items.size - 1 %>-<% end %><% if oi < fragment.analysis_data.size - 1 && ii == items.size - 1 %>; <% end %>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+
+  <!-- loading mask -->
+  <div class="loading-mask hidden" data-line-card-target="mask" role="status" aria-live="polite">
+    <div class="loading-text">loading...</div>
+  </div>
+</div>

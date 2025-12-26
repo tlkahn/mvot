@@ -1,0 +1,4 @@
+<%# app/views/sanskrit_fragments/analyze_text.turbo_stream.erb %>
+<%= turbo_stream.append "fragments-container" do %>
+  <%= render "sanskrit_fragments/fragment_card", fragment: @fragment %>
+<% end %>

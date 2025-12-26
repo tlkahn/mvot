@@ -1,0 +1,45 @@
+<%# app/views/sanskrit_fragments/analyze.html.erb %>
+<div class="lines-page layout">
+  <div class="lines-page-header">
+    <nav class="breadcrumb-nav">
+      <%= link_to "Works", works_path, class: "nav-link" %>
+      <span class="nav-separator">></span>
+      <span class="nav-current">Sanskrit Fragments</span>
+    </nav>
+
+    <div class="header-controls">
+      <div class="script-selector" data-controller="script-selector" data-script-selector-scripts-value="<%= Line::SCRIPT_FIELDS.to_json %>">
+        <% Line::SCRIPT_FIELDS.each do |key, config| %>
+          <button class="script-btn"
+                  data-script-selector-target="button"
+                  data-script-key="<%= key %>"
+                  data-action="click->script-selector#selectScript"
+                  aria-pressed="false">
+            <%= config[:label] %>
+          </button>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <div class="header">
+    <h1>Sanskrit Fragment Analysis</h1>
+    <p class="subtitle"><%= pluralize(@fragments.size, 'paragraph') %> analyzed</p>
+  </div>
+
+  <div class="columns">
+    <main class="lines-column">
+      <% if @fragments.any? %>
+        <% @fragments.each do |fragment| %>
+          <%= render "sanskrit_fragments/fragment_card", fragment: fragment %>
+        <% end %>
+      <% else %>
+        <div class="empty-state">
+          <p>No fragments could be analyzed. Please check your input.</p>
+        </div>
+      <% end %>
+    </main>
+
+    <%= render "shared/word_sidebar" %>
+  </div>
+</div>

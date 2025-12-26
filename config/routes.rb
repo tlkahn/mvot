@@ -43,6 +43,15 @@ Rails.application.routes.draw do
   get "/search", to: "search#index", as: :search
   post "/search/analyze", to: "search#analyze", as: :analyze_search
 
+  # Sanskrit Fragments - analyze arbitrary Sanskrit paragraphs
+  resources :sanskrit_fragments, only: [] do
+    collection do
+      get :analyze   # GET /sanskrit_fragments/analyze?paragraphs[]=...
+      post :analyze  # POST /sanskrit_fragments/analyze
+      post :analyze_text  # POST /sanskrit_fragments/analyze_text
+    end
+  end
+
   # Admin routes
   namespace :admin do
     resources :markdown_imports, only: [ :new, :create ]
