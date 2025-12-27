@@ -1,4 +1,16 @@
 class SanskritFragmentsController < ApplicationController
+  # GET /sanskrit_fragments/:id
+  # Show a single fragment by ID (reuses analyze view)
+  def show
+    @fragment = SanskritFragment.find(params[:id])
+    @fragments = [@fragment]
+
+    respond_to do |format|
+      format.html { render :analyze }
+      format.json { render json: fragment_as_json(@fragment) }
+    end
+  end
+
   # GET /sanskrit_fragments/analyze
   # Analyzes paragraphs of Sanskrit text and renders them as line cards
   # Params:
