@@ -3,6 +3,10 @@
 one:
   text: "धर्मो रक्षति रक्षितः"
   text_hash: "abc123def456"
+  devanagari: "धर्मो रक्षति रक्षितः"
+  iast: "dharmo rakṣati rakṣitaḥ"
+  sharada: "𑆣𑆫𑇀𑆩𑆾 𑆫𑆑𑇀𑆰𑆠𑆴 𑆫𑆑𑇀𑆰𑆴𑆠𑆂"
+  detected_script: "Devanagari"
   analysis_data: >
     [{"original": "धर्मो रक्षति रक्षितः", "items": [
       {"form": "धर्मः", "lemma": "धर्म", "pos": "n", "gram": "m.sg.nom", "gloss": "dharma"},
@@ -13,6 +17,10 @@ one:
 two:
   text: "यथा राजा तथा प्रजाः"
   text_hash: "xyz789uvw012"
+  devanagari: "यथा राजा तथा प्रजाः"
+  iast: "yathā rājā tathā prajāḥ"
+  sharada: "𑆪𑆡𑆳 𑆫𑆳𑆘𑆳 𑆠𑆡𑆳 𑆥𑇀𑆫𑆘𑆳𑆂"
+  detected_script: "Devanagari"
   analysis_data: >
     [{"original": "यथा राजा तथा प्रजाः", "items": [
       {"form": "यथा", "lemma": "यथा", "pos": "adv", "gram": "", "gloss": "as"},
@@ -24,4 +32,6 @@ two:
 empty_analysis:
   text: "अनालिज़्ड"
   text_hash: "empty123"
+  devanagari: "अनालिज़्ड"
+  detected_script: "Devanagari"
   analysis_data: "[]"

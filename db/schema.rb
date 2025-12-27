@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_12_22_204528) do
+ActiveRecord::Schema[8.0].define(version: 2025_12_26_235713) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -162,6 +162,10 @@ ActiveRecord::Schema[8.0].define(version: 2025_12_22_204528) do
     t.jsonb "analysis_data", default: {}, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.text "devanagari"
+    t.text "iast"
+    t.text "sharada"
+    t.string "detected_script"
     t.index ["analysis_data"], name: "index_sanskrit_fragments_on_analysis_data", using: :gin
     t.index ["text_hash"], name: "index_sanskrit_fragments_on_text_hash", unique: true
   end

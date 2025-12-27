@@ -4,7 +4,11 @@ class SanskritFragment < ApplicationRecord
 
   before_validation :generate_text_hash, if: -> { text.present? && text_hash.blank? }
 
+  # Supported scripts for detection and transliteration
+  SUPPORTED_SCRIPTS = %w[Devanagari IAST Sharada].freeze
+
   # Find or create a cached fragment for the given text
+  # Detects the input script and transliterates to all supported scripts
   def self.find_or_analyze(text)
     normalized_text = text.strip
     hash = generate_hash(normalized_text)
@@ -13,19 +17,84 @@ class SanskritFragment < ApplicationRecord
     fragment = find_by(text_hash: hash)
     return fragment if fragment
 
-    # Analyze and cache
-    analyzer = SanskritAnalyzer.new(normalized_text)
+    service = TransliterationService.new
+    detected_script = nil
+    devanagari_text = normalized_text
+
+    # Detect script and transliterate to Devanagari if needed
+    if service.healthy?
+      begin
+        detected_script = service.detect_script(normalized_text)
+        Rails.logger.info "Detected script for fragment: #{detected_script}"
+
+        # If not Devanagari, transliterate to Devanagari for analysis
+        if detected_script.present? && detected_script != "Devanagari"
+          devanagari_text = service.transliterate(normalized_text, from: detected_script, to: "Devanagari")
+          Rails.logger.info "Transliterated to Devanagari: #{devanagari_text}"
+        end
+      rescue TransliterationService::TransliterationError => e
+        Rails.logger.warn "Script detection/transliteration failed: #{e.message}"
+      end
+    end
+
+    # Analyze using Devanagari text
+    analyzer = SanskritAnalyzer.new(devanagari_text)
     raw_analysis = analyzer.analyze
     payload = analyzer.parse_analysis(raw_analysis)
 
-    create!(
+    # Create the fragment
+    fragment = create!(
       text: normalized_text,
       text_hash: hash,
-      analysis_data: payload
+      analysis_data: payload,
+      detected_script: detected_script,
+      devanagari: devanagari_text
     )
+
+    # Populate other script fields (non-blocking)
+    begin
+      fragment.populate_script_fields!
+    rescue StandardError => e
+      Rails.logger.warn "Failed to populate script fields: #{e.message}"
+    end
+
+    fragment
   rescue StandardError => e
     Rails.logger.error "Failed to analyze fragment: #{e.message}"
+    Rails.logger.error e.backtrace.join("\n")
     nil
+  end
+
+  # Populate missing script fields by transliterating from Devanagari
+  def populate_script_fields!
+    return if devanagari.blank?
+
+    service = TransliterationService.new
+    return unless service.healthy?
+
+    # Populate IAST if missing
+    if iast.blank?
+      begin
+        self.iast = service.transliterate(devanagari, from: "Devanagari", to: "IAST")
+      rescue TransliterationService::TransliterationError => e
+        Rails.logger.warn "Failed to transliterate to IAST: #{e.message}"
+      end
+    end
+
+    # Populate Sharada if missing
+    if sharada.blank?
+      begin
+        self.sharada = service.transliterate(devanagari, from: "Devanagari", to: "Sharada")
+      rescue TransliterationService::TransliterationError => e
+        Rails.logger.warn "Failed to transliterate to Sharada: #{e.message}"
+      end
+    end
+
+    if changed?
+      unless save
+        Rails.logger.warn "Failed to save script fields: #{errors.full_messages.join(', ')}"
+      end
+    end
   end
 
   # Generate SHA256 hash of normalized text
