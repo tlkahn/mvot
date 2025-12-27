@@ -1,4 +1,19 @@
 class SanskritFragmentsController < ApplicationController
+  # GET /sanskrit_fragments?ids[]=1&ids[]=2
+  # List fragments by IDs (reuses analyze view)
+  def index
+    @fragments = if params[:ids].present?
+      SanskritFragment.where(id: params[:ids])
+    else
+      SanskritFragment.order(created_at: :desc).limit(20)
+    end
+
+    respond_to do |format|
+      format.html { render :analyze }
+      format.json { render json: @fragments.map { |f| fragment_as_json(f) } }
+    end
+  end
+
   # GET /sanskrit_fragments/:id
   # Show a single fragment by ID (reuses analyze view)
   def show
