@@ -13,6 +13,12 @@
 #   Fill only lemmas:
 #     bin/rails "data:fill_sharada[lemmas]"
 #
+#   Fill only fragments:
+#     bin/rails "data:fill_sharada[fragments]"
+#
+#   Exclude fragments (include_fragments=false):
+#     bin/rails "data:fill_sharada[all,false]"
+#
 #   Note: In zsh, you must quote the task name when passing arguments,
 #         or escape the brackets: data:fill_sharada\[all\]
 #
@@ -24,13 +30,15 @@
 #   in TRANSLITERATION_API_URL environment variable).
 
 namespace :data do
-  desc "Fill Sharada fields for lines, items, and/or lemmas using transliteration service"
-  task :fill_sharada, [ :models ] => :environment do |_t, args|
+  desc "Fill Sharada fields for lines, items, lemmas, and/or fragments using transliteration service"
+  task :fill_sharada, [ :models, :include_fragments ] => :environment do |_t, args|
     # Default to filling all models
     models_to_process = (args[:models] || "all").downcase
+    # Include fragments by default (pass "false" to exclude)
+    include_fragments = args[:include_fragments] != "false"
 
-    unless [ "lines", "items", "lemmas", "all" ].include?(models_to_process)
-      puts "Invalid argument. Use: lines, items, lemmas, or all (default: all)"
+    unless [ "lines", "items", "lemmas", "fragments", "all" ].include?(models_to_process)
+      puts "Invalid argument. Use: lines, items, lemmas, fragments, or all (default: all)"
       exit 1
     end
 
@@ -144,6 +152,41 @@ namespace :data do
         end
 
         puts "  Completed: #{processed} lemmas processed, #{errors} errors"
+      end
+      puts ""
+    end
+
+    # Process SanskritFragments
+    if ([ "fragments", "all" ].include?(models_to_process)) && include_fragments
+      puts "Processing SanskritFragments..."
+      fragments_to_process = SanskritFragment.where("sharada IS NULL OR sharada = ''")
+                                             .where("devanagari IS NOT NULL AND devanagari != ''")
+      total_fragments = fragments_to_process.count
+
+      if total_fragments.zero?
+        puts "  No fragments need Sharada field population."
+      else
+        puts "  Found #{total_fragments} fragments to process"
+        processed = 0
+        errors = 0
+
+        fragments_to_process.find_each do |fragment|
+          begin
+            # Transliterate from Devanagari to Sharada
+            sharada_text = service.transliterate(fragment.devanagari, from: "Devanagari", to: "Sharada")
+            fragment.update_column(:sharada, sharada_text)
+            processed += 1
+
+            if (processed % 100).zero?
+              puts "    Processed #{processed}/#{total_fragments} fragments..."
+            end
+          rescue TransliterationService::TransliterationError => e
+            errors += 1
+            puts "    Error processing fragment ##{fragment.id}: #{e.message}"
+          end
+        end
+
+        puts "  Completed: #{processed} fragments processed, #{errors} errors"
       end
       puts ""
     end
