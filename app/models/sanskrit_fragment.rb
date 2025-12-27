@@ -90,11 +90,53 @@ class SanskritFragment < ApplicationRecord
       end
     end
 
+    # Populate script fields for each item in analysis_data
+    populate_item_script_fields!(service)
+
     if changed?
       unless save
         Rails.logger.warn "Failed to save script fields: #{errors.full_messages.join(', ')}"
       end
     end
+  end
+
+  # Populate IAST and Sharada for each item in analysis_data
+  def populate_item_script_fields!(service)
+    return if analysis_data.blank?
+
+    updated = false
+    analysis_data.each do |group|
+      items = group["items"]
+      next if items.blank?
+
+      items.flatten.compact.each do |item|
+        form = item["form"]
+        next if form.blank?
+
+        # Populate IAST for item if missing
+        if item["iast"].blank?
+          begin
+            item["iast"] = service.transliterate(form, from: "Devanagari", to: "IAST")
+            updated = true
+          rescue TransliterationService::TransliterationError => e
+            Rails.logger.warn "Failed to transliterate item form to IAST: #{e.message}"
+          end
+        end
+
+        # Populate Sharada for item if missing
+        if item["sharada"].blank?
+          begin
+            item["sharada"] = service.transliterate(form, from: "Devanagari", to: "Sharada")
+            updated = true
+          rescue TransliterationService::TransliterationError => e
+            Rails.logger.warn "Failed to transliterate item form to Sharada: #{e.message}"
+          end
+        end
+      end
+    end
+
+    # Mark analysis_data as changed if we updated any items
+    self.analysis_data_will_change! if updated
   end
 
   # Generate SHA256 hash of normalized text

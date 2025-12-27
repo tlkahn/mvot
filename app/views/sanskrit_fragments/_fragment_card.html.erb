@@ -107,7 +107,7 @@
                data-sharada="<%= h(item['sharada'] || '') %>"
                data-gram="<%= h(item.fetch('gram', '')) %>"
                data-gloss="<%= h(item.fetch('gloss', '')) %>">
-              <%= item.fetch("form", "") %>
+              <%= item['iast'].presence || item.fetch("form", "") %>
             </a>
             <%= item.fetch("lemma", "") %>
             <%= item.fetch("pos", "") %>.
