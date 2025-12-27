@@ -44,7 +44,7 @@ Rails.application.routes.draw do
   post "/search/analyze", to: "search#analyze", as: :analyze_search
 
   # Sanskrit Fragments - analyze arbitrary Sanskrit paragraphs
-  resources :sanskrit_fragments, only: [:show] do
+  resources :sanskrit_fragments, only: [ :show ] do
     collection do
       get :analyze   # GET /sanskrit_fragments/analyze?paragraphs[]=...
       post :analyze  # POST /sanskrit_fragments/analyze

@@ -3,7 +3,7 @@ class SanskritFragmentsController < ApplicationController
   # Show a single fragment by ID (reuses analyze view)
   def show
     @fragment = SanskritFragment.find(params[:id])
-    @fragments = [@fragment]
+    @fragments = [ @fragment ]
 
     respond_to do |format|
       format.html { render :analyze }
