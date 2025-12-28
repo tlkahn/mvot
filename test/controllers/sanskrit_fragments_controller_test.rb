@@ -54,6 +54,124 @@ class SanskritFragmentsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".line-card", minimum: 2
   end
 
+  # Verse delimiter splitting tests
+
+  test "should split text by single danda" do
+    fragment_two = sanskrit_fragments(:two)
+    post analyze_sanskrit_fragments_path, params: {
+      paragraphs: "#{@fragment.text}।#{fragment_two.text}"
+    }
+    assert_response :success
+    assert_select ".line-card", minimum: 2
+  end
+
+  test "should split text by double danda" do
+    fragment_two = sanskrit_fragments(:two)
+    post analyze_sanskrit_fragments_path, params: {
+      paragraphs: "#{@fragment.text}॥#{fragment_two.text}"
+    }
+    assert_response :success
+    assert_select ".line-card", minimum: 2
+  end
+
+  test "should split text by ASCII slash" do
+    fragment_two = sanskrit_fragments(:two)
+    post analyze_sanskrit_fragments_path, params: {
+      paragraphs: "#{@fragment.text}/#{fragment_two.text}"
+    }
+    assert_response :success
+    assert_select ".line-card", minimum: 2
+  end
+
+  test "should split text by ASCII double slash" do
+    fragment_two = sanskrit_fragments(:two)
+    post analyze_sanskrit_fragments_path, params: {
+      paragraphs: "#{@fragment.text}//#{fragment_two.text}"
+    }
+    assert_response :success
+    assert_select ".line-card", minimum: 2
+  end
+
+  test "should split text by ASCII pipe" do
+    fragment_two = sanskrit_fragments(:two)
+    post analyze_sanskrit_fragments_path, params: {
+      paragraphs: "#{@fragment.text}|#{fragment_two.text}"
+    }
+    assert_response :success
+    assert_select ".line-card", minimum: 2
+  end
+
+  test "should split text by ASCII double pipe" do
+    fragment_two = sanskrit_fragments(:two)
+    post analyze_sanskrit_fragments_path, params: {
+      paragraphs: "#{@fragment.text}||#{fragment_two.text}"
+    }
+    assert_response :success
+    assert_select ".line-card", minimum: 2
+  end
+
+  test "should split text by period" do
+    fragment_two = sanskrit_fragments(:two)
+    post analyze_sanskrit_fragments_path, params: {
+      paragraphs: "#{@fragment.text}.#{fragment_two.text}"
+    }
+    assert_response :success
+    assert_select ".line-card", minimum: 2
+  end
+
+  test "should split text by semicolon" do
+    fragment_two = sanskrit_fragments(:two)
+    post analyze_sanskrit_fragments_path, params: {
+      paragraphs: "#{@fragment.text};#{fragment_two.text}"
+    }
+    assert_response :success
+    assert_select ".line-card", minimum: 2
+  end
+
+  test "should split text by mixed delimiters" do
+    fragment_two = sanskrit_fragments(:two)
+    post analyze_sanskrit_fragments_path, params: {
+      paragraphs: "#{@fragment.text}।#{fragment_two.text}॥#{@fragment.text}"
+    }
+    assert_response :success
+    assert_select ".line-card", minimum: 3
+  end
+
+  test "should handle consecutive delimiters without creating empty segments" do
+    post analyze_sanskrit_fragments_path, params: {
+      paragraphs: "#{@fragment.text}।।"
+    }
+    assert_response :success
+    assert_select ".line-card", 1
+  end
+
+  test "should handle text with only delimiters" do
+    post analyze_sanskrit_fragments_path, params: {
+      paragraphs: "।॥//"
+    }
+    assert_response :bad_request
+  end
+
+  test "should split array elements by delimiters" do
+    fragment_two = sanskrit_fragments(:two)
+    post analyze_sanskrit_fragments_path, params: {
+      paragraphs: [ "#{@fragment.text}।#{fragment_two.text}" ]
+    }
+    assert_response :success
+    assert_select ".line-card", minimum: 2
+  end
+
+  test "should return JSON with split verses" do
+    fragment_two = sanskrit_fragments(:two)
+    post analyze_sanskrit_fragments_path(format: :json), params: {
+      paragraphs: "#{@fragment.text}।#{fragment_two.text}"
+    }
+    assert_response :success
+    json = JSON.parse(response.body)
+    assert_kind_of Array, json
+    assert json.length >= 2
+  end
+
   test "should return JSON when analyzing via POST" do
     post analyze_sanskrit_fragments_path(format: :json), params: {
       paragraphs: [ @fragment.text ]

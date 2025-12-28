@@ -1,4 +1,19 @@
 class SanskritFragmentsController < ApplicationController
+  # Delimiters used to split Sanskrit text into individual verses/sentences
+  # Includes both Unicode and ASCII representations
+  VERSE_DELIMITERS = [
+    "॥",      # Double danda (Devanagari)
+    "।",      # Single danda (Devanagari)
+    "//",     # Double slash (ASCII double danda)
+    "/",      # Single slash (ASCII single danda)
+    "||",     # Double pipe (ASCII double danda alternative)
+    "|",      # Single pipe (ASCII single danda alternative)
+    "।।",     # Two single dandas (sometimes used as double danda)
+    ".",      # Period
+    ";",      # Semicolon
+    "\n"      # Newline
+  ].freeze
+
   # GET /sanskrit_fragments?ids[]=1&ids[]=2
   # List fragments by IDs (reuses analyze view)
   def index
@@ -29,7 +44,8 @@ class SanskritFragmentsController < ApplicationController
   # GET /sanskrit_fragments/analyze
   # Analyzes paragraphs of Sanskrit text and renders them as line cards
   # Params:
-  #   paragraphs: Array of Sanskrit text strings or a single string (newline-separated)
+  #   paragraphs: Array of Sanskrit text strings or a single string
+  #               Text is split by verse delimiters: ॥ । // / || | . ; and newlines
   def analyze
     @paragraphs = normalize_paragraphs(params[:paragraphs])
 
@@ -88,11 +104,22 @@ class SanskritFragmentsController < ApplicationController
   def normalize_paragraphs(input)
     return [] if input.blank?
 
-    if input.is_a?(Array)
-      input.map(&:strip).reject(&:blank?)
-    else
-      input.to_s.split(/\n+/).map(&:strip).reject(&:blank?)
-    end
+    texts = input.is_a?(Array) ? input : [ input.to_s ]
+
+    texts.flat_map { |text| split_by_verse_delimiters(text) }
+         .map(&:strip)
+         .reject(&:blank?)
+  end
+
+  def split_by_verse_delimiters(text)
+    # Build regex pattern from delimiters, escaping special regex characters
+    # Sort by length descending to match longer delimiters first (e.g., "//" before "/")
+    pattern = VERSE_DELIMITERS
+      .sort_by { |d| -d.length }
+      .map { |d| Regexp.escape(d) }
+      .join("|")
+
+    text.split(/#{pattern}/)
   end
 
   def fragment_as_json(fragment)
