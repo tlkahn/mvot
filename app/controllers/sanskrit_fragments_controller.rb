@@ -5,7 +5,7 @@ class SanskritFragmentsController < ApplicationController
     @fragments = if params[:ids].present?
       SanskritFragment.where(id: params[:ids])
     else
-      SanskritFragment.order(created_at: :desc).limit(20)
+      SanskritFragment.order(created_at: :desc).page(params[:page]).per(20)
     end
 
     respond_to do |format|

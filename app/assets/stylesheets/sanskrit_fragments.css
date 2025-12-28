@@ -1,0 +1,124 @@
+/* Sanskrit Fragments Page Styles */
+
+/* Pagination Styles (Kaminari) */
+.pagination-container {
+  display: flex;
+  justify-content: center;
+  padding: 2rem 0;
+  margin-top: 1rem;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  font-size: 0.9rem;
+}
+
+.pagination a,
+.pagination span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.25rem;
+  height: 2.25rem;
+  padding: 0 0.75rem;
+  border-radius: 6px;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.pagination a {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.6);
+  border: 1px solid var(--rule);
+}
+
+.pagination a:hover {
+  background: rgba(184, 138, 59, 0.1);
+  border-color: var(--accent);
+  color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.pagination .current {
+  background: var(--accent);
+  color: white;
+  font-weight: 600;
+  border: 1px solid var(--accent);
+  box-shadow: 0 2px 4px rgba(184, 138, 59, 0.2);
+}
+
+.pagination .disabled,
+.pagination .gap {
+  color: var(--ink-muted);
+  opacity: 0.5;
+  cursor: default;
+  background: transparent;
+  border: 1px solid transparent;
+}
+
+.pagination .prev,
+.pagination .next,
+.pagination .first,
+.pagination .last {
+  font-weight: 500;
+}
+
+.pagination .prev a,
+.pagination .next a,
+.pagination .first a,
+.pagination .last a {
+  padding: 0 0.5rem;
+}
+
+/* Night theme pagination */
+:root[data-theme="night"] .pagination a {
+  background: rgba(35, 30, 27, 0.6);
+  border-color: #2d2622;
+  color: var(--ink);
+}
+
+:root[data-theme="night"] .pagination a:hover {
+  background: rgba(212, 165, 116, 0.15);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+:root[data-theme="night"] .pagination .current {
+  background: var(--accent);
+  color: #1a1614;
+  border-color: var(--accent);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+:root[data-theme="night"] .pagination .disabled,
+:root[data-theme="night"] .pagination .gap {
+  color: var(--ink-muted);
+}
+
+/* Mobile responsive pagination */
+@media (max-width: 600px) {
+  .pagination-container {
+    padding: 1.5rem 0;
+  }
+
+  .pagination {
+    gap: 0.125rem;
+    font-size: 0.85rem;
+  }
+
+  .pagination a,
+  .pagination span {
+    min-width: 2rem;
+    height: 2rem;
+    padding: 0 0.5rem;
+  }
+
+  /* Hide first/last on mobile, keep prev/next */
+  .pagination .first,
+  .pagination .last {
+    display: none;
+  }
+}

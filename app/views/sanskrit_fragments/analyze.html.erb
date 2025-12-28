@@ -33,6 +33,11 @@
         <% @fragments.each do |fragment| %>
           <%= render "sanskrit_fragments/fragment_card", fragment: fragment %>
         <% end %>
+        <% if @fragments.respond_to?(:total_pages) && @fragments.total_pages > 1 %>
+          <div class="pagination-container">
+            <%= paginate @fragments %>
+          </div>
+        <% end %>
       <% else %>
         <div class="empty-state">
           <p>No fragments could be analyzed. Please check your input.</p>
