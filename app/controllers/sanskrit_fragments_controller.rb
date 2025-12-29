@@ -107,8 +107,16 @@ class SanskritFragmentsController < ApplicationController
     texts = input.is_a?(Array) ? input : [ input.to_s ]
 
     texts.flat_map { |text| split_by_verse_delimiters(text) }
-         .map(&:strip)
+         .map { |text| strip_markdown_formatting(text) }
          .reject(&:blank?)
+  end
+
+  def strip_markdown_formatting(text)
+    text
+      .strip
+      .gsub(/^>\s*/, "")  # Remove markdown quote markers at start of lines
+      .gsub(/^[""]|[""]$/, "") # Remove smart/straight quotes at start/end
+      .strip
   end
 
   def split_by_verse_delimiters(text)
