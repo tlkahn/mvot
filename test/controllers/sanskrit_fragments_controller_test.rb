@@ -1,8 +1,26 @@
 require "test_helper"
 
 class SanskritFragmentsControllerTest < ActionDispatch::IntegrationTest
+  # Stubbed LLM response for all analysis calls
+  STUBBED_ANALYSIS_JSON = [
+    {
+      "original" => "धर्मो रक्षति रक्षितः",
+      "items" => [
+        { "form" => "धर्मः", "lemma" => "धर्म", "pos" => "noun", "gram" => "m.sg.nom", "gloss" => "righteousness" },
+        { "form" => "रक्षति", "lemma" => "रक्ष्", "pos" => "verb", "gram" => "3.sg.pres", "gloss" => "protects" },
+        { "form" => "रक्षितः", "lemma" => "रक्षित", "pos" => "ppp", "gram" => "m.sg.nom", "gloss" => "protected" }
+      ]
+    }
+  ].to_json.freeze
+
   setup do
     @fragment = sanskrit_fragments(:one)
+
+    # Stub SanskritAnalyzer#analyze to return canned response (avoid real LLM calls)
+    SanskritAnalyzer.any_instance.stubs(:analyze).returns(STUBBED_ANALYSIS_JSON)
+
+    # Stub TransliterationService to skip network calls
+    TransliterationService.any_instance.stubs(:healthy?).returns(false)
   end
 
   # GET /sanskrit_fragments/analyze tests
@@ -170,6 +188,82 @@ class SanskritFragmentsControllerTest < ActionDispatch::IntegrationTest
     json = JSON.parse(response.body)
     assert_kind_of Array, json
     assert json.length >= 2
+  end
+
+  # Markdown formatting stripping tests
+
+  test "should strip markdown quote markers from text" do
+    post analyze_sanskrit_fragments_path(format: :json), params: {
+      paragraphs: "> #{@fragment.text}"
+    }
+    assert_response :success
+    json = JSON.parse(response.body)
+    assert_equal @fragment.text, json.first["text"]
+  end
+
+  test "should strip markdown quote markers from multiple lines" do
+    fragment_two = sanskrit_fragments(:two)
+    post analyze_sanskrit_fragments_path(format: :json), params: {
+      paragraphs: "> #{@fragment.text}\n> #{fragment_two.text}"
+    }
+    assert_response :success
+    json = JSON.parse(response.body)
+    assert json.length >= 2
+    assert_equal @fragment.text, json.first["text"]
+  end
+
+  test "should strip smart quotes from text" do
+    post analyze_sanskrit_fragments_path(format: :json), params: {
+      paragraphs: "\u201C#{@fragment.text}\u201D"
+    }
+    assert_response :success
+    json = JSON.parse(response.body)
+    assert_equal @fragment.text, json.first["text"]
+  end
+
+  test "should strip straight quotes from text" do
+    post analyze_sanskrit_fragments_path(format: :json), params: {
+      paragraphs: "\"#{@fragment.text}\""
+    }
+    assert_response :success
+    json = JSON.parse(response.body)
+    assert_equal @fragment.text, json.first["text"]
+  end
+
+  test "should filter out verse numbers (digits only)" do
+    post analyze_sanskrit_fragments_path(format: :json), params: {
+      paragraphs: "#{@fragment.text}।42"
+    }
+    assert_response :success
+    json = JSON.parse(response.body)
+    assert_equal 1, json.length
+    assert_equal @fragment.text, json.first["text"]
+  end
+
+  test "should filter out multiple verse numbers" do
+    fragment_two = sanskrit_fragments(:two)
+    post analyze_sanskrit_fragments_path(format: :json), params: {
+      paragraphs: "1।#{@fragment.text}।2।#{fragment_two.text}।3"
+    }
+    assert_response :success
+    json = JSON.parse(response.body)
+    assert_equal 2, json.length
+  end
+
+  test "should handle text with only verse numbers" do
+    post analyze_sanskrit_fragments_path, params: {
+      paragraphs: "1।2।3"
+    }
+    assert_response :bad_request
+  end
+
+  test "should strip combined markdown formatting and quotes" do
+    post analyze_sanskrit_fragments_path(format: :json), params: {
+      paragraphs: "> \u201C#{@fragment.text}\u201D"
+    }
+    assert_response :success
+    json = JSON.parse(response.body)
+    assert_equal @fragment.text, json.first["text"]
   end
 
   test "should return JSON when analyzing via POST" do

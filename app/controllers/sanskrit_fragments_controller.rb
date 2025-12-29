@@ -111,12 +111,24 @@ class SanskritFragmentsController < ApplicationController
          .reject(&:blank?)
   end
 
+  # Characters that should be stripped from the start/end of text
+  QUOTE_CHARS = [
+    '"',   # Straight double quote (U+0022)
+    "\u201C", # Left double quotation mark
+    "\u201D"  # Right double quotation mark
+  ].freeze
+
   def strip_markdown_formatting(text)
-    text
+    quote_pattern = /\A[#{Regexp.escape(QUOTE_CHARS.join)}]|[#{Regexp.escape(QUOTE_CHARS.join)}]\z/
+
+    result = text
       .strip
       .gsub(/^>\s*/, "")  # Remove markdown quote markers at start of lines
-      .gsub(/^[""]|[""]$/, "") # Remove smart/straight quotes at start/end
+      .gsub(quote_pattern, "") # Remove smart/straight quotes at start/end
       .strip
+
+    # Return empty string for verse numbers (digits only) so they get filtered out
+    result.match?(/\A\d+\z/) ? "" : result
   end
 
   def split_by_verse_delimiters(text)
