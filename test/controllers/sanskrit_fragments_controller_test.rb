@@ -257,6 +257,33 @@ class SanskritFragmentsControllerTest < ActionDispatch::IntegrationTest
     assert_response :bad_request
   end
 
+  test "should strip markdown heading markers" do
+    post analyze_sanskrit_fragments_path(format: :json), params: {
+      paragraphs: "## #{@fragment.text}"
+    }
+    assert_response :success
+    json = JSON.parse(response.body)
+    assert_equal @fragment.text, json.first["text"]
+  end
+
+  test "should strip markdown unordered list markers" do
+    post analyze_sanskrit_fragments_path(format: :json), params: {
+      paragraphs: "- #{@fragment.text}"
+    }
+    assert_response :success
+    json = JSON.parse(response.body)
+    assert_equal @fragment.text, json.first["text"]
+  end
+
+  test "should strip markdown ordered list markers" do
+    post analyze_sanskrit_fragments_path(format: :json), params: {
+      paragraphs: "1. #{@fragment.text}"
+    }
+    assert_response :success
+    json = JSON.parse(response.body)
+    assert_equal @fragment.text, json.first["text"]
+  end
+
   test "should strip combined markdown formatting and quotes" do
     post analyze_sanskrit_fragments_path(format: :json), params: {
       paragraphs: "> \u201C#{@fragment.text}\u201D"

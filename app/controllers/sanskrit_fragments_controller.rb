@@ -11,7 +11,8 @@ class SanskritFragmentsController < ApplicationController
     "।।",     # Two single dandas (sometimes used as double danda)
     ".",      # Period
     ";",      # Semicolon
-    "\n"      # Newline
+    "\n",     # Newline
+    "<br>", "<br/>" # Html newline
   ].freeze
 
   # GET /sanskrit_fragments?ids[]=1&ids[]=2
@@ -118,12 +119,19 @@ class SanskritFragmentsController < ApplicationController
     "\u201D"  # Right double quotation mark
   ].freeze
 
+  # Regex pattern to match common markdown leading markers:
+  # - Block quotes: > or >>
+  # - Headings: # or ## or ### etc.
+  # - Unordered lists: -, +, *
+  # - Ordered lists: 1., 2., 10., 1), 2) etc.
+  MARKDOWN_LEADER_PATTERN = /^(?:>+|#+|[-+*]|\d+[.)]\s*)\s*/
+
   def strip_markdown_formatting(text)
     quote_pattern = /\A[#{Regexp.escape(QUOTE_CHARS.join)}]|[#{Regexp.escape(QUOTE_CHARS.join)}]\z/
 
     result = text
       .strip
-      .gsub(/^>\s*/, "")  # Remove markdown quote markers at start of lines
+      .gsub(MARKDOWN_LEADER_PATTERN, "") # Remove markdown leading markers
       .gsub(quote_pattern, "") # Remove smart/straight quotes at start/end
       .strip
 
