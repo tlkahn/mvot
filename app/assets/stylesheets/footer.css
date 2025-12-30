@@ -1,0 +1,68 @@
+/* Site Footer */
+.site-footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 1rem 1.5rem;
+  border-top: 1px solid var(--rule);
+  background: rgba(255,255,255,0.95);
+  backdrop-filter: blur(10px);
+  z-index: 100;
+}
+
+.footer-content {
+  max-width: 90rem;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.footer-nav {
+  display: flex;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.footer-link {
+  color: var(--ink-muted);
+  text-decoration: none;
+  font-size: 0.9rem;
+  transition: color 0.2s ease;
+}
+
+.footer-link:hover {
+  color: var(--accent);
+}
+
+.footer-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.footer-controls .theme-toggle {
+  position: static;
+  width: 36px;
+  height: 36px;
+  font-size: 1.1rem;
+}
+
+:root[data-theme="night"] .site-footer {
+  background: linear-gradient(180deg, rgba(45,38,34,0.5), rgba(30,26,23,0.3));
+  border-color: #3d3530;
+}
+
+@media (max-width: 600px) {
+  .footer-content {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .footer-nav {
+    justify-content: center;
+  }
+}

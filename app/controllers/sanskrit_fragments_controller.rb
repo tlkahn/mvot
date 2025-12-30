@@ -124,7 +124,7 @@ class SanskritFragmentsController < ApplicationController
   # - Headings: # or ## or ### etc.
   # - Unordered lists: -, +, *
   # - Ordered lists: 1., 2., 10., 1), 2) etc.
-  MARKDOWN_LEADER_PATTERN = /^(?:>+|#+|[-+*]|\d+[.)]\s*)\s*/
+  MARKDOWN_LEADER_PATTERN = /^(?:>+|#+|[-+*]|\d+[.)]?\s*)\s*/
 
   def strip_markdown_formatting(text)
     quote_pattern = /\A[#{Regexp.escape(QUOTE_CHARS.join)}]|[#{Regexp.escape(QUOTE_CHARS.join)}]\z/

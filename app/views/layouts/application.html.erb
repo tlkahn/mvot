@@ -41,11 +41,6 @@
 
       <div class="nav-menu hidden" data-navigation-target="menu">
         <div data-navigation-target="chapterNav" class="chapter-nav-items hidden">
-          <button class="nav-menu-item" data-action="click->navigation#toggleTheme" aria-label="Toggle theme">
-            <span data-navigation-target="themeIcon">☾</span>
-            <span class="nav-menu-label">Theme</span>
-          </button>
-
           <button class="nav-menu-item" data-action="click->navigation#resetToSystem" aria-label="Reset to system theme">
             <span>⟲</span>
             <span class="nav-menu-label">System</span>
@@ -87,8 +82,11 @@
           </button>
         </div>
       </div>
-    </div>
+
     <%= yield %>
+
+    <%= render "layouts/footer" %>
+    </div>
 
     <%# JavaScript loads at end of body to prevent layout forcing %>
     <%= javascript_importmap_tags %>
