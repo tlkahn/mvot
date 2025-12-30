@@ -1828,7 +1828,7 @@ body.modal-open .theme-toggle {
   left: 0;
   right: 0;
   z-index: 1050;
-  background: rgba(251, 248, 242, 0.98);
+  background: rgba(251, 248, 242, 0.8);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--rule);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
@@ -1891,6 +1891,8 @@ body.modal-open .theme-toggle {
   align-items: center;
   gap: 1rem;
   flex-shrink: 0;
+  margin-left: auto;
+  padding-left: 1.5rem;
 }
 
 /* Script Selector Styles */
@@ -1952,7 +1954,8 @@ body.modal-open .theme-toggle {
 }
 
 :root[data-theme="night"] .lines-page-header {
-  background: rgba(26, 22, 20, 0.98);
+  background: rgba(26, 22, 20, 0.8);
+  backdrop-filter: blur(12px);
   border-bottom-color: #2d2622;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
 }

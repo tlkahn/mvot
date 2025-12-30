@@ -1,8 +1,12 @@
 <footer class="site-footer">
   <div class="footer-content">
-    <div class="footer-nav">
-      <%= link_to "Works", works_path, class: "footer-link" %>
-    </div>
+    <nav class="breadcrumb-nav">
+      <% if content_for?(:breadcrumb) %>
+        <%= yield :breadcrumb %>
+      <% else %>
+        <%= link_to "Works", works_path, class: "nav-link" %>
+      <% end %>
+    </nav>
 
     <div class="footer-controls">
       <button class="theme-toggle" data-action="click->navigation#toggleTheme" aria-label="Toggle theme">

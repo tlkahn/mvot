@@ -5,14 +5,14 @@
   </button>
 <% end %>
 
+<% content_for :breadcrumb do %>
+  <%= link_to "Works", works_path, class: "nav-link" %>
+  <span class="nav-separator">›</span>
+  <span class="nav-current"><%= @work.name %></span>
+<% end %>
+
 <div class="lines-page layout">
   <div class="lines-page-header">
-    <nav class="breadcrumb-nav">
-      <%= link_to "Works", works_path, class: "nav-link" %>
-      <span class="nav-separator">›</span>
-      <span class="nav-current"><%= @work.name %></span>
-    </nav>
-
     <div class="header-controls">
       <%= render "search/search_bar" %>
 

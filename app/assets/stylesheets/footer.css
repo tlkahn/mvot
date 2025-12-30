@@ -1,14 +1,11 @@
 /* Site Footer */
 .site-footer {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
+  position: relative;
+  margin-top: 3rem;
   padding: 1rem 1.5rem;
   border-top: 1px solid var(--rule);
   background: rgba(255,255,255,0.95);
   backdrop-filter: blur(10px);
-  z-index: 100;
 }
 
 .footer-content {
