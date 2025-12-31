@@ -1,7 +1,7 @@
 /* Site Footer */
 .site-footer {
   position: relative;
-  margin-top: 3rem;
+  margin-top: auto;
   padding: 1rem 1.5rem;
   border-top: 1px solid var(--rule);
   background: rgba(255,255,255,0.95);
