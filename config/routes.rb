@@ -56,6 +56,7 @@ Rails.application.routes.draw do
   namespace :admin do
     resources :markdown_imports, only: [ :new, :create ]
     post :transliterate_file, to: "transliterations#convert"
+    post :transliterate_text, to: "transliterations#text"
   end
 
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
