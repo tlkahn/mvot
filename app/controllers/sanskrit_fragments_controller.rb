@@ -107,9 +107,27 @@ class SanskritFragmentsController < ApplicationController
 
     texts = input.is_a?(Array) ? input : [ input.to_s ]
 
-    texts.flat_map { |text| split_by_verse_delimiters(text) }
+    texts.flat_map { |text| extract_text_segments(text) }
+         .flat_map { |text| split_by_verse_delimiters(text) }
          .map { |text| strip_markdown_formatting(text) }
          .reject(&:blank?)
+  end
+
+  def extract_text_segments(text)
+    return [ text ] if text.blank?
+
+    # Check if text contains HTML/XML tags
+    return [ text ] unless text.match?(/<[^>]+>/)
+
+    doc = Nokogiri::HTML.fragment(text)
+    segments = []
+
+    doc.children.each do |node|
+      content = node.text.strip
+      segments << content if content.present?
+    end
+
+    segments.presence || [ text ]
   end
 
   # Characters that should be stripped from the start/end of text
@@ -135,8 +153,8 @@ class SanskritFragmentsController < ApplicationController
       .gsub(quote_pattern, "") # Remove smart/straight quotes at start/end
       .strip
 
-    # Return empty string for verse numbers (digits only) so they get filtered out
-    result.match?(/\A\d+\z/) ? "" : result
+    # Return empty string for pure reference markers while preserving Sanskrit texts
+    result.match?(/\A[^\p{L}]+\z/) ? "" : result
   end
 
   def split_by_verse_delimiters(text)
