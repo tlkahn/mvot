@@ -18,7 +18,7 @@ module SanskritScraper
     # @param word_iast [String] the word in IAST transliteration
     # @param sources [Array<Symbol>] which sources to scrape (:wisdom_library, :ambuda)
     # @return [Hash] results keyed by source name
-    def scrape_word(word_iast, sources: [:wisdom_library, :ambuda])
+    def scrape_word(word_iast, sources: [ :wisdom_library, :ambuda ])
       results = {}
 
       sources.each do |source|

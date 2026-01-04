@@ -323,7 +323,7 @@ class SanskritScraperTest < ActiveSupport::TestCase
 
     SanskritScraper::WisdomLibraryScraper.any_instance.stubs(:scrape).returns("<p>Wisdom content</p>")
 
-    result = client.scrape_word("dharma", sources: [:wisdom_library])
+    result = client.scrape_word("dharma", sources: [ :wisdom_library ])
 
     assert_equal 1, result.keys.size
     assert_equal "<p>Wisdom content</p>", result[:wisdom_library]
@@ -430,7 +430,7 @@ class SanskritScraperTest < ActiveSupport::TestCase
     client = SanskritScraper::Client.new
 
     # scrape_word catches errors and returns empty string for failed sources
-    result = client.scrape_word("dharma", sources: [:unknown_source])
+    result = client.scrape_word("dharma", sources: [ :unknown_source ])
 
     assert_equal "", result[:unknown_source]
   end
