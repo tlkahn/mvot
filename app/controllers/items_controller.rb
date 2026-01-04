@@ -67,7 +67,7 @@ class ItemsController < ApplicationController
     end
 
     begin
-      client = SanskritWebScraper::Client.new(logger: logger)
+      client = SanskritScraper::Client.new(logger: logger)
       @combined_html = client.scrape_combined(query)
 
       if @combined_html.present?
@@ -81,7 +81,7 @@ class ItemsController < ApplicationController
         end
 
       end
-    rescue SanskritWebScraper::Error => e
+    rescue SanskritScraper::Error => e
       flash[:alert] = "Scraping failed: #{e.message}"
       logger.error e.message
       @combined_html = nil
