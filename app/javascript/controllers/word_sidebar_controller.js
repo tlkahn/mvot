@@ -61,7 +61,7 @@ export default class extends Controller {
             <div class="word-form">
               <strong class="mono">${this.escape(form)}</strong>
               ${lemma ? `→ <a href="#" data-action="click->word-sidebar#showWordModal"
-                   data-lemma="${this.escape(lemma)}" class="iast-link">${this.escape(lemma)}</a>` : ''}
+                   data-lemma="${this.escape(this.toIast(lemma))}" class="iast-link">${this.escape(lemma)}</a>` : ''}
             </div>
             <div class="word-pos">
               <label class="edit-label">POS:</label>
@@ -93,7 +93,7 @@ export default class extends Controller {
             <div class="word-form">
               <strong class="mono">${this.escape(form)}</strong>
               ${lemma ? `→ <a href="#" data-action="click->word-sidebar#showWordModal"
-                   data-lemma="${this.escape(lemma)}" class="iast-link">${this.escape(lemma)}</a>` : ''}
+                   data-lemma="${this.escape(this.toIast(lemma))}" class="iast-link">${this.escape(lemma)}</a>` : ''}
             </div>
             <div class="word-pos"><em>${this.escape(pos)}${gram ? '; ' + this.escape(gram) : ''}</em></div>
             <div class="word-gloss">${this.escape(gloss)}</div>
@@ -315,4 +315,15 @@ export default class extends Controller {
 
   escapeHTML(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])) }
   escape(s) { return this.escapeHTML(s) }
+
+  // Convert Devanagari text to IAST using Sanscript library
+  toIast(text) {
+    if (!text) return ""
+    // Check if Sanscript is available (loaded via CDN)
+    if (typeof Sanscript !== 'undefined') {
+      return Sanscript.t(text, 'devanagari', 'iast')
+    }
+    // Fallback: return original text if Sanscript not loaded
+    return text
+  }
 }
