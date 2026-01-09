@@ -38,7 +38,7 @@ class StemmaFamilyResolver
     @hierarchy_order.each do |family|
       # Handle both array and single-string values (jsonlite auto_unbox)
       members = @families[family]
-      members = [members] if members.is_a?(String)
+      members = [ members ] if members.is_a?(String)
       family_members = Set.new(members || [])
 
       # If all family members are in the remaining set, use this family
