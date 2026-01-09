@@ -50,8 +50,18 @@ class StemmaFamilyResolver
       break if remaining.empty?
     end
 
-    # Add any remaining individual sigla (those not covered by families)
-    result + remaining.to_a.sort
+    # Sort families by size (descending), then add remaining individual sigla at the end
+    sorted_families = result.sort_by { |f| -family_size(f) }
+
+    # Individual sigla (singletons) come last, sorted alphabetically
+    sorted_families + remaining.to_a.sort
+  end
+
+  # Get the number of members in a family
+  def family_size(family)
+    members = @families[family]
+    return 0 if members.nil?
+    members.is_a?(String) ? 1 : members.size
   end
 
   # Check if the resolver has valid hierarchy data
