@@ -45,6 +45,7 @@ structure:
       consolidate_endnotes: true
       include_locus_in_endnotes: false
       max_line_id: 1957  # Maximum Line ID to include (optional)
+      use_family_sigla: true  # Use stemma families (α, β, γ) instead of individual MSS
       # Note: include_preamble and include_postamble will be false
       # when bundled, as the book wrapper provides these
 
@@ -53,7 +54,7 @@ structure:
 
   - type: appendix
     file: "stemma_analysis/stemma_analysis.md"
-    title: "Appendix A: Stemmatological Analysis"
+    title: "Stemmatological Analysis"
 
 # Document-level LaTeX options
 document_options:

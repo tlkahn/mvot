@@ -94,6 +94,9 @@ class LatexExporter
 
     # Determine if work is single-chapter (for verse numbering format)
     @single_chapter = determine_single_chapter
+
+    # Initialize family resolver for stemma-based sigla grouping
+    @family_resolver = load_family_resolver if @options[:use_family_sigla]
   end
 
   # Check if the exportable is a single-chapter work
@@ -159,7 +162,8 @@ class LatexExporter
       author: nil,                    # Custom author name (nil = use "Anonymous")
       include_bibliography: true,     # Include bibliography support (biblatex)
       bibliography_style: :authoryear, # Biblatex style: :authoryear, :numeric, :verbose
-      print_bibliography: true        # Print bibliography at end of document
+      print_bibliography: true,       # Print bibliography at end of document
+      use_family_sigla: false         # Use stemma family sigla (α, β, γ) instead of individual MSS
     }
   end
 
@@ -1139,7 +1143,16 @@ class LatexExporter
   end
 
   # Format an array of readings into LaTeX sigla
+  # If family resolver is active, groups manuscripts into family sigla (α, β, γ, etc.)
   def format_readings_for_apparatus(readings)
+    # If family resolver is active, use it to group into families
+    if @family_resolver&.valid?
+      sigla = readings.map { |r| r.manuscript.siglum }
+      family_sigla = @family_resolver.resolve(sigla)
+      return family_sigla.map { |f| format_family_siglum(f) }.join(" ")
+    end
+
+    # Standard formatting: individual manuscript sigla
     readings.map do |reading|
       manuscript = reading.manuscript
       command_name = latex_command_name(manuscript)
@@ -1166,7 +1179,16 @@ class LatexExporter
   # Format an array of manuscripts into LaTeX sigla (for silent manuscripts)
   # Unlike format_readings_for_apparatus, this takes Manuscript objects directly
   # and does not include witness type or certainty markers
+  # If family resolver is active, groups manuscripts into family sigla
   def format_manuscripts_for_apparatus(manuscripts)
+    # If family resolver is active, use it to group into families
+    if @family_resolver&.valid?
+      sigla = manuscripts.map(&:siglum)
+      family_sigla = @family_resolver.resolve(sigla)
+      return family_sigla.map { |f| format_family_siglum(f) }.join(" ")
+    end
+
+    # Standard formatting: individual manuscript sigla
     manuscripts.map do |manuscript|
       command_name = latex_command_name(manuscript)
       "\\#{command_name}"
@@ -1345,6 +1367,47 @@ class LatexExporter
     parts << "\\end{document}"
 
     parts.join("\n\n")
+  end
+
+  # Load the stemma family resolver for grouping manuscripts into families
+  # @return [StemmaFamilyResolver, nil] The resolver, or nil if unavailable
+  def load_family_resolver
+    resolver = StemmaFamilyResolver.new
+    if resolver.valid?
+      log_info("Loaded stemma family resolver with #{resolver.families.keys.size} families")
+      resolver
+    else
+      log_warn("Stemma family resolver not available - using individual manuscript sigla")
+      nil
+    end
+  end
+
+  # Format a family siglum for LaTeX output
+  # Greek letters are rendered in math mode for proper typesetting
+  # @param family [String] The family sigla (α, β, γ, γ¹, γ², δ, etc.)
+  # @return [String] LaTeX-formatted siglum
+  def format_family_siglum(family)
+    case family
+    when "α" then "$\\alpha$"
+    when "β" then "$\\beta$"
+    when "γ" then "$\\gamma$"
+    when "γ¹" then "$\\gamma^1$"
+    when "γ²" then "$\\gamma^2$"
+    when "δ" then "$\\delta$"
+    when "ε" then "$\\epsilon$"
+    when "ζ" then "$\\zeta$"
+    when "η" then "$\\eta$"
+    when "θ" then "$\\theta$"
+    when "ι" then "$\\iota$"
+    when "κ" then "$\\kappa$"
+    when "λ" then "$\\lambda$"
+    when "μ" then "$\\mu$"
+    when "ν" then "$\\nu$"
+    when "Ω" then "$\\Omega$"
+    else
+      # Unknown family - format as individual siglum
+      format_siglum_with_mathfrak(family)
+    end
   end
 
   def log_info(message)
