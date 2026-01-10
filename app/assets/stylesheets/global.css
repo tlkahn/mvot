@@ -21,11 +21,17 @@ html[data-turbo-preview="true"] body {
 }
 
 html, body {
+  margin: 0;
+  padding: 0;
   background: var(--bg);
   color: var(--ink);
   font-family: Times, serif;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
+}
+
+html {
+  overflow-x: hidden;
 }
 
 body {

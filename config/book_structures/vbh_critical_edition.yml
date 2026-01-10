@@ -52,9 +52,9 @@ structure:
   - type: backmatter
     content: bibliography
 
-  - type: appendix
-    file: "stemma_analysis/stemma_analysis.md"
-    title: "Stemmatological Analysis"
+  # - type: appendix
+  #   file: "stemma_analysis/stemma_analysis.md"
+  #   title: "Stemmatological Analysis"
 
 # Document-level LaTeX options
 document_options:

@@ -6,6 +6,9 @@
   border-top: 1px solid var(--rule);
   background: rgba(255,255,255,0.95);
   backdrop-filter: blur(10px);
+  width: 100vw;
+  margin-left: calc(-50vw + 50%);
+  box-sizing: border-box;
 }
 
 .footer-content {
