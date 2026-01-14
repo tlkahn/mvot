@@ -382,8 +382,24 @@ class BookCompiler
 
       % Title and author
       \\title{\\addfontfeature{LetterSpace=19.0}\\textsc{#{escape_latex(@config['title'])}}}
+      \\newcommand{\\thesubtitle}{#{escape_latex(@config['subtitle'] || '')}}
       \\author{#{escape_latex(metadata['author'] || metadata['editor'] || '')}}
       \\date{}
+
+      % Custom title page with subtitle support
+      \\makeatletter
+      \\renewcommand{\\maketitle}{%
+        \\begin{titlepage}
+          \\centering
+          \\vspace*{\\fill}
+          {\\LARGE\\@title\\par}
+          #{@config['subtitle'].present? ? "\\vspace{0.5cm}\n          {\\large\\textit{\\thesubtitle}\\par}" : ""}
+          \\vspace{1.5cm}
+          {\\normalsize\\@author\\par}
+          \\vspace*{\\fill}
+        \\end{titlepage}
+      }
+      \\makeatother
 
       % Custom commands for critical apparatus
       \\def\\conj{\\textrm{\\textit{conj.}}\\xspace}

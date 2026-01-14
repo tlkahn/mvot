@@ -1,8 +1,8 @@
 # Book Structure Configuration
 # Defines the structure of exported LaTeX/PDF documents
 
-title: "Vijñānabhairava Critical Edition"
-subtitle: "A Critical Edition with Apparatus"
+title: "Vijñānabhairavatantra"
+subtitle: "A New Critical Edition"
 work_id: 6
 
 # Directory containing chapter markdown files
