@@ -28,10 +28,16 @@ namespace :manuscripts do
     dzi_output = Rails.root.join("public/manuscripts", output_name)
     system("vips", "dzsave", actual_png, dzi_output.to_s, "--tile-size", "256")
 
-    # Get page dimensions for coordinate transformation
-    page_info = `pdfinfo "#{pdf_path}" 2>/dev/null`
+    # Get page dimensions for coordinate transformation (per-page, not overall PDF)
+    # Use -f/-l flags to get specific page dimensions (PDFs can have variable page sizes)
+    page_info = `pdfinfo -box -f #{page_num} -l #{page_num} "#{pdf_path}" 2>/dev/null`
     pdf_width = pdf_height = nil
-    if page_info =~ /Page size:\s+([\d.]+)\s+x\s+([\d.]+)/
+    # Try MediaBox first (what pdftoppm renders), then Page size
+    if page_info =~ /MediaBox:\s+[\d.]+\s+[\d.]+\s+([\d.]+)\s+([\d.]+)/
+      pdf_width, pdf_height = $1.to_f.to_i, $2.to_f.to_i
+    elsif page_info =~ /Page\s+\d+\s+size:\s+([\d.]+)\s+x\s+([\d.]+)/
+      pdf_width, pdf_height = $1.to_f.to_i, $2.to_f.to_i
+    elsif page_info =~ /Page size:\s+([\d.]+)\s+x\s+([\d.]+)/
       pdf_width, pdf_height = $1.to_f.to_i, $2.to_f.to_i
     end
 
@@ -98,5 +104,75 @@ namespace :manuscripts do
     abort "pdfinfo not found. Install with: brew install poppler" unless system("which pdfinfo > /dev/null 2>&1")
 
     system("pdfinfo", args[:pdf_path])
+  end
+
+  desc "Generate tiles for all readings that don't have dzi_path yet"
+  task :generate_all_tiles, [ :output_dir ] => :environment do |_t, args|
+    output_dir = args[:output_dir] || "manuscripts"
+
+    # Check dependencies first
+    abort "pdftoppm not found. Install with: brew install poppler" unless system("which pdftoppm > /dev/null 2>&1")
+    abort "vips not found. Install with: brew install vips" unless system("which vips > /dev/null 2>&1")
+
+    # Collect unique PDF+page combinations
+    pdf_pages = {}
+
+    Reading.where.not(pdf_link: nil).where.not(pdf_link: {}).find_each do |r|
+      pdf_link = r.pdf_link.is_a?(String) && r.pdf_link.present? ? JSON.parse(r.pdf_link) : r.pdf_link
+      next unless pdf_link.is_a?(Hash)
+      next if pdf_link["dzi_path"].present?  # Skip already processed
+
+      url = pdf_link["url"].to_s
+      page = pdf_link["page"]
+
+      if url =~ /skim:\/\/(.+\.pdf)/
+        pdf_path = $1.split("#").first
+        key = "#{pdf_path}|#{page}"
+        pdf_pages[key] ||= { path: pdf_path, page: page, count: 0 }
+        pdf_pages[key][:count] += 1
+      end
+    end
+
+    if pdf_pages.empty?
+      puts "All readings already have dzi_path. Nothing to do."
+      exit
+    end
+
+    puts "Found #{pdf_pages.size} unique PDF+page combinations to process"
+    puts "Output directory: #{output_dir}/\n\n"
+
+    pdf_pages.each_with_index do |(key, info), index|
+      pdf_path = info[:path]
+      page_num = info[:page] + 1  # Convert to 1-based
+
+      # Generate output name from PDF filename
+      basename = File.basename(pdf_path, ".pdf")
+        .gsub(/[^a-zA-Z0-9_-]/, "_")
+        .gsub(/_+/, "_")
+        .downcase
+
+      output_name = "#{output_dir}/#{basename}_page_#{page_num}"
+
+      puts "=" * 60
+      puts "[#{index + 1}/#{pdf_pages.size}] Processing: #{File.basename(pdf_path)} page #{page_num}"
+      puts "  (#{info[:count]} readings will be updated)"
+      puts "=" * 60
+
+      # Check if PDF exists
+      unless File.exist?(pdf_path)
+        puts "⚠ Skipping: PDF not found at #{pdf_path}\n\n"
+        next
+      end
+
+      # Invoke the generate_tiles task
+      Rake::Task["manuscripts:generate_tiles"].reenable
+      Rake::Task["manuscripts:generate_tiles"].invoke(pdf_path, page_num.to_s, output_name)
+
+      puts "\n"
+    end
+
+    puts "=" * 60
+    puts "All done!"
+    puts "=" * 60
   end
 end
