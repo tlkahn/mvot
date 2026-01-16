@@ -65,7 +65,7 @@ export default class extends Controller {
     this.osd.addOverlay({
       element: marker,
       location: viewportPoint,
-      placement: OpenSeadragon.Placement.CENTER
+      placement: OpenSeadragon.Placement.TOP_LEFT
     })
   }
 

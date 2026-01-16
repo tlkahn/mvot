@@ -1000,13 +1000,13 @@
 }
 
 /* OpenSeadragon marker overlay */
+/* Marker's top-left corner is positioned at the coordinate point */
 .variant-marker-overlay {
   width: 30px;
   height: 30px;
   border: 3px solid var(--accent, #b88a3b);
   border-radius: 50%;
   background: rgba(184, 138, 59, 0.2);
-  transform: translate(-50%, -50%);
   pointer-events: none;
   animation: pulse-marker 2s infinite;
 }
@@ -1014,11 +1014,11 @@
 @keyframes pulse-marker {
   0%, 100% {
     box-shadow: 0 0 0 0 rgba(184, 138, 59, 0.5);
-    transform: translate(-50%, -50%) scale(1);
+    transform: scale(1);
   }
   50% {
     box-shadow: 0 0 0 15px rgba(184, 138, 59, 0);
-    transform: translate(-50%, -50%) scale(1.1);
+    transform: scale(1.1);
   }
 }
 
