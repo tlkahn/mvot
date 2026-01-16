@@ -11,7 +11,7 @@
   <td class="reading-id">
     <% variant.readings.each_with_index do |reading, index| %>
       <% if index > 0 %> <% end %>
-      <%= link_to reading.id, edit_reading_path(reading) %>
+      <%= link_to reading.id, reading_path(reading) %>
     <% end %>
   </td>
   <td class="reading-siglum-folio">
