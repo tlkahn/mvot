@@ -165,7 +165,11 @@
   </div>
 
   <div class="reading-actions">
-    <%= link_to "Back", :back, class: "btn btn-primary" %>
+    <% if request.referer.present? %>
+      <%= link_to "Back", :back, class: "btn btn-primary" %>
+    <% else %>
+      <span class="btn btn-primary disabled" aria-disabled="true">Back</span>
+    <% end %>
     <%= link_to "Edit", edit_reading_path(@reading), class: "btn btn-secondary" %>
     <%= link_to "Line", @reading.line, class: "btn btn-secondary" %>
     <%= button_to "Delete", @reading, method: :delete, class: "btn btn-danger",
