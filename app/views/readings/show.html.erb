@@ -58,8 +58,26 @@
             <span class="value"><%= @reading.folio_reference %></span>
           </div>
         <% end %>
+        <% if (skim_url = safe_skim_url(@reading)) %>
+          <div class="info-row">
+            <span class="label">Skim Link:</span>
+            <span class="value">
+              <%= link_to "Open in Skim", skim_url, class: "btn btn-sm btn-secondary" %>
+            </span>
+          </div>
+        <% end %>
       </div>
     </section>
+
+    <!-- Manuscript Image Viewer -->
+    <% if dzi_path(@reading) %>
+      <section class="reading-section">
+        <h2>Manuscript Image</h2>
+        <div class="section-content">
+          <%= render "manuscript_viewer", reading: @reading %>
+        </div>
+      </section>
+    <% end %>
 
     <!-- Reading Data -->
     <section class="reading-section">
@@ -87,11 +105,12 @@
     </section>
 
     <!-- Scripts -->
-    <% if @reading.scripts.present? && @reading.scripts != {} %>
+    <% scripts_data = @reading.scripts.is_a?(String) ? JSON.parse(@reading.scripts) : @reading.scripts %>
+    <% if scripts_data.present? && scripts_data != {} %>
       <section class="reading-section">
         <h2>Scripts</h2>
         <div class="info-grid">
-          <% @reading.scripts.each do |script, text| %>
+          <% scripts_data.each do |script, text| %>
             <div class="info-row">
               <span class="label"><%= script.to_s.titleize %>:</span>
               <span class="value"><%= text %></span>

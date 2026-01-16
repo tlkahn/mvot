@@ -179,4 +179,68 @@ module ReadingsHelper
 
     result.join.html_safe
   end
+
+  # Transform PDF coordinates to image/web coordinates
+  # PDF has origin at bottom-left, web has origin at top-left
+  # Scales from PDF points to image pixels using stored dimensions
+  # Returns [x, transformed_y] or nil if data is invalid
+  DEFAULT_DPI_SCALE = 150.0 / 72  # Fallback if image dimensions not stored
+
+  def pdf_to_image_coordinates(pdf_link_data)
+    return nil if pdf_link_data.blank?
+
+    # Handle JSONB columns that may be strings (fixture loading quirk)
+    data = if pdf_link_data.is_a?(String)
+      begin
+        JSON.parse(pdf_link_data)
+      rescue JSON::ParserError
+        return nil
+      end
+    else
+      pdf_link_data
+    end
+    return nil unless data.is_a?(Hash)
+
+    point = data["point"]
+    page_height = data["page_height"]
+
+    return nil unless point.is_a?(Array) && point.length == 2 && page_height.present?
+
+    # Calculate scale from stored dimensions, or use default DPI scale
+    scale = if data["image_width"] && data["page_width"] && data["page_width"].to_i > 0
+      data["image_width"].to_f / data["page_width"].to_i
+    else
+      DEFAULT_DPI_SCALE
+    end
+
+    # Transform Y: web_y = page_height - pdf_y
+    transformed_y = page_height.to_i - point[1].to_i
+    [ (point[0].to_f * scale).round, (transformed_y * scale).round ]
+  end
+
+  # Get the DZI path for a reading's manuscript image
+  # Returns sanitized path like "/manuscripts/work/page.dzi" or nil
+  def dzi_path(reading)
+    return nil if reading.pdf_link.blank?
+
+    # Handle JSONB columns that may be strings (fixture loading quirk)
+    pdf_link_data = if reading.pdf_link.is_a?(String)
+      begin
+        JSON.parse(reading.pdf_link)
+      rescue JSON::ParserError
+        return nil
+      end
+    else
+      reading.pdf_link
+    end
+    return nil unless pdf_link_data.is_a?(Hash)
+
+    path = pdf_link_data["dzi_path"]
+    return nil if path.blank?
+
+    # Security: block directory traversal and absolute paths
+    return nil if path.include?("..") || path.start_with?("/")
+
+    "/manuscripts/#{path}"
+  end
 end

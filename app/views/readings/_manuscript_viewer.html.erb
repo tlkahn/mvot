@@ -1,0 +1,33 @@
+<% if (dzi = dzi_path(reading)) %>
+  <% coords = pdf_to_image_coordinates(reading.pdf_link) %>
+  <%= javascript_include_tag "https://cdn.jsdelivr.net/npm/openseadragon@4.1/build/openseadragon/openseadragon.min.js", defer: true %>
+  <div data-controller="manuscript-viewer"
+       data-manuscript-viewer-dzi-path-value="<%= dzi %>"
+       <% if coords %>
+       data-manuscript-viewer-marker-x-value="<%= coords[0] %>"
+       data-manuscript-viewer-marker-y-value="<%= coords[1] %>"
+       <% end %>>
+
+    <button type="button"
+            class="btn btn-secondary"
+            data-action="manuscript-viewer#open">
+      View Manuscript
+    </button>
+
+    <!-- Modal -->
+    <div class="ws-modal" data-manuscript-viewer-target="modal">
+      <div class="ws-modal-backdrop" data-action="click->manuscript-viewer#backdropClick"></div>
+      <div class="ws-modal-dialog manuscript-viewer-dialog">
+        <div class="ws-modal-content">
+          <div class="ws-modal-header">
+            <h5>Manuscript: <%= reading.manuscript.title %> - <%= reading.folio_reference %></h5>
+            <button type="button" class="btn-close" data-action="manuscript-viewer#close">&times;</button>
+          </div>
+          <div class="ws-modal-body manuscript-viewer-body">
+            <div data-manuscript-viewer-target="viewer" class="osd-viewer"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+<% end %>

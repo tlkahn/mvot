@@ -16,7 +16,7 @@ orthographic_variant:
   apparatus_notes: '{}'
   collation_data: '{"variant_type": "orthographic", "significance": "minor"}'
   images: '{}'
-  pdf_link: '{"url": "skim:///Users/toeinriver/Downloads/Vijñānabhairava/807_Vigyan_Bhairava_SharadaManuscript.pdf", "page": 1, "point": [455, 515]}'
+  pdf_link: '{"url": "skim:///Users/toeinriver/Downloads/Vijñānabhairava/807_Vigyan_Bhairava_SharadaManuscript.pdf", "page": 1, "point": [455, 515], "page_height": 792, "dzi_path": "test/page_1.dzi"}'
 
 # Example corrected reading
 corrected_reading:

@@ -119,4 +119,87 @@ class ReadingsHelperTest < ActionView::TestCase
     assert_includes result, "<span class=\"lemma-highlight lemma-color-0\">nivṛtto</span>"
     assert_includes result, "<span class=\"lemma-highlight lemma-color-1\">rūpaṃ</span>"
   end
+
+  # Tests for pdf_to_image_coordinates helper
+  test "pdf_to_image_coordinates transforms and scales with image dimensions" do
+    pdf_link = {
+      "point" => [ 503, 276 ],
+      "page_height" => 626,
+      "page_width" => 792,
+      "image_width" => 1671,
+      "image_height" => 1305
+    }
+    result = pdf_to_image_coordinates(pdf_link)
+    # Scale = 1671/792 = 2.109..., Y = 626 - 276 = 350
+    # X = 503 * 2.109 = 1061, Y = 350 * 2.109 = 738
+    assert_equal [ 1061, 738 ], result
+  end
+
+  test "pdf_to_image_coordinates uses default DPI scale when image dimensions missing" do
+    pdf_link = { "point" => [ 455, 515 ], "page_height" => 792 }
+    result = pdf_to_image_coordinates(pdf_link)
+    # Default scale = 150/72 = 2.0833, Y = 792 - 515 = 277
+    # X = 455 * 2.0833 = 948, Y = 277 * 2.0833 = 577
+    assert_equal [ 948, 577 ], result
+  end
+
+  test "pdf_to_image_coordinates returns nil when page_height missing" do
+    pdf_link = { "point" => [ 455, 515 ] }
+    assert_nil pdf_to_image_coordinates(pdf_link)
+  end
+
+  test "pdf_to_image_coordinates handles nil point gracefully" do
+    pdf_link = { "page_height" => 792 }
+    assert_nil pdf_to_image_coordinates(pdf_link)
+  end
+
+  test "pdf_to_image_coordinates returns nil for non-hash input" do
+    assert_nil pdf_to_image_coordinates(nil)
+    assert_nil pdf_to_image_coordinates("invalid")
+    assert_nil pdf_to_image_coordinates([])
+  end
+
+  test "pdf_to_image_coordinates handles string values" do
+    pdf_link = { "point" => [ "455", "515" ], "page_height" => "792" }
+    result = pdf_to_image_coordinates(pdf_link)
+    # Default scale = 150/72 = 2.0833, Y = 792 - 515 = 277
+    assert_equal [ 948, 577 ], result
+  end
+
+  # Tests for dzi_path helper
+  test "dzi_path returns sanitized path when dzi_path is present" do
+    reading = readings(:orthographic_variant)
+    reading.pdf_link = { "dzi_path" => "test/page.dzi" }
+    assert_equal "/manuscripts/test/page.dzi", dzi_path(reading)
+  end
+
+  test "dzi_path returns nil when dzi_path is blank" do
+    reading = readings(:orthographic_variant)
+    reading.pdf_link = { "dzi_path" => "" }
+    assert_nil dzi_path(reading)
+  end
+
+  test "dzi_path returns nil when pdf_link is nil" do
+    reading = readings(:orthographic_variant)
+    reading.pdf_link = nil
+    assert_nil dzi_path(reading)
+  end
+
+  test "dzi_path blocks directory traversal attacks" do
+    reading = readings(:orthographic_variant)
+    reading.pdf_link = { "dzi_path" => "../../../etc/passwd" }
+    assert_nil dzi_path(reading)
+  end
+
+  test "dzi_path blocks absolute paths" do
+    reading = readings(:orthographic_variant)
+    reading.pdf_link = { "dzi_path" => "/etc/passwd" }
+    assert_nil dzi_path(reading)
+  end
+
+  test "dzi_path allows nested paths without traversal" do
+    reading = readings(:orthographic_variant)
+    reading.pdf_link = { "dzi_path" => "work/manuscript/page_1.dzi" }
+    assert_equal "/manuscripts/work/manuscript/page_1.dzi", dzi_path(reading)
+  end
 end

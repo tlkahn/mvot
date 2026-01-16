@@ -969,3 +969,76 @@
     box-shadow: 0 2px 6px rgba(255, 255, 255, 0.15);
   }
 }
+
+/* =====================================================
+   MANUSCRIPT VIEWER STYLES (OpenSeadragon)
+   ===================================================== */
+
+/* Modal sizing for manuscript viewer */
+.ws-modal-dialog.manuscript-viewer-dialog {
+  width: min(95vw, 1200px);
+  height: 80vh;
+}
+
+.ws-modal-dialog.manuscript-viewer-dialog .ws-modal-content {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.manuscript-viewer-body {
+  flex: 1;
+  padding: 0 !important;
+  min-height: 0;
+}
+
+.osd-viewer {
+  width: 100%;
+  height: 100%;
+  min-height: 400px;
+  background: var(--bg-secondary, #f5f5f5);
+}
+
+/* OpenSeadragon marker overlay */
+.variant-marker-overlay {
+  width: 30px;
+  height: 30px;
+  border: 3px solid var(--accent, #b88a3b);
+  border-radius: 50%;
+  background: rgba(184, 138, 59, 0.2);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  animation: pulse-marker 2s infinite;
+}
+
+@keyframes pulse-marker {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(184, 138, 59, 0.5);
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% {
+    box-shadow: 0 0 0 15px rgba(184, 138, 59, 0);
+    transform: translate(-50%, -50%) scale(1.1);
+  }
+}
+
+/* Dark mode support for manuscript viewer */
+@media (prefers-color-scheme: dark) {
+  .osd-viewer {
+    background: var(--bg-secondary, #2a2a2a);
+  }
+
+  .variant-marker-overlay {
+    border-color: #d4a84b;
+    background: rgba(212, 168, 75, 0.3);
+  }
+
+  @keyframes pulse-marker {
+    0%, 100% {
+      box-shadow: 0 0 0 0 rgba(212, 168, 75, 0.5);
+    }
+    50% {
+      box-shadow: 0 0 0 15px rgba(212, 168, 75, 0);
+    }
+  }
+}
