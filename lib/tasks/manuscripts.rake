@@ -1,5 +1,5 @@
 namespace :manuscripts do
-  desc "Convert PDF page to deep-zoom tiles"
+  desc "Convert PDF page to deep-zoom tiles and update related readings"
   task :generate_tiles, [ :pdf_path, :page_num, :output_name ] => :environment do |_t, args|
     pdf_path = args[:pdf_path]
     page_num = args[:page_num] || "1"
@@ -40,10 +40,8 @@ namespace :manuscripts do
     image_width = image_height = nil
     if File.exist?(dzi_file)
       dzi_content = File.read(dzi_file)
-      if dzi_content =~ /Width="(\d+)"/ && dzi_content =~ /Height="(\d+)"/
-        image_width = $1.to_i if dzi_content =~ /Width="(\d+)"/
-        image_height = $1.to_i if dzi_content =~ /Height="(\d+)"/
-      end
+      image_width = $1.to_i if dzi_content =~ /Width="(\d+)"/
+      image_height = $1.to_i if dzi_content =~ /Height="(\d+)"/
     end
 
     # Cleanup
@@ -52,12 +50,46 @@ namespace :manuscripts do
     puts "\nDone! Files created:"
     puts "  - public/manuscripts/#{output_name}.dzi"
     puts "  - public/manuscripts/#{output_name}_files/"
-    puts "\nAdd to pdf_link JSON:"
-    puts "  \"page_height\": #{pdf_height},"
-    puts "  \"page_width\": #{pdf_width},"
-    puts "  \"image_width\": #{image_width},"
-    puts "  \"image_height\": #{image_height},"
-    puts "  \"dzi_path\": \"#{output_name}.dzi\""
+
+    # Auto-update readings that reference this PDF and page
+    page_index = page_num.to_i - 1  # Readings use 0-based page index
+    dzi_path = "#{output_name}.dzi"
+    updated_count = 0
+
+    Reading.find_each do |reading|
+      next if reading.pdf_link.blank?
+
+      pdf_link = reading.pdf_link.is_a?(String) ? JSON.parse(reading.pdf_link) : reading.pdf_link
+      next unless pdf_link.is_a?(Hash)
+
+      # Check if this reading references the same PDF and page
+      url = pdf_link["url"].to_s
+      reading_page = pdf_link["page"]
+
+      next unless url.include?(pdf_path) && reading_page == page_index
+
+      # Update the reading's pdf_link with tile info
+      pdf_link["dzi_path"] = dzi_path
+      pdf_link["page_height"] = pdf_height if pdf_height
+      pdf_link["page_width"] = pdf_width if pdf_width
+      pdf_link["image_width"] = image_width if image_width
+      pdf_link["image_height"] = image_height if image_height
+
+      reading.update!(pdf_link: pdf_link)
+      updated_count += 1
+    end
+
+    if updated_count > 0
+      puts "\n✓ Updated #{updated_count} reading(s) with dzi_path and dimensions"
+    else
+      puts "\nNo readings found for this PDF page. Manual update may be needed."
+      puts "Add to pdf_link JSON:"
+      puts "  \"page_height\": #{pdf_height},"
+      puts "  \"page_width\": #{pdf_width},"
+      puts "  \"image_width\": #{image_width},"
+      puts "  \"image_height\": #{image_height},"
+      puts "  \"dzi_path\": \"#{dzi_path}\""
+    end
   end
 
   desc "Get PDF page dimensions"

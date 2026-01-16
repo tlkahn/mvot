@@ -105,7 +105,7 @@
     </section>
 
     <!-- Scripts -->
-    <% scripts_data = @reading.scripts.is_a?(String) ? JSON.parse(@reading.scripts) : @reading.scripts %>
+    <% scripts_data = @reading.scripts.is_a?(String) && @reading.scripts.present? ? JSON.parse(@reading.scripts) : @reading.scripts %>
     <% if scripts_data.present? && scripts_data != {} %>
       <section class="reading-section">
         <h2>Scripts</h2>
