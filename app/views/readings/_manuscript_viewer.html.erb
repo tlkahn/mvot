@@ -21,7 +21,17 @@
         <div class="ws-modal-content">
           <div class="ws-modal-header">
             <h5>Manuscript: <%= reading.manuscript.title %> - <%= reading.folio_reference %></h5>
-            <button type="button" class="btn-close" data-action="manuscript-viewer#close">&times;</button>
+            <div class="ws-modal-header-actions">
+              <% if coords %>
+              <button type="button"
+                      class="btn btn-sm btn-secondary"
+                      data-manuscript-viewer-target="toggleBtn"
+                      data-action="manuscript-viewer#toggleMarker">
+                Hide Marker
+              </button>
+              <% end %>
+              <button type="button" class="btn-close" data-action="manuscript-viewer#close">&times;</button>
+            </div>
           </div>
           <div class="ws-modal-body manuscript-viewer-body">
             <div data-manuscript-viewer-target="viewer" class="osd-viewer"></div>

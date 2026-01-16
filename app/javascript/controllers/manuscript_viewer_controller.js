@@ -4,7 +4,7 @@ import { Controller } from "@hotwired/stimulus"
 // (it's a UMD library, not an ES module)
 
 export default class extends Controller {
-  static targets = ["modal", "viewer"]
+  static targets = ["modal", "viewer", "toggleBtn"]
   static values = {
     dziPath: String,
     markerX: Number,
@@ -13,6 +13,8 @@ export default class extends Controller {
 
   connect() {
     this.osd = null
+    this.marker = null
+    this.markerVisible = true
     this.boundHandleKeydown = this.handleKeydown.bind(this)
   }
 
@@ -53,8 +55,8 @@ export default class extends Controller {
   addMarkerOverlay() {
     if (!this.hasMarkerXValue || !this.hasMarkerYValue) return
 
-    const marker = document.createElement("div")
-    marker.className = "variant-marker-overlay"
+    this.marker = document.createElement("div")
+    this.marker.className = "variant-marker-overlay"
 
     // Convert pixel coordinates to viewport coordinates
     const viewportPoint = this.osd.viewport.imageToViewportCoordinates(
@@ -63,10 +65,21 @@ export default class extends Controller {
     )
 
     this.osd.addOverlay({
-      element: marker,
+      element: this.marker,
       location: viewportPoint,
       placement: OpenSeadragon.Placement.TOP_LEFT
     })
+  }
+
+  toggleMarker() {
+    if (!this.marker) return
+
+    this.markerVisible = !this.markerVisible
+    this.marker.style.display = this.markerVisible ? "" : "none"
+
+    if (this.hasToggleBtnTarget) {
+      this.toggleBtnTarget.textContent = this.markerVisible ? "Hide Marker" : "Show Marker"
+    }
   }
 
   handleKeydown(event) {
