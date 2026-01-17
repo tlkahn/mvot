@@ -1,12 +1,5 @@
 <% content_for :title, "Readings for #{@manuscript.siglum}" %>
 
-<% if notice %>
-  <div class="notice-banner" data-controller="flash">
-    <span><%= notice %></span>
-    <button class="close-btn" data-action="click->flash#dismiss" aria-label="Dismiss notice">&times;</button>
-  </div>
-<% end %>
-
 <div class="readings-index">
   <div class="header-with-action">
     <h1>All Readings for Manuscript <%= @manuscript.siglum %></h1>

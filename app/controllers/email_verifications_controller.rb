@@ -21,6 +21,7 @@ class EmailVerificationsController < ApplicationController
       # Send email only if user exists and isn't verified
       if user && !user.email_verified?
         user.generate_email_verification_token!
+        log_dev_auth_link("Email Verification Link for #{user.email}", verify_email_url(token: user.email_verification_token))
         UserMailer.email_verification(user).deliver_later
       end
       # Always show success message to prevent email enumeration

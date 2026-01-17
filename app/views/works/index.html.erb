@@ -1,12 +1,5 @@
 <% content_for :title, "Works" %>
 
-<% if notice %>
-  <div class="notice-banner" data-controller="flash">
-    <span><%= notice %></span>
-    <button class="close-btn" data-action="click->flash#dismiss" aria-label="Dismiss notice">&times;</button>
-  </div>
-<% end %>
-
 <div class="works-container">
   <header class="works-header">
     <h1 class="works-title"><%= link_to "A Sanskrit Library", edit_all_works_path %></h1>

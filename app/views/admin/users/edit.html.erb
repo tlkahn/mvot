@@ -1,31 +1,45 @@
-<h1>Edit User</h1>
+<% content_for :title, "Edit User" %>
 
-<p><strong>Email:</strong> <%= @user.email %></p>
+<div class="admin-container">
+  <div class="admin-header">
+    <h1>Edit User</h1>
+  </div>
 
-<%= form_with model: @user, url: admin_user_path(@user), method: :patch do |form| %>
-  <% if @user.errors.any? %>
-    <div style="color: red; margin-bottom: 1em;">
-      <h2><%= pluralize(@user.errors.count, "error") %> prohibited this user from being saved:</h2>
-      <ul>
-        <% @user.errors.each do |error| %>
-          <li><%= error.full_message %></li>
-        <% end %>
-      </ul>
+  <div class="admin-card" style="max-width: 500px;">
+    <div class="user-info">
+      <div class="avatar"><%= @user.email[0].upcase %></div>
+      <div class="details">
+        <div class="email"><%= @user.email %></div>
+        <div class="meta">Member since <%= @user.created_at.strftime("%B %d, %Y") %></div>
+      </div>
     </div>
-  <% end %>
 
-  <div>
-    <%= form.label :role, style: "display: block" %>
-    <%= form.select :role, User.roles.keys.map { |r| [r.humanize, r] } %>
-  </div>
+    <% if @user.errors.any? %>
+      <div class="form-errors">
+        <h2><%= pluralize(@user.errors.count, "error") %> prohibited this user from being saved:</h2>
+        <ul>
+          <% @user.errors.each do |error| %>
+            <li><%= error.full_message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
 
-  <div>
-    <%= form.label :email_verified, style: "display: block" %>
-    <%= form.check_box :email_verified %>
-  </div>
+    <%= form_with model: @user, url: admin_user_path(@user), method: :patch do |form| %>
+      <div class="form-group">
+        <%= form.label :role %>
+        <%= form.select :role, User.roles.keys.map { |r| [r.humanize, r] } %>
+      </div>
 
-  <div style="margin-top: 1em;">
-    <%= form.submit "Update User" %>
-    <%= link_to "Cancel", admin_users_path %>
+      <div class="form-group checkbox-group">
+        <%= form.check_box :email_verified %>
+        <%= form.label :email_verified, "Email verified" %>
+      </div>
+
+      <div class="form-actions" style="display: flex; gap: 1rem;">
+        <%= form.submit "Update User", class: "btn btn-primary" %>
+        <%= link_to "Cancel", admin_users_path, class: "btn btn-secondary" %>
+      </div>
+    <% end %>
   </div>
-<% end %>
+</div>

@@ -1,12 +1,5 @@
 <% content_for :title, @manuscript.title || "Manuscript" %>
 
-<% if notice %>
-  <div class="notice-banner" data-controller="flash">
-    <span><%= notice %></span>
-    <button class="close-btn" data-action="click->flash#dismiss" aria-label="Dismiss notice">&times;</button>
-  </div>
-<% end %>
-
 <div class="manuscript-detail">
   <header class="detail-header">
     <div class="title-section">

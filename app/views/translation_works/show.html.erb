@@ -1,12 +1,5 @@
 <% content_for :title, @translation_work.display_name %>
 
-<% if notice %>
-  <div class="notice-banner" data-controller="flash">
-    <span><%= notice %></span>
-    <button class="close-btn" data-action="click->flash#dismiss" aria-label="Dismiss notice">&times;</button>
-  </div>
-<% end %>
-
 <div class="container">
   <header class="page-header">
     <h1><%= @translation_work.display_name %></h1>

@@ -31,4 +31,13 @@ class ApplicationController < ActionController::Base
       redirect_to root_path
     end
   end
+
+  def log_dev_auth_link(label, url)
+    return unless Rails.env.development?
+
+    Rails.logger.info "\n#{"=" * 60}"
+    Rails.logger.info "[DEV] #{label}:"
+    Rails.logger.info url
+    Rails.logger.info "#{"=" * 60}\n"
+  end
 end

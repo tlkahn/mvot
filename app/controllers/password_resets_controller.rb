@@ -9,6 +9,7 @@ class PasswordResetsController < ApplicationController
 
     if user
       user.generate_password_reset_token!
+      log_dev_auth_link("Password Reset Link for #{user.email}", edit_password_reset_url(token: user.reset_password_token))
       UserMailer.password_reset(user).deliver_later
     end
 

@@ -1,28 +1,44 @@
-<h1>Log in</h1>
+<% content_for :title, "Log in" %>
 
-<% if flash[:alert] %>
-  <div style="color: red; margin-bottom: 1em;">
-    <%= flash[:alert] %>
+<div class="auth-container">
+  <div class="auth-card">
+    <h1>Log in</h1>
+
+    <% if flash[:alert] %>
+      <div class="inline-alert">
+        <%= flash[:alert] %>
+      </div>
+    <% end %>
+
+    <% if @unverified_email.present? %>
+      <div class="resend-verification">
+        <p>Didn't receive the verification email?</p>
+        <%= form_with url: resend_verification_path, method: :post, class: "resend-form" do |form| %>
+          <%= form.hidden_field :email, value: @unverified_email %>
+          <%= form.submit "Resend verification email", class: "btn btn-secondary btn-full" %>
+        <% end %>
+      </div>
+    <% end %>
+
+    <%= form_with url: login_path, method: :post do |form| %>
+      <div class="form-group">
+        <%= form.label :email %>
+        <%= form.email_field :email, value: @unverified_email, autofocus: true, autocomplete: "email" %>
+      </div>
+
+      <div class="form-group">
+        <%= form.label :password %>
+        <%= form.password_field :password, autocomplete: "current-password" %>
+      </div>
+
+      <div class="form-actions">
+        <%= form.submit "Log in", class: "btn btn-primary btn-full" %>
+      </div>
+    <% end %>
+
+    <div class="auth-links">
+      <p><%= link_to "Forgot your password?", new_password_reset_path %></p>
+      <p>Don't have an account? <%= link_to "Sign up", signup_path %></p>
+    </div>
   </div>
-<% end %>
-
-<%= form_with url: login_path, method: :post do |form| %>
-  <div>
-    <%= form.label :email, style: "display: block" %>
-    <%= form.email_field :email, autofocus: true, autocomplete: "email" %>
-  </div>
-
-  <div>
-    <%= form.label :password, style: "display: block" %>
-    <%= form.password_field :password, autocomplete: "current-password" %>
-  </div>
-
-  <div style="margin-top: 1em;">
-    <%= form.submit "Log in" %>
-  </div>
-<% end %>
-
-<div style="margin-top: 2em;">
-  <p><%= link_to "Forgot your password?", new_password_reset_path %></p>
-  <p><%= link_to "Sign up", signup_path %></p>
 </div>

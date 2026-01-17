@@ -52,6 +52,20 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Please verify your email address before logging in.", flash[:alert]
   end
 
+  test "should show resend verification button for unverified user" do
+    post login_path, params: { email: @unverified_user.email, password: "password123" }
+    assert_response :unprocessable_entity
+    assert_select ".resend-verification"
+    assert_select "form[action='#{resend_verification_path}']"
+    assert_select "input[name='email'][value='#{@unverified_user.email}']", visible: :all
+  end
+
+  test "should not show resend verification button for invalid credentials" do
+    post login_path, params: { email: "nonexistent@example.com", password: "password123" }
+    assert_response :unprocessable_entity
+    assert_select ".resend-verification", count: 0
+  end
+
   test "should normalize email when logging in" do
     post login_path, params: { email: "  VERIFIED@EXAMPLE.COM  ", password: "password123" }
     assert_redirected_to root_path
