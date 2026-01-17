@@ -1,5 +1,7 @@
 module Admin
   class TransliterationsController < ApplicationController
+    before_action :require_admin!
+
     def text
       text = params[:text]
       from = params[:from] || "Devanagari"

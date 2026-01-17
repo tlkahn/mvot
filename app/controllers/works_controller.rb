@@ -1,5 +1,6 @@
 class WorksController < ApplicationController
   before_action :set_work, only: %i[ show edit update destroy export_latex export_pdf generate_pdf generate_latex ]
+  before_action :require_admin!, only: %i[ new create edit update destroy edit_all update_all ]
 
   # GET /works or /works.json
   def index
@@ -58,6 +59,7 @@ class WorksController < ApplicationController
   # POST /works or /works.json
   def create
     @work = Work.new(work_params)
+    @work.user = current_user
 
     respond_to do |format|
       if @work.save

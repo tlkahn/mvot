@@ -1,0 +1,11 @@
+<h1>Verify your email address</h1>
+
+<p>Hello <%= @user.email %>,</p>
+
+<p>Thank you for signing up for MVOT. Please click the link below to verify your email address:</p>
+
+<p><%= link_to "Verify my email", @verification_url %></p>
+
+<p>This link will expire in 24 hours.</p>
+
+<p>If you did not create an account, please ignore this email.</p>

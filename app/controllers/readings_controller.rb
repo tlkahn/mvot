@@ -1,6 +1,7 @@
 class ReadingsController < ApplicationController
   before_action :set_reading, only: %i[show edit update destroy generate_editorial_notes]
   before_action :set_line, only: %i[new create]
+  before_action :require_admin!, only: %i[ new create edit update destroy generate_editorial_notes ]
 
   # GET /readings or /readings.json
   # GET /lines/:line_id/readings (scoped to line)

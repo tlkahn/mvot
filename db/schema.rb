@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_12_26_235713) do
+ActiveRecord::Schema[8.0].define(version: 2026_01_17_073902) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -346,10 +346,12 @@ ActiveRecord::Schema[8.0].define(version: 2025_12_26_235713) do
     t.jsonb "meta", default: {}, null: false
     t.integer "visibility", default: 0, null: false
     t.bigint "vulgate_manuscript_id"
+    t.bigint "user_id"
     t.index ["category", "subcategory"], name: "index_works_on_category_and_subcategory"
     t.index ["category"], name: "index_works_on_category"
     t.index ["lines_count"], name: "index_works_on_lines_count"
     t.index ["slug"], name: "index_works_on_slug", unique: true
+    t.index ["user_id"], name: "index_works_on_user_id"
     t.index ["vulgate_manuscript_id"], name: "index_works_on_vulgate_manuscript_id"
   end
 
@@ -371,4 +373,5 @@ ActiveRecord::Schema[8.0].define(version: 2025_12_26_235713) do
   add_foreign_key "translations", "lines"
   add_foreign_key "translations", "translation_works"
   add_foreign_key "works", "manuscripts", column: "vulgate_manuscript_id"
+  add_foreign_key "works", "users"
 end

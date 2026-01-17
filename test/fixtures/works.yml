@@ -3,7 +3,19 @@
 one:
   name: MyString
   slug: work-one
+  visibility: 0  # free
 
 two:
   name: MyString
   slug: work-two
+  visibility: 0  # free
+
+premium_work:
+  name: Premium Work
+  slug: premium-work
+  visibility: 1  # premium
+
+hidden_work:
+  name: Hidden Work
+  slug: hidden-work
+  visibility: 2  # hidden

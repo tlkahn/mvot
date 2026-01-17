@@ -4,6 +4,9 @@ class ReadingsControllerTest < ActionDispatch::IntegrationTest
   setup do
     @reading = readings(:orthographic_variant)
     @line = lines(:one)
+    # Log in as admin for admin-only actions
+    @admin = users(:admin)
+    post login_path, params: { email: @admin.email, password: "password123" }
   end
 
   test "should get index for line" do

@@ -1,0 +1,65 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+admin:
+  email: admin@example.com
+  password_digest: <%= BCrypt::Password.create('password123') %>
+  role: 3
+  email_verified: true
+  created_at: <%= Time.current %>
+  updated_at: <%= Time.current %>
+
+verified_user:
+  email: verified@example.com
+  password_digest: <%= BCrypt::Password.create('password123') %>
+  role: 1
+  email_verified: true
+  created_at: <%= Time.current %>
+  updated_at: <%= Time.current %>
+
+premium_user:
+  email: premium@example.com
+  password_digest: <%= BCrypt::Password.create('password123') %>
+  role: 2
+  email_verified: true
+  created_at: <%= Time.current %>
+  updated_at: <%= Time.current %>
+
+unverified_user:
+  email: unverified@example.com
+  password_digest: <%= BCrypt::Password.create('password123') %>
+  role: 0
+  email_verified: false
+  email_verification_token: verification_token_123
+  email_verification_sent_at: <%= 1.hour.ago %>
+  created_at: <%= Time.current %>
+  updated_at: <%= Time.current %>
+
+password_reset_user:
+  email: reset@example.com
+  password_digest: <%= BCrypt::Password.create('password123') %>
+  role: 1
+  email_verified: true
+  reset_password_token: reset_token_123
+  reset_password_sent_at: <%= 1.hour.ago %>
+  created_at: <%= Time.current %>
+  updated_at: <%= Time.current %>
+
+expired_reset_user:
+  email: expired_reset@example.com
+  password_digest: <%= BCrypt::Password.create('password123') %>
+  role: 1
+  email_verified: true
+  reset_password_token: expired_reset_token
+  reset_password_sent_at: <%= 3.hours.ago %>
+  created_at: <%= Time.current %>
+  updated_at: <%= Time.current %>
+
+expired_verification_user:
+  email: expired_verification@example.com
+  password_digest: <%= BCrypt::Password.create('password123') %>
+  role: 0
+  email_verified: false
+  email_verification_token: expired_verification_token
+  email_verification_sent_at: <%= 25.hours.ago %>
+  created_at: <%= Time.current %>
+  updated_at: <%= Time.current %>

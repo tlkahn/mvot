@@ -33,6 +33,32 @@
   </head>
 
   <body>
+    <header class="site-header">
+      <div class="header-content">
+        <div class="header-left">
+          <%= link_to "MVOT", root_path, class: "site-title" %>
+        </div>
+        <nav class="header-right">
+          <% if logged_in? %>
+            <span class="user-email"><%= current_user.email %></span>
+            <% if admin? %>
+              <span class="admin-badge">Admin</span>
+            <% end %>
+            <%= button_to "Log out", logout_path, method: :delete, class: "btn-link" %>
+          <% else %>
+            <%= link_to "Log in", login_path %>
+          <% end %>
+        </nav>
+      </div>
+    </header>
+
+    <% if flash[:notice] %>
+      <div class="flash-notice"><%= flash[:notice] %></div>
+    <% end %>
+    <% if flash[:alert] %>
+      <div class="flash-alert"><%= flash[:alert] %></div>
+    <% end %>
+
     <div data-controller="navigation"
          data-navigation-work-id-value="<%= @work&.id || 0 %>"
          data-navigation-current-chapter-value="<%= @current_chapter || 0 %>"
@@ -55,7 +81,7 @@
             <span class="nav-menu-label">Meta</span>
           </button>
 
-          <% if @work.present? %>
+          <% if @work&.persisted? %>
             <button class="nav-menu-item"
                     onclick="window.location.href='<%= export_pdf_work_path(@work) %>'"
                     aria-label="Export PDF">
