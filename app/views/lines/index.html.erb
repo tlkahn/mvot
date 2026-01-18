@@ -11,25 +11,25 @@
   <span class="nav-current"><%= @work.name %></span>
 <% end %>
 
-<div class="lines-page layout">
-  <div class="lines-page-header">
-    <div class="header-controls">
-      <%= render "search/search_bar" %>
+<% content_for :header_controls do %>
+  <div class="header-controls">
+    <%= render "search/search_bar" %>
 
-      <div class="script-selector" data-controller="script-selector" data-script-selector-scripts-value="<%= Line::SCRIPT_FIELDS.to_json %>">
-        <% Line::SCRIPT_FIELDS.each do |key, config| %>
-          <button class="script-btn"
-                  data-script-selector-target="button"
-                  data-script-key="<%= key %>"
-                  data-action="click->script-selector#selectScript"
-                  aria-pressed="false">
-            <%= config[:label] %>
-          </button>
-        <% end %>
-      </div>
+    <div class="script-selector" data-controller="script-selector" data-script-selector-scripts-value="<%= Line::SCRIPT_FIELDS.to_json %>">
+      <% Line::SCRIPT_FIELDS.each do |key, config| %>
+        <button class="script-btn"
+                data-script-selector-target="button"
+                data-script-key="<%= key %>"
+                data-action="click->script-selector#selectScript"
+                aria-pressed="false">
+          <%= config[:label] %>
+        </button>
+      <% end %>
     </div>
   </div>
+<% end %>
 
+<div class="lines-page layout">
   <div class="header">
     <h1><%= @work.name %></h1>
   </div>

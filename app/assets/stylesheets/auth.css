@@ -2,6 +2,9 @@
 
 /* Site Header */
 .site-header {
+  position: sticky;
+  top: 0;
+  z-index: 1100;
   background: rgba(251, 248, 242, 0.95);
   border-bottom: 1px solid var(--rule);
   padding: 0.75rem 1.5rem;
@@ -33,27 +36,119 @@
   opacity: 0.8;
 }
 
+/* Header Controls (search, script selector - used on lines page) */
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex: 1;
+  justify-content: center;
+  max-width: 600px;
+}
+
 .header-right {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: 0.75rem;
+}
+
+.header-right a {
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 0.9rem;
+  padding: 0.4rem 0.75rem;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+}
+
+.header-right a:hover {
+  background: rgba(184, 138, 59, 0.1);
+  color: var(--accent);
+}
+
+/* User Panel */
+.user-panel {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.35rem 0.5rem 0.35rem 0.75rem;
+  background: rgba(184, 138, 59, 0.08);
+  border: 1px solid rgba(184, 138, 59, 0.15);
+  border-radius: 8px;
 }
 
 .user-email {
-  font-size: 0.9rem;
-  color: var(--ink-muted);
+  font-size: 0.875rem;
+  color: var(--ink);
+  font-weight: 500;
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .admin-badge {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
   padding: 0.2rem 0.5rem;
-  background: rgba(184, 138, 59, 0.15);
+  background: linear-gradient(135deg, rgba(184, 138, 59, 0.2), rgba(184, 138, 59, 0.1));
   color: var(--accent);
-  font-size: 0.75rem;
-  font-weight: 600;
+  font-size: 0.7rem;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.08em;
   border-radius: 4px;
+  border: 1px solid rgba(184, 138, 59, 0.25);
+}
+
+/* Logout Button */
+.btn-logout {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.35rem 0.65rem;
+  background: transparent;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  color: var(--ink-muted);
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-logout:hover {
+  background: rgba(239, 68, 68, 0.1);
+  border-color: rgba(239, 68, 68, 0.3);
+  color: #dc2626;
+}
+
+/* Fallback for button_to form wrapper */
+.header-right form {
+  margin: 0;
+  display: inline-flex;
+}
+
+.header-right .btn-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.35rem 0.65rem;
+  background: transparent;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  color: var(--ink-muted);
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-decoration: none;
+}
+
+.header-right .btn-link:hover {
+  background: rgba(239, 68, 68, 0.1);
+  border-color: rgba(239, 68, 68, 0.3);
+  color: #dc2626;
 }
 
 /* Flash Messages */
@@ -513,6 +608,35 @@
   border-bottom-color: #2d2622;
 }
 
+:root[data-theme="night"] .header-right a {
+  color: var(--ink);
+}
+
+:root[data-theme="night"] .header-right a:hover {
+  background: rgba(212, 165, 116, 0.15);
+  color: var(--accent);
+}
+
+:root[data-theme="night"] .user-panel {
+  background: rgba(212, 165, 116, 0.08);
+  border-color: rgba(212, 165, 116, 0.15);
+}
+
+:root[data-theme="night"] .user-email {
+  color: var(--ink);
+}
+
+:root[data-theme="night"] .header-right .btn-link {
+  border-color: #2d2622;
+  color: var(--ink-muted);
+}
+
+:root[data-theme="night"] .header-right .btn-link:hover {
+  background: rgba(248, 113, 113, 0.15);
+  border-color: rgba(248, 113, 113, 0.3);
+  color: #f87171;
+}
+
 :root[data-theme="night"] .flash-notice {
   background: rgba(74, 222, 128, 0.15);
   color: #4ade80;
@@ -622,10 +746,29 @@
   background: rgba(35, 30, 27, 0.5);
 }
 
+/* Tablet adjustments */
+@media (max-width: 768px) {
+  .header-content {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .header-controls {
+    order: 3;
+    flex-basis: 100%;
+    max-width: 100%;
+    justify-content: center;
+  }
+}
+
 /* Mobile adjustments */
 @media (max-width: 600px) {
   .site-header {
     padding: 0.5rem 1rem;
+  }
+
+  .header-controls {
+    gap: 0.5rem;
   }
 
   .header-right {
@@ -633,8 +776,23 @@
     font-size: 0.85rem;
   }
 
+  .user-panel {
+    padding: 0.25rem 0.4rem;
+    gap: 0.5rem;
+  }
+
   .user-email {
     display: none;
+  }
+
+  .admin-badge {
+    font-size: 0.65rem;
+    padding: 0.15rem 0.4rem;
+  }
+
+  .header-right .btn-link {
+    padding: 0.3rem 0.5rem;
+    font-size: 0.75rem;
   }
 
   .auth-container {

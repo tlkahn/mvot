@@ -759,7 +759,7 @@ button[data-action="click->line-card#showOriginal"]::before { content: "×"; fon
   font-style: italic;
 }
 
-.ws-modal { position: fixed; inset: 0; z-index: 1100; display: none; pointer-events: none; }
+.ws-modal { position: fixed; inset: 0; z-index: 1200; display: none; pointer-events: none; }
 .ws-modal.ws-open { display: block; pointer-events: auto; }
 .ws-modal-backdrop { position: absolute; inset: 0; background: rgba(0,0,0,.5); }
 .ws-modal-dialog {
@@ -1821,27 +1821,9 @@ body.modal-open .theme-toggle {
 /* Note: All CSS files in this directory are automatically loaded by Propshaft
    via stylesheet_link_tag :app in the layout. No need for @import statements. */
 
-/* Lines Page Header - Fixed positioned */
-.lines-page-header {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 1050;
-  background: rgba(251, 248, 242, 0.8);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--rule);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-  padding: 0.75rem 1rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-/* Adjust lines page to account for fixed header */
+/* Lines page layout */
 .lines-page {
-  padding-top: 60px;
+  padding-top: 1rem;
 }
 
 /* Breadcrumb Navigation */
@@ -1953,47 +1935,19 @@ body.modal-open .theme-toggle {
   color: #1a1614;
 }
 
-:root[data-theme="night"] .lines-page-header {
-  background: rgba(26, 22, 20, 0.8);
-  backdrop-filter: blur(12px);
-  border-bottom-color: #2d2622;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-}
-
 @media (max-width: 768px) {
-  .lines-page-header {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0.5rem;
-    padding: 0.5rem 0.75rem;
-  }
-
   .breadcrumb-nav {
     font-size: 0.85rem;
   }
 
-  .header-controls {
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-
   .script-selector {
-    width: 100%;
     justify-content: center;
-  }
-
-  .lines-page {
-    padding-top: 140px;
   }
 }
 
 @media (max-width: 600px) {
   .breadcrumb-nav {
     font-size: 0.85rem;
-  }
-
-  .lines-page {
-    padding-top: 110px;
   }
 }
 

@@ -64,7 +64,7 @@ class ItemsController < ApplicationController
 
     if (lemma_rec = Lemma.find_by(lemma: query)) && lemma_rec.definition_html.present?
       @combined_html = lemma_rec.definition_html
-      return
+      return render layout: false
     end
 
     begin
@@ -87,6 +87,8 @@ class ItemsController < ApplicationController
       logger.error e.message
       @combined_html = nil
     end
+
+    render layout: false
   end
 
   private

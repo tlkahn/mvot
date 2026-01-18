@@ -1,4 +1,9 @@
 class SanskritFragmentsController < ApplicationController
+  # API key authentication for external clients (e.g., Emacs)
+  # Skip CSRF only for API requests with valid API key
+  skip_before_action :verify_authenticity_token, only: [ :analyze, :analyze_text ], if: :valid_api_key?
+  before_action :authenticate_api_request!, only: [ :analyze, :analyze_text ], unless: :browser_request?
+
   # Delimiters used to split Sanskrit text into individual verses/sentences
   # Includes both Unicode and ASCII representations
   VERSE_DELIMITERS = [
@@ -175,5 +180,47 @@ class SanskritFragmentsController < ApplicationController
       text_hash: fragment.text_hash,
       analysis: fragment.analysis_data
     }
+  end
+
+  # API Key Authentication
+  # Accepts API key via X-API-Key header or Authorization: Bearer header
+  # Set SANSKRIT_API_KEY environment variable to enable
+
+  def extract_api_key
+    # Check X-API-Key header first
+    key = request.headers["X-API-Key"]
+    return key if key.present?
+
+    # Check Authorization: Bearer header
+    auth_header = request.headers["Authorization"]
+    if auth_header.present? && auth_header.start_with?("Bearer ")
+      return auth_header.delete_prefix("Bearer ").strip
+    end
+
+    nil
+  end
+
+  def valid_api_key?
+    configured_key = ENV["SANSKRIT_API_KEY"]
+    return false if configured_key.blank?
+
+    provided_key = extract_api_key
+    return false if provided_key.blank?
+
+    ActiveSupport::SecurityUtils.secure_compare(configured_key, provided_key)
+  end
+
+  def browser_request?
+    # Consider it a browser request if it has a CSRF token or is a GET request
+    request.get? || request.headers["X-CSRF-Token"].present?
+  end
+
+  def authenticate_api_request!
+    return if valid_api_key?
+
+    respond_to do |format|
+      format.html { head :unauthorized }
+      format.json { render json: { error: "Invalid or missing API key" }, status: :unauthorized }
+    end
   end
 end
