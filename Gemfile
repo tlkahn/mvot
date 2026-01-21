@@ -80,6 +80,3 @@ gem "diff-lcs"
 gem "pandoc-ruby"
 
 gem "rbai", git: "https://github.com/tlkahn/rbai"
-gem "sanskrit_web_scraper",
-    git: "git@github.com:tlkahn/sanskrit_web_scraper.git",
-    branch: "main"   # or :tag => "vX.Y.Z" / :ref => "commitsha"

@@ -93,10 +93,10 @@ test:
 production:
   primary: &primary_production
     <<: *default
-    host: localhost
+    host: <%= ENV.fetch("DB_HOST", "localhost") %>
     database: mvot_production
     username: mvot
-    password: <%= ENV["MVOT_DATABASE_PASSWORD"] %>
+    password: <%= ENV["POSTGRES_PASSWORD"] %>
   cache:
     <<: *primary_production
     database: mvot_production_cache
