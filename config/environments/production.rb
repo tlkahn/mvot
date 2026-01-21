@@ -83,8 +83,9 @@ Rails.application.configure do
 
   # Enable DNS rebinding protection and other `Host` header attacks.
   config.hosts = [
-    "openfilm.net",
-    "www.openfilm.net"
+    "yogavac.com",
+    "www.yogavac.com",
+    "13.56.160.244"
   ]
 
   # Skip DNS rebinding protection for the default health check endpoint.
