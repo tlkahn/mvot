@@ -101,9 +101,7 @@ ssh:
 accessories:
   db:
     image: postgres:16
-    # TODO: Replace with your AWS EC2 public IP or Elastic IP
     host: 13.56.160.244
-    port: "5432:5432"
     env:
       clear:
         POSTGRES_USER: mvot
