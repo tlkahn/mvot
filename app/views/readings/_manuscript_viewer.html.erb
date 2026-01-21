@@ -1,5 +1,6 @@
 <% if (dzi = dzi_path(reading)) %>
   <% coords = pdf_to_image_coordinates(reading.pdf_link) %>
+  <% icon_only = local_assigns.fetch(:icon_only, false) %>
   <%= javascript_include_tag "https://cdn.jsdelivr.net/npm/openseadragon@4.1/build/openseadragon/openseadragon.min.js", defer: true %>
   <div data-controller="manuscript-viewer"
        data-manuscript-viewer-dzi-path-value="<%= dzi %>"
@@ -8,11 +9,20 @@
        data-manuscript-viewer-marker-y-value="<%= coords[1] %>"
        <% end %>>
 
-    <button type="button"
-            class="btn btn-secondary"
-            data-action="manuscript-viewer#open">
-      View Manuscript
-    </button>
+    <% if icon_only %>
+      <button type="button"
+              class="icon-btn"
+              title="View Manuscript"
+              data-action="manuscript-viewer#open">
+        <%= image_icon_svg %>
+      </button>
+    <% else %>
+      <button type="button"
+              class="btn btn-secondary"
+              data-action="manuscript-viewer#open">
+        View Manuscript
+      </button>
+    <% end %>
 
     <!-- Modal -->
     <div class="ws-modal" data-manuscript-viewer-target="modal">
