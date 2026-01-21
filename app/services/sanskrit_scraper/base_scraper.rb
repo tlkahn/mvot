@@ -2,7 +2,6 @@
 
 require "open-uri"
 require "nokogiri"
-require_relative "errors"
 
 module SanskritScraper
   # Base class that provides shared functionality for all scrapers

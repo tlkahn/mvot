@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 require "erb"
-require_relative "base_scraper"
 
 module SanskritScraper
   # Scraper for ambuda.org Sanskrit dictionary definitions

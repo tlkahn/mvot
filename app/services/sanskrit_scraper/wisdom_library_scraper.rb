@@ -1,8 +1,5 @@
 # frozen_string_literal: true
 
-require_relative "base_scraper"
-require_relative "iast_converter"
-
 module SanskritScraper
   # Scraper for wisdomlib.org Sanskrit definitions
   class WisdomLibraryScraper < BaseScraper

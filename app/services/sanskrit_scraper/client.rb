@@ -1,9 +1,5 @@
 # frozen_string_literal: true
 
-require_relative "errors"
-require_relative "wisdom_library_scraper"
-require_relative "ambuda_scraper"
-
 module SanskritScraper
   # Main entry point for Sanskrit dictionary scraping
   # Combines results from multiple sources (WisdomLibrary and Ambuda)
