@@ -72,9 +72,6 @@
   align-items: center;
   gap: 0.75rem;
   padding: 0.35rem 0.5rem 0.35rem 0.75rem;
-  background: rgba(184, 138, 59, 0.08);
-  border: 1px solid rgba(184, 138, 59, 0.15);
-  border-radius: 8px;
 }
 
 .user-email {

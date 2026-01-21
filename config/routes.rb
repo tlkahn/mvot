@@ -1,4 +1,7 @@
 Rails.application.routes.draw do
+  # Static pages
+  get "about", to: "pages#about"
+
   # Authentication routes
   get    "login",  to: "sessions#new"
   post   "login",  to: "sessions#create"
