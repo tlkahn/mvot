@@ -18,6 +18,7 @@ class SanskritFragmentsControllerTest < ActionDispatch::IntegrationTest
 
   setup do
     @fragment = sanskrit_fragments(:one)
+    @verified_user = users(:verified_user)
 
     # Set API key for tests
     ENV["SANSKRIT_API_KEY"] = TEST_API_KEY
@@ -35,6 +36,11 @@ class SanskritFragmentsControllerTest < ActionDispatch::IntegrationTest
 
   private
 
+  # Helper to log in as a verified user for browser requests
+  def log_in_as(user)
+    post login_path, params: { email: user.email, password: "password123" }
+  end
+
   # Helper to make authenticated POST requests
   def post_with_api_key(path, **options)
     options[:headers] ||= {}
@@ -45,11 +51,13 @@ class SanskritFragmentsControllerTest < ActionDispatch::IntegrationTest
   # GET /sanskrit_fragments/analyze tests
 
   test "should return bad request when no paragraphs provided via GET" do
+    log_in_as(@verified_user)
     get analyze_sanskrit_fragments_path
     assert_response :bad_request
   end
 
   test "should analyze paragraphs via GET with array param" do
+    log_in_as(@verified_user)
     get analyze_sanskrit_fragments_path, params: {
       paragraphs: [ @fragment.text ]
     }
@@ -58,6 +66,7 @@ class SanskritFragmentsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "should return JSON when analyzing via GET" do
+    log_in_as(@verified_user)
     get analyze_sanskrit_fragments_path(format: :json), params: {
       paragraphs: [ @fragment.text ]
     }

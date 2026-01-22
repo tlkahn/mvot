@@ -45,7 +45,7 @@ class PasswordsControllerTest < ActionDispatch::IntegrationTest
       password_confirmation: "newpassword123"
     }
 
-    assert_redirected_to root_path
+    assert_redirected_to works_path
     assert_equal "Password updated successfully.", flash[:notice]
 
     @verified_user.reload

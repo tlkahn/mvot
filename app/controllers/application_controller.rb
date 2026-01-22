@@ -25,6 +25,18 @@ class ApplicationController < ActionController::Base
     end
   end
 
+  def require_verified_user!
+    unless logged_in?
+      flash[:alert] = "You must be logged in to access this page."
+      redirect_to login_path
+    else
+      unless current_user.email_verified?
+        flash[:alert] = "Please verify your email address to access this page."
+        redirect_to login_path
+      end
+    end
+  end
+
   def require_admin!
     unless admin?
       flash[:alert] = "You must be an administrator to access this page."

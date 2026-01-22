@@ -69,6 +69,9 @@ group :test do
 
   # Mocking and stubbing
   gem "mocha"
+
+  # Pin minitest to version compatible with Rails 8
+  gem "minitest", "~> 5.25"
 end
 
 gem "rack-cors", "~> 3.0"

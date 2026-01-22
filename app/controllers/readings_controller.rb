@@ -1,4 +1,5 @@
 class ReadingsController < ApplicationController
+  before_action :require_verified_user!
   before_action :set_reading, only: %i[show edit update destroy generate_editorial_notes]
   before_action :set_line, only: %i[new create]
   before_action :require_admin!, only: %i[ new create edit update destroy generate_editorial_notes ]

@@ -1,4 +1,5 @@
 class WorksController < ApplicationController
+  before_action :require_verified_user!
   before_action :set_work, only: %i[ show edit update destroy export_latex export_pdf generate_pdf generate_latex ]
   before_action :require_admin!, only: %i[ new create edit update destroy edit_all update_all ]
 

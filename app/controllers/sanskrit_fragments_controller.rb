@@ -1,4 +1,8 @@
 class SanskritFragmentsController < ApplicationController
+  # Require verified user for browser requests only (GET or requests with CSRF token)
+  # API requests use API key authentication instead
+  before_action :require_verified_user!, if: :browser_request?
+
   # API key authentication for external clients (e.g., Emacs)
   # Skip CSRF only for API requests with valid API key
   skip_before_action :verify_authenticity_token, only: [ :analyze, :analyze_text ], if: :valid_api_key?

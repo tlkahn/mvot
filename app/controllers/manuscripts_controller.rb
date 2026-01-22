@@ -1,4 +1,5 @@
 class ManuscriptsController < ApplicationController
+  before_action :require_verified_user!
   before_action :set_work, only: %i[ new create ]
   before_action :set_manuscript, only: %i[ show edit update destroy readings ]
   before_action :require_admin!, only: %i[ new create edit update destroy ]

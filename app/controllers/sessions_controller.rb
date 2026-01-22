@@ -11,7 +11,7 @@ class SessionsController < ApplicationController
     if user&.authenticate(params[:password])
       if user.email_verified?
         session[:user_id] = user.id
-        redirect_to root_path, notice: "Logged in successfully."
+        redirect_to works_path, notice: "Logged in successfully."
       else
         @unverified_email = email
         flash.now[:alert] = "Please verify your email address before logging in."
@@ -25,12 +25,12 @@ class SessionsController < ApplicationController
 
   def destroy
     session[:user_id] = nil
-    redirect_to root_path, notice: "Logged out successfully."
+    redirect_to login_path, notice: "Logged out successfully."
   end
 
   private
 
   def redirect_if_authenticated
-    redirect_to root_path if current_user
+    redirect_to works_path if current_user
   end
 end

@@ -1,5 +1,5 @@
 class PasswordsController < ApplicationController
-  before_action :require_login!
+  before_action :require_verified_user!
 
   def edit
   end
@@ -26,7 +26,7 @@ class PasswordsController < ApplicationController
     current_user.password = params[:password]
 
     if current_user.save
-      redirect_to root_path, notice: "Password updated successfully."
+      redirect_to works_path, notice: "Password updated successfully."
     else
       flash.now[:alert] = current_user.errors.full_messages.join(", ")
       render :edit, status: :unprocessable_entity

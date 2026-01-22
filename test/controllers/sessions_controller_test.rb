@@ -6,6 +6,22 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     @unverified_user = users(:unverified_user)
   end
 
+  # === Root Path ===
+
+  test "root path should render login page for anonymous users" do
+    get root_path
+    assert_response :success
+    assert_select "form"
+    assert_select "input[name='email']"
+    assert_select "input[name='password']"
+  end
+
+  test "root path should redirect to works for logged in users" do
+    post login_path, params: { email: @verified_user.email, password: "password123" }
+    get root_path
+    assert_redirected_to works_path
+  end
+
   # === GET /login ===
 
   test "should get login page" do
@@ -16,17 +32,17 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_select "input[name='password']"
   end
 
-  test "should redirect to root if already logged in" do
+  test "should redirect to works if already logged in" do
     post login_path, params: { email: @verified_user.email, password: "password123" }
     get login_path
-    assert_redirected_to root_path
+    assert_redirected_to works_path
   end
 
   # === POST /login ===
 
   test "should login with valid credentials" do
     post login_path, params: { email: @verified_user.email, password: "password123" }
-    assert_redirected_to root_path
+    assert_redirected_to works_path
     assert_equal @verified_user.id, session[:user_id]
     assert_equal "Logged in successfully.", flash[:notice]
   end
@@ -68,7 +84,7 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
 
   test "should normalize email when logging in" do
     post login_path, params: { email: "  VERIFIED@EXAMPLE.COM  ", password: "password123" }
-    assert_redirected_to root_path
+    assert_redirected_to works_path
     assert_equal @verified_user.id, session[:user_id]
   end
 
@@ -79,13 +95,13 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_equal @verified_user.id, session[:user_id]
 
     delete logout_path
-    assert_redirected_to root_path
+    assert_redirected_to login_path
     assert_nil session[:user_id]
     assert_equal "Logged out successfully.", flash[:notice]
   end
 
-  test "should redirect to root when logging out while not logged in" do
+  test "should redirect to login when logging out while not logged in" do
     delete logout_path
-    assert_redirected_to root_path
+    assert_redirected_to login_path
   end
 end

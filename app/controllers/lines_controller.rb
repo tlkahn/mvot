@@ -1,4 +1,5 @@
 class LinesController < ApplicationController
+  before_action :require_verified_user!
   before_action :set_line, only: %i[ show edit update destroy export_latex adopt_variant unadopt_variant ]
   before_action :set_work, only: %i[index new create]
   before_action :require_admin!, only: %i[ new create edit update destroy ingest adopt_variant unadopt_variant ]

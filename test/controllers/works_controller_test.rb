@@ -13,6 +13,7 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
   # === Export Tests ===
 
   test "should export work as LaTeX" do
+    log_in_as(@verified_user)
     get export_latex_work_path(@work)
     assert_response :success
     assert_equal "application/x-tex", response.content_type
@@ -24,6 +25,7 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "should export work with custom options" do
+    log_in_as(@verified_user)
     get export_latex_work_path(@work), params: {
       script: "devanagari",
       include_apparatus: "false"
@@ -32,39 +34,61 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     assert_equal "application/x-tex", response.content_type
   end
 
-  # === Index/Show Access Tests ===
+  # === Authentication Wall Tests ===
 
-  test "anonymous can view free works in index" do
+  test "anonymous user is redirected to login from works index" do
+    get works_path
+    assert_redirected_to login_path
+    assert_equal "You must be logged in to access this page.", flash[:alert]
+  end
+
+  test "anonymous user is redirected to login from work show" do
+    get work_path(@work)
+    assert_redirected_to login_path
+    assert_equal "You must be logged in to access this page.", flash[:alert]
+  end
+
+  test "unverified user is redirected to login from works index" do
+    @unverified_user = users(:unverified_user)
+    # Log in directly by setting session (bypass email verification check in controller)
+    post login_path, params: { email: @unverified_user.email, password: "password123" }
+    # Should not be logged in due to unverified email
+    get works_path
+    assert_redirected_to login_path
+  end
+
+  test "verified user can access works index" do
+    log_in_as(@verified_user)
     get works_path
     assert_response :success
     assert_select "a", text: @work.name
   end
 
-  test "anonymous can view free work details" do
+  test "verified user can access work show" do
+    log_in_as(@verified_user)
     get work_path(@work)
     assert_response :success
   end
 
-  test "anonymous cannot see hidden works in index" do
-    get works_path
-    assert_response :success
-    assert_select "a", text: @hidden_work.name, count: 0
-  end
-
-  test "admin can see hidden works in index" do
+  test "admin can access works index" do
     log_in_as(@admin)
     get works_path
     assert_response :success
-    # Note: Current implementation hides hidden works from everyone in index
-    # This test documents current behavior - may need update if requirements change
+  end
+
+  test "verified user cannot see hidden works in index" do
+    log_in_as(@verified_user)
+    get works_path
+    assert_response :success
+    assert_select "a", text: @hidden_work.name, count: 0
   end
 
   # === Create Authorization ===
 
   test "anonymous cannot access new work form" do
     get new_work_path
-    assert_redirected_to root_path
-    assert_equal "You must be an administrator to access this page.", flash[:alert]
+    assert_redirected_to login_path
+    assert_equal "You must be logged in to access this page.", flash[:alert]
   end
 
   test "verified user cannot access new work form" do
@@ -83,7 +107,7 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     assert_no_difference("Work.count") do
       post works_path, params: { work: { name: "New Work", slug: "new-work" } }
     end
-    assert_redirected_to root_path
+    assert_redirected_to login_path
   end
 
   test "admin can create work" do
@@ -105,7 +129,7 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
 
   test "anonymous cannot access edit work form" do
     get edit_work_path(@work)
-    assert_redirected_to root_path
+    assert_redirected_to login_path
   end
 
   test "verified user cannot access edit work form" do
@@ -123,7 +147,7 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
   test "anonymous cannot update work" do
     original_name = @work.name
     patch work_path(@work), params: { work: { name: "Changed Name" } }
-    assert_redirected_to root_path
+    assert_redirected_to login_path
     @work.reload
     assert_equal original_name, @work.name
   end
@@ -142,7 +166,7 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     assert_no_difference("Work.count") do
       delete work_path(@work)
     end
-    assert_redirected_to root_path
+    assert_redirected_to login_path
   end
 
   test "verified user cannot destroy work" do
@@ -166,7 +190,7 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
 
   test "anonymous cannot access edit all works" do
     get edit_all_works_path
-    assert_redirected_to root_path
+    assert_redirected_to login_path
   end
 
   test "admin can access edit all works" do
