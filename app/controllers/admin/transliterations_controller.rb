@@ -1,6 +1,11 @@
 module Admin
   class TransliterationsController < ApplicationController
-    before_action :require_admin!
+    # Require admin for browser requests only
+    before_action :require_admin!, if: :browser_request?
+
+    # API key authentication for external clients
+    skip_before_action :verify_authenticity_token, only: [ :text ], if: :valid_api_key?
+    before_action :authenticate_api_request!, only: [ :text ], unless: :browser_request?
 
     def text
       text = params[:text]
@@ -42,6 +47,40 @@ module Admin
       }
     rescue TransliterationService::TransliterationError => e
       render json: { error: e.message }, status: :unprocessable_entity
+    end
+
+    private
+
+    def extract_api_key
+      key = request.headers["X-API-Key"]
+      return key if key.present?
+
+      auth_header = request.headers["Authorization"]
+      if auth_header.present? && auth_header.start_with?("Bearer ")
+        return auth_header.delete_prefix("Bearer ").strip
+      end
+
+      nil
+    end
+
+    def valid_api_key?
+      configured_key = ENV["SANSKRIT_API_KEY"]
+      return false if configured_key.blank?
+
+      provided_key = extract_api_key
+      return false if provided_key.blank?
+
+      ActiveSupport::SecurityUtils.secure_compare(configured_key, provided_key)
+    end
+
+    def browser_request?
+      request.get? || request.headers["X-CSRF-Token"].present?
+    end
+
+    def authenticate_api_request!
+      return if valid_api_key?
+
+      render json: { error: "Invalid or missing API key" }, status: :unauthorized
     end
   end
 end
