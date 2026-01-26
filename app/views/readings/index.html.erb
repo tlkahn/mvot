@@ -6,10 +6,10 @@
       <div style="display: flex; gap: 0.5rem; align-items: center;">
         <%= link_to "New Reading", new_line_reading_path(@line), class: "btn btn-primary" %>
         <% if @previous_line %>
-          <%= link_to "← Previous", line_readings_path(@previous_line), class: "btn btn-secondary", title: @previous_line.locus %>
+          <%= link_to "Previous", line_readings_path(@previous_line), class: "btn btn-secondary", title: @previous_line.locus %>
         <% end %>
         <% if @next_line %>
-          <%= link_to "Next →", line_readings_path(@next_line), class: "btn btn-secondary", title: @next_line.locus %>
+          <%= link_to "Next", line_readings_path(@next_line), class: "btn btn-secondary", title: @next_line.locus %>
         <% end %>
       </div>
     </div>
