@@ -56,10 +56,16 @@
     </header>
 
     <% if flash[:notice] %>
-      <div class="flash-notice"><%= flash[:notice] %></div>
+      <div class="flash-notice">
+        <span><%= flash[:notice] %></span>
+        <button type="button" class="flash-close" onclick="this.parentElement.remove()" aria-label="Close">&times;</button>
+      </div>
     <% end %>
     <% if flash[:alert] %>
-      <div class="flash-alert"><%= flash[:alert] %></div>
+      <div class="flash-alert">
+        <span><%= flash[:alert] %></span>
+        <button type="button" class="flash-close" onclick="this.parentElement.remove()" aria-label="Close">&times;</button>
+      </div>
     <% end %>
 
     <div data-controller="navigation"

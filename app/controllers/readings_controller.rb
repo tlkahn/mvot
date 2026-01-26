@@ -30,6 +30,7 @@ class ReadingsController < ApplicationController
 
   # GET /readings/1/edit
   def edit
+    @return_to = request.referer
   end
 
   # POST /lines/:line_id/readings or /lines/:line_id/readings.json
@@ -51,7 +52,8 @@ class ReadingsController < ApplicationController
   def update
     respond_to do |format|
       if @reading.update(reading_params)
-        format.html { redirect_to @reading, notice: "Reading was successfully updated." }
+        redirect_url = params[:return_to].presence || @reading
+        format.html { redirect_to redirect_url, notice: "Reading was successfully updated." }
         format.json { render :show, status: :ok, location: @reading }
       else
         format.html { render :edit, status: :unprocessable_entity }

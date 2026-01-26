@@ -8,22 +8,19 @@
 <% row_classes << 'lemma-group-first' if is_first_in_group %>
 <% row_classes << 'lemma-group-last' if is_last_in_group %>
 <tr class="<%= row_classes.join(' ') %>" id="variant-row-<%= variant.lemma_text.parameterize %>-<%= variant.reading_text.parameterize %>">
-  <td class="reading-id">
-    <% variant.readings.each_with_index do |reading, index| %>
-      <% if index > 0 %> <% end %>
-      <%= link_to edit_reading_path(reading), class: "edit-reading-link", title: "Edit reading ##{reading.id}" do %>
-        <%= reading.id %><%= edit_icon_svg %>
-      <% end %>
-    <% end %>
-  </td>
-  <td class="reading-siglum-folio">
-    <% variant.readings.each_with_index do |reading, index| %>
-      <div class="siglum-folio-entry">
+  <td class="reading-siglum">
+    <% variant.readings.each do |reading| %>
+      <div class="siglum-entry">
         <span class="siglum-text"><%= reading.siglum %></span>
-        <% if (url = safe_skim_url(reading)) %>
-          <a href="<%= url %>" class="icon-btn" title="Open in Skim"><%= pdf_icon_svg %></a>
-        <% end %>
-        <%= render "manuscript_viewer", reading: reading, icon_only: true %>
+        <div class="siglum-actions">
+          <%= link_to edit_reading_path(reading), class: "icon-btn", title: "Edit reading" do %>
+            <%= edit_icon_svg %>
+          <% end %>
+          <% if (url = safe_skim_url(reading)) %>
+            <a href="<%= url %>" class="icon-btn" title="Open in Skim"><%= pdf_icon_svg %></a>
+          <% end %>
+          <%= render "manuscript_viewer", reading: reading, icon_only: true %>
+        </div>
       </div>
     <% end %>
   </td>

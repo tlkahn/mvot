@@ -1,4 +1,7 @@
 <%= form_with(model: @reading, url: @reading.persisted? ? reading_path(@reading) : line_readings_path(@line), local: true, class: "reading-form") do |form| %>
+  <% if @return_to.present? %>
+    <%= hidden_field_tag :return_to, @return_to %>
+  <% end %>
   <% if @reading.errors.any? %>
     <div class="error-messages">
       <h2><%= pluralize(@reading.errors.count, "error") %> prohibited this reading from being saved:</h2>
@@ -65,6 +68,6 @@
 
   <div class="form-actions">
     <%= form.submit "Save", class: "btn btn-primary" %>
-    <%= link_to "Cancel", @reading.persisted? ? line_readings_path(@reading.line) : @line, class: "btn btn-cancel" %>
+    <%= link_to "Cancel", @reading.persisted? ? line_readings_path(@reading.line) : :back, class: "btn btn-cancel" %>
   </div>
 <% end %>

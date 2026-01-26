@@ -17,25 +17,43 @@
   font-weight: 400;
 }
 
-.line-context {
-  background: var(--bg-subtle);
-  padding: 16px;
+.line-header {
   margin-bottom: 16px;
-  border-radius: 6px;
+  padding: 16px;
   border: 1px solid var(--border-default);
+  border-radius: 6px;
+  background: var(--bg-subtle);
 }
 
-.line-text {
-  font-size: 1.2rem;
-  margin-bottom: 0.5rem;
-  color: var(--ink);
+.line-reference {
+  margin-bottom: 8px;
+}
+
+.locus-link {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.locus-link:hover {
+  text-decoration: underline;
 }
 
 .line-iast {
   font-style: italic;
-  color: var(--ink-muted);
+  color: var(--ink);
   margin: 0;
   line-height: 1.8;
+  font-size: 15px;
+}
+
+.readings-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  margin-bottom: 16px;
 }
 
 .inline-error-msg {
@@ -124,37 +142,9 @@
 
 .readings-table td {
   padding: 8px 16px;
-  border-bottom: 1px solid var(--border-default);
   color: var(--ink);
 }
 
-
-.reading-id .edit-reading-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  color: var(--ink-muted);
-  text-decoration: none;
-  padding: 0.125rem 0.25rem;
-  border-radius: 3px;
-  transition: all 0.2s ease;
-}
-
-.reading-id .edit-reading-link:hover {
-  color: var(--accent);
-  background: rgba(184, 138, 59, 0.1);
-}
-
-.reading-id .edit-reading-link svg {
-  width: 12px;
-  height: 12px;
-  opacity: 0.6;
-  transition: opacity 0.2s ease;
-}
-
-.reading-id .edit-reading-link:hover svg {
-  opacity: 1;
-}
 
 .reading-lemma {
   white-space: nowrap;
@@ -165,29 +155,30 @@
 }
 
 .reading-siglum {
-  font-weight: 600;
-  color: var(--accent);
   white-space: nowrap;
 }
 
-.reading-siglum-folio {
-  white-space: nowrap;
-}
-
-.siglum-folio-entry {
+.siglum-entry {
   display: flex;
   align-items: center;
-  gap: 6px;
+  justify-content: space-between;
+  gap: 8px;
   margin-bottom: 4px;
 }
 
-.siglum-folio-entry:last-child {
+.siglum-entry:last-child {
   margin-bottom: 0;
 }
 
 .siglum-text {
   font-weight: 600;
   color: var(--accent);
+}
+
+.siglum-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .icon-btn {
@@ -1073,7 +1064,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  .line-context,
+  .line-header,
   .reading-header,
   .reading-section h2,
   .readings-table thead,
@@ -1278,11 +1269,11 @@
 
 /* Group boundaries */
 .lemma-group-first {
-  border-top: 2px solid var(--rule, #dee2e6);
+  border-top: 1px solid var(--rule, #dee2e6);
 }
 
 .lemma-group-last {
-  border-bottom: 2px solid var(--rule, #dee2e6);
+  border-bottom: 1px solid var(--rule, #dee2e6);
 }
 
 /* Adopted variant overrides for grouped rows */
@@ -1294,62 +1285,65 @@
   background-color: rgba(40, 167, 69, 0.12);
 }
 
-/* Dark mode support for lemma groups */
-@media (prefers-color-scheme: dark) {
-  .lemma-group-0 {
-    background-color: var(--bg, #1a1a1a);
-  }
+/* Night theme support for line header */
+:root[data-theme="night"] .line-header {
+  background: var(--bg-secondary, #2a2a2a);
+}
 
-  .lemma-group-1 {
-    background-color: var(--bg-secondary, #2a2a2a);
-  }
+/* Night theme support for lemma groups */
+:root[data-theme="night"] .lemma-group-0 {
+  background-color: var(--bg, #1a1a1a);
+}
 
-  .readings-table tbody tr.lemma-group-0.adopted-variant {
-    background-color: rgba(40, 167, 69, 0.12);
-  }
+:root[data-theme="night"] .lemma-group-1 {
+  background-color: var(--bg-secondary, #2a2a2a);
+}
 
-  .readings-table tbody tr.lemma-group-1.adopted-variant {
-    background-color: rgba(40, 167, 69, 0.18);
-  }
+:root[data-theme="night"] .readings-table tbody tr.lemma-group-0.adopted-variant {
+  background-color: rgba(40, 167, 69, 0.12);
+}
 
-  /* AI Notes button colors for dark mode */
-  .btn-outline-primary {
-    color: #5dd879;
-    background: rgba(40, 167, 69, 0.2);
-    border-color: rgba(40, 167, 69, 0.4);
-  }
+:root[data-theme="night"] .readings-table tbody tr.lemma-group-1.adopted-variant {
+  background-color: rgba(40, 167, 69, 0.18);
+}
 
-  .btn-outline-primary:hover {
-    background: rgba(40, 167, 69, 0.35);
-  }
+/* AI Notes button colors for night theme */
+:root[data-theme="night"] .btn-outline-primary {
+  color: #5dd879;
+  background: rgba(40, 167, 69, 0.2);
+  border-color: rgba(40, 167, 69, 0.4);
+}
 
-  .btn-outline-secondary {
-    color: #adb5bd;
-    background: rgba(108, 117, 125, 0.2);
-    border-color: rgba(108, 117, 125, 0.4);
-  }
+:root[data-theme="night"] .btn-outline-primary:hover {
+  background: rgba(40, 167, 69, 0.35);
+}
 
-  .btn-outline-secondary:hover {
-    background: rgba(108, 117, 125, 0.35);
-  }
+:root[data-theme="night"] .btn-outline-secondary {
+  color: #adb5bd;
+  background: rgba(108, 117, 125, 0.2);
+  border-color: rgba(108, 117, 125, 0.4);
+}
 
-  /* Lemma highlight colors for dark mode - deeper, muted tones */
-  .lemma-color-0 { background-color: #8B6914; color: #fff; }  /* Deep Gold */
-  .lemma-color-1 { background-color: #2E5A7C; color: #fff; }  /* Deep Blue */
-  .lemma-color-2 { background-color: #3D6B3D; color: #fff; }  /* Forest Green */
-  .lemma-color-3 { background-color: #7C3E6B; color: #fff; }  /* Deep Magenta */
-  .lemma-color-4 { background-color: #8B5A2B; color: #fff; }  /* Burnt Sienna */
-  .lemma-color-5 { background-color: #5A3E7C; color: #fff; }  /* Deep Purple */
-  .lemma-color-6 { background-color: #2B6B5A; color: #fff; }  /* Teal */
-  .lemma-color-7 { background-color: #8B3D3D; color: #fff; }  /* Deep Red */
-  .lemma-color-8 { background-color: #6B6B2B; color: #fff; }  /* Olive */
-  .lemma-color-9 { background-color: #3D5A8B; color: #fff; }  /* Steel Blue */
-  .lemma-color-10 { background-color: #8B4D6B; color: #fff; } /* Dusty Rose */
-  .lemma-color-11 { background-color: #5A4D8B; color: #fff; } /* Slate Purple */
+:root[data-theme="night"] .btn-outline-secondary:hover {
+  background: rgba(108, 117, 125, 0.35);
+}
 
-  .lemma-highlight:hover {
-    box-shadow: 0 2px 6px rgba(255, 255, 255, 0.15);
-  }
+/* Lemma highlight colors for night theme - deeper, muted tones */
+:root[data-theme="night"] .lemma-color-0 { background-color: #8B6914; color: #fff; }  /* Deep Gold */
+:root[data-theme="night"] .lemma-color-1 { background-color: #2E5A7C; color: #fff; }  /* Deep Blue */
+:root[data-theme="night"] .lemma-color-2 { background-color: #3D6B3D; color: #fff; }  /* Forest Green */
+:root[data-theme="night"] .lemma-color-3 { background-color: #7C3E6B; color: #fff; }  /* Deep Magenta */
+:root[data-theme="night"] .lemma-color-4 { background-color: #8B5A2B; color: #fff; }  /* Burnt Sienna */
+:root[data-theme="night"] .lemma-color-5 { background-color: #5A3E7C; color: #fff; }  /* Deep Purple */
+:root[data-theme="night"] .lemma-color-6 { background-color: #2B6B5A; color: #fff; }  /* Teal */
+:root[data-theme="night"] .lemma-color-7 { background-color: #8B3D3D; color: #fff; }  /* Deep Red */
+:root[data-theme="night"] .lemma-color-8 { background-color: #6B6B2B; color: #fff; }  /* Olive */
+:root[data-theme="night"] .lemma-color-9 { background-color: #3D5A8B; color: #fff; }  /* Steel Blue */
+:root[data-theme="night"] .lemma-color-10 { background-color: #8B4D6B; color: #fff; } /* Dusty Rose */
+:root[data-theme="night"] .lemma-color-11 { background-color: #5A4D8B; color: #fff; } /* Slate Purple */
+
+:root[data-theme="night"] .lemma-highlight:hover {
+  box-shadow: 0 2px 6px rgba(255, 255, 255, 0.15);
 }
 
 /* =====================================================
