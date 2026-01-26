@@ -341,8 +341,12 @@
   border: 1px solid;
   border-radius: 6px;
   cursor: pointer;
-  transition: background-color 0.2s ease, border-color 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.1s ease;
   line-height: 20px;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
 }
 
 .btn-primary {

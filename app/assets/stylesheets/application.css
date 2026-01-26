@@ -57,28 +57,28 @@ body.lines-index {
 
 .readings-count-badge {
   display: inline-block;
-  padding: 0.2rem 0.5rem;
-  border-radius: 12px;
-  font-size: 0.8rem;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 12px;
   font-weight: 500;
-  background: rgba(184, 138, 59, 0.15);
-  color: var(--accent);
+  background: #6e7781;
+  color: #ffffff;
   text-decoration: none;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, transform 0.1s ease;
 }
 
 .readings-count-badge:hover {
-  background: rgba(184, 138, 59, 0.25);
+  background: #57606a;
   transform: translateY(-1px);
 }
 
 :root[data-theme="night"] .readings-count-badge {
-  background: rgba(212, 165, 116, 0.2);
-  color: var(--accent);
+  background: #6e7681;
+  color: #ffffff;
 }
 
 :root[data-theme="night"] .readings-count-badge:hover {
-  background: rgba(212, 165, 116, 0.3);
+  background: #8b949e;
 }
 
 .notes-indicator {
@@ -998,8 +998,12 @@ body.modal-open .theme-toggle {
   font-family: inherit;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color 0.2s ease, border-color 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.1s ease;
   line-height: 20px;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
 }
 
 .btn-primary {

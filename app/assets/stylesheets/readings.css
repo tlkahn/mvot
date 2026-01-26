@@ -750,8 +750,12 @@
   font-weight: 500;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color 0.2s ease;
+  transition: background-color 0.2s ease, transform 0.1s ease;
   line-height: 20px;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
 }
 
 .btn-primary {
@@ -796,8 +800,7 @@
 }
 
 .btn-danger-outline:hover {
-  background: var(--danger);
-  color: #ffffff;
+  background: var(--danger-subtle);
 }
 
 .badge {
@@ -1134,7 +1137,6 @@
 }
 
 .btn-outline-primary:hover {
-  color: #28a745;
   background: rgba(40, 167, 69, 0.2);
 }
 
@@ -1146,7 +1148,6 @@
 }
 
 .btn-outline-secondary:hover {
-  color: #5a6268;
   background: rgba(108, 117, 125, 0.2);
 }
 
@@ -1246,7 +1247,6 @@
   }
 
   .btn-outline-primary:hover {
-    color: #7de895;
     background: rgba(40, 167, 69, 0.35);
   }
 
@@ -1257,7 +1257,6 @@
   }
 
   .btn-outline-secondary:hover {
-    color: #ced4da;
     background: rgba(108, 117, 125, 0.35);
   }
 

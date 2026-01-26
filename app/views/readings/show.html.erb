@@ -104,22 +104,6 @@
       </div>
     </section>
 
-    <!-- Scripts -->
-    <% scripts_data = @reading.scripts.is_a?(String) && @reading.scripts.present? ? JSON.parse(@reading.scripts) : @reading.scripts %>
-    <% if scripts_data.present? && scripts_data != {} %>
-      <section class="reading-section">
-        <h2>Scripts</h2>
-        <div class="info-grid">
-          <% scripts_data.each do |script, text| %>
-            <div class="info-row">
-              <span class="label"><%= script.to_s.titleize %>:</span>
-              <span class="value"><%= text %></span>
-            </div>
-          <% end %>
-        </div>
-      </section>
-    <% end %>
-
     <!-- Editorial Notes -->
     <% if @reading.editorial_notes.present? %>
       <section class="reading-section">
@@ -133,35 +117,6 @@
       </section>
     <% end %>
 
-    <!-- Textual Features -->
-    <% if @reading.textual_features.present? && @reading.textual_features != {} %>
-      <section class="reading-section">
-        <h2>Textual Features</h2>
-        <div class="json-display">
-          <pre><%= JSON.pretty_generate(@reading.textual_features) %></pre>
-        </div>
-      </section>
-    <% end %>
-
-    <!-- Apparatus Notes -->
-    <% if @reading.apparatus_notes.present? && @reading.apparatus_notes != {} %>
-      <section class="reading-section">
-        <h2>Apparatus Notes</h2>
-        <div class="json-display">
-          <pre><%= JSON.pretty_generate(@reading.apparatus_notes) %></pre>
-        </div>
-      </section>
-    <% end %>
-
-    <!-- Collation Data -->
-    <% if @reading.collation_data.present? && @reading.collation_data != {} %>
-      <section class="reading-section">
-        <h2>Collation Data</h2>
-        <div class="json-display">
-          <pre><%= JSON.pretty_generate(@reading.collation_data) %></pre>
-        </div>
-      </section>
-    <% end %>
   </div>
 
   <div class="reading-actions">

@@ -458,8 +458,12 @@
   border-radius: 6px;
   border: none;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.1s ease;
   font-family: inherit;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
 }
 
 .btn-primary {
@@ -469,8 +473,6 @@
 
 .btn-primary:hover {
   background: #a67a35;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
 }
 
 .btn-secondary {
@@ -479,8 +481,7 @@
 }
 
 .btn-secondary:hover {
-  background: var(--ink-muted);
-  color: white;
+  background: #e1e4e8;
 }
 
 .btn-danger {

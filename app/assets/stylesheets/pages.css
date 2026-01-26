@@ -70,12 +70,12 @@
 }
 
 .about-content a {
-  color: var(--accent);
+  cursor: pointer;
   text-decoration: none;
 }
 
 .about-content a:hover {
-  text-decoration: underline;
+  text-decoration: none;
 }
 
 .about-actions {
