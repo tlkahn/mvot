@@ -31,6 +31,6 @@ class SessionsController < ApplicationController
   private
 
   def redirect_if_authenticated
-    redirect_to works_path if current_user
+    redirect_to works_path and return if current_user
   end
 end

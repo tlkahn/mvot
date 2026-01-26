@@ -25,6 +25,6 @@ class RegistrationsController < ApplicationController
   end
 
   def redirect_if_authenticated
-    redirect_to root_path if current_user
+    redirect_to root_path and return if current_user
   end
 end

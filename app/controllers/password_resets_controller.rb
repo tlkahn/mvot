@@ -52,9 +52,9 @@ class PasswordResetsController < ApplicationController
     @user = User.find_by(reset_password_token: params[:token])
 
     if @user.nil?
-      redirect_to new_password_reset_path, alert: "Invalid password reset link."
+      redirect_to new_password_reset_path, alert: "Invalid password reset link." and return
     elsif @user.password_reset_expired?
-      redirect_to new_password_reset_path, alert: "Password reset link has expired. Please request a new one."
+      redirect_to new_password_reset_path, alert: "Password reset link has expired. Please request a new one." and return
     end
   end
 end

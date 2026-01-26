@@ -65,69 +65,71 @@
     </div>
   </div>
 
-  <div class="form-section">
-    <h3>Scripts (JSONB)</h3>
-    <div class="form-field">
-      <%= form.label :scripts, "Alternative Scripts" %>
-      <%= form.text_area :scripts, rows: 4, class: "form-input monospace",
-            value: @reading.scripts.present? ? JSON.pretty_generate(@reading.scripts) : "",
-            placeholder: '{"iast": "...", "sharada": "..."}' %>
-      <small class="field-hint">JSON format: script name → text</small>
-    </div>
-  </div>
-
-  <div class="form-section">
-    <h3>Context & Features (JSONB)</h3>
-
-    <div class="form-field">
-      <%= form.label :lemma_context, "Lemma Context" %>
-      <%= form.text_area :lemma_context, rows: 4, class: "form-input monospace",
-            value: @reading.lemma_context.present? ? JSON.pretty_generate(@reading.lemma_context) : "",
-            placeholder: '{"preceding_text": "...", "following_text": "...", "pada_position": "1a"}' %>
+  <% unless @reading.persisted? %>
+    <div class="form-section">
+      <h3>Scripts (JSONB)</h3>
+      <div class="form-field">
+        <%= form.label :scripts, "Alternative Scripts" %>
+        <%= form.text_area :scripts, rows: 4, class: "form-input monospace",
+              value: @reading.scripts.present? ? JSON.pretty_generate(@reading.scripts) : "",
+              placeholder: '{"iast": "...", "sharada": "..."}' %>
+        <small class="field-hint">JSON format: script name → text</small>
+      </div>
     </div>
 
-    <div class="form-field">
-      <%= form.label :textual_features, "Textual Features (TEI)" %>
-      <%= form.text_area :textual_features, rows: 4, class: "form-input monospace",
-            value: @reading.textual_features.present? ? JSON.pretty_generate(@reading.textual_features) : "",
-            placeholder: '{"hand": "first_hand", "resp": "scribe", "type": "orthographic"}' %>
+    <div class="form-section">
+      <h3>Context & Features (JSONB)</h3>
+
+      <div class="form-field">
+        <%= form.label :lemma_context, "Lemma Context" %>
+        <%= form.text_area :lemma_context, rows: 4, class: "form-input monospace",
+              value: @reading.lemma_context.present? ? JSON.pretty_generate(@reading.lemma_context) : "",
+              placeholder: '{"preceding_text": "...", "following_text": "...", "pada_position": "1a"}' %>
+      </div>
+
+      <div class="form-field">
+        <%= form.label :textual_features, "Textual Features (TEI)" %>
+        <%= form.text_area :textual_features, rows: 4, class: "form-input monospace",
+              value: @reading.textual_features.present? ? JSON.pretty_generate(@reading.textual_features) : "",
+              placeholder: '{"hand": "first_hand", "resp": "scribe", "type": "orthographic"}' %>
+      </div>
+
+      <div class="form-field">
+        <%= form.label :apparatus_notes, "Apparatus Notes" %>
+        <%= form.text_area :apparatus_notes, rows: 6, class: "form-input monospace",
+              value: @reading.apparatus_notes.present? ? JSON.pretty_generate(@reading.apparatus_notes) : "",
+              placeholder: '{"paleographic_notes": "...", "scribal_corrections": {...}}' %>
+      </div>
+
+      <div class="form-field">
+        <%= form.label :collation_data, "Collation Data" %>
+        <%= form.text_area :collation_data, rows: 4, class: "form-input monospace",
+              value: @reading.collation_data.present? ? JSON.pretty_generate(@reading.collation_data) : "",
+              placeholder: '{"variant_type": "orthographic", "agreement_group": ["S1", "S2"]}' %>
+      </div>
     </div>
 
-    <div class="form-field">
-      <%= form.label :apparatus_notes, "Apparatus Notes" %>
-      <%= form.text_area :apparatus_notes, rows: 6, class: "form-input monospace",
-            value: @reading.apparatus_notes.present? ? JSON.pretty_generate(@reading.apparatus_notes) : "",
-            placeholder: '{"paleographic_notes": "...", "scribal_corrections": {...}}' %>
+    <div class="form-section">
+      <h3>PDF Link (JSONB)</h3>
+      <div class="form-field">
+        <%= form.label :pdf_link, "Skim PDF Link" %>
+        <%= form.text_area :pdf_link, rows: 4, class: "form-input monospace",
+              value: @reading.pdf_link.present? ? JSON.pretty_generate(@reading.pdf_link) : "",
+              placeholder: '{"url": "skim:///path/to/file.pdf", "page": 1, "point": [455, 515]}' %>
+        <small class="field-hint">Format: {url: "skim://...", page: N, point: [x, y]}</small>
+      </div>
     </div>
 
-    <div class="form-field">
-      <%= form.label :collation_data, "Collation Data" %>
-      <%= form.text_area :collation_data, rows: 4, class: "form-input monospace",
-            value: @reading.collation_data.present? ? JSON.pretty_generate(@reading.collation_data) : "",
-            placeholder: '{"variant_type": "orthographic", "agreement_group": ["S1", "S2"]}' %>
+    <div class="form-section">
+      <h3>Images (JSONB)</h3>
+      <div class="form-field">
+        <%= form.label :images, "Image Links" %>
+        <%= form.text_area :images, rows: 4, class: "form-input monospace",
+              value: @reading.images.present? ? JSON.pretty_generate(@reading.images) : "",
+              placeholder: '{"urls": ["https://..."], "iiif_manifest": "https://..."}' %>
+      </div>
     </div>
-  </div>
-
-  <div class="form-section">
-    <h3>PDF Link (JSONB)</h3>
-    <div class="form-field">
-      <%= form.label :pdf_link, "Skim PDF Link" %>
-      <%= form.text_area :pdf_link, rows: 4, class: "form-input monospace",
-            value: @reading.pdf_link.present? ? JSON.pretty_generate(@reading.pdf_link) : "",
-            placeholder: '{"url": "skim:///path/to/file.pdf", "page": 1, "point": [455, 515]}' %>
-      <small class="field-hint">Format: {url: "skim://...", page: N, point: [x, y]}</small>
-    </div>
-  </div>
-
-  <div class="form-section">
-    <h3>Images (JSONB)</h3>
-    <div class="form-field">
-      <%= form.label :images, "Image Links" %>
-      <%= form.text_area :images, rows: 4, class: "form-input monospace",
-            value: @reading.images.present? ? JSON.pretty_generate(@reading.images) : "",
-            placeholder: '{"urls": ["https://..."], "iiif_manifest": "https://..."}' %>
-    </div>
-  </div>
+  <% end %>
 
   <div class="form-actions">
     <%= form.submit "Save Reading", class: "btn btn-primary" %>
