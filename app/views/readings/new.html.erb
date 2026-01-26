@@ -1,11 +1,17 @@
 <div class="reading-new">
-  <h1>New Reading for Line <%= @line.locus %></h1>
+  <div class="page-header">
+    <h1>New Reading</h1>
+    <p class="page-subtitle">Add a variant reading for <strong><%= @line.locus %></strong></p>
+  </div>
 
-  <div class="line-context">
-    <p><strong>Line Text:</strong> <%= @line.raw_line %></p>
-    <% if @line.iast.present? %>
-      <p><strong>IAST:</strong> <%= @line.iast %></p>
-    <% end %>
+  <div class="line-context-card">
+    <div class="context-label">Line Context</div>
+    <div class="context-content">
+      <p class="context-text devanagari"><%= @line.raw_line %></p>
+      <% if @line.iast.present? %>
+        <p class="context-iast"><%= @line.iast %></p>
+      <% end %>
+    </div>
   </div>
 
   <%= render "form", reading: @reading %>
