@@ -1,14 +1,61 @@
 <div class="reading-edit">
-  <h1>Editing Reading</h1>
+  <div class="edit-header">
+    <h1>Edit Reading</h1>
+    <div class="edit-header-actions">
+      <%= link_to line_readings_path(@reading.line), class: "btn btn-secondary" do %>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M10 2L4 8L10 14"/>
+        </svg>
+        Back to Readings
+      <% end %>
+    </div>
+  </div>
 
-  <div class="reading-context">
-    <p><strong>Line:</strong> <%= link_to @reading.line.locus, @reading.line %></p>
-    <p><strong>Manuscript:</strong> <%= link_to @reading.manuscript.title || @reading.manuscript.primary_identifier, @reading.manuscript %></p>
+  <div class="reading-context-card">
+    <div class="context-header">
+      <h2>Context</h2>
+    </div>
+    <div class="context-body">
+      <div class="context-row">
+        <span class="context-label">Line</span>
+        <span class="context-value">
+          <%= link_to @reading.line.locus, line_readings_path(@reading.line) %>
+          <% if @reading.line.iast.present? %>
+            <span class="context-iast"><%= truncate(@reading.line.iast, length: 60) %></span>
+          <% end %>
+        </span>
+      </div>
+      <div class="context-row">
+        <span class="context-label">Manuscript</span>
+        <span class="context-value">
+          <%= link_to @reading.manuscript.siglum, @reading.manuscript %>
+          <% if @reading.manuscript.title.present? %>
+            <span class="context-subtitle"><%= @reading.manuscript.title %></span>
+          <% end %>
+        </span>
+      </div>
+      <div class="context-row">
+        <span class="context-label">Current</span>
+        <span class="context-value">
+          <span class="apparatus-preview">
+            <span class="lemma-text"><%= @reading.lemma_text %>]</span>
+            <span class="reading-entry"><%= @reading.reading_text %><sup><%= @reading.siglum %></sup></span>
+          </span>
+        </span>
+      </div>
+    </div>
   </div>
 
   <%= render "form", reading: @reading %>
 
   <div class="delete-section">
-    <%= button_to "Delete Reading", reading_path(@reading), method: :delete, data: { turbo_confirm: "Are you sure you want to delete this reading?" }, class: "btn btn-danger" %>
+    <div class="delete-warning">
+      <h3>Danger Zone</h3>
+      <p>Once deleted, this reading cannot be recovered.</p>
+      <%= button_to "Delete Reading", reading_path(@reading),
+          method: :delete,
+          data: { turbo_confirm: "Are you sure you want to delete this reading? This action cannot be undone." },
+          class: "btn btn-danger" %>
+    </div>
   </div>
 </div>

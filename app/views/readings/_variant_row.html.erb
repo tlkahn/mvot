@@ -11,7 +11,9 @@
   <td class="reading-id">
     <% variant.readings.each_with_index do |reading, index| %>
       <% if index > 0 %> <% end %>
-      <%= link_to reading.id, reading_path(reading) %>
+      <%= link_to edit_reading_path(reading), class: "edit-reading-link", title: "Edit reading ##{reading.id}" do %>
+        <%= reading.id %><%= edit_icon_svg %>
+      <% end %>
     <% end %>
   </td>
   <td class="reading-siglum-folio">
