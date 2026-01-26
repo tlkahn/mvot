@@ -407,6 +407,7 @@
   background: var(--bg);
   color: var(--ink);
   transition: border-color 0.2s ease;
+  box-sizing: border-box;
 }
 
 .form-input:focus,

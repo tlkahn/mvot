@@ -132,7 +132,7 @@
   <% end %>
 
   <div class="form-actions">
-    <%= form.submit "Save Reading", class: "btn btn-primary" %>
-    <%= link_to "Cancel", @reading.persisted? ? @reading : @line, class: "btn btn-secondary" %>
+    <%= form.submit "Save", class: "btn btn-primary" %>
+    <%= link_to "Cancel", @reading.persisted? ? line_readings_path(@reading.line) : @line, class: "btn btn-cancel" %>
   </div>
 <% end %>

@@ -30,6 +30,7 @@
   border-radius: 0.25rem;
   font-family: monospace;
   font-size: 0.875rem;
+  box-sizing: border-box;
 }
 
 .markdown-import-textarea:focus {
