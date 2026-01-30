@@ -3,8 +3,7 @@
   position: relative;
   margin-top: auto;
   padding: 24px;
-  border-top: 1px solid var(--border-default);
-  background: var(--bg);
+  background: var(--bg-subtle);
   width: 100vw;
   margin-left: calc(-50vw + 50%);
   box-sizing: border-box;
