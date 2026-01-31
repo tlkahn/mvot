@@ -2,6 +2,7 @@ class Version < ApplicationRecord
   belongs_to :versionable, polymorphic: true
   belongs_to :user, optional: true
   belongs_to :reviewed_by, class_name: "User", optional: true
+  has_many :comments, class_name: "VersionComment", dependent: :destroy
 
   validates :event, presence: true, inclusion: { in: %w[create update destroy] }
 

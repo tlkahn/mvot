@@ -185,7 +185,37 @@
 .version-actions {
   white-space: nowrap;
   display: flex;
+  align-items: center;
   gap: 8px;
+}
+
+.comments-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 8px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-default);
+  border-radius: 12px;
+  font-size: 12px;
+  color: var(--ink-muted);
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.comments-badge:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  text-decoration: none;
+}
+
+.comments-badge-count {
+  font-weight: 600;
+}
+
+.comments-badge-icon {
+  font-size: 11px;
 }
 
 /* Type Badge */
@@ -601,6 +631,172 @@
   margin-top: 12px;
   padding-top: 12px;
   border-top: 1px solid var(--border-default);
+}
+
+/* ==========================================================================
+   Version Comments
+   ========================================================================== */
+
+.comments-section {
+  margin-top: 24px;
+}
+
+.comments-list {
+  padding: 16px;
+}
+
+.comment-item {
+  padding: 16px;
+  border-bottom: 1px solid var(--border-default);
+}
+
+.comment-item:last-child {
+  border-bottom: none;
+}
+
+.comment-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.comment-author {
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.comment-date {
+  font-size: 12px;
+  color: var(--ink-muted);
+  font-family: monospace;
+}
+
+.comment-actions {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+}
+
+.comment-actions .btn-link {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 12px;
+  color: var(--accent);
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.comment-actions .btn-link:hover {
+  text-decoration: underline;
+}
+
+.comment-actions .btn-link.danger {
+  color: #c62828;
+}
+
+.comment-actions form {
+  display: inline;
+}
+
+.comment-actions form button {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 12px;
+  color: #c62828;
+  cursor: pointer;
+}
+
+.comment-actions form button:hover {
+  text-decoration: underline;
+}
+
+.comment-body {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink);
+}
+
+.comment-body p {
+  margin: 0 0 8px 0;
+}
+
+.comment-body p:last-child {
+  margin-bottom: 0;
+}
+
+.comment-body code {
+  padding: 2px 6px;
+  background: var(--bg-subtle);
+  border-radius: 4px;
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 13px;
+}
+
+.comment-edit-form {
+  margin-top: 8px;
+}
+
+.comment-edit-form .form-control {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--border-default);
+  border-radius: 6px;
+  font-size: 14px;
+  font-family: inherit;
+  resize: vertical;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.comment-edit-form .form-actions {
+  margin-top: 8px;
+  display: flex;
+  gap: 8px;
+}
+
+.comment-form {
+  padding: 16px;
+  background: var(--bg-subtle);
+}
+
+.comment-form.with-border {
+  border-top: 1px solid var(--border-default);
+}
+
+.comment-form .form-group {
+  margin-bottom: 12px;
+}
+
+.comment-form .form-control {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--border-default);
+  border-radius: 6px;
+  font-size: 14px;
+  font-family: inherit;
+  resize: vertical;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.comment-form .form-control:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.1);
+}
+
+.comment-form .form-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.hidden {
+  display: none !important;
 }
 
 /* ==========================================================================

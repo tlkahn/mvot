@@ -78,10 +78,15 @@ module Admin
       assert_select ".version-section"
     end
 
-    test "non-admin cannot view version details" do
+    test "logged-in non-admin can view version details" do
       log_in_as(@verified_user)
       get admin_version_path(@unreviewed_version)
-      assert_redirected_to root_path
+      assert_response :success
+    end
+
+    test "guest cannot view version details" do
+      get admin_version_path(@unreviewed_version)
+      assert_redirected_to login_path
     end
 
     # === Mark Reviewed ===

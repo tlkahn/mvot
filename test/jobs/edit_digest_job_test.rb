@@ -40,8 +40,10 @@ class EditDigestJobTest < ActiveJob::TestCase
   test "daily digest does not send when no versions in time range" do
     @admin.update!(edit_notification_preference: "daily_digest")
 
-    # Delete all recent versions
-    Version.where("created_at >= ?", 24.hours.ago).delete_all
+    # Delete all recent versions (first delete comments, then versions)
+    recent_version_ids = Version.where("created_at >= ?", 24.hours.ago).pluck(:id)
+    VersionComment.where(version_id: recent_version_ids).delete_all
+    Version.where(id: recent_version_ids).delete_all
 
     assert_no_enqueued_emails do
       EditDigestJob.perform_now("daily")
@@ -56,8 +58,10 @@ class EditDigestJobTest < ActiveJob::TestCase
     @line.update!(iast: "admin update")
     Thread.current[:version_user] = nil
 
-    # Delete any versions from other users
-    Version.where.not(user: @admin).where("created_at >= ?", 24.hours.ago).delete_all
+    # Delete any versions from other users (first delete comments, then versions)
+    other_user_version_ids = Version.where.not(user: @admin).where("created_at >= ?", 24.hours.ago).pluck(:id)
+    VersionComment.where(version_id: other_user_version_ids).delete_all
+    Version.where(id: other_user_version_ids).delete_all
 
     assert_no_enqueued_emails do
       EditDigestJob.perform_now("daily")
@@ -129,6 +133,7 @@ class EditDigestJobTest < ActiveJob::TestCase
 
   test "handles empty versions gracefully" do
     @admin.update!(edit_notification_preference: "daily_digest")
+    VersionComment.delete_all
     Version.delete_all
 
     assert_nothing_raised do

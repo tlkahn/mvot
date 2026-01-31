@@ -1,0 +1,8 @@
+<%= form_with model: [version, comment], url: admin_version_comments_path(version), class: "comment-form #{local_assigns[:has_comments] ? 'with-border' : ''}" do |f| %>
+  <div class="form-group">
+    <%= f.text_area :body, rows: 3, placeholder: "Add a comment (markdown supported)...", class: "form-control" %>
+  </div>
+  <div class="form-actions">
+    <%= f.submit "Add Comment", class: "btn btn-primary" %>
+  </div>
+<% end %>

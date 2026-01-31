@@ -77,6 +77,13 @@
             </td>
             <td class="version-actions">
               <%= link_to "View", admin_version_path(version), class: "btn btn-sm btn-secondary" %>
+              <% comment_count = @comment_counts[version.id] || 0 %>
+              <% if comment_count > 0 %>
+                <%= link_to admin_version_path(version, anchor: "comments-list"), class: "comments-badge" do %>
+                  <span class="comments-badge-count"><%= comment_count %></span>
+                  <span class="comments-badge-icon">💬</span>
+                <% end %>
+              <% end %>
               <% unless version.reviewed? %>
                 <%= button_to "Review", mark_reviewed_admin_version_path(version, unreviewed: params[:unreviewed]), method: :post, class: "btn btn-sm btn-primary" %>
               <% end %>

@@ -1,0 +1,29 @@
+<div class="comment-item" id="<%= dom_id(version_comment) %>"
+     data-controller="comment">
+  <div class="comment-header">
+    <span class="comment-author"><%= version_comment.user.email %></span>
+    <span class="comment-date"><%= version_comment.created_at.strftime("%Y-%m-%d %H:%M") %></span>
+    <% if version_comment.user == current_user %>
+      <div class="comment-actions">
+        <button class="btn-link" data-action="click->comment#toggleEdit" data-comment-target="editBtn">Edit</button>
+        <%= button_to "Delete", admin_version_comment_path(version_comment.version, version_comment),
+            method: :delete, class: "btn-link danger",
+            data: { turbo_confirm: "Delete this comment?" } %>
+      </div>
+    <% end %>
+  </div>
+  <div class="comment-body" data-comment-target="display">
+    <%= markdown(version_comment.body) %>
+  </div>
+  <div class="comment-edit-form hidden" data-comment-target="form">
+    <%= form_with model: [version_comment.version, version_comment],
+        url: admin_version_comment_path(version_comment.version, version_comment),
+        data: { action: "turbo:submit-end->comment#submitEnd" } do |f| %>
+      <%= f.text_area :body, rows: 3, class: "form-control", data: { comment_target: "input" } %>
+      <div class="form-actions">
+        <%= f.submit "Save", class: "btn btn-primary btn-sm" %>
+        <button type="button" class="btn btn-secondary btn-sm" data-action="click->comment#cancel">Cancel</button>
+      </div>
+    <% end %>
+  </div>
+</div>

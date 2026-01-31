@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_01_31_045142) do
+ActiveRecord::Schema[8.0].define(version: 2026_01_31_053909) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -337,6 +337,17 @@ ActiveRecord::Schema[8.0].define(version: 2026_01_31_045142) do
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end
 
+  create_table "version_comments", force: :cascade do |t|
+    t.bigint "version_id", null: false
+    t.bigint "user_id", null: false
+    t.text "body", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_version_comments_on_user_id"
+    t.index ["version_id", "created_at"], name: "index_version_comments_on_version_id_and_created_at"
+    t.index ["version_id"], name: "index_version_comments_on_version_id"
+  end
+
   create_table "versions", force: :cascade do |t|
     t.string "versionable_type", null: false
     t.bigint "versionable_id", null: false
@@ -392,6 +403,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_01_31_045142) do
   add_foreign_key "translation_works", "works"
   add_foreign_key "translations", "lines"
   add_foreign_key "translations", "translation_works"
+  add_foreign_key "version_comments", "users"
+  add_foreign_key "version_comments", "versions"
   add_foreign_key "versions", "users"
   add_foreign_key "versions", "users", column: "reviewed_by_id"
   add_foreign_key "works", "manuscripts", column: "vulgate_manuscript_id"

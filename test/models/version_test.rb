@@ -58,6 +58,7 @@ class VersionTest < ActiveSupport::TestCase
   end
 
   test "recent scope orders by created_at descending" do
+    VersionComment.delete_all
     Version.delete_all
     old = Version.create!(versionable: @line, event: "update", created_at: 2.days.ago)
     new = Version.create!(versionable: @line, event: "update", created_at: 1.day.ago)

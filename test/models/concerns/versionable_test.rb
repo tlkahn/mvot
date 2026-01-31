@@ -92,6 +92,7 @@ class VersionableTest < ActiveSupport::TestCase
   # Version creation on destroy
   test "creates version when record is destroyed" do
     line = Line.create!(work: @work, locus: "destroy.1", raw_line: "to be destroyed")
+    VersionComment.delete_all
     Version.delete_all # Clear create version
 
     assert_difference "Version.count", 1 do
@@ -111,6 +112,7 @@ class VersionableTest < ActiveSupport::TestCase
       iast: "iast value",
       translation_en: "translation"
     )
+    VersionComment.delete_all
     Version.delete_all
 
     line.destroy!

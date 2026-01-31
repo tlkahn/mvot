@@ -2,6 +2,7 @@ class User < ApplicationRecord
   has_secure_password
   has_many :works
   has_many :versions
+  has_many :version_comments, dependent: :destroy
 
   NOTIFICATION_PREFERENCES = %w[immediate daily_digest weekly_digest none].freeze
 

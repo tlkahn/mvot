@@ -1,6 +1,7 @@
 module Admin
   class VersionsController < ApplicationController
-    before_action :require_admin!
+    before_action :require_admin!, except: [ :show ]
+    before_action :require_login!, only: [ :show ]
     before_action :set_version, only: [ :show, :mark_reviewed ]
 
     def index
@@ -11,6 +12,9 @@ module Admin
       @versions = @versions.since(params[:since].to_datetime) if params[:since].present?
 
       @versions = @versions.page(params[:page]).per(50) if @versions.respond_to?(:page)
+
+      # Preload comment counts to avoid N+1 queries
+      @comment_counts = VersionComment.where(version_id: @versions.map(&:id)).group(:version_id).count
     end
 
     def show
