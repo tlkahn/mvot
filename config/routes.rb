@@ -96,7 +96,7 @@ Rails.application.routes.draw do
         post :reset_password
       end
     end
-    resources :versions, only: [ :index, :show ] do
+    resources :versions, only: [ :index, :show, :destroy ] do
       resources :comments, controller: "version_comments", only: [ :create, :update, :destroy ]
     end
   end

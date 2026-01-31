@@ -6,8 +6,8 @@ class Version < ApplicationRecord
 
   validates :event, presence: true, inclusion: { in: %w[create update destroy] }
 
-  after_create_commit :broadcast_badge_update
-  after_update_commit :broadcast_badge_update, if: :saved_change_to_reviewed?
+  after_create_commit :broadcast_badge_update_on_create
+  after_update_commit :broadcast_badge_update_on_review, if: :saved_change_to_reviewed?
 
   scope :unreviewed, -> { where(reviewed: false) }
   scope :reviewed, -> { where(reviewed: true) }
@@ -68,6 +68,14 @@ class Version < ApplicationRecord
   end
 
   private
+
+  def broadcast_badge_update_on_create
+    broadcast_badge_update
+  end
+
+  def broadcast_badge_update_on_review
+    broadcast_badge_update
+  end
 
   def broadcast_badge_update
     Turbo::StreamsChannel.broadcast_replace_to(

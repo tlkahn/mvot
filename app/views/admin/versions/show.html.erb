@@ -123,6 +123,7 @@
   <% if admin? %>
     <div class="version-actions">
       <%= link_to "Back to Versions", admin_versions_path(unreviewed: params[:unreviewed]), class: "btn btn-secondary" %>
+      <%= button_to "Delete Version", admin_version_path(@version), method: :delete, class: "btn btn-danger", data: { turbo_confirm: "Delete this version record? This cannot be undone." } %>
     </div>
   <% end %>
 </div>

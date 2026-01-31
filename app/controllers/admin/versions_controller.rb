@@ -2,7 +2,7 @@ module Admin
   class VersionsController < ApplicationController
     before_action :require_admin!, except: [ :show ]
     before_action :require_login!, only: [ :show ]
-    before_action :set_version, only: [ :show ]
+    before_action :set_version, only: [ :show, :destroy ]
 
     def index
       @versions = Version.recent.includes(:user, :versionable)
@@ -22,6 +22,11 @@ module Admin
       if admin? && !@version.reviewed?
         @version.mark_reviewed!(current_user)
       end
+    end
+
+    def destroy
+      @version.destroy
+      redirect_to admin_versions_path, notice: "Version deleted."
     end
 
     private

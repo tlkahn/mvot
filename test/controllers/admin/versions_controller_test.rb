@@ -114,6 +114,32 @@ module Admin
       assert_not @unreviewed_version.reviewed?
     end
 
+    # === Destroy ===
+
+    test "admin can delete version" do
+      log_in_as(@admin)
+      assert_difference("Version.count", -1) do
+        delete admin_version_path(@reviewed_version)
+      end
+      assert_redirected_to admin_versions_path
+      assert_equal "Version deleted.", flash[:notice]
+    end
+
+    test "non-admin cannot delete version" do
+      log_in_as(@verified_user)
+      assert_no_difference("Version.count") do
+        delete admin_version_path(@reviewed_version)
+      end
+      assert_redirected_to root_path
+    end
+
+    test "guest cannot delete version" do
+      assert_no_difference("Version.count") do
+        delete admin_version_path(@reviewed_version)
+      end
+      assert_redirected_to root_path
+    end
+
     private
 
     def log_in_as(user)
