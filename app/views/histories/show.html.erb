@@ -44,7 +44,7 @@
                       <span class="field-name"><%= field.humanize %>:</span>
                       <% if change["before"].present? || change["after"].present? %>
                         <div class="field-diff">
-                          <%= render_character_diff(change["before"], change["after"]) %>
+                          <%= render_word_diff(change["before"], change["after"]) %>
                         </div>
                       <% end %>
                     </div>

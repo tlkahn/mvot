@@ -45,7 +45,20 @@
             </td>
             <td class="version-record">
               <% if version.versionable %>
-                <%= link_to version.record_label, polymorphic_path(version.versionable) %>
+                <% case version.versionable
+                   when Line %>
+                  <%= link_to version.record_label, work_lines_path(version.versionable.work, anchor: "line-#{version.versionable_id}") %>
+                <% when Item %>
+                  <%= link_to version.record_label, line_path(version.versionable.original.line, anchor: "item-#{version.versionable_id}") %>
+                <% when Reading %>
+                  <%= link_to version.record_label, line_readings_path(version.versionable.line, anchor: "reading-#{version.versionable_id}") %>
+                <% when Translation %>
+                  <%= link_to version.record_label, line_path(version.versionable.line, anchor: "translation-#{version.versionable_id}") %>
+                <% when Original %>
+                  <%= link_to version.record_label, line_path(version.versionable.line, anchor: "original-#{version.versionable_id}") %>
+                <% else %>
+                  <%= link_to version.record_label, polymorphic_path(version.versionable) %>
+                <% end %>
               <% else %>
                 <span class="deleted-record"><%= version.record_label %> (deleted)</span>
               <% end %>

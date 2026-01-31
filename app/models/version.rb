@@ -70,7 +70,7 @@ class Version < ApplicationRecord
   private
 
   def broadcast_badge_update
-    Turbo::StreamsChannel.broadcast_update_to(
+    Turbo::StreamsChannel.broadcast_replace_to(
       "versions_badge",
       target: "versions-badge",
       partial: "shared/versions_badge"

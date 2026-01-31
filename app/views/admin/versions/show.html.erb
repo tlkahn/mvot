@@ -5,15 +5,15 @@
       <% if @version.versionable %>
         <% case @version.versionable
            when Line %>
-          <%= link_to "#{@version.versionable_type}: #{@version.record_label}", work_lines_path(@version.versionable.work, anchor: "line_#{@version.versionable_id}") %>
+          <%= link_to "#{@version.versionable_type}: #{@version.record_label}", work_lines_path(@version.versionable.work, anchor: "line-#{@version.versionable_id}") %>
         <% when Item %>
-          <%= link_to "#{@version.versionable_type}: #{@version.record_label}", line_path(@version.versionable.original.line, anchor: "item_#{@version.versionable_id}") %>
+          <%= link_to "#{@version.versionable_type}: #{@version.record_label}", line_path(@version.versionable.original.line, anchor: "item-#{@version.versionable_id}") %>
         <% when Reading %>
-          <%= link_to "#{@version.versionable_type}: #{@version.record_label}", line_readings_path(@version.versionable.line, anchor: "reading_#{@version.versionable_id}") %>
+          <%= link_to "#{@version.versionable_type}: #{@version.record_label}", line_readings_path(@version.versionable.line, anchor: "reading-#{@version.versionable_id}") %>
         <% when Translation %>
-          <%= link_to "#{@version.versionable_type}: #{@version.record_label}", line_path(@version.versionable.line, anchor: "translation_#{@version.versionable_id}") %>
+          <%= link_to "#{@version.versionable_type}: #{@version.record_label}", line_path(@version.versionable.line, anchor: "translation-#{@version.versionable_id}") %>
         <% when Original %>
-          <%= link_to "#{@version.versionable_type}: #{@version.record_label}", line_path(@version.versionable.line, anchor: "original_#{@version.versionable_id}") %>
+          <%= link_to "#{@version.versionable_type}: #{@version.record_label}", line_path(@version.versionable.line, anchor: "original-#{@version.versionable_id}") %>
         <% else %>
           <%= link_to "#{@version.versionable_type}: #{@version.record_label}", polymorphic_path(@version.versionable) %>
         <% end %>
@@ -98,9 +98,9 @@
             </div>
           </div>
           <div class="diff-inline">
-            <div class="diff-label">Character Diff</div>
+            <div class="diff-label">Word Diff</div>
             <div class="diff-content">
-              <%= render_character_diff(change["before"], change["after"]) %>
+              <%= render_word_diff(change["before"], change["after"]) %>
             </div>
           </div>
         </div>
