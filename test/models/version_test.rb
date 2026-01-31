@@ -155,4 +155,59 @@ class VersionTest < ActiveSupport::TestCase
     version = Version.new(versionable_type: "Line", versionable_id: 99999)
     assert_equal "Line #99999", version.record_label
   end
+
+  # Soft delete (trash bin) functionality
+  test "kept scope returns only non-discarded versions" do
+    kept = Version.create!(versionable: @line, event: "update", discarded_at: nil)
+    discarded = Version.create!(versionable: @line, event: "update", discarded_at: Time.current)
+
+    assert_includes Version.kept, kept
+    assert_not_includes Version.kept, discarded
+  end
+
+  test "discarded scope returns only discarded versions" do
+    kept = Version.create!(versionable: @line, event: "update", discarded_at: nil)
+    discarded = Version.create!(versionable: @line, event: "update", discarded_at: Time.current)
+
+    assert_includes Version.discarded, discarded
+    assert_not_includes Version.discarded, kept
+  end
+
+  test "discard sets discarded_at to current time" do
+    version = Version.create!(versionable: @line, event: "update")
+    assert_nil version.discarded_at
+
+    freeze_time do
+      version.discard
+      assert_equal Time.current, version.discarded_at
+    end
+  end
+
+  test "restore clears discarded_at" do
+    version = Version.create!(versionable: @line, event: "update", discarded_at: Time.current)
+    assert_not_nil version.discarded_at
+
+    version.restore
+    assert_nil version.discarded_at
+  end
+
+  test "discarded? returns true for discarded versions" do
+    version = Version.new(discarded_at: Time.current)
+    assert version.discarded?
+  end
+
+  test "discarded? returns false for non-discarded versions" do
+    version = Version.new(discarded_at: nil)
+    assert_not version.discarded?
+  end
+
+  test "unreviewed scope excludes discarded versions" do
+    unreviewed_kept = Version.create!(versionable: @line, event: "update", reviewed: false, discarded_at: nil)
+    unreviewed_discarded = Version.create!(versionable: @line, event: "update", reviewed: false, discarded_at: Time.current)
+    reviewed_kept = Version.create!(versionable: @line, event: "update", reviewed: true, discarded_at: nil)
+
+    assert_includes Version.unreviewed, unreviewed_kept
+    assert_not_includes Version.unreviewed, unreviewed_discarded
+    assert_not_includes Version.unreviewed, reviewed_kept
+  end
 end

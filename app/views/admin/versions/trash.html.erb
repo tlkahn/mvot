@@ -1,0 +1,99 @@
+<div class="versions-index">
+  <div class="page-header">
+    <h1>Trash</h1>
+    <p class="page-subtitle">Deleted versions that can be restored or permanently removed</p>
+  </div>
+
+  <div class="versions-filters">
+    <div class="filter-tabs">
+      <%= link_to "← Back to Versions", admin_versions_path, class: "filter-tab" %>
+    </div>
+  </div>
+
+  <% if @versions.any? %>
+    <table class="versions-table">
+      <thead>
+        <tr>
+          <th>Deleted</th>
+          <th>User</th>
+          <th>Type</th>
+          <th>Record</th>
+          <th>Event</th>
+          <th>Changes</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @versions.each do |version| %>
+          <tr class="discarded">
+            <td class="version-date">
+              <%= version.discarded_at.strftime("%Y-%m-%d %H:%M") %>
+            </td>
+            <td class="version-user">
+              <%= version.editor_name %>
+            </td>
+            <td class="version-type">
+              <span class="type-badge type-<%= version.versionable_type.downcase %>">
+                <%= version.versionable_type %>
+              </span>
+            </td>
+            <td class="version-record">
+              <% if version.versionable %>
+                <% case version.versionable
+                   when Line %>
+                  <%= link_to version.record_label, work_lines_path(version.versionable.work, anchor: "line-#{version.versionable_id}") %>
+                <% when Item %>
+                  <%= link_to version.record_label, line_path(version.versionable.original.line, anchor: "item-#{version.versionable_id}") %>
+                <% when Reading %>
+                  <%= link_to version.record_label, line_readings_path(version.versionable.line, anchor: "reading-#{version.versionable_id}") %>
+                <% when Translation %>
+                  <%= link_to version.record_label, line_path(version.versionable.line, anchor: "translation-#{version.versionable_id}") %>
+                <% when Original %>
+                  <%= link_to version.record_label, line_path(version.versionable.line, anchor: "original-#{version.versionable_id}") %>
+                <% else %>
+                  <%= link_to version.record_label, polymorphic_path(version.versionable) %>
+                <% end %>
+              <% else %>
+                <span class="deleted-record"><%= version.record_label %> (deleted)</span>
+              <% end %>
+            </td>
+            <td class="version-event">
+              <span class="event-badge event-<%= version.event %>">
+                <%= version.event.capitalize %>
+              </span>
+            </td>
+            <td class="version-changes">
+              <% if version.event == "create" %>
+                <span class="changes-label">Record created</span>
+              <% elsif version.event == "destroy" %>
+                <span class="changes-label">Record deleted</span>
+              <% elsif version.parsed_changes_data.any? %>
+                <% version.parsed_changes_data.keys.each_with_index do |field, i| %>
+                  <code class="field-code"><%= field %></code><%= ", " unless i == version.parsed_changes_data.keys.size - 1 %>
+                <% end %>
+              <% else %>
+                <span class="changes-label">No changes</span>
+              <% end %>
+            </td>
+            <td class="version-actions">
+              <%= link_to "View", admin_version_path(version), class: "btn btn-sm btn-secondary" %>
+              <%= button_to "Restore", restore_admin_version_path(version), method: :post, class: "btn btn-sm btn-primary" %>
+              <%= button_to "Delete", permanently_delete_admin_version_path(version), method: :delete, class: "btn btn-sm btn-danger", data: { turbo_confirm: "Permanently delete this version? This cannot be undone." } %>
+              <% comment_count = @comment_counts[version.id] || 0 %>
+              <% if comment_count > 0 %>
+                <%= link_to admin_version_path(version, anchor: "comments-list"), class: "comments-badge" do %>
+                  <span class="comments-badge-count"><%= comment_count %></span>
+                  <span class="comments-badge-icon">💬</span>
+                <% end %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <div class="empty-state">
+      <p>Trash is empty.</p>
+    </div>
+  <% end %>
+</div>

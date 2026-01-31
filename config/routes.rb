@@ -97,6 +97,13 @@ Rails.application.routes.draw do
       end
     end
     resources :versions, only: [ :index, :show, :destroy ] do
+      collection do
+        get :trash
+      end
+      member do
+        post :restore
+        delete :permanently_delete
+      end
       resources :comments, controller: "version_comments", only: [ :create, :update, :destroy ]
     end
   end

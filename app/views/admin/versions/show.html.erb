@@ -43,7 +43,9 @@
       <div class="meta-item">
         <span class="meta-label">Status</span>
         <span class="meta-value">
-          <% if @version.reviewed? %>
+          <% if @version.discarded? %>
+            <span class="status-badge discarded">In Trash</span>
+          <% elsif @version.reviewed? %>
             <span class="status-badge reviewed">Reviewed by <%= @version.reviewed_by&.email %> on <%= @version.reviewed_at&.strftime("%Y-%m-%d %H:%M") %></span>
           <% else %>
             <span class="status-badge unreviewed">Pending Review</span>
@@ -122,8 +124,14 @@
 
   <% if admin? %>
     <div class="version-actions">
-      <%= link_to "Back to Versions", admin_versions_path(unreviewed: params[:unreviewed]), class: "btn btn-secondary" %>
-      <%= button_to "Delete Version", admin_version_path(@version), method: :delete, class: "btn btn-danger", data: { turbo_confirm: "Delete this version record? This cannot be undone." } %>
+      <% if @version.discarded? %>
+        <%= link_to "Back to Trash", trash_admin_versions_path, class: "btn btn-secondary" %>
+        <%= button_to "Restore Version", restore_admin_version_path(@version), method: :post, class: "btn btn-primary" %>
+        <%= button_to "Delete Permanently", permanently_delete_admin_version_path(@version), method: :delete, class: "btn btn-danger", data: { turbo_confirm: "Permanently delete this version? This cannot be undone." } %>
+      <% else %>
+        <%= link_to "Back to Versions", admin_versions_path(unreviewed: params[:unreviewed]), class: "btn btn-secondary" %>
+        <%= button_to "Move to Trash", admin_version_path(@version), method: :delete, class: "btn btn-danger", data: { turbo_confirm: "Move this version to trash?" } %>
+      <% end %>
     </div>
   <% end %>
 </div>

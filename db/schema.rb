@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_01_31_053909) do
+ActiveRecord::Schema[8.0].define(version: 2026_01_31_070255) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -359,6 +359,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_01_31_053909) do
     t.datetime "reviewed_at"
     t.bigint "reviewed_by_id"
     t.datetime "created_at", null: false
+    t.datetime "discarded_at"
+    t.index ["discarded_at"], name: "index_versions_on_discarded_at"
     t.index ["reviewed", "created_at"], name: "index_versions_on_reviewed_and_created_at"
     t.index ["reviewed_by_id"], name: "index_versions_on_reviewed_by_id"
     t.index ["user_id"], name: "index_versions_on_user_id"

@@ -8,8 +8,14 @@ class Version < ApplicationRecord
 
   after_create_commit :broadcast_badge_update_on_create
   after_update_commit :broadcast_badge_update_on_review, if: :saved_change_to_reviewed?
+  after_update_commit :broadcast_badge_update_on_discard, if: :saved_change_to_discarded_at?
 
-  scope :unreviewed, -> { where(reviewed: false) }
+  # Soft delete scopes
+  scope :kept, -> { where(discarded_at: nil) }
+  scope :discarded, -> { where.not(discarded_at: nil) }
+
+  # Status scopes (unreviewed excludes discarded)
+  scope :unreviewed, -> { kept.where(reviewed: false) }
   scope :reviewed, -> { where(reviewed: true) }
   scope :recent, -> { order(created_at: :desc) }
   scope :for_type, ->(type) { where(versionable_type: type) }
@@ -67,6 +73,19 @@ class Version < ApplicationRecord
     end
   end
 
+  # Soft delete methods
+  def discard
+    update(discarded_at: Time.current)
+  end
+
+  def restore
+    update(discarded_at: nil)
+  end
+
+  def discarded?
+    discarded_at.present?
+  end
+
   private
 
   def broadcast_badge_update_on_create
@@ -74,6 +93,10 @@ class Version < ApplicationRecord
   end
 
   def broadcast_badge_update_on_review
+    broadcast_badge_update
+  end
+
+  def broadcast_badge_update_on_discard
     broadcast_badge_update
   end
 

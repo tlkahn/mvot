@@ -114,28 +114,136 @@ module Admin
       assert_not @unreviewed_version.reviewed?
     end
 
-    # === Destroy ===
+    # === Destroy (Soft Delete) ===
 
-    test "admin can delete version" do
+    test "admin delete soft deletes version" do
       log_in_as(@admin)
-      assert_difference("Version.count", -1) do
+      assert_no_difference("Version.count") do
         delete admin_version_path(@reviewed_version)
       end
       assert_redirected_to admin_versions_path
-      assert_equal "Version deleted.", flash[:notice]
+      assert_equal "Version moved to trash.", flash[:notice]
+
+      @reviewed_version.reload
+      assert @reviewed_version.discarded?
     end
 
     test "non-admin cannot delete version" do
       log_in_as(@verified_user)
+      delete admin_version_path(@reviewed_version)
+      assert_redirected_to root_path
+
+      @reviewed_version.reload
+      assert_not @reviewed_version.discarded?
+    end
+
+    test "guest cannot delete version" do
+      delete admin_version_path(@reviewed_version)
+      assert_redirected_to root_path
+
+      @reviewed_version.reload
+      assert_not @reviewed_version.discarded?
+    end
+
+    # === Index excludes discarded ===
+
+    test "index excludes discarded versions" do
+      log_in_as(@admin)
+      @reviewed_version.discard
+
+      get admin_versions_path
+      assert_response :success
+      # Discarded version should not appear in the index
+      assert_no_match @reviewed_version.id.to_s, response.body
+    end
+
+    # === Trash ===
+
+    test "admin can view trash" do
+      log_in_as(@admin)
+      @reviewed_version.discard
+
+      get trash_admin_versions_path
+      assert_response :success
+      # Discarded version should appear in trash
+      assert_match "trash", response.body.downcase
+    end
+
+    test "non-admin cannot view trash" do
+      log_in_as(@verified_user)
+      get trash_admin_versions_path
+      assert_redirected_to root_path
+    end
+
+    test "guest cannot view trash" do
+      get trash_admin_versions_path
+      assert_redirected_to root_path
+    end
+
+    # === Restore ===
+
+    test "admin can restore discarded version" do
+      log_in_as(@admin)
+      @reviewed_version.discard
+      assert @reviewed_version.discarded?
+
+      post restore_admin_version_path(@reviewed_version)
+      assert_redirected_to admin_versions_path
+      assert_equal "Version restored.", flash[:notice]
+
+      @reviewed_version.reload
+      assert_not @reviewed_version.discarded?
+    end
+
+    test "non-admin cannot restore version" do
+      log_in_as(@verified_user)
+      @reviewed_version.discard
+
+      post restore_admin_version_path(@reviewed_version)
+      assert_redirected_to root_path
+
+      @reviewed_version.reload
+      assert @reviewed_version.discarded?
+    end
+
+    test "guest cannot restore version" do
+      @reviewed_version.discard
+
+      post restore_admin_version_path(@reviewed_version)
+      assert_redirected_to root_path
+
+      @reviewed_version.reload
+      assert @reviewed_version.discarded?
+    end
+
+    # === Permanently Delete ===
+
+    test "admin can permanently delete version" do
+      log_in_as(@admin)
+      @reviewed_version.discard
+
+      assert_difference("Version.count", -1) do
+        delete permanently_delete_admin_version_path(@reviewed_version)
+      end
+      assert_redirected_to trash_admin_versions_path
+      assert_equal "Version permanently deleted.", flash[:notice]
+    end
+
+    test "non-admin cannot permanently delete version" do
+      log_in_as(@verified_user)
+      @reviewed_version.discard
+
       assert_no_difference("Version.count") do
-        delete admin_version_path(@reviewed_version)
+        delete permanently_delete_admin_version_path(@reviewed_version)
       end
       assert_redirected_to root_path
     end
 
-    test "guest cannot delete version" do
+    test "guest cannot permanently delete version" do
+      @reviewed_version.discard
+
       assert_no_difference("Version.count") do
-        delete admin_version_path(@reviewed_version)
+        delete permanently_delete_admin_version_path(@reviewed_version)
       end
       assert_redirected_to root_path
     end
