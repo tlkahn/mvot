@@ -120,12 +120,9 @@
     <% end %>
   </div>
 
-  <div class="version-actions">
-    <% if admin? %>
+  <% if admin? %>
+    <div class="version-actions">
       <%= link_to "Back to Versions", admin_versions_path(unreviewed: params[:unreviewed]), class: "btn btn-secondary" %>
-      <% unless @version.reviewed? %>
-        <%= button_to "Mark as Reviewed", mark_reviewed_admin_version_path(@version, unreviewed: params[:unreviewed]), method: :post, class: "btn btn-primary" %>
-      <% end %>
-    <% end %>
-  </div>
+    </div>
+  <% end %>
 </div>

@@ -98,8 +98,6 @@ Rails.application.routes.draw do
     end
     resources :versions, only: [ :index, :show ] do
       resources :comments, controller: "version_comments", only: [ :create, :update, :destroy ]
-      post :mark_reviewed, on: :member
-      post :mark_all_reviewed, on: :collection
     end
   end
 

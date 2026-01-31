@@ -9,10 +9,6 @@
       <%= link_to "All", admin_versions_path, class: "filter-tab #{'active' unless params[:unreviewed] == 'true'}" %>
       <%= link_to "Unreviewed (#{Version.unreviewed.count})", admin_versions_path(unreviewed: true), class: "filter-tab #{'active' if params[:unreviewed] == 'true'}" %>
     </div>
-
-    <% if params[:unreviewed] == "true" && @versions.any? %>
-      <%= button_to "Mark All Reviewed", mark_all_reviewed_admin_versions_path, method: :post, class: "btn btn-secondary", data: { turbo_confirm: "Mark all unreviewed versions as reviewed?" } %>
-    <% end %>
   </div>
 
   <% if @versions.any? %>
@@ -96,9 +92,6 @@
                   <span class="comments-badge-count"><%= comment_count %></span>
                   <span class="comments-badge-icon">💬</span>
                 <% end %>
-              <% end %>
-              <% unless version.reviewed? %>
-                <%= button_to "Review", mark_reviewed_admin_version_path(version, unreviewed: params[:unreviewed]), method: :post, class: "btn btn-sm btn-primary" %>
               <% end %>
             </td>
           </tr>

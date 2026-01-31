@@ -2,7 +2,7 @@ module Admin
   class VersionsController < ApplicationController
     before_action :require_admin!, except: [ :show ]
     before_action :require_login!, only: [ :show ]
-    before_action :set_version, only: [ :show, :mark_reviewed ]
+    before_action :set_version, only: [ :show ]
 
     def index
       @versions = Version.recent.includes(:user, :versionable)
@@ -18,22 +18,10 @@ module Admin
     end
 
     def show
-    end
-
-    def mark_reviewed
-      @version.mark_reviewed!(current_user)
-      redirect_to admin_versions_path(unreviewed: params[:unreviewed]),
-                  notice: "Version marked as reviewed."
-    end
-
-    def mark_all_reviewed
-      count = Version.unreviewed.update_all(
-        reviewed: true,
-        reviewed_at: Time.current,
-        reviewed_by_id: current_user.id
-      )
-
-      redirect_to admin_versions_path, notice: "#{count} versions marked as reviewed."
+      # Auto-mark as reviewed when an admin views the version
+      if admin? && !@version.reviewed?
+        @version.mark_reviewed!(current_user)
+      end
     end
 
     private
