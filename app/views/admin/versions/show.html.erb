@@ -1,0 +1,117 @@
+<div class="version-show">
+  <div class="page-header">
+    <h1>Version Details</h1>
+    <p class="page-subtitle">
+      <% if @version.versionable %>
+        <% case @version.versionable
+           when Line %>
+          <%= link_to "#{@version.versionable_type}: #{@version.record_label}", work_lines_path(@version.versionable.work, anchor: "line_#{@version.versionable_id}") %>
+        <% when Item %>
+          <%= link_to "#{@version.versionable_type}: #{@version.record_label}", line_path(@version.versionable.original.line, anchor: "item_#{@version.versionable_id}") %>
+        <% when Reading %>
+          <%= link_to "#{@version.versionable_type}: #{@version.record_label}", line_readings_path(@version.versionable.line, anchor: "reading_#{@version.versionable_id}") %>
+        <% when Translation %>
+          <%= link_to "#{@version.versionable_type}: #{@version.record_label}", line_path(@version.versionable.line, anchor: "translation_#{@version.versionable_id}") %>
+        <% when Original %>
+          <%= link_to "#{@version.versionable_type}: #{@version.record_label}", line_path(@version.versionable.line, anchor: "original_#{@version.versionable_id}") %>
+        <% else %>
+          <%= link_to "#{@version.versionable_type}: #{@version.record_label}", polymorphic_path(@version.versionable) %>
+        <% end %>
+      <% else %>
+        <span class="deleted-record"><%= @version.versionable_type %>: <%= @version.record_label %> (deleted)</span>
+      <% end %>
+      - <%= @version.event.capitalize %> by <%= @version.editor_name %>
+    </p>
+  </div>
+
+  <div class="version-meta">
+    <div class="meta-grid">
+      <div class="meta-item">
+        <span class="meta-label">Date</span>
+        <span class="meta-value"><%= @version.created_at.strftime("%Y-%m-%d %H:%M:%S") %></span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Editor</span>
+        <span class="meta-value"><%= @version.editor_name %></span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Event</span>
+        <span class="meta-value">
+          <span class="event-badge event-<%= @version.event %>"><%= @version.event.capitalize %></span>
+        </span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Status</span>
+        <span class="meta-value">
+          <% if @version.reviewed? %>
+            <span class="status-badge reviewed">Reviewed by <%= @version.reviewed_by&.email %> on <%= @version.reviewed_at&.strftime("%Y-%m-%d %H:%M") %></span>
+          <% else %>
+            <span class="status-badge unreviewed">Pending Review</span>
+          <% end %>
+        </span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Record</span>
+        <span class="meta-value">
+          <% if @version.versionable %>
+            <%= link_to @version.record_label, polymorphic_path(@version.versionable) %>
+          <% else %>
+            <span class="deleted-record"><%= @version.record_label %> (deleted)</span>
+          <% end %>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <% if @version.event == "destroy" && @version.parsed_object_snapshot.present? %>
+    <div class="version-section">
+      <h2>Deleted Record Snapshot</h2>
+      <div class="snapshot-content">
+        <% @version.parsed_object_snapshot.each do |field, value| %>
+          <div class="snapshot-field">
+            <span class="field-label"><%= field.humanize %></span>
+            <div class="field-value deleted-value">
+              <%= value.presence || "(empty)" %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  <% elsif @version.parsed_changes_data.present? %>
+    <div class="version-section">
+      <h2>Changes</h2>
+      <% @version.parsed_changes_data.each do |field, change| %>
+        <div class="change-item">
+          <h3 class="field-name"><%= field.humanize %></h3>
+          <div class="diff-container">
+            <div class="diff-side diff-before">
+              <div class="diff-label">Before</div>
+              <div class="diff-content">
+                <%= change["before"].presence || "(empty)" %>
+              </div>
+            </div>
+            <div class="diff-side diff-after">
+              <div class="diff-label">After</div>
+              <div class="diff-content">
+                <%= change["after"].presence || "(empty)" %>
+              </div>
+            </div>
+          </div>
+          <div class="diff-inline">
+            <div class="diff-label">Character Diff</div>
+            <div class="diff-content">
+              <%= render_character_diff(change["before"], change["after"]) %>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+
+  <div class="version-actions">
+    <%= link_to "Back to Versions", admin_versions_path(unreviewed: params[:unreviewed]), class: "btn btn-secondary" %>
+    <% unless @version.reviewed? %>
+      <%= button_to "Mark as Reviewed", mark_reviewed_admin_version_path(@version, unreviewed: params[:unreviewed]), method: :post, class: "btn btn-primary" %>
+    <% end %>
+  </div>
+</div>

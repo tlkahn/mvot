@@ -1,0 +1,34 @@
+module VersionsHelper
+  def render_character_diff(before_text, after_text)
+    return content_tag(:span, "(no change)", class: "diff-unchanged") if before_text == after_text
+    return content_tag(:span, "(empty)", class: "diff-unchanged") if before_text.blank? && after_text.blank?
+
+    before_text ||= ""
+    after_text ||= ""
+
+    require "diff/lcs"
+
+    before_chars = before_text.to_s.chars
+    after_chars = after_text.to_s.chars
+
+    diffs = Diff::LCS.sdiff(before_chars, after_chars)
+
+    result = []
+
+    diffs.each do |change|
+      case change.action
+      when "="
+        result << content_tag(:span, change.old_element, class: "diff-unchanged")
+      when "-"
+        result << content_tag(:span, change.old_element, class: "diff-deleted")
+      when "+"
+        result << content_tag(:span, change.new_element, class: "diff-added")
+      when "!"
+        result << content_tag(:span, change.old_element, class: "diff-deleted")
+        result << content_tag(:span, change.new_element, class: "diff-added")
+      end
+    end
+
+    result.join.html_safe
+  end
+end

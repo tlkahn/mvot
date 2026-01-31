@@ -1,6 +1,8 @@
 require "rbai"
 
 class Line < ApplicationRecord
+  include Versionable
+  versions :raw_line, :iast, :translation_en, :critical_apparatus
   belongs_to :work, counter_cache: true
   has_many :originals, -> { order(:seq) }, dependent: :destroy
   has_many :translations, dependent: :destroy

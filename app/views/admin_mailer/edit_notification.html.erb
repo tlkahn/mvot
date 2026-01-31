@@ -1,0 +1,49 @@
+<h1>New Edit Notification</h1>
+
+<p>Hello <%= @admin.email %>,</p>
+
+<p>A new edit has been made to the MVOT database:</p>
+
+<table style="border-collapse: collapse; margin: 20px 0;">
+  <tr>
+    <td style="padding: 8px; border: 1px solid #ddd; font-weight: bold;">Type</td>
+    <td style="padding: 8px; border: 1px solid #ddd;"><%= @version.versionable_type %></td>
+  </tr>
+  <tr>
+    <td style="padding: 8px; border: 1px solid #ddd; font-weight: bold;">Event</td>
+    <td style="padding: 8px; border: 1px solid #ddd;"><%= @version.event.capitalize %></td>
+  </tr>
+  <tr>
+    <td style="padding: 8px; border: 1px solid #ddd; font-weight: bold;">Record</td>
+    <td style="padding: 8px; border: 1px solid #ddd;"><%= @version.record_label %></td>
+  </tr>
+  <tr>
+    <td style="padding: 8px; border: 1px solid #ddd; font-weight: bold;">Editor</td>
+    <td style="padding: 8px; border: 1px solid #ddd;"><%= @version.editor_name %></td>
+  </tr>
+  <tr>
+    <td style="padding: 8px; border: 1px solid #ddd; font-weight: bold;">Date</td>
+    <td style="padding: 8px; border: 1px solid #ddd;"><%= @version.created_at.strftime("%Y-%m-%d %H:%M:%S") %></td>
+  </tr>
+  <tr>
+    <td style="padding: 8px; border: 1px solid #ddd; font-weight: bold;">Changes</td>
+    <td style="padding: 8px; border: 1px solid #ddd;"><%= @version.changes_summary %></td>
+  </tr>
+</table>
+
+<% if @version.parsed_changes_data.present? %>
+  <h2>Changed Fields</h2>
+  <% @version.parsed_changes_data.each do |field, change| %>
+    <h3><%= field.humanize %></h3>
+    <p><strong>Before:</strong> <%= change["before"].presence || "(empty)" %></p>
+    <p><strong>After:</strong> <%= change["after"].presence || "(empty)" %></p>
+  <% end %>
+<% end %>
+
+<% if @record_url %>
+  <p><%= link_to "View Record", @record_url %></p>
+<% end %>
+
+<p>
+  <%= link_to "Review in Admin Panel", admin_versions_url(unreviewed: true) %>
+</p>

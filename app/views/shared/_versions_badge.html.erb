@@ -1,0 +1,8 @@
+<%= turbo_frame_tag "versions-badge" do %>
+  <% count = Version.unreviewed.count %>
+  <% if count > 0 %>
+    <%= link_to admin_versions_path(unreviewed: true), class: "versions-badge", data: { turbo_frame: "_top" } do %>
+      <%= count %> edits
+    <% end %>
+  <% end %>
+<% end %>

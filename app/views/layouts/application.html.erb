@@ -45,6 +45,14 @@
               <span class="user-email"><%= current_user.email %></span>
               <% if admin? %>
                 <span class="admin-badge">Admin</span>
+                <%= turbo_stream_from "versions_badge" %>
+                <%= turbo_frame_tag "versions-badge" do %>
+                  <% if unreviewed_versions_count > 0 %>
+                    <%= link_to admin_versions_path(unreviewed: true), class: "versions-badge", data: { turbo_frame: "_top" } do %>
+                      <%= unreviewed_versions_count %> edits
+                    <% end %>
+                  <% end %>
+                <% end %>
               <% end %>
               <%= button_to "Log out", logout_path, method: :delete, class: "btn-link" %>
             </div>
@@ -96,6 +104,15 @@
                     aria-label="Export PDF">
               <span>P</span>
               <span class="nav-menu-label">PDF</span>
+            </button>
+          <% end %>
+
+          <% if admin? %>
+            <button class="nav-menu-item"
+                    onclick="window.location.href='<%= admin_versions_path %>'"
+                    aria-label="View edit history">
+              <span>V</span>
+              <span class="nav-menu-label">Versions</span>
             </button>
           <% end %>
 

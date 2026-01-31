@@ -1,4 +1,7 @@
 class Reading < ApplicationRecord
+  include Versionable
+  versions :lemma_text, :reading_text, :editorial_notes
+
   belongs_to :manuscript
   belongs_to :line
 

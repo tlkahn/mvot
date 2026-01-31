@@ -1,0 +1,72 @@
+<div class="history-show">
+  <div class="page-header">
+    <h1>History</h1>
+    <p class="page-subtitle">
+      <% case @versionable
+         when Line %>
+        Line: <%= @versionable.locus || "Line ##{@versionable.id}" %>
+      <% when Item %>
+        Item: <%= @versionable.form %>
+      <% when Reading %>
+        Reading: <%= @versionable.reading_text %>
+      <% when Translation %>
+        Translation #<%= @versionable.id %>
+      <% when Original %>
+        Original: <%= @versionable.original %>
+      <% end %>
+    </p>
+  </div>
+
+  <div class="history-actions">
+    <%= link_to "Back", polymorphic_path(@versionable), class: "btn btn-secondary" %>
+  </div>
+
+  <% if @versions.any? %>
+    <div class="history-timeline">
+      <% @versions.each do |version| %>
+        <div class="timeline-item">
+          <div class="timeline-marker event-<%= version.event %>"></div>
+          <div class="timeline-content">
+            <div class="timeline-header">
+              <span class="event-badge event-<%= version.event %>"><%= version.event.capitalize %></span>
+              <span class="timeline-date"><%= version.created_at.strftime("%Y-%m-%d %H:%M") %></span>
+              <span class="timeline-user">by <%= version.editor_name %></span>
+            </div>
+
+            <div class="timeline-body">
+              <% if version.event == "destroy" && version.parsed_object_snapshot.present? %>
+                <p class="changes-summary">Record deleted</p>
+              <% elsif version.parsed_changes_data.present? %>
+                <p class="changes-summary"><%= version.changes_summary %></p>
+                <div class="changes-details">
+                  <% version.parsed_changes_data.each do |field, change| %>
+                    <div class="change-field">
+                      <span class="field-name"><%= field.humanize %>:</span>
+                      <% if change["before"].present? || change["after"].present? %>
+                        <div class="field-diff">
+                          <%= render_character_diff(change["before"], change["after"]) %>
+                        </div>
+                      <% end %>
+                    </div>
+                  <% end %>
+                </div>
+              <% elsif version.event == "create" %>
+                <p class="changes-summary">Record created</p>
+              <% end %>
+            </div>
+
+            <% if admin? %>
+              <div class="timeline-footer">
+                <%= link_to "View details", admin_version_path(version), class: "btn btn-sm btn-secondary" %>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="empty-state">
+      <p>No history available for this record.</p>
+    </div>
+  <% end %>
+</div>

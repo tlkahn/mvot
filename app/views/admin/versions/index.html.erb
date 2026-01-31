@@ -1,0 +1,96 @@
+<div class="versions-index">
+  <div class="page-header">
+    <h1>Edit History</h1>
+    <p class="page-subtitle">Track changes made to lines, items, readings, translations, and originals</p>
+  </div>
+
+  <div class="versions-filters">
+    <div class="filter-tabs">
+      <%= link_to "All", admin_versions_path, class: "filter-tab #{'active' unless params[:unreviewed] == 'true'}" %>
+      <%= link_to "Unreviewed (#{Version.unreviewed.count})", admin_versions_path(unreviewed: true), class: "filter-tab #{'active' if params[:unreviewed] == 'true'}" %>
+    </div>
+
+    <% if params[:unreviewed] == "true" && @versions.any? %>
+      <%= button_to "Mark All Reviewed", mark_all_reviewed_admin_versions_path, method: :post, class: "btn btn-secondary", data: { turbo_confirm: "Mark all unreviewed versions as reviewed?" } %>
+    <% end %>
+  </div>
+
+  <% if @versions.any? %>
+    <table class="versions-table">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>User</th>
+          <th>Type</th>
+          <th>Record</th>
+          <th>Event</th>
+          <th>Changes</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @versions.each do |version| %>
+          <tr class="<%= 'unreviewed' unless version.reviewed? %>">
+            <td class="version-date">
+              <%= version.created_at.strftime("%Y-%m-%d %H:%M") %>
+            </td>
+            <td class="version-user">
+              <%= version.editor_name %>
+            </td>
+            <td class="version-type">
+              <span class="type-badge type-<%= version.versionable_type.downcase %>">
+                <%= version.versionable_type %>
+              </span>
+            </td>
+            <td class="version-record">
+              <% if version.versionable %>
+                <%= link_to version.record_label, polymorphic_path(version.versionable) %>
+              <% else %>
+                <span class="deleted-record"><%= version.record_label %> (deleted)</span>
+              <% end %>
+            </td>
+            <td class="version-event">
+              <span class="event-badge event-<%= version.event %>">
+                <%= version.event.capitalize %>
+              </span>
+            </td>
+            <td class="version-changes">
+              <% if version.event == "create" %>
+                <span class="changes-label">Record created</span>
+              <% elsif version.event == "destroy" %>
+                <span class="changes-label">Record deleted</span>
+              <% elsif version.parsed_changes_data.any? %>
+                <% version.parsed_changes_data.keys.each_with_index do |field, i| %>
+                  <code class="field-code"><%= field %></code><%= ", " unless i == version.parsed_changes_data.keys.size - 1 %>
+                <% end %>
+              <% else %>
+                <span class="changes-label">No changes</span>
+              <% end %>
+            </td>
+            <td class="version-status">
+              <% if version.reviewed? %>
+                <span class="status-badge reviewed">Reviewed</span>
+              <% else %>
+                <span class="status-badge unreviewed">Pending</span>
+              <% end %>
+            </td>
+            <td class="version-actions">
+              <%= link_to "View", admin_version_path(version), class: "btn btn-sm btn-secondary" %>
+              <% unless version.reviewed? %>
+                <%= button_to "Review", mark_reviewed_admin_version_path(version, unreviewed: params[:unreviewed]), method: :post, class: "btn btn-sm btn-primary" %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <div class="empty-state">
+      <p>No versions found.</p>
+      <% if params[:unreviewed] == "true" %>
+        <p>All edits have been reviewed!</p>
+      <% end %>
+    </div>
+  <% end %>
+</div>

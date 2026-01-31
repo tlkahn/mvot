@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_01_17_073902) do
+ActiveRecord::Schema[8.0].define(version: 2026_01_31_045142) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -330,9 +330,29 @@ ActiveRecord::Schema[8.0].define(version: 2026_01_17_073902) do
     t.boolean "email_verified", default: false, null: false
     t.string "email_verification_token"
     t.datetime "email_verification_sent_at"
+    t.string "edit_notification_preference", default: "immediate"
+    t.datetime "last_edit_digest_sent_at"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["email_verification_token"], name: "index_users_on_email_verification_token", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
+  end
+
+  create_table "versions", force: :cascade do |t|
+    t.string "versionable_type", null: false
+    t.bigint "versionable_id", null: false
+    t.bigint "user_id"
+    t.string "event", null: false
+    t.jsonb "changes_data", default: {}, null: false
+    t.jsonb "object_snapshot", default: {}
+    t.boolean "reviewed", default: false, null: false
+    t.datetime "reviewed_at"
+    t.bigint "reviewed_by_id"
+    t.datetime "created_at", null: false
+    t.index ["reviewed", "created_at"], name: "index_versions_on_reviewed_and_created_at"
+    t.index ["reviewed_by_id"], name: "index_versions_on_reviewed_by_id"
+    t.index ["user_id"], name: "index_versions_on_user_id"
+    t.index ["versionable_type", "versionable_id", "created_at"], name: "index_versions_on_versionable_and_created_at"
+    t.index ["versionable_type", "versionable_id"], name: "index_versions_on_versionable"
   end
 
   create_table "works", force: :cascade do |t|
@@ -372,6 +392,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_01_17_073902) do
   add_foreign_key "translation_works", "works"
   add_foreign_key "translations", "lines"
   add_foreign_key "translations", "translation_works"
+  add_foreign_key "versions", "users"
+  add_foreign_key "versions", "users", column: "reviewed_by_id"
   add_foreign_key "works", "manuscripts", column: "vulgate_manuscript_id"
   add_foreign_key "works", "users"
 end

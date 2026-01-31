@@ -37,8 +37,15 @@ Rails.application.routes.draw do
       patch :update_all
     end
   end
-  resources :items
-  resources :originals
+  resources :items do
+    resource :history, only: [ :show ], controller: "histories"
+  end
+  resources :originals do
+    resource :history, only: [ :show ], controller: "histories"
+  end
+  resources :translations do
+    resource :history, only: [ :show ], controller: "histories"
+  end
   resources :readings, only: [ :index ]
   resources :works do
     resources :lines, shallow: true
@@ -55,10 +62,12 @@ Rails.application.routes.draw do
       post :adopt_variant  # POST /lines/:id/adopt_variant
       delete :unadopt_variant  # DELETE /lines/:id/unadopt_variant
     end
+    resource :history, only: [ :show ], controller: "histories"
     resources :readings, shallow: true do
       member do
         post :generate_editorial_notes  # POST /readings/:id/generate_editorial_notes
       end
+      resource :history, only: [ :show ], controller: "histories"
     end
     collection do
       post :analyze_text  # POST /lines/analyze_text
@@ -86,6 +95,10 @@ Rails.application.routes.draw do
       member do
         post :reset_password
       end
+    end
+    resources :versions, only: [ :index, :show ] do
+      post :mark_reviewed, on: :member
+      post :mark_all_reviewed, on: :collection
     end
   end
 

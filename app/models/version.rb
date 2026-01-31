@@ -1,0 +1,78 @@
+class Version < ApplicationRecord
+  belongs_to :versionable, polymorphic: true
+  belongs_to :user, optional: true
+  belongs_to :reviewed_by, class_name: "User", optional: true
+
+  validates :event, presence: true, inclusion: { in: %w[create update destroy] }
+
+  after_create_commit :broadcast_badge_update
+  after_update_commit :broadcast_badge_update, if: :saved_change_to_reviewed?
+
+  scope :unreviewed, -> { where(reviewed: false) }
+  scope :reviewed, -> { where(reviewed: true) }
+  scope :recent, -> { order(created_at: :desc) }
+  scope :for_type, ->(type) { where(versionable_type: type) }
+  scope :since, ->(time) { where("created_at >= ?", time) }
+
+  def mark_reviewed!(admin)
+    update!(
+      reviewed: true,
+      reviewed_at: Time.current,
+      reviewed_by: admin
+    )
+  end
+
+  def changes_summary
+    return "Record created" if event == "create"
+    return "Record deleted" if event == "destroy"
+
+    data = changes_data.is_a?(String) ? JSON.parse(changes_data) : changes_data
+    changed_fields = data.keys
+    return "No changes" if changed_fields.empty?
+
+    if changed_fields.size <= 3
+      changed_fields.map(&:humanize).join(", ") + " changed"
+    else
+      "#{changed_fields.size} fields changed"
+    end
+  end
+
+  def editor_name
+    user&.email || "System"
+  end
+
+  def parsed_changes_data
+    changes_data.is_a?(String) ? JSON.parse(changes_data) : (changes_data || {})
+  end
+
+  def parsed_object_snapshot
+    object_snapshot.is_a?(String) ? JSON.parse(object_snapshot) : (object_snapshot || {})
+  end
+
+  def record_label
+    case versionable_type
+    when "Line"
+      versionable&.locus || "Line ##{versionable_id}"
+    when "Item"
+      versionable&.form || "Item ##{versionable_id}"
+    when "Reading"
+      versionable&.reading_text || "Reading ##{versionable_id}"
+    when "Translation"
+      "Translation ##{versionable_id}"
+    when "Original"
+      versionable&.original || "Original ##{versionable_id}"
+    else
+      "#{versionable_type} ##{versionable_id}"
+    end
+  end
+
+  private
+
+  def broadcast_badge_update
+    Turbo::StreamsChannel.broadcast_update_to(
+      "versions_badge",
+      target: "versions-badge",
+      partial: "shared/versions_badge"
+    )
+  end
+end

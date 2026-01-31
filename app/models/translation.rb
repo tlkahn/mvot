@@ -1,4 +1,7 @@
 class Translation < ApplicationRecord
+  include Versionable
+  versions :content
+
   belongs_to :line, counter_cache: true
   belongs_to :translation_work, optional: true
 

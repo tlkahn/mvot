@@ -1,5 +1,13 @@
 # Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
 
+one:
+  manuscript: vijnanabhairava_manuscript
+  line: one
+  lemma_text: test_lemma
+  reading_text: test_reading
+  certainty: certain
+  witness_type: primary
+
 # Example orthographic variant
 orthographic_variant:
   manuscript: vijnanabhairava_manuscript

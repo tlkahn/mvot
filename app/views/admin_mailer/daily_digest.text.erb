@@ -1,0 +1,18 @@
+Daily Edit Digest
+=================
+
+Hello <%= @admin.email %>,
+
+Here's a summary of the <%= @versions.count %> edits made in the last 24 hours:
+
+<% @grouped_versions.each do |type, type_versions| %>
+<%= type %> (<%= type_versions.count %> changes)
+<%= "-" * (type.length + type_versions.count.to_s.length + 12) %>
+<% type_versions.each do |version| %>
+- [<%= version.event.capitalize %>] <%= version.record_label %> by <%= version.editor_name %> at <%= version.created_at.strftime("%H:%M") %>
+  Changes: <%= version.changes_summary %>
+<% end %>
+
+<% end %>
+
+Review All in Admin Panel: <%= admin_versions_url(unreviewed: true) %>

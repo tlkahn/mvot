@@ -1,4 +1,7 @@
 class Item < ApplicationRecord
+  include Versionable
+  versions :form, :lemma, :pos, :gram, :gloss, :notes
+
   belongs_to :original, counter_cache: true
   validates :form, :lemma, :pos, :gram, :gloss, :seq, presence: true
   scope :with_lemma, -> { joins("INNER JOIN lemmas ON lemmas.lemma = items.iast") }

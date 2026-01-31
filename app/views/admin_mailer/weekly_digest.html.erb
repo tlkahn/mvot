@@ -1,0 +1,35 @@
+<h1>Weekly Edit Digest</h1>
+
+<p>Hello <%= @admin.email %>,</p>
+
+<p>Here's a summary of the <%= @versions.count %> edits made in the last 7 days:</p>
+
+<% @grouped_versions.each do |type, type_versions| %>
+  <h2><%= type %> (<%= type_versions.count %> changes)</h2>
+  <table style="border-collapse: collapse; width: 100%; margin-bottom: 20px;">
+    <thead>
+      <tr style="background-color: #f5f5f5;">
+        <th style="padding: 8px; border: 1px solid #ddd; text-align: left;">Event</th>
+        <th style="padding: 8px; border: 1px solid #ddd; text-align: left;">Record</th>
+        <th style="padding: 8px; border: 1px solid #ddd; text-align: left;">Editor</th>
+        <th style="padding: 8px; border: 1px solid #ddd; text-align: left;">Date</th>
+        <th style="padding: 8px; border: 1px solid #ddd; text-align: left;">Changes</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% type_versions.each do |version| %>
+        <tr>
+          <td style="padding: 8px; border: 1px solid #ddd;"><%= version.event.capitalize %></td>
+          <td style="padding: 8px; border: 1px solid #ddd;"><%= version.record_label %></td>
+          <td style="padding: 8px; border: 1px solid #ddd;"><%= version.editor_name %></td>
+          <td style="padding: 8px; border: 1px solid #ddd;"><%= version.created_at.strftime("%Y-%m-%d %H:%M") %></td>
+          <td style="padding: 8px; border: 1px solid #ddd;"><%= version.changes_summary %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>
+
+<p>
+  <%= link_to "Review All in Admin Panel", admin_versions_url(unreviewed: true) %>
+</p>

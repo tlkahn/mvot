@@ -220,6 +220,11 @@ class SanskritFragmentsController < ApplicationController
   end
 
   def authenticate_api_request!
+    Rails.logger.info "[API Auth] configured_key present: #{ENV['SANSKRIT_API_KEY'].present?}"
+    Rails.logger.info "[API Auth] provided_key present: #{extract_api_key.present?}"
+    Rails.logger.info "[API Auth] X-API-Key header: #{request.headers['X-API-Key'].inspect}"
+    Rails.logger.info "[API Auth] Authorization header: #{request.headers['Authorization'].inspect}"
+    Rails.logger.info "[API Auth] valid_api_key?: #{valid_api_key?}"
     return if valid_api_key?
 
     respond_to do |format|

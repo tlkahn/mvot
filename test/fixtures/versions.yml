@@ -1,0 +1,55 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+unreviewed_line_update:
+  versionable_type: Line
+  versionable_id: <%= ActiveRecord::FixtureSet.identify(:one) %>
+  user: verified_user
+  event: update
+  changes_data: '{"iast": {"before": "old value", "after": "new value"}}'
+  object_snapshot: '{}'
+  reviewed: false
+  created_at: <%= 1.hour.ago %>
+
+reviewed_line_update:
+  versionable_type: Line
+  versionable_id: <%= ActiveRecord::FixtureSet.identify(:one) %>
+  user: admin
+  event: update
+  changes_data: '{"raw_line": {"before": "old", "after": "new"}}'
+  object_snapshot: '{}'
+  reviewed: true
+  reviewed_at: <%= 30.minutes.ago %>
+  reviewed_by: admin
+  created_at: <%= 2.hours.ago %>
+
+item_create:
+  versionable_type: Item
+  versionable_id: <%= ActiveRecord::FixtureSet.identify(:one) %>
+  user: admin
+  event: create
+  changes_data: '{"form": {"before": null, "after": "test_form"}}'
+  object_snapshot: '{}'
+  reviewed: false
+  created_at: <%= 3.hours.ago %>
+
+reading_destroy:
+  versionable_type: Reading
+  versionable_id: 99999
+  user: verified_user
+  event: destroy
+  changes_data: '{}'
+  object_snapshot: '{"lemma_text": "deleted lemma", "reading_text": "deleted reading"}'
+  reviewed: false
+  created_at: <%= 4.hours.ago %>
+
+old_version:
+  versionable_type: Line
+  versionable_id: <%= ActiveRecord::FixtureSet.identify(:two) %>
+  user: admin
+  event: update
+  changes_data: '{"translation_en": {"before": "old", "after": "new"}}'
+  object_snapshot: '{}'
+  reviewed: true
+  reviewed_at: <%= 1.week.ago %>
+  reviewed_by: admin
+  created_at: <%= 2.weeks.ago %>

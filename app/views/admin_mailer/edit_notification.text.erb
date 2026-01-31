@@ -1,0 +1,29 @@
+New Edit Notification
+=====================
+
+Hello <%= @admin.email %>,
+
+A new edit has been made to the MVOT database:
+
+Type: <%= @version.versionable_type %>
+Event: <%= @version.event.capitalize %>
+Record: <%= @version.record_label %>
+Editor: <%= @version.editor_name %>
+Date: <%= @version.created_at.strftime("%Y-%m-%d %H:%M:%S") %>
+Changes: <%= @version.changes_summary %>
+
+<% if @version.parsed_changes_data.present? %>
+Changed Fields
+--------------
+<% @version.parsed_changes_data.each do |field, change| %>
+<%= field.humanize %>:
+  Before: <%= change["before"].presence || "(empty)" %>
+  After: <%= change["after"].presence || "(empty)" %>
+<% end %>
+<% end %>
+
+<% if @record_url %>
+View Record: <%= @record_url %>
+<% end %>
+
+Review in Admin Panel: <%= admin_versions_url(unreviewed: true) %>
