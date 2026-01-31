@@ -8,6 +8,12 @@
 #     MovieGenre.find_or_create_by!(name: genre_name)
 #   end
 
+# SAFETY: Only allow destructive seeds in development/test
+unless Rails.env.development? || Rails.env.test?
+  puts "Seeds are only intended for development/test. Aborting."
+  exit 1
+end
+
 Work.destroy_all
 w = Work.create!(name: "Mālinīvijayottaratantra", slug: "mvot")
 
