@@ -22,4 +22,4 @@ production:
   weekly_edit_digest:
     class: EditDigestJob
     args: [ "weekly" ]
-    schedule: at 8am on Monday
+    schedule: at 8am every Monday
