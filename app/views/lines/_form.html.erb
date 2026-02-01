@@ -1,4 +1,4 @@
-<%= form_with(model: [@work, @line], url: @line.new_record? ? work_lines_path(@work) : line_path(@line), class: "edit-form") do |form| %>
+<%= form_with(model: [@work, @line], url: @line.new_record? ? work_lines_path(@work) : line_path(@line), class: "edit-form", data: { turbo: false }) do |form| %>
   <% if @line.errors.any? %>
     <div class="error-explanation">
       <h3><%= pluralize(@line.errors.count, "error") %> prohibited this line from being saved:</h3>
@@ -11,55 +11,16 @@
   <% end %>
 
   <div class="form-group">
-    <%= form.label :locus, class: "form-label" %>
-    <%= form.text_field :locus, class: "form-control", value: @line.locus.present? ? @line.locus : (@line.meta["anchor"].present? ? "#{@line.meta["anchor"]["prev"]}–#{@line.meta["anchor"]["next"]} [#{@line.meta["anchor"]["gap_index"]}/#{@line.meta["anchor"]["gap_count"]}]" : "") %>
-    <div class="field-help">Location reference for this line</div>
-  </div>
-
-  <div class="form-group">
-    <%= form.label :raw_line, "Sanskrit Text", class: "form-label" %>
-    <%= form.text_area :raw_line, rows: 3, class: "form-control devanagari" %>
-    <div class="field-help">Original Sanskrit text in Devanagari script</div>
-  </div>
-
-  <div class="form-group" id="translation_en">
-    <%= form.label :translation_en, "English Translation (Legacy)", class: "form-label" %>
-    <%= form.text_area :translation_en, rows: 3, class: "form-control" %>
-    <div class="field-help">Original single translation field (use Translations section below for multiple translations)</div>
-  </div>
-
-  <div class="form-section" data-controller="translations">
-    <div class="form-section-header">
-      <h3>Translations</h3>
-      <button type="button" class="btn btn-secondary btn-sm" data-action="click->translations#addTranslation">+ Add Translation</button>
-    </div>
-
-    <div data-translations-target="container">
-      <%= form.fields_for :translations do |translation_form| %>
-        <%= render 'translation_fields', form: translation_form %>
-      <% end %>
-    </div>
-
-    <template data-translations-target="template">
-      <%= form.fields_for :translations, Translation.new, child_index: 'NEW_RECORD' do |translation_form| %>
-        <%= render 'translation_fields', form: translation_form %>
-      <% end %>
-    </template>
-  </div>
-
-  <div class="form-group">
-    <%= form.label :critical_apparatus, "Critical Apparatus", class: "form-label" %>
-    <%= form.text_area :critical_apparatus, rows: 3, class: "form-control" %>
-    <div class="field-help">Textual notes and variant readings</div>
-  </div>
-
-  <div class="form-group">
-    <%= form.label :meta, "Metadata (JSON)", class: "form-label" %>
-    <%= form.text_area :meta, rows: 4, class: "form-control mono" %>
-    <div class="field-help">Additional metadata in JSON format</div>
+    <%= form.label :iast, "Sanskrit Text (IAST)", class: "form-label" %>
+    <%= form.text_area :iast, rows: 3, class: "form-control" %>
+    <div class="field-help">Sanskrit text in IAST romanization. On save, Devanagari and Sharada will be generated automatically.</div>
   </div>
 
   <div class="form-submit">
     <%= form.submit "Save Changes", class: "btn btn-primary" %>
+    <%= link_to "Cancel", work_lines_path(@line.work, chapter: @line.chapter, anchor: "line-#{@line.id}"),
+                class: "btn btn-secondary",
+                data: { turbo: false },
+                onclick: "if (window.history.length > 1) { window.history.back(); return false; }" %>
   </div>
 <% end %>

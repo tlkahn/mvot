@@ -12,6 +12,8 @@ class Line < ApplicationRecord
   validates :raw_line, presence: true
   validate :validate_critical_apparatus_schema
   before_validation :parse_critical_apparatus_markdown
+  attr_accessor :skip_iast_sync
+  before_validation :sync_scripts_from_iast, if: -> { iast_changed? && !skip_iast_sync }
 
   APPARATUS_SCHEMA = JSON.parse(
     File.read(Rails.root.join("config", "schemas", "critical_apparatus.json"))
@@ -380,6 +382,36 @@ class Line < ApplicationRecord
   end
 
   private
+
+  # Sync raw_line (Devanagari) and other scripts from IAST
+  # Called before validation when IAST changes
+  def sync_scripts_from_iast
+    return if iast.blank?
+
+    service = TransliterationService.new
+    unless service.healthy?
+      errors.add(:base, "Transliteration service is unavailable. Please try again later.")
+      throw(:abort)
+    end
+
+    # Transliterate IAST → Devanagari (raw_line)
+    begin
+      self.raw_line = service.transliterate(iast, from: "IAST", to: "Devanagari")
+      Rails.logger.info "Synced raw_line from IAST: #{raw_line}"
+    rescue TransliterationService::TransliterationError => e
+      errors.add(:iast, "could not be transliterated to Devanagari: #{e.message}")
+      throw(:abort)
+    end
+
+    # Transliterate IAST → Sharada
+    begin
+      self.sharada = service.transliterate(iast, from: "IAST", to: "Sharada")
+      Rails.logger.info "Synced sharada from IAST: #{sharada}"
+    rescue TransliterationService::TransliterationError => e
+      Rails.logger.warn "Failed to transliterate IAST to Sharada: #{e.message}"
+      # Don't abort for Sharada - it's not critical
+    end
+  end
 
   def populate_script_field(field, target_script, service)
     current_value = send(field)

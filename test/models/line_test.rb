@@ -565,13 +565,15 @@ class LineTest < ActiveSupport::TestCase
   end
 
   test "text_with_adopted_variants returns sharada field for sharada script" do
-    line = Line.create!(
+    line = Line.new(
       work: @work,
       locus: "test.adopted.6",
       raw_line: "किं वा",
       iast: "kiṃ vā",
       sharada: "𑆑𑆵𑆁 𑆮𑆳"
     )
+    line.skip_iast_sync = true
+    line.save!
 
     assert_equal "𑆑𑆵𑆁 𑆮𑆳", line.text_with_adopted_variants(:sharada)
   end

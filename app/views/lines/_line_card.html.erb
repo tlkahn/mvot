@@ -1,11 +1,15 @@
 <!-- app/views/lines/_line_card.html.erb -->
 <%= turbo_stream_from "line_#{line.id}" %>
 <div id="line-<%= line.id %>" class="line-card devanagari"
-     data-controller="line-card translation-editor"
+     data-controller="line-card translation-editor<%= ' iast-editor' if admin? %>"
      data-line-card-line-id-value="<%= line.id %>"
      data-line-card-ingest-url-value="<%= ingest_line_path(line) %>"
      data-translation-editor-line-id-value="<%= line.id %>"
      data-translation-editor-translation-en-value="<%= h(line.translation_en) %>"
+     <% if admin? %>
+     data-iast-editor-line-id-value="<%= line.id %>"
+     data-iast-editor-iast-value="<%= h(line.iast) %>"
+     <% end %>
      data-action="global-meta:changed@window->line-card#onGlobalMetaChanged"
      tabindex="0">
 
@@ -63,18 +67,14 @@
           title="Edit translation">
           T
         </button>
-        <button class="copy-btn decompose-button"
-          data-action="click->line-card#copyRawLine click->line-card#stop"
-          title="Copy raw verse">
-          ⧉
-        </button>
-        <button type="button"
-                class="decompose-button"
-                data-action="click->line-card#navigateToNewReading click->line-card#stop"
-                data-line-card-new-reading-url-value="<%= new_line_reading_path(line) %>"
-                title="Create new reading">
-          R
-        </button>
+        <% if admin? %>
+          <button type="button"
+                  class="decompose-button"
+                  data-action="click->iast-editor#edit click->line-card#stop"
+                  title="Edit IAST text">
+            ✎
+          </button>
+        <% end %>
       </div>
     </div>
   </div>
@@ -83,11 +83,33 @@
 
   <!-- original -->
   <div data-line-card-target="original"
+       data-iast-editor-target="display"
        class="orig-text verse">
     <p data-devanagari="<%= h(line.raw_line) %>"
        data-iast="<%= h(iast_with_adopted_variants(line)) %>"
        data-sharada="<%= h(line.sharada) %>"><%= line.raw_line %></p>
   </div>
+
+  <% if admin? %>
+    <!-- IAST inline editor -->
+    <div data-iast-editor-target="editor" class="iast-inline-editor hidden">
+      <textarea data-iast-editor-target="textarea"
+                data-action="input->iast-editor#resizeTextarea keydown->iast-editor#handleKeydown"
+                class="iast-inline-textarea"
+                placeholder="Enter IAST text..."></textarea>
+      <div class="iast-inline-actions">
+        <button type="button"
+                data-iast-editor-target="saveButton"
+                data-action="click->iast-editor#save"
+                class="btn btn-primary btn-sm">Save</button>
+        <button type="button"
+                data-iast-editor-target="cancelButton"
+                data-action="click->iast-editor#cancel"
+                class="btn btn-secondary btn-sm">Cancel</button>
+        <span class="iast-inline-hint">Ctrl+Enter to save, Esc to cancel</span>
+      </div>
+    </div>
+  <% end %>
 
   <hr class="section-divider">
 

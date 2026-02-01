@@ -160,7 +160,11 @@ class LinesController < ApplicationController
   def update
     respond_to do |format|
       if @line.update(line_params)
-        format.html { redirect_to @line, notice: "Line was successfully updated.", status: :see_other }
+        format.html {
+          redirect_to work_lines_path(@line.work, chapter: @line.chapter, anchor: "line-#{@line.id}"),
+                      notice: "Line was successfully updated.",
+                      status: :see_other
+        }
         format.json { render :show, status: :ok, location: @line }
       else
         format.html { render :edit, status: :unprocessable_entity }
@@ -265,7 +269,7 @@ class LinesController < ApplicationController
     # Only allow a list of trusted parameters through.
     def line_params
       params.require(:line).permit(
-        :locus, :raw_line, :translation_en, :critical_apparatus, :meta,
+        :locus, :raw_line, :iast, :translation_en, :critical_apparatus, :meta,
         translations_attributes: [ :id, :content, :translation_work_id, :display_order, :_destroy ]
       )
     end

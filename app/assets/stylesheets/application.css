@@ -2531,3 +2531,63 @@ body.modal-open .theme-toggle {
   border-color: var(--accent);
   box-shadow: 0 4px 12px rgba(212, 165, 116, 0.2);
 }
+
+/* IAST inline editor */
+.iast-inline-editor {
+  padding: 12px;
+  background: var(--bg-subtle);
+  border-radius: 6px;
+  border: 1px solid var(--border-default);
+}
+
+.iast-inline-textarea {
+  width: 100%;
+  min-height: 60px;
+  padding: 0.75rem;
+  border: 2px solid var(--accent);
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 1.25rem;
+  line-height: 1.6;
+  resize: vertical;
+  background: var(--bg);
+  color: var(--ink);
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 8px rgba(184, 138, 59, 0.15);
+  box-sizing: border-box;
+}
+
+.iast-inline-textarea:focus {
+  outline: none;
+  border-color: #a67a35;
+  box-shadow: 0 4px 12px rgba(184, 138, 59, 0.25);
+}
+
+.iast-inline-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.iast-inline-hint {
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+  margin-left: auto;
+}
+
+:root[data-theme="night"] .iast-inline-editor {
+  background: var(--bg-inset);
+  border-color: var(--border-default);
+}
+
+:root[data-theme="night"] .iast-inline-textarea {
+  background: var(--bg);
+  border-color: rgba(212, 165, 116, 0.5);
+  color: var(--ink);
+}
+
+:root[data-theme="night"] .iast-inline-textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 4px 12px rgba(212, 165, 116, 0.2);
+}

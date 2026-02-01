@@ -45,7 +45,9 @@ class VersionableTest < ActiveSupport::TestCase
   end
 
   test "create version includes initial values in changes_data" do
-    line = Line.create!(work: @work, locus: "test.2", raw_line: "test line", iast: "test iast")
+    line = Line.new(work: @work, locus: "test.2", raw_line: "test line", iast: "test iast")
+    line.skip_iast_sync = true
+    line.save!
 
     version = Version.last
     assert_equal "create", version.event
@@ -105,13 +107,15 @@ class VersionableTest < ActiveSupport::TestCase
   end
 
   test "destroy version includes object_snapshot" do
-    line = Line.create!(
+    line = Line.new(
       work: @work,
       locus: "destroy.2",
       raw_line: "destroy test",
       iast: "iast value",
       translation_en: "translation"
     )
+    line.skip_iast_sync = true
+    line.save!
     VersionComment.delete_all
     Version.delete_all
 
