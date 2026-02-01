@@ -74,6 +74,9 @@
                   title="Edit IAST text">
             ✎
           </button>
+          <%= link_to line_history_path(line), class: "decompose-button", title: "View edit history", data: { action: "click->line-card#stop" } do %>
+            H
+          <% end %>
         <% end %>
       </div>
     </div>

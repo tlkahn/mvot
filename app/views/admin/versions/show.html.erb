@@ -82,7 +82,13 @@
   <% elsif @version.parsed_changes_data.present? %>
     <div class="version-section">
       <h2>Changes</h2>
+      <%
+        # Skip non-IAST script fields (they're auto-generated from IAST)
+        # SCRIPT_FIELDS maps script names to { field:, label: }, so extract the field names
+        skip_fields = Line::SCRIPT_FIELDS.values.map { |v| v[:field].to_s } - ["iast"]
+      %>
       <% @version.parsed_changes_data.each do |field, change| %>
+        <% next if skip_fields.include?(field) %>
         <div class="change-item">
           <h3 class="field-name"><%= field.humanize %></h3>
           <div class="diff-container">

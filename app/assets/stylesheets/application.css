@@ -121,6 +121,8 @@ body.lines-index {
   height: 1.125rem;
   transition: all 0.2s ease;
   opacity: 0.7;
+  text-decoration: none;
+  box-sizing: border-box;
 }
 
 .decompose-button:hover {
@@ -128,6 +130,7 @@ body.lines-index {
   color: var(--accent);
   border-color: var(--accent);
   background: rgba(184, 138, 59, 0.05);
+  text-decoration: none;
 }
 
 .decompose-button:active {
