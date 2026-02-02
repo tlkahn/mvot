@@ -19,7 +19,7 @@
           <% if (url = safe_skim_url(reading)) %>
             <a href="<%= url %>" class="icon-btn" title="Open in Skim"><%= pdf_icon_svg %></a>
           <% end %>
-          <%= render "manuscript_viewer", reading: reading, icon_only: true %>
+          <%= render "readings/manuscript_viewer", reading: reading, icon_only: true %>
         </div>
       </div>
     <% end %>
