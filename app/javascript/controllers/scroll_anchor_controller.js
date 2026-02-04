@@ -151,20 +151,43 @@ export default class extends Controller {
     }
   }
 
-  handlePopState(event) {
+  handlePopState() {
     const hash = decodeURIComponent(window.location.hash.slice(1))
     if (hash) {
       this.scrollToAnchor(hash)
     }
   }
 
-  handleReadingModeChange(event) {
+  handleReadingModeChange() {
     // When entering/exiting reading mode, maintain scroll position
     // The anchor in the URL will ensure we stay at the same verse
     if (this.currentAnchor) {
+      // Save the anchor to preserve - layout changes may cause observer to detect different verse
+      const anchorToPreserve = this.currentAnchor
+
+      // Immediately disable observer updates to prevent anchor drift during layout change
+      this.isScrolling = true
+
       // Small delay to let reading mode CSS take effect
       setTimeout(() => {
-        this.scrollToAnchor(this.currentAnchor)
+        const card = this.lineCards.find(c => c.anchor === anchorToPreserve || c.lineId === anchorToPreserve)
+        if (card) {
+          card.element.scrollIntoView({ behavior: 'smooth', block: 'start' })
+          card.element.classList.add('scroll-highlight')
+          setTimeout(() => {
+            card.element.classList.remove('scroll-highlight')
+          }, 1500)
+        }
+
+        // After scroll animation completes, restore the correct anchor and re-enable observer
+        setTimeout(() => {
+          this.currentAnchor = anchorToPreserve
+          // Force URL to preserved anchor in case observer detected a different one
+          const encodedAnchor = encodeURIComponent(anchorToPreserve)
+          const newUrl = window.location.pathname + window.location.search + '#' + encodedAnchor
+          window.history.replaceState(window.history.state || {}, '', newUrl)
+          this.isScrolling = false
+        }, 1000)
       }, 100)
     }
   }
