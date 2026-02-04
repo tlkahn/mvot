@@ -86,7 +86,10 @@ export default class extends Controller {
 
   handleClickOutside(event) {
     // Check if click is outside both the menu and toggle button
-    if (!this.element.contains(event.target)) {
+    const clickedInMenu = this.hasMenuTarget && this.menuTarget.contains(event.target)
+    const clickedOnToggle = this.hasToggleTarget && this.toggleTarget.contains(event.target)
+
+    if (!clickedInMenu && !clickedOnToggle) {
       this.closeMenu()
     }
   }
