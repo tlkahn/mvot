@@ -30,12 +30,20 @@ export default class extends Controller {
       localStorage.setItem("readingMode", "true")
     }
     this.updateToggleState()
+    this.dispatchModeChange(true)
   }
 
   disableReadingMode() {
     document.body.classList.remove("reading-mode")
     localStorage.setItem("readingMode", "false")
     this.updateToggleState()
+    this.dispatchModeChange(false)
+  }
+
+  dispatchModeChange(enabled) {
+    document.dispatchEvent(new CustomEvent('reading-mode:changed', {
+      detail: { enabled }
+    }))
   }
 
   updateToggleState() {

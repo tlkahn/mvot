@@ -33,6 +33,21 @@ body.lines-index {
   margin-inline: auto;
   cursor: pointer;
   box-sizing: border-box;
+  scroll-margin-top: 80px; /* Account for fixed header when scrolling to anchor */
+}
+
+/* Scroll anchor highlight effect */
+.line-card.scroll-highlight {
+  animation: scroll-highlight 1.5s ease-out;
+}
+
+@keyframes scroll-highlight {
+  0% {
+    box-shadow: 0 0 0 3px var(--accent-emphasis);
+  }
+  100% {
+    box-shadow: var(--shadow-small);
+  }
 }
 
 .line-header {
@@ -2651,6 +2666,7 @@ body.reading-mode .line-card {
   border-radius: 12px;
   background: var(--bg);
   box-shadow: 0 2px 8px rgba(0,0,0,.04);
+  scroll-margin-top: 60px; /* Smaller margin since header is simpler in reading mode */
 }
 
 body.reading-mode .line-card:first-child {
