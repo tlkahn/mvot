@@ -77,7 +77,7 @@
       </div>
     <% end %>
 
-    <div data-controller="navigation"
+    <div data-controller="navigation reading-mode"
          data-navigation-work-id-value="<%= @work&.id || 0 %>"
          data-navigation-current-chapter-value="<%= @current_chapter || 0 %>"
          data-navigation-available-chapters-value="<%= (@available_chapters || []).to_json %>">
@@ -97,6 +97,15 @@
                   aria-pressed="false">
             <span>▶</span>
             <span class="nav-menu-label">Meta</span>
+          </button>
+
+          <button class="nav-menu-item"
+                  data-reading-mode-target="toggle"
+                  data-action="click->reading-mode#toggle"
+                  aria-pressed="false"
+                  aria-label="Toggle reading mode">
+            <span>📖</span>
+            <span class="nav-menu-label">Reader Mode</span>
           </button>
 
           <% if @work&.persisted? %>
@@ -132,6 +141,13 @@
           </button>
         </div>
       </div>
+
+      <!-- Floating exit button for reading mode -->
+      <button class="reading-mode-exit"
+              data-action="click->reading-mode#toggle"
+              aria-label="Exit reading mode">
+        <span>✕</span> Exit Reader
+      </button>
 
     <%= yield %>
 

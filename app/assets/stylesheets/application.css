@@ -116,6 +116,7 @@ body.lines-index {
   border: 1px solid var(--border, rgba(0, 0, 0, 0.1));
   border-radius: 4px;
   cursor: pointer;
+  user-select: none;
   font-size: 0.875rem;
   line-height: 0.875rem;
   height: 1.125rem;
@@ -2593,4 +2594,218 @@ body.modal-open .theme-toggle {
 :root[data-theme="night"] .iast-inline-textarea:focus {
   border-color: var(--accent);
   box-shadow: 0 4px 12px rgba(212, 165, 116, 0.2);
+}
+
+/* ========================================
+   READING MODE
+   Distraction-free reading experience with
+   larger fonts and cleaner layout
+   ======================================== */
+
+/* Reading mode body state */
+body.reading-mode {
+  --reading-verse-size: clamp(2.2rem, 2rem + 2vw, 3rem);
+  --reading-line-height: 1.9;
+  --reading-card-padding: 24px 32px;
+  --reading-card-gap: 32px;
+}
+
+/* Hide distracting elements in reading mode */
+body.reading-mode .line-controls,
+body.reading-mode .word-by-word-container,
+body.reading-mode .word-sidebar,
+body.reading-mode .chapter-navigation,
+body.reading-mode .header-controls,
+body.reading-mode .nav-toggle,
+body.reading-mode .section-divider {
+  display: none !important;
+}
+
+/* Style header info in reading mode */
+body.reading-mode .line-header {
+  padding-right: 0;
+  text-align: center;
+  margin-bottom: 12px;
+}
+
+body.reading-mode .line-header-info {
+  justify-content: center;
+}
+
+/* Single column centered layout */
+body.reading-mode .layout .columns {
+  display: block;
+}
+
+body.reading-mode .lines-column {
+  max-width: 50rem;
+  margin: 0 auto;
+}
+
+/* Enhanced line card styling for reading */
+body.reading-mode .line-card {
+  max-inline-size: none;
+  padding: var(--reading-card-padding);
+  margin: var(--reading-card-gap) auto;
+  border: none;
+  border-radius: 12px;
+  background: var(--bg);
+  box-shadow: 0 2px 8px rgba(0,0,0,.04);
+}
+
+body.reading-mode .line-card:first-child {
+  margin-top: 16px;
+}
+
+/* Much larger verse text */
+body.reading-mode .orig-text.verse,
+body.reading-mode .orig-text p {
+  font-size: var(--reading-verse-size);
+  line-height: var(--reading-line-height);
+  text-align: center;
+}
+
+body.reading-mode .decomp-text.verse,
+body.reading-mode .decomp-text p {
+  font-size: calc(var(--reading-verse-size) * 0.85);
+  line-height: var(--reading-line-height);
+  text-align: center;
+}
+
+body.reading-mode .orig-text,
+body.reading-mode .decomp-text {
+  display: block;
+  max-inline-size: 100%;
+  margin: 0 auto;
+}
+
+/* Translation styling in reading mode */
+body.reading-mode .translation-container {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--rule);
+}
+
+body.reading-mode .translation-container p {
+  font-size: 1.15rem;
+  line-height: 1.8;
+  text-align: center;
+  color: var(--ink);
+  font-style: italic;
+  max-width: 42rem;
+  margin: 0 auto;
+}
+
+/* Critical apparatus in reading mode */
+body.reading-mode .critical-apparatus-container {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+}
+
+body.reading-mode .critical-apparatus {
+  font-size: 0.95rem;
+  max-width: 42rem;
+  margin: 0 auto;
+}
+
+/* Page header in reading mode */
+body.reading-mode .lines-page .header {
+  padding: 24px 16px 32px;
+}
+
+body.reading-mode .lines-page .header h1 {
+  font-size: 2rem;
+  font-weight: 500;
+}
+
+/* Ensure smooth transitions */
+body.reading-mode .line-card,
+body.reading-mode .orig-text,
+body.reading-mode .decomp-text,
+body.reading-mode .translation-container {
+  transition: all 0.3s ease;
+}
+
+/* Night theme adjustments for reading mode */
+:root[data-theme="night"] body.reading-mode .line-card {
+  background: var(--bg-subtle);
+  box-shadow: 0 2px 8px rgba(0,0,0,.2);
+}
+
+/* Mobile adjustments for reading mode */
+@media (max-width: 600px) {
+  body.reading-mode {
+    --reading-verse-size: clamp(1.5rem, 1.3rem + 2vw, 2rem);
+    --reading-card-padding: 20px 16px;
+    --reading-card-gap: 20px;
+  }
+
+  body.reading-mode .translation-container p {
+    font-size: 1.05rem;
+    text-align: left;
+  }
+
+  body.reading-mode .orig-text.verse,
+  body.reading-mode .orig-text p,
+  body.reading-mode .decomp-text.verse,
+  body.reading-mode .decomp-text p {
+    text-align: left;
+  }
+}
+
+/* Reading mode toggle button in nav menu */
+.reading-mode-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Floating reading mode exit button - hidden by default */
+.reading-mode-exit {
+  display: none;
+}
+
+body.reading-mode .reading-mode-exit {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  background: var(--bg);
+  border: 1px solid var(--border-default);
+  border-radius: 24px;
+  box-shadow: var(--shadow-large);
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+  transition: all 0.2s ease;
+}
+
+body.reading-mode .reading-mode-exit:hover {
+  background: var(--bg-subtle);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0,0,0,.15);
+}
+
+body.reading-mode .reading-mode-exit span {
+  font-size: 16px;
+}
+
+:root[data-theme="night"] body.reading-mode .reading-mode-exit {
+  background: var(--bg-subtle);
+  border-color: var(--border-default);
+}
+
+@media (max-width: 600px) {
+  body.reading-mode .reading-mode-exit {
+    bottom: 16px;
+    right: 16px;
+    padding: 10px 16px;
+    font-size: 13px;
+  }
 }
