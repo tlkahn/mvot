@@ -1,0 +1,131 @@
+digraph VijnanabhairavoLineage {
+    // ═══════════════════════════════════════════════════════════════
+    // Graph settings — scholarly monochrome aesthetic
+    // ═══════════════════════════════════════════════════════════════
+    fontname="SFabiol";
+    fontsize=14;
+    rankdir=TB;
+    splines=polyline;
+    nodesep=0.5;
+    ranksep=0.85;
+    bgcolor="white";
+    margin=0.4;
+
+    // Default node styling
+    node [
+        shape=box,
+        style="rounded",
+        fontname="SFabiol",
+        fontsize=9,
+        color="#2a2a2a",
+        fillcolor="white",
+        penwidth=0.8,
+        margin="0.12,0.06"
+    ];
+
+    edge [
+        color="#3a3a3a",
+        penwidth=0.7,
+        arrowsize=0.6
+    ];
+
+    // ═══════════════════════════════════════════════════════════════
+    // ROOT
+    // ═══════════════════════════════════════════════════════════════
+    nisvasatattva [
+        label=<<I>Niśvāsatattvasaṃhitā</I><BR/><FONT POINT-SIZE="7">(Uttarasūtra &amp; Nayasūtra)</FONT><BR/><FONT POINT-SIZE="7"><I>c.</I> 450–650 CE</FONT>>,
+        style="rounded,filled",
+        fillcolor="#f0f0f0"
+    ];
+
+    // ═══════════════════════════════════════════════════════════════
+    // LEFT BRANCH — ŚAIVA SIDDHĀNTA
+    // ═══════════════════════════════════════════════════════════════
+    early_siddhanta [
+        label=<<FONT POINT-SIZE="8">EARLY SIDDHĀNTA</FONT><BR/><FONT POINT-SIZE="8"><I>Raurava</I>, <I>Kiraṇa</I>, <I>Sarvajñānottara</I></FONT><BR/><FONT POINT-SIZE="7">6th–7th c. CE</FONT>>
+    ];
+
+    siddhanta [
+        label=<<FONT POINT-SIZE="8">SIDDHĀNTA</FONT><BR/><FONT POINT-SIZE="8"><I>Mataṅga</I>, <I>Mṛgendra</I></FONT>>
+    ];
+
+    krama [
+        label=<<FONT POINT-SIZE="8">KRAMA</FONT><BR/><FONT POINT-SIZE="8"><I>Jayadrathayāmala</I> Ṣaṭka 1</FONT><BR/><FONT POINT-SIZE="7">9th–10th c. CE</FONT>>
+    ];
+
+    // ═══════════════════════════════════════════════════════════════
+    // RIGHT BRANCH — TRIKA
+    // ═══════════════════════════════════════════════════════════════
+    svayambhuva [
+        label=<<I>Svāyambhuvasūtrasaṃgraha</I><BR/><FONT POINT-SIZE="7">6th–7th c. CE</FONT>>
+    ];
+
+    malinivijayottara [
+        label=<<I>Mālinīvijayottara</I><BR/><FONT POINT-SIZE="7">7th c. CE</FONT>>
+    ];
+
+    tantrasadbhava [
+        label=<<I>Tantrasadbhāva</I><BR/><FONT POINT-SIZE="7">8th–9th c. CE</FONT>>
+    ];
+
+    // ═══════════════════════════════════════════════════════════════
+    // CENTRAL — VIJÑĀNABHAIRAVA
+    // ═══════════════════════════════════════════════════════════════
+    vijnanabhairava [
+        label=<<B><I>VIJÑĀNABHAIRAVA</I></B>>,
+        style="rounded,filled",
+        fillcolor="#e0e0e0",
+        penwidth=1.2
+    ];
+
+    // ═══════════════════════════════════════════════════════════════
+    // KAULA INFLUENCE
+    // ═══════════════════════════════════════════════════════════════
+    kaula [
+        label=<<FONT POINT-SIZE="8">KAULA</FONT><BR/><FONT POINT-SIZE="8"><I>Kulasāra</I>, <I>Kulapañcāśikā</I></FONT>>
+    ];
+
+    // ═══════════════════════════════════════════════════════════════
+    // SYNTHESIS — KAULA-TRIKA
+    // ═══════════════════════════════════════════════════════════════
+    kaula_trika [
+        label=<<FONT POINT-SIZE="8">KAULA-TRIKA</FONT>>
+    ];
+
+    kubjikamata [
+        label=<<I>Kubjikāmata</I>>
+    ];
+
+    // ═══════════════════════════════════════════════════════════════
+    // EDGES
+    // ═══════════════════════════════════════════════════════════════
+
+    // From root
+    nisvasatattva -> early_siddhanta;
+    nisvasatattva -> svayambhuva;
+
+    // Siddhānta branch
+    early_siddhanta -> siddhanta;
+    siddhanta -> krama;
+
+    // Trika branch
+    svayambhuva -> malinivijayottara;
+    malinivijayottara -> tantrasadbhava;
+    tantrasadbhava -> vijnanabhairava;
+
+    // Kaula influence (dashed to indicate lateral influence)
+    kaula -> vijnanabhairava [style=dashed, constraint=false];
+
+    // Downstream synthesis
+    vijnanabhairava -> kaula_trika;
+    kaula_trika -> kubjikamata [constraint=false];
+    kaula -> kubjikamata [style=invis];
+
+    // ═══════════════════════════════════════════════════════════════
+    // LAYOUT CONSTRAINTS
+    // ═══════════════════════════════════════════════════════════════
+    {rank=same; early_siddhanta; svayambhuva}
+    {rank=same; siddhanta; malinivijayottara}
+    {rank=same; krama; tantrasadbhava; kaula}
+    {rank=same; kaula_trika; kubjikamata}
+}

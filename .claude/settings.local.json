@@ -2,7 +2,9 @@
   "permissions": {
     "allow": [
       "Bash(ruby -c:*)",
-      "Bash(bin/rails test:*)"
+      "Bash(bin/rails test:*)",
+      "Bash(ssh:*)",
+      "Bash(scp:*)"
     ],
     "deny": [],
     "ask": []
