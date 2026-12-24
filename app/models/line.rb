@@ -9,6 +9,11 @@ class Line < ApplicationRecord
   has_many :readings, dependent: :destroy
   has_many :witnessed_by_manuscripts, through: :readings, source: :manuscript
   accepts_nested_attributes_for :translations, allow_destroy: true, reject_if: :all_blank
+  # The order of the text. Lines are created in text order, so the id is the position, unless a line was
+  # added later between two others: then `position` says where it goes (1955.5 is between 1955 and 1956).
+  POSITION = "COALESCE(lines.position, lines.id)"
+  scope :in_text_order, -> { order(Arel.sql(POSITION), :id) }
+
   validates :raw_line, presence: true
   validate :validate_critical_apparatus_schema
   before_validation :parse_critical_apparatus_markdown
@@ -360,16 +365,20 @@ class Line < ApplicationRecord
     overlaps
   end
 
-  # Get the next line in the work by id order
-  # @return [Line, nil] the next line, or nil if this is the last line
-  def next_line
-    work.lines.where("id > ?", id).order(:id).first
+  def text_position
+    position || id
   end
 
-  # Get the previous line in the work by id order
+  # Get the next line in the work in text order
+  # @return [Line, nil] the next line, or nil if this is the last line
+  def next_line
+    work.lines.where("#{POSITION} > ?", text_position).in_text_order.first
+  end
+
+  # Get the previous line in the work in text order
   # @return [Line, nil] the previous line, or nil if this is the first line
   def previous_line
-    work.lines.where("id < ?", id).order(id: :desc).first
+    work.lines.where("#{POSITION} < ?", text_position).order(Arel.sql("#{POSITION} DESC")).first
   end
 
   # Format anchor metadata for display
