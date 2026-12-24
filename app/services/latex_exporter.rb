@@ -171,11 +171,11 @@ class LatexExporter
     latex = []
 
     # Eager load associations to avoid N+1 queries
-    lines = work.lines.order(:id).includes(originals: :items, readings: :manuscript)
+    lines = work.lines.in_text_order.includes(originals: :items, readings: :manuscript)
 
     # Filter lines by max_line_id if specified
     if @options[:max_line_id].present? && @options[:max_line_id] > 0
-      lines = lines.where("id <= ?", @options[:max_line_id])
+      lines = lines.where("#{Line::POSITION} <= ?", @options[:max_line_id])
     end
 
     # Collect all manuscripts for command definitions

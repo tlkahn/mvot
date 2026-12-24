@@ -612,4 +612,19 @@ class LineTest < ActiveSupport::TestCase
 
     assert_equal "kiṃ vā", line.text_with_adopted_variants
   end
+
+  test "a line added later appears at its position in lists, navigation and export" do
+    work = Work.create!(name: "Order", slug: "order")
+    first, second = %w[ka kha].map { |text| work.lines.create!(raw_line: text) }
+    heading = work.lines.create!(raw_line: "uvāca", position: first.id + 0.5)
+
+    assert_equal [ first, heading, second ], work.lines.in_text_order.to_a
+    assert_equal [ heading, second, nil ], [ first, heading, second ].map(&:next_line)
+    assert_equal [ nil, first, heading ], [ first, heading, second ].map(&:previous_line)
+
+    latex = LatexExporter.new(work, script: :devanagari).export
+    assert_operator latex.index("uvāca"), :<, latex.index("kha")
+    limited = LatexExporter.new(work, script: :devanagari, max_line_id: first.id).export
+    assert_not_includes limited, "uvāca"
+  end
 end
