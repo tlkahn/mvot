@@ -1,6 +1,5 @@
-GIT
-  remote: https://github.com/tlkahn/rbai
-  revision: 0ca7c0bf26687333efddddb3c572642e008e24ed
+PATH
+  remote: vendor/gems/rbai
   specs:
     rbai (0.2.6)
       httparty (~> 0.23.1)
@@ -92,7 +91,7 @@ GEM
     bindex (0.8.1)
     bootsnap (1.21.1)
       msgpack (~> 1.2)
-    brakeman (7.1.2)
+    brakeman (8.1.1)
       racc
     builder (3.3.0)
     capybara (3.40.0)
@@ -430,7 +429,7 @@ PLATFORMS
 DEPENDENCIES
   bcrypt (~> 3.1.7)
   bootsnap
-  brakeman (~> 7.1.1)
+  brakeman
   capybara
   commonmarker
   debug

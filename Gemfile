@@ -45,7 +45,7 @@ group :development, :test do
   gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"
 
   # Static analysis for security vulnerabilities [https://brakemanscanner.org/]
-  gem "brakeman", "~> 7.1.1", require: false
+  gem "brakeman", require: false
 
   # Omakase Ruby styling [https://github.com/rails/rubocop-rails-omakase/]
   gem "rubocop-rails-omakase", require: false
@@ -82,4 +82,5 @@ gem "json-schema"
 gem "diff-lcs"
 gem "pandoc-ruby"
 
-gem "rbai", git: "https://github.com/tlkahn/rbai"
+# LLM client, formerly github.com/tlkahn/rbai (archived), vendored at 0ca7c0b
+gem "rbai", path: "vendor/gems/rbai"

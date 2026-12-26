@@ -14,6 +14,10 @@ module ActiveSupport
     # Configure fixture class mappings for irregular plurals
     set_fixture_class lacunae: Lacuna
 
+    # Versionable reads the acting user from a thread-local; reset it so one
+    # test's user cannot leak into the next test on the same thread.
+    setup { Thread.current[:version_user] = nil }
+
     # Add more helper methods to be used by all tests here...
   end
 end
