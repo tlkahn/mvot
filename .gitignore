@@ -51,3 +51,5 @@ lib/bibliography/*
 stemmatology/*
 !stemmatology/stemma_analysis.ipynb
 !stemmatology/stemmatology.md
+
+docs/plans
