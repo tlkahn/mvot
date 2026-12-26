@@ -21,9 +21,12 @@ jobs:
           chmod 644 ~/.ssh/known_hosts
 
       - name: Setup SSH for private gems
-        uses: webfactory/ssh-agent@v0.7.0
+        uses: webfactory/ssh-agent@v0.10.0
         with:
           ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+
+      - name: Fetch GitHub gems over SSH
+        run: git config --global url."ssh://git@github.com/".insteadOf "https://github.com/"
 
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
@@ -49,9 +52,12 @@ jobs:
           chmod 644 ~/.ssh/known_hosts
 
       - name: Setup SSH for private gems
-        uses: webfactory/ssh-agent@v0.7.0
+        uses: webfactory/ssh-agent@v0.10.0
         with:
           ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+
+      - name: Fetch GitHub gems over SSH
+        run: git config --global url."ssh://git@github.com/".insteadOf "https://github.com/"
 
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
@@ -76,9 +82,12 @@ jobs:
           chmod 644 ~/.ssh/known_hosts
 
       - name: Setup SSH for private gems
-        uses: webfactory/ssh-agent@v0.7.0
+        uses: webfactory/ssh-agent@v0.10.0
         with:
           ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+
+      - name: Fetch GitHub gems over SSH
+        run: git config --global url."ssh://git@github.com/".insteadOf "https://github.com/"
 
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
@@ -123,9 +132,12 @@ jobs:
           chmod 644 ~/.ssh/known_hosts
 
       - name: Setup SSH for private gems
-        uses: webfactory/ssh-agent@v0.7.0
+        uses: webfactory/ssh-agent@v0.10.0
         with:
           ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+
+      - name: Fetch GitHub gems over SSH
+        run: git config --global url."ssh://git@github.com/".insteadOf "https://github.com/"
 
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
