@@ -34,8 +34,9 @@
 /config/master.key
 /config/credentials/production.key
 
-# Ignore vendors
-vendor
+# Ignore vendors, except gems vendored into this repo
+/vendor/*
+!/vendor/gems/
 *.sql
 
 # Claude code

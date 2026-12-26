@@ -1,6 +1,5 @@
-GIT
-  remote: https://github.com/tlkahn/rbai
-  revision: 0ca7c0bf26687333efddddb3c572642e008e24ed
+PATH
+  remote: vendor/gems/rbai
   specs:
     rbai (0.2.6)
       httparty (~> 0.23.1)

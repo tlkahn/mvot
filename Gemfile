@@ -82,4 +82,5 @@ gem "json-schema"
 gem "diff-lcs"
 gem "pandoc-ruby"
 
-gem "rbai", git: "https://github.com/tlkahn/rbai"
+# LLM client, formerly github.com/tlkahn/rbai (archived), vendored at 0ca7c0b
+gem "rbai", path: "vendor/gems/rbai"
