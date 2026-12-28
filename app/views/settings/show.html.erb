@@ -23,6 +23,7 @@
 
   <% if @errors.any? %>
     <div class="form-errors">
+      <h2>Nothing was saved. Please correct this and enter new keys again.</h2>
       <ul>
         <% @errors.each do |key, message| %>
           <li><%= key %> <%= message %></li>

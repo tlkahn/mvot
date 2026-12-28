@@ -65,6 +65,31 @@ class LocalSettingsTest < ActiveSupport::TestCase
     assert_equal :credentials, LocalSettings.source("OPENAI_API_KEY")
   end
 
+  test "removing a key wins over a new value for it" do
+    LocalSettings.save("SANSKRIT_API_KEY" => "abc")
+
+    LocalSettings.save({ "SANSKRIT_API_KEY" => "def" }, [ "SANSKRIT_API_KEY" ])
+
+    assert_nil ENV["SANSKRIT_API_KEY"]
+  end
+
+  test "an empty variable in the shell switches a saved key off" do
+    LocalSettings.save("OPENAI_API_KEY" => "abc")
+
+    restart("OPENAI_API_KEY" => "")
+
+    assert_equal "", ENV["OPENAI_API_KEY"]
+    assert_equal :shell, LocalSettings.source("OPENAI_API_KEY")
+  end
+
+  test "other lines in the file are kept" do
+    LocalSettings.file.write("# my notes\nEDITOR=emacs\n\nSANSKRIT_API_KEY=abc\n")
+
+    LocalSettings.save("SANSKRIT_API_KEY" => "def")
+
+    assert_equal "# my notes\nEDITOR=emacs\n\nSANSKRIT_API_KEY=def\n", LocalSettings.file.read
+  end
+
   test "only the owner can read the file" do
     LocalSettings.save("SANSKRIT_API_KEY" => "abc")
 
