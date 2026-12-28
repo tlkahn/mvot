@@ -78,7 +78,7 @@ class CopyMergeTest < ActiveSupport::TestCase
       decisions: { "lines" => { 7 => { "translation_en" => "both" } } }, now: Time.utc(2026, 12, 28, 9)
     )
 
-    assert_equal [ "both", "y", "2026-12-28T09:00:00.000000" ], plan.rows["lines"][7].data.values_at("translation_en", "iast", "updated_at")
+    assert_equal [ "both", "y", "2026-12-28T09:00:00" ], plan.rows["lines"][7].data.values_at("translation_en", "iast", "updated_at")
     version = plan.rows["versions"][2]
     assert_equal [ "Line", 7, "update", nil, false ], version.data.values_at("versionable_type", "versionable_id", "event", "user_id", "reviewed")
     assert_equal({ "translation_en" => { "before" => "theirs", "after" => "both" } }, version["changes_data"])
@@ -124,7 +124,7 @@ class CopyMergeTest < ActiveSupport::TestCase
 
   test "the plan is written into a restore of the development copy" do
     connection.exec("INSERT INTO solid_queue_jobs (queue_name, class_name, created_at, updated_at) VALUES ('default', 'OldJob', now(), now())")
-    development = CopyMerge::Copy.read(connection)
+    development = restored_copy
     line, reading = lines(:one), readings(:one)
     original = JSON.generate(row(1_500_000_000, line_id: line.id, original: "जगत्", seq: 99, items_count: 0))
     production = changed(development,
@@ -146,7 +146,7 @@ class CopyMergeTest < ActiveSupport::TestCase
   end
 
   test "nothing is written while a row is undecided, or into another database" do
-    development = CopyMerge::Copy.read(connection)
+    development = restored_copy
     id = lines(:one).id
     undecided = changed(development, "lines" => { id => development["lines"][id].with("iast" => "theirs") })
     error = assert_raises(CopyMerge::Error) { apply(development, undecided) }
@@ -160,7 +160,7 @@ class CopyMergeTest < ActiveSupport::TestCase
 
   test "a merge that is rolled back leaves the next ids alone" do
     next_id = -> { connection.exec("SELECT last_value FROM versions_id_seq").getvalue(0, 0) }
-    development = CopyMerge::Copy.read(connection)
+    development = restored_copy
     before = next_id.call
 
     ActiveRecord::Base.transaction(requires_new: true) do
@@ -195,12 +195,71 @@ class CopyMergeTest < ActiveSupport::TestCase
   end
 
   test "a result that is not what was planned is an error" do
-    development = CopyMerge::Copy.read(connection)
+    development = restored_copy
     original = CopyMerge::Row.from(row(1_500_000_000, line_id: lines(:one).id, original: "जगत्", seq: 99, items_count: 0))
     connection.exec("CREATE RULE lost AS ON INSERT TO originals DO INSTEAD NOTHING")
 
     error = assert_raises(CopyMerge::Error) { apply(development, changed(development, "originals" => { 1_500_000_000 => original })) }
     assert_includes error.message, "originals"
+  end
+
+  test "a merge time with trailing zeros is written the way Postgres writes it" do
+    development = restored_copy
+    line = development["lines"][lines(:one).id]
+    production = changed(development, "lines" => { line["id"] => line.with("translation_en" => "theirs", "updated_at" => "2100-01-01T00:00:00") })
+
+    [ 0, 123_450 ].each do |microseconds|
+      plan = CopyMerge::Plan.new(development: development, production: production, now: Time.utc(2026, 12, 28, 9, 0, 0, microseconds),
+                                 decisions: { "lines" => { line["id"] => { "translation_en" => "both" } } })
+      ActiveRecord::Base.transaction(requires_new: true) do
+        assert_nothing_raised { CopyMerge::Apply.new(connection, plan).call }
+        raise ActiveRecord::Rollback
+      end
+    end
+  end
+
+  test "a text by hand is refused for a field that both copies agree on" do
+    copies = { development: { "lines" => [ row(1, iast: "same") ] }, production: { "lines" => [ row(1, iast: "same", updated_at: FEBRUARY) ] } }
+
+    error = assert_raises(CopyMerge::Error) { plan(**copies, decisions: { "lines" => { 1 => { "iast" => "older" } } }) }
+    assert_includes error.message, "iast"
+  end
+
+  test "a job that only the target has shows that it is no fresh restore" do
+    development = restored_copy
+    connection.exec("INSERT INTO solid_queue_jobs (queue_name, class_name, created_at, updated_at) VALUES ('default', 'NewJob', now(), now())")
+
+    error = assert_raises(CopyMerge::Error) { apply(development, development) }
+    assert_includes error.message, "solid_queue_jobs"
+  end
+
+  test "a copy is never its own target" do
+    here = CopyMerge::Copy.read(connection)
+
+    [ [ here, restored_copy ], [ restored_copy, here ] ].each do |development, production|
+      error = assert_raises(CopyMerge::Error) { apply(development, production) }
+      assert_includes error.message, "one of the two copies"
+    end
+  end
+
+  test "the id of a deleted row is not given out again" do
+    development = restored_copy
+    destroyed = Version.new(id: 1, versionable_type: "Line", versionable_id: 1_700_000_000, event: "destroy").attributes.merge("created_at" => JANUARY)
+    production = changed(development, "versions" => { 1 => CopyMerge::Row.from(destroyed) })
+    connection.exec("ALTER SEQUENCE lemmas_id_seq RESTART WITH 1700000000")
+
+    apply(development, production)
+
+    assert_operator Line.connection.select_value("SELECT nextval('lines_id_seq')"), :>, 1_700_000_000
+    assert_equal 1_700_000_000, Lemma.connection.select_value("SELECT nextval('lemmas_id_seq')")
+  end
+
+  test "nobody else can write while the merge runs" do
+    development = restored_copy
+    apply(development, development)
+
+    locked = connection.exec("SELECT relation::regclass::text FROM pg_locks WHERE pid = pg_backend_pid() AND mode = 'ExclusiveLock' AND relation IS NOT NULL").column_values(0)
+    assert_empty CopyMerge::TABLES + development.queues.keys - locked
   end
 
   private
@@ -215,8 +274,14 @@ class CopyMergeTest < ActiveSupport::TestCase
     CopyMerge::Copy.new(tables.transform_values { |rows| rows.to_h { |data| [ data["id"], CopyMerge::Row.from(data) ] } }, **options)
   end
 
+  # The test database as the restore of a copy that lives somewhere else.
+  def restored_copy
+    here = CopyMerge::Copy.read(connection)
+    CopyMerge::Copy.new(here.tables, migrations: here.migrations, queues: here.queues)
+  end
+
   def changed(copy, rows)
-    CopyMerge::Copy.new(copy.tables.merge(rows) { |_, before, after| before.merge(after) }, migrations: copy.migrations)
+    CopyMerge::Copy.new(copy.tables.merge(rows) { |_, before, after| before.merge(after) }, migrations: copy.migrations, queues: copy.queues)
   end
 
   def apply(development, production)

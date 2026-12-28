@@ -36,7 +36,7 @@ module CopyMerge
 
   # The rows of one database: { "lines" => { 1933 => Row } }
   class Copy
-    attr_reader :tables, :migrations, :queues
+    attr_reader :tables, :migrations, :queues, :database
 
     # `connection` is a PG::Connection.
     def self.read(connection)
@@ -50,14 +50,17 @@ module CopyMerge
         rows = connection.exec("SELECT id, to_jsonb(t)::text FROM #{table} t ORDER BY id").values
         [ table, rows.to_h { |id, json| [ id.to_i, Row.new(json, {}) ] } ]
       end
-      new(tables, migrations: column.("SELECT version FROM schema_migrations ORDER BY 1"),
+      # Tells databases apart, whatever connection string led to them.
+      database = connection.exec("SELECT pg_postmaster_start_time()::text, oid::text FROM pg_database WHERE datname = current_database()").values.first
+      new(tables, database: database, migrations: column.("SELECT version FROM schema_migrations ORDER BY 1"),
                   queues: queues.to_h { |name| [ name, column.("SELECT count(*) FROM #{name}").first.to_i ] })
     end
 
-    def initialize(tables, migrations: [], queues: {})
+    def initialize(tables, migrations: [], queues: {}, database: nil)
       @tables = TABLES.to_h { |table| [ table, tables.fetch(table, {}) ] }
       @migrations = migrations
       @queues = queues
+      @database = database
     end
 
     def [](table) = tables.fetch(table)
@@ -130,7 +133,7 @@ module CopyMerge
           next if SIDES.include?(decision)
 
           by_hand = decision.is_a?(Hash) && TABLES_WITH_HISTORY.include?(table)
-          unknown = by_hand ? decision.keys - difference.development.data.keys : [ decision ]
+          unknown = by_hand ? decision.keys - difference.columns : [ decision ]
           raise Error, "the decision for #{table} #{id} makes no sense: #{unknown.join(', ')}" if unknown.any?
         end
       end
@@ -169,7 +172,8 @@ module CopyMerge
       end
     end
 
-    def timestamp = @now.strftime("%Y-%m-%dT%H:%M:%S.%6N")
+    # Postgres drops zeros at the end of a fraction, and the result is compared with the plan.
+    def timestamp = @now.strftime("%Y-%m-%dT%H:%M:%S.%6N").sub(/\.?0+\z/, "")
 
     def correct_counters
       COUNTERS.each do |table, counters|
@@ -268,6 +272,7 @@ module CopyMerge
     end
 
     def call
+      lock
       check_target
       # Jobs of the past. Their arguments hold version ids that no longer fit.
       @plan.development.queues.each_key { |table| @connection.exec("DELETE FROM #{table}") }
@@ -279,12 +284,19 @@ module CopyMerge
 
     private
 
+    # Reading stays possible. Without this, a comment written after the check would be deleted.
+    def lock
+      @connection.exec("LOCK TABLE #{(TABLES + @plan.development.queues.keys).join(', ')} IN EXCLUSIVE MODE")
+    end
+
     def check_target
       undecided = @plan.undecided.map { |difference| "#{difference.table} #{difference.id}" }
       raise Error, "nobody has decided: #{undecided.join(', ')}" if undecided.any?
 
       target = Copy.read(@connection)
+      raise Error, "the target is one of the two copies" if SIDES.any? { |side| @plan.copy(side).database == target.database }
       changed = TABLES.reject { |table| target[table] == @plan.development[table] }
+      changed += target.queues.keys.reject { |table| target.queues[table] == @plan.development.queues[table] }
       raise Error, "the target is no fresh restore of the development copy, it differs in: #{changed.join(', ')}" if changed.any?
     end
 
@@ -310,8 +322,16 @@ module CopyMerge
     def parameters(row) = [ row.json, JSON.generate(row.changes) ]
 
     def reset_next_id(table)
+      sequence = @connection.exec("SELECT pg_get_serial_sequence('#{table}', 'id')").getvalue(0, 0)
+      # A deleted row still has its history, so its id has to stay used.
+      next_id = @connection.exec(<<~SQL).getvalue(0, 0)
+        SELECT greatest(
+          (SELECT max(id) + 1 FROM #{table}),
+          (SELECT max(versionable_id) + 1 FROM versions WHERE versionable_type = '#{table.classify}'),
+          (SELECT last_value + is_called::int FROM #{sequence})
+        )
+      SQL
       # Not setval(), which a rollback does not undo.
-      sequence, next_id = @connection.exec("SELECT pg_get_serial_sequence('#{table}', 'id'), coalesce(max(id), 0) + 1 FROM #{table}").values.first
       @connection.exec("ALTER SEQUENCE #{sequence} RESTART WITH #{next_id.to_i}")
     end
 
