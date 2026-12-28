@@ -100,6 +100,7 @@ class LocalSettingsTest < ActiveSupport::TestCase
     [ { "SANSKRIT_API_KEY" => "a b" }, { "SANSKRIT_API_KEY" => "a\nOPENAI_API_KEY=x" }, { "OPENAI_API_KEY" => "a\u0000b" },
       { "TRANSLITERATION_API_URL" => "file:///etc/passwd" }, { "TRANSLITERATION_API_URL" => "nonsense" },
       { "TRANSLITERATION_API_URL" => "https://127.0.0.1:5443" }, { "TRANSLITERATION_API_URL" => "http://127.0.0.1:5101/api" },
+      { "TRANSLITERATION_API_URL" => "http://127.0.0.1:0" },
       { "TRANSLITERATION_API_URL" => "http://127.0.0.1:65536" } ].each do |values|
       assert_equal values.keys, LocalSettings.save(values.merge("USE_REAL_GENAI" => "true")).keys, values.inspect
       assert_nil ENV["USE_REAL_GENAI"]

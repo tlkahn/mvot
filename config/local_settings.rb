@@ -49,7 +49,7 @@ module LocalSettings
 
     # TransliterationService speaks plain HTTP and ignores a path.
     def usable_address?(value)
-      value.match(%r{\Ahttp://[\w.-]+(:(?<port>\d+))?/?\z}) { |match| match[:port].to_i <= 65_535 }
+      value.match(%r{\Ahttp://[\w.-]+(:(?<port>\d+))?/?\z}) { |match| (match[:port] || 80).to_i.between?(1, 65_535) }
     end
 
     def read
