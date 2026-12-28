@@ -74,8 +74,8 @@ class LocalSettingsTest < ActiveSupport::TestCase
   test "refuses values that cannot work and saves nothing" do
     [ { "SANSKRIT_API_KEY" => "a b" }, { "SANSKRIT_API_KEY" => "a\nOPENAI_API_KEY=x" }, { "OPENAI_API_KEY" => "a\u0000b" },
       { "TRANSLITERATION_API_URL" => "file:///etc/passwd" }, { "TRANSLITERATION_API_URL" => "nonsense" },
-      # TransliterationService speaks plain HTTP and drops a path.
-      { "TRANSLITERATION_API_URL" => "https://127.0.0.1:5443" }, { "TRANSLITERATION_API_URL" => "http://127.0.0.1:5101/api" } ].each do |values|
+      { "TRANSLITERATION_API_URL" => "https://127.0.0.1:5443" }, { "TRANSLITERATION_API_URL" => "http://127.0.0.1:5101/api" },
+      { "TRANSLITERATION_API_URL" => "http://127.0.0.1:65536" } ].each do |values|
       assert_equal values.keys, LocalSettings.save(values.merge("USE_REAL_GENAI" => "true")).keys, values.inspect
       assert_nil ENV["USE_REAL_GENAI"]
       assert_not LocalSettings.file.exist?
@@ -91,6 +91,10 @@ class LocalSettingsTest < ActiveSupport::TestCase
     assert_equal %w[abc abc], ENV.values_at("OPENAI_API_KEY", "SANSKRIT_API_KEY")
   ensure
     LocalSettings.define_singleton_method(:write, write)
+  end
+
+  test "tests do not use the settings of the real app" do
+    assert_not_equal Rails.root.join(".env.local"), @file.cleanpath
   end
 
   test "surrounding spaces from copy and paste are dropped" do

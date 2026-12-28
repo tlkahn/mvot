@@ -6,7 +6,8 @@ default: &default
 
 development:
   <<: *default
-  database: mvot_development
+  # Merged from the two old copies (issue #31). It is the only copy of the data.
+  database: mvot-pre-migration-to-sqlite
 
 # Warning: The database defined as "test" will be erased and
 # re-generated from your development database when you run "rake".
