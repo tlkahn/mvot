@@ -51,7 +51,7 @@ module CopyMerge
         [ table, rows.to_h { |id, json| [ id.to_i, Row.new(json, {}) ] } ]
       end
       # Tells databases apart, whatever connection string led to them.
-      database = connection.exec("SELECT pg_postmaster_start_time()::text, oid::text FROM pg_database WHERE datname = current_database()").values.first
+      database = connection.exec("SELECT extract(epoch FROM pg_postmaster_start_time())::text, oid::text FROM pg_database WHERE datname = current_database()").values.first
       new(tables, database: database, migrations: column.("SELECT version FROM schema_migrations ORDER BY 1"),
                   queues: queues.to_h { |name| [ name, column.("SELECT count(*) FROM #{name}").first.to_i ] })
     end
@@ -286,7 +286,9 @@ module CopyMerge
 
     # Reading stays possible. Without this, a comment written after the check would be deleted.
     def lock
-      @connection.exec("LOCK TABLE #{(TABLES + @plan.development.queues.keys).join(', ')} IN EXCLUSIVE MODE")
+      @connection.exec("LOCK TABLE #{(TABLES + @plan.development.queues.keys).join(', ')} IN EXCLUSIVE MODE NOWAIT")
+    rescue PG::LockNotAvailable
+      raise Error, "the target is in use, stop mvot first"
     end
 
     def check_target

@@ -235,6 +235,7 @@ class CopyMergeTest < ActiveSupport::TestCase
 
   test "a copy is never its own target" do
     here = CopyMerge::Copy.read(connection)
+    connection.exec("SET LOCAL TIME ZONE 'Asia/Kolkata'") # Rails and a plain connection differ in this
 
     [ [ here, restored_copy ], [ restored_copy, here ] ].each do |development, production|
       error = assert_raises(CopyMerge::Error) { apply(development, production) }
@@ -260,6 +261,18 @@ class CopyMergeTest < ActiveSupport::TestCase
 
     locked = connection.exec("SELECT relation::regclass::text FROM pg_locks WHERE pid = pg_backend_pid() AND mode = 'ExclusiveLock' AND relation IS NOT NULL").column_values(0)
     assert_empty CopyMerge::TABLES + development.queues.keys - locked
+  end
+
+  test "the merge does not start while somebody else is writing" do
+    development = restored_copy
+    other = PG.connect(connection.conninfo_hash.compact.slice(:host, :port, :dbname, :user, :password))
+    other.exec("BEGIN; LOCK TABLE version_comments IN ROW EXCLUSIVE MODE")
+    connection.exec("SET LOCAL lock_timeout = '2s'")
+
+    error = assert_raises(CopyMerge::Error) { apply(development, development) }
+    assert_includes error.message, "in use"
+  ensure
+    other&.close
   end
 
   private
