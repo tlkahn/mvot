@@ -37,16 +37,6 @@ export default class extends Controller {
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`)
       }
-
-      const contentType = response.headers.get("content-type")
-      if (contentType && contentType.includes("turbo-stream")) {
-        // Turbo will handle the replacement automatically
-        const text = await response.text()
-        Turbo.renderStreamMessage(text)
-      } else {
-        // JSON or HTML response - just log it
-        console.log("Editorial notes job enqueued for reading", this.readingIdValue)
-      }
     } catch (error) {
       console.error("Failed to generate editorial notes:", error)
       this.showError(error.message)
