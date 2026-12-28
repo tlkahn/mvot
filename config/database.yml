@@ -15,6 +15,7 @@ test:
   <<: *default
   database: mvot_test
 
+# The desktop window (bin/desktop) uses this database. It is made from the two old copies in issue #31.
 production:
   <<: *default
-  database: mvot_production
+  database: mvot-pre-migration-to-sqlite
