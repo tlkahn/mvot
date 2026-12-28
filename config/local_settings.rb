@@ -1,10 +1,10 @@
-require "uri"
-
 # The environment variables that /settings can change. They are kept in .env.local, which git ignores.
 # A variable from the shell (or from .env, which bin/dev reads) wins. Rails credentials come last.
 module LocalSettings
   SECRETS = %w[OPENAI_API_KEY SANSKRIT_API_KEY].freeze
   KEYS = (SECRETS + %w[USE_REAL_GENAI TRANSLITERATION_API_URL]).freeze
+
+  LOCK = Mutex.new
 
   class << self
     attr_accessor :file
@@ -23,9 +23,11 @@ module LocalSettings
       errors = values.filter_map { |key, value| [ key, error(key, value) ] if error(key, value) }.to_h
       return errors if errors.any?
 
-      saved = read.except(*remove).merge(values).compact_blank
-      write(saved)
-      apply(saved)
+      LOCK.synchronize do
+        saved = read.except(*remove).merge(values).compact_blank
+        write(saved)
+        apply(saved)
+      end
       errors
     end
 
@@ -42,14 +44,7 @@ module LocalSettings
       return if value.empty?
       return "must not contain spaces or special characters" unless value.match?(/\A[!-~]+\z/)
 
-      "must be an address like http://127.0.0.1:5001" if key == "TRANSLITERATION_API_URL" && !http_url?(value)
-    end
-
-    def http_url?(value)
-      uri = URI.parse(value)
-      uri.is_a?(URI::HTTP) && uri.host.present?
-    rescue URI::InvalidURIError
-      false
+      "must be an address like http://127.0.0.1:5001" if key == "TRANSLITERATION_API_URL" && !value.match?(%r{\Ahttp://[\w.-]+(:\d+)?/?\z})
     end
 
     def read

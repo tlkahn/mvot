@@ -73,11 +73,24 @@ class LocalSettingsTest < ActiveSupport::TestCase
 
   test "refuses values that cannot work and saves nothing" do
     [ { "SANSKRIT_API_KEY" => "a b" }, { "SANSKRIT_API_KEY" => "a\nOPENAI_API_KEY=x" }, { "OPENAI_API_KEY" => "a\u0000b" },
-      { "TRANSLITERATION_API_URL" => "file:///etc/passwd" }, { "TRANSLITERATION_API_URL" => "nonsense" } ].each do |values|
+      { "TRANSLITERATION_API_URL" => "file:///etc/passwd" }, { "TRANSLITERATION_API_URL" => "nonsense" },
+      # TransliterationService speaks plain HTTP and drops a path.
+      { "TRANSLITERATION_API_URL" => "https://127.0.0.1:5443" }, { "TRANSLITERATION_API_URL" => "http://127.0.0.1:5101/api" } ].each do |values|
       assert_equal values.keys, LocalSettings.save(values.merge("USE_REAL_GENAI" => "true")).keys, values.inspect
       assert_nil ENV["USE_REAL_GENAI"]
       assert_not LocalSettings.file.exist?
     end
+  end
+
+  test "two saves at the same time keep both values" do
+    write = LocalSettings.method(:write)
+    LocalSettings.define_singleton_method(:write) { |saved| sleep 0.1; write.call(saved) }
+
+    [ "OPENAI_API_KEY", "SANSKRIT_API_KEY" ].map { |key| Thread.new { LocalSettings.save(key => "abc") } }.each(&:join)
+
+    assert_equal %w[abc abc], ENV.values_at("OPENAI_API_KEY", "SANSKRIT_API_KEY")
+  ensure
+    LocalSettings.define_singleton_method(:write, write)
   end
 
   test "surrounding spaces from copy and paste are dropped" do

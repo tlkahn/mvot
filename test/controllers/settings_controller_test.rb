@@ -48,6 +48,15 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
     assert_nil ENV["TRANSLITERATION_API_URL"]
   end
 
+  test "a refused form keeps the other choices" do
+    LocalSettings.save("SANSKRIT_API_KEY" => "abc", "USE_REAL_GENAI" => "true")
+
+    patch settings_path, params: { settings: { "USE_REAL_GENAI" => "", "TRANSLITERATION_API_URL" => "nonsense" }, remove: [ "SANSKRIT_API_KEY" ] }
+
+    assert_select "input[type=checkbox][name=?]:not([checked])", "settings[USE_REAL_GENAI]"
+    assert_select "input[type=checkbox][name='remove[]'][value=SANSKRIT_API_KEY][checked]"
+  end
+
   test "a variable from the shell cannot be changed here" do
     ENV["TRANSLITERATION_API_URL"] = "http://127.0.0.1:2"
     LocalSettings.load!
