@@ -17,7 +17,7 @@ class StemmaFamilyResolverTest < ActiveSupport::TestCase
       "hierarchy_order" => [ "γ", "γ²", "γ¹", "α", "β" ]
     }
 
-    @test_file = Rails.root.join("tmp/test_stemma_hierarchy.json")
+    @test_file = Rails.root.join("tmp/test_stemma_hierarchy_#{Process.pid}.json")
     File.write(@test_file, @test_hierarchy.to_json)
   end
 
