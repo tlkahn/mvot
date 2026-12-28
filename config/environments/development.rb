@@ -64,7 +64,11 @@ Rails.application.configure do
   # Force SSL in development if using HTTPS (comment out if using HTTP only)
   # config.force_ssl = true
 
+  # Rails would also accept http://0.0.0.0:3000, where browsers do not say which website a request comes from.
+  config.hosts = %w[localhost 127.0.0.1]
+
   # Jobs run in the web process and are lost when it stops.
+  # In development, a changed file is reloaded only after all jobs have finished. Until then, requests wait.
   config.active_job.queue_adapter = :async
   # config.ssl_options = { redirect: { exclude: ->(request) { request.path == "/up" } } }
 end
