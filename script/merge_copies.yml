@@ -1,0 +1,32 @@
+# What script/merge_copies.rb cannot decide by itself (issue #31). Every other row that differs is
+# taken from the copy with the later updated_at.
+users:
+  # The role differs, but both rows have the same updated_at. Development's is the admin.
+  1: development
+  # Created separately in each copy. Production's password is the later one.
+  2: production
+
+lines:
+  # VBT 1.1 was edited in both copies: production's text, with the two notes that only development
+  # has (śrutaṃ ... mayā, rudrayāmalasambhava).
+  1933:
+    translation_en: |-
+      O Deva, I have heard the totality originating in the Rudrayāmala, [also] the Trika exposition without remainder, by separating essence from non-essence.
+
+      Deva/Devi also denote “O husband”, “O wife”.
+
+      ---
+
+      `śrutaṃ ... mayā` hinting Buddhism influence.
+
+      ---
+
+      `rudrayāmalasambhava` has more implications beyond the sutra name. [TODO].
+
+      ---
+
+      inc: vijñānabhairavabhaṭṭārakoyaṃ likhyate | oṃ namaḥ paramabhairavāya || ({ms:C4245})
+
+      ---
+
+      rubric: śrī devy uvāca ({ms:G} cett.), śrīgurave śivāyāṃnamaḥ ({ms:S779}), oṃ śrī gaṇeśa(ā?)ya namaḥ (S979), oṃ ({ms:IM127})
