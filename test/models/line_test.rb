@@ -612,4 +612,15 @@ class LineTest < ActiveSupport::TestCase
 
     assert_equal "kiṃ vā", line.text_with_adopted_variants
   end
+
+  test "ingesting an analysis leaves the log level alone" do
+    level = Rails.logger.level
+    Rails.logger.level = :info
+
+    lines(:one).ingest_analysis!('[{"original":"rāmaḥ","items":[{"form":"rāmaḥ","lemma":"rāma"}]}]')
+
+    assert_equal Logger::INFO, Rails.logger.level
+  ensure
+    Rails.logger.level = level
+  end
 end
