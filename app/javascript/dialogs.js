@@ -7,6 +7,8 @@ export function ask(message, _form, _submitter, { cancel = true } = {}) {
     ${cancel ? '<button class="btn btn-secondary">Cancel</button>' : ""}
     <button class="btn btn-primary" value="ok" autofocus>OK</button></div></form>`
   dialog.querySelector("p").textContent = message
+  // Escape closes only the dialog. Behind it, the same key would throw away an unsaved edit.
+  dialog.addEventListener("keydown", event => event.stopPropagation())
   document.body.append(dialog)
   dialog.showModal()
 
