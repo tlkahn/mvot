@@ -2,6 +2,7 @@ require_relative "boot"
 
 require "rails/all"
 require_relative "local_settings"
+require_relative "this_computer_only"
 
 # Require the gems listed in Gemfile, including any gems
 # you've limited to :test, :development, or :production.
@@ -11,6 +12,8 @@ module Mvot
   class Application < Rails::Application
     # Initialize configuration defaults for originally generated Rails version.
     config.load_defaults 8.0
+
+    config.middleware.insert_before 0, ThisComputerOnly
 
     # Please, add to the `ignore` list any other `lib` subdirectories that do
     # not contain `.rb` files, or that should not be reloaded or eager loaded.
