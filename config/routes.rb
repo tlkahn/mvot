@@ -1,6 +1,7 @@
 Rails.application.routes.draw do
   # Static pages
   get "about", to: "pages#about"
+  resource :settings, only: [ :show, :update ]
 
   resources :translation_works
   resources :works do
