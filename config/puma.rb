@@ -27,8 +27,9 @@
 threads_count = ENV.fetch("RAILS_MAX_THREADS", 3)
 threads threads_count, threads_count
 
-# Specifies the `port` that Puma will listen on to receive requests; default is 3000.
-port ENV.fetch("PORT", 3000)
+# Listens on this machine only: mvot has no protection against other machines.
+# `rails server -p` ignores this line and uses ENV["BINDING"] from config/boot.rb.
+port ENV.fetch("PORT", 3000), "localhost"
 
 # Allow puma to be restarted by `bin/rails restart` command.
 plugin :tmp_restart
