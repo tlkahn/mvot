@@ -7,8 +7,16 @@ class ThisComputerOnly
   end
 
   def call(env)
-    return @app.call(env) if IPAddr.new(env["REMOTE_ADDR"]).native.loopback?
+    return @app.call(env) if this_computer?(env["REMOTE_ADDR"])
 
     [ 403, { "content-type" => "text/plain" }, [ "mvot answers this computer only.\n" ] ]
+  end
+
+  private
+
+  def this_computer?(address)
+    ip = IPAddr.new(address)
+    ip = ip.native if ip.ipv4_mapped?
+    ip.loopback?
   end
 end
