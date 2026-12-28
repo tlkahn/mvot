@@ -1,8 +1,8 @@
 default: &default
   adapter: postgresql
   encoding: unicode
-  # Shared by the web threads (config/puma.rb) and up to 5 job threads (Active Job's async adapter).
-  pool: 10
+  # Shared by the web threads (config/puma.rb) and the job threads (Active Job's async adapter).
+  pool: <%= [ 10, 2 * ENV.fetch("RAILS_MAX_THREADS", 5).to_i ].max %>
 
 development:
   <<: *default
