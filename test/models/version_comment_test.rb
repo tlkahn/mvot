@@ -31,10 +31,14 @@ class VersionCommentTest < ActiveSupport::TestCase
     assert_includes comment.errors[:version], "must exist"
   end
 
-  test "invalid without user" do
-    comment = VersionComment.new(version: @version, body: "Test comment")
-    assert_not comment.valid?
-    assert_includes comment.errors[:user], "must exist"
+  test "a new comment needs no user and shows as Local" do
+    comment = VersionComment.create!(version: @version, body: "Test comment")
+
+    assert_equal "Local", comment.author_name
+  end
+
+  test "an old comment keeps its author" do
+    assert_equal "verified@example.com", version_comments(:first_comment).author_name
   end
 
   # === Associations ===
@@ -53,12 +57,6 @@ class VersionCommentTest < ActiveSupport::TestCase
     version = versions(:old_version)
     assert_respond_to version, :comments
     assert_includes version.comments, version_comments(:first_comment)
-  end
-
-  test "user has many version_comments" do
-    user = users(:verified_user)
-    assert_respond_to user, :version_comments
-    assert_includes user.version_comments, version_comments(:first_comment)
   end
 
   # === Scopes ===
@@ -86,17 +84,5 @@ class VersionCommentTest < ActiveSupport::TestCase
     comment_ids.each do |id|
       assert_nil VersionComment.find_by(id: id)
     end
-  end
-
-  test "destroying user destroys associated comments" do
-    # Create a new user for this test to avoid affecting other tests
-    user = User.create!(email: "test_commenter@example.com", password: "password123", role: :verified)
-    comment = VersionComment.create!(version: @version, user: user, body: "Test comment")
-
-    assert_difference "VersionComment.count", -1 do
-      user.destroy
-    end
-
-    assert_nil VersionComment.find_by(id: comment.id)
   end
 end

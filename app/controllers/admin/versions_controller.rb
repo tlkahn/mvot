@@ -1,7 +1,5 @@
 module Admin
   class VersionsController < ApplicationController
-    before_action :require_admin!, except: [ :show ]
-    before_action :require_login!, only: [ :show ]
     before_action :set_version, only: [ :show, :destroy, :restore, :permanently_delete ]
 
     def index
@@ -18,10 +16,7 @@ module Admin
     end
 
     def show
-      # Auto-mark as reviewed when an admin views the version
-      if admin? && !@version.reviewed?
-        @version.mark_reviewed!(current_user)
-      end
+      @version.mark_reviewed! unless @version.reviewed?
     end
 
     def trash

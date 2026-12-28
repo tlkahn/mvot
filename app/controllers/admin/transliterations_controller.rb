@@ -1,8 +1,5 @@
 module Admin
   class TransliterationsController < ApplicationController
-    # Require admin for browser requests only
-    before_action :require_admin!, if: :browser_request?
-
     # API key authentication for external clients
     skip_before_action :verify_authenticity_token, only: [ :text ], if: :valid_api_key?
     before_action :authenticate_api_request!, only: [ :text ], unless: :browser_request?

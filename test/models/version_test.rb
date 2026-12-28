@@ -89,12 +89,11 @@ class VersionTest < ActiveSupport::TestCase
   # Instance methods
   test "mark_reviewed! marks version as reviewed" do
     version = Version.create!(versionable: @line, event: "update", reviewed: false)
-    version.mark_reviewed!(@admin)
+    version.mark_reviewed!
 
     version.reload
     assert version.reviewed?
     assert_not_nil version.reviewed_at
-    assert_equal @admin, version.reviewed_by
   end
 
   test "changes_summary for create event" do
@@ -141,9 +140,9 @@ class VersionTest < ActiveSupport::TestCase
     assert_equal @admin.email, version.editor_name
   end
 
-  test "editor_name returns System when no user" do
+  test "editor_name returns Local when no user" do
     version = Version.new(user: nil)
-    assert_equal "System", version.editor_name
+    assert_equal "Local", version.editor_name
   end
 
   test "record_label for Line returns locus" do

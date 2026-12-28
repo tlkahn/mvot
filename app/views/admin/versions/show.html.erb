@@ -46,7 +46,7 @@
           <% if @version.discarded? %>
             <span class="status-badge discarded">In Trash</span>
           <% elsif @version.reviewed? %>
-            <span class="status-badge reviewed">Reviewed by <%= @version.reviewed_by&.email %> on <%= @version.reviewed_at&.strftime("%Y-%m-%d %H:%M") %></span>
+            <span class="status-badge reviewed">Reviewed<%= " by #{@version.reviewed_by.email}" if @version.reviewed_by %> on <%= @version.reviewed_at&.strftime("%Y-%m-%d %H:%M") %></span>
           <% else %>
             <span class="status-badge unreviewed">Pending Review</span>
           <% end %>
@@ -123,21 +123,17 @@
         <%= render @version.comments.recent %>
       </div>
     <% end %>
-    <% if logged_in? %>
-      <%= render "admin/version_comments/form", version: @version, comment: VersionComment.new, has_comments: @version.comments.any? %>
-    <% end %>
+    <%= render "admin/version_comments/form", version: @version, comment: VersionComment.new, has_comments: @version.comments.any? %>
   </div>
 
-  <% if admin? %>
-    <div class="version-actions">
-      <% if @version.discarded? %>
-        <%= link_to "Back to Trash", trash_admin_versions_path, class: "btn btn-secondary" %>
-        <%= button_to "Restore Version", restore_admin_version_path(@version), method: :post, class: "btn btn-primary" %>
-        <%= button_to "Delete Permanently", permanently_delete_admin_version_path(@version), method: :delete, class: "btn btn-danger", data: { turbo_confirm: "Permanently delete this version? This cannot be undone." } %>
-      <% else %>
-        <%= link_to "Back to Versions", admin_versions_path(unreviewed: params[:unreviewed]), class: "btn btn-secondary" %>
-        <%= button_to "Move to Trash", admin_version_path(@version), method: :delete, class: "btn btn-danger", data: { turbo_confirm: "Move this version to trash?" } %>
-      <% end %>
-    </div>
-  <% end %>
+  <div class="version-actions">
+    <% if @version.discarded? %>
+      <%= link_to "Back to Trash", trash_admin_versions_path, class: "btn btn-secondary" %>
+      <%= button_to "Restore Version", restore_admin_version_path(@version), method: :post, class: "btn btn-primary" %>
+      <%= button_to "Delete Permanently", permanently_delete_admin_version_path(@version), method: :delete, class: "btn btn-danger", data: { turbo_confirm: "Permanently delete this version? This cannot be undone." } %>
+    <% else %>
+      <%= link_to "Back to Versions", admin_versions_path(unreviewed: params[:unreviewed]), class: "btn btn-secondary" %>
+      <%= button_to "Move to Trash", admin_version_path(@version), method: :delete, class: "btn btn-danger", data: { turbo_confirm: "Move this version to trash?" } %>
+    <% end %>
+  </div>
 </div>

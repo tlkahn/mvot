@@ -21,11 +21,10 @@ class Version < ApplicationRecord
   scope :for_type, ->(type) { where(versionable_type: type) }
   scope :since, ->(time) { where("created_at >= ?", time) }
 
-  def mark_reviewed!(admin)
+  def mark_reviewed!
     update!(
       reviewed: true,
-      reviewed_at: Time.current,
-      reviewed_by: admin
+      reviewed_at: Time.current
     )
   end
 
@@ -45,7 +44,7 @@ class Version < ApplicationRecord
   end
 
   def editor_name
-    user&.email || "System"
+    user&.email || "Local"
   end
 
   def parsed_changes_data

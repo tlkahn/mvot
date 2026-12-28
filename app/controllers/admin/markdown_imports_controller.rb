@@ -1,7 +1,5 @@
 module Admin
   class MarkdownImportsController < ApplicationController
-    before_action :require_admin!
-
     def new
       # Show the form
     end
