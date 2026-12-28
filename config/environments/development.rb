@@ -74,6 +74,7 @@ Rails.application.configure do
   # config.force_ssl = true
 
   # Jobs run in the web process and are lost when it stops.
+  # In development, a changed file is reloaded only after all jobs have finished. Until then, requests wait.
   config.active_job.queue_adapter = :async
   # config.ssl_options = { redirect: { exclude: ->(request) { request.path == "/up" } } }
 end
