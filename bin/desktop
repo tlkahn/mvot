@@ -40,7 +40,7 @@ port_in_use && fail "Port $port is used by another program."
 
 bin/rails db:abort_if_pending_migrations </dev/null >>"$log" 2>&1 || {
   grep -q "pending migration" "$log" && fail "The database needs an update. Run 'bin/rails db:migrate' in $PWD."
-  fail "mvot cannot use its database. $(grep -m1 -iE 'could not|cannot|refused|error' "$log")"
+  fail "mvot cannot use its database. $(grep -m1 -iE 'could not|cannot|failed|refused|error' "$log")"
 }
 
 if ! curl -s -m 2 -o /dev/null http://127.0.0.1:5001/; then

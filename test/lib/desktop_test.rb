@@ -27,8 +27,11 @@ class DesktopTest < ActiveSupport::TestCase
     server&.close
   end
 
-  test "says that the database is missing" do
-    assert_match(/database.*no_such_database/m, failure("DATABASE_URL" => "postgres:///no_such_database"))
+  test "says why the database cannot be used" do
+    missing = URI(ENV.fetch("DATABASE_URL", "postgres:///")).tap { |url| url.path = "/no_such_database" }.to_s
+
+    assert_match(/database.*no_such_database/, failure("DATABASE_URL" => missing))
+    assert_match(/database.*connection to server.*failed/, failure("DATABASE_URL" => "postgres:///any", "PGPORT" => "1"))
     assert_not listening?
   end
 
