@@ -73,7 +73,7 @@ Rails.application.configure do
   # Force SSL in development if using HTTPS (comment out if using HTTP only)
   # config.force_ssl = true
 
-  # Use Solid Queue for background jobs (uses PostgreSQL)
-  config.active_job.queue_adapter = :solid_queue
+  # Jobs run in the web process and are lost when it stops.
+  config.active_job.queue_adapter = :async
   # config.ssl_options = { redirect: { exclude: ->(request) { request.path == "/up" } } }
 end
