@@ -66,7 +66,7 @@ This method calls GenaiClient (OpenAI provider) through the rbai gem and returns
 
 The parsed data populates Original and Item tables automatically.
 
-The OpenAI key and the other local settings are on the Settings page (/settings). They are saved in .env.local. Variables from the shell or .env win over them.
+The OpenAI key and the other local settings are on the Settings page (/settings). They are saved in .env.local. Variables from the shell win over them. bin/dev also reads .env, the desktop app does not.
 
 ⸻
 
