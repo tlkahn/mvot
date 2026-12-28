@@ -11,14 +11,14 @@ module LocalSettings
 
     # Runs once at boot, when ENV holds nothing but the shell's variables.
     def load!
-      @shell = KEYS.select { |key| ENV[key].present? }
+      @shell = KEYS.select { |key| ENV.key?(key) }
       apply(read)
     end
 
     # Returns the errors by variable. If there are any, nothing is saved.
     # A blank secret means "unchanged", because the page never shows the old one.
     def save(values, remove = [])
-      values = values.to_h.slice(*KEYS - @shell).transform_values { |value| value.to_s.strip }
+      values = values.to_h.slice(*KEYS - @shell - remove).transform_values { |value| value.to_s.strip }
       values.reject! { |key, value| value.empty? && SECRETS.include?(key) }
       errors = values.filter_map { |key, value| [ key, error(key, value) ] if error(key, value) }.to_h
       return errors if errors.any?
@@ -58,11 +58,15 @@ module LocalSettings
       file.readlines(chomp: true).filter_map { |line| line.split("=", 2) if line.include?("=") }.to_h.slice(*KEYS)
     end
 
+    def other_lines
+      file.exist? ? file.readlines(chomp: true).reject { |line| KEYS.include?(line.split("=").first) } : []
+    end
+
     # Renaming a finished file keeps the old settings if writing fails.
     def write(saved)
       temporary = Pathname("#{file}.new")
       temporary.delete if temporary.exist?
-      temporary.write(saved.map { |key, value| "#{key}=#{value}\n" }.join, perm: 0o600)
+      temporary.write((other_lines + saved.map { |key, value| "#{key}=#{value}" }).join("\n") + "\n", perm: 0o600)
       temporary.rename(file)
     end
 

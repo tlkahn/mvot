@@ -45,6 +45,7 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :unprocessable_entity
     assert_select ".form-errors li", text: /TRANSLITERATION_API_URL/
+    assert_select ".form-errors", text: /Nothing was saved.*enter new keys again/m
     assert_nil ENV["TRANSLITERATION_API_URL"]
   end
 
@@ -65,6 +66,12 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "input[name=?][disabled]", "settings[TRANSLITERATION_API_URL]"
     assert_select "[data-setting=TRANSLITERATION_API_URL]", text: /shell/i
+  end
+
+  test "a form in which everything is locked can be sent" do
+    patch settings_path
+
+    assert_redirected_to settings_path
   end
 
   test "keys do not reach the log" do

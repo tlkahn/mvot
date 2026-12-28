@@ -1,4 +1,5 @@
 require "test_helper"
+require "open3"
 
 # mvot has no sign-in, so any website open in a browser on this Mac could use it in the background.
 class OtherWebsitesTest < ActionDispatch::IntegrationTest
@@ -32,13 +33,11 @@ class OtherWebsitesTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "every controller has the guard" do
-    Rails.application.eager_load!
-    unguarded = ActionController::Base.descendants.select { |controller| controller.name&.match?(/\A(Admin::)?\w+Controller\z/) }
-      .reject { |controller| controller == ActionController::Base }
-      .reject { |controller| controller._process_action_callbacks.any? { |callback| callback.filter == :refuse_other_websites } }
-
-    assert_empty unguarded
+  test "files, the health check and unknown addresses are guarded too" do
+    [ "/icon.png", "/up", "/no/such/page" ].each do |path|
+      get path, headers: { "Sec-Fetch-Site" => "cross-site" }
+      assert_response :forbidden, path
+    end
   end
 
   test "the guard comes before every other check" do
@@ -51,14 +50,29 @@ class OtherWebsitesTest < ActionDispatch::IntegrationTest
     ActionController::Base.allow_forgery_protection = false
   end
 
-  # Without the header, the guard cannot see that a request comes from another website.
-  test "browsers that do not send Sec-Fetch-Site are not supported" do
-    firefox = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:%1$s) Gecko/20100101 Firefox/%1$s"
-    safari = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/%s Safari/605.1.15"
-    { firefox => %w[89.0 90.0], safari => %w[16.3 16.4] }.each do |browser, versions|
-      statuses = versions.map { |version| get works_path, headers: { "User-Agent" => format(browser, version) } }
+  # Old browsers do not send Sec-Fetch-Site, and no browser sends it to an address like http://0.0.0.0:3000.
+  test "a browser that does not say where a request comes from is refused" do
+    browser = { "User-Agent" => "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:89.0) Gecko/20100101 Firefox/89.0" }
 
-      assert_equal [ 406, 200 ], statuses, browser
-    end
+    get works_path, headers: browser
+    assert_response :forbidden
+    assert_match "too old", response.body
+
+    get works_path, headers: browser.merge("Sec-Fetch-Site" => "same-origin")
+    assert_response :success
+  end
+
+  # Chrome does not send the header for these. Action Cable compares their Origin with the host.
+  test "live updates are left to Action Cable" do
+    get "/cable", headers: { "User-Agent" => "Mozilla/5.0", "Upgrade" => "websocket", "Connection" => "Upgrade" }
+
+    assert_response :not_found
+  end
+
+  test "development answers to local host names only" do
+    code = 'puts Rails.application.config.hosts.join(" ")'
+    output, = Open3.capture2e({ "RAILS_ENV" => "development" }, "bin/rails", "runner", code, chdir: Rails.root.to_s)
+
+    assert_equal "localhost 127.0.0.1", output.lines.last.strip
   end
 end
