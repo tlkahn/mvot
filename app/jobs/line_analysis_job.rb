@@ -12,13 +12,10 @@ class LineAnalysisJob < ApplicationJob
     Rails.logger.info "Force re-analyze: #{force}"
 
     if force || !line.originals.exists?
-      if force
-        Rails.logger.info "Force re-analysis: destroying existing originals and items"
-        line.originals.destroy_all
-      end
-
       Rails.logger.info "Calling analyze_and_ingest! (includes item script population)"
-      line.analyze_and_ingest!   # populate originals/items from remote, then populate item scripts
+      # Replaces originals/items only after a usable answer has arrived, then populates item scripts
+      line.analyze_and_ingest!
+      return broadcast_line_error(line_id, line.errors.full_messages.to_sentence) if line.errors.any?
 
       Rails.logger.info "Calling populate_missing_scripts! for line-level fields"
       line.populate_missing_scripts!  # populate line-level IAST and Sharada fields

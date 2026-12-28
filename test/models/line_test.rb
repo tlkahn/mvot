@@ -617,7 +617,7 @@ class LineTest < ActiveSupport::TestCase
     level = Rails.logger.level
     Rails.logger.level = :info
 
-    lines(:one).ingest_analysis!('[{"original":"rāmaḥ","items":[{"form":"rāmaḥ","lemma":"rāma"}]}]')
+    assert lines(:one).ingest_analysis!('[{"original":"rāmaḥ","items":[{"form":"rāmaḥ","lemma":"rāma","pos":"n","gram":"m","gloss":"g"}]}]')
 
     assert_equal Logger::INFO, Rails.logger.level
   ensure
