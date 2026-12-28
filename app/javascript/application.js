@@ -1,6 +1,9 @@
 // Configure your import map in config/importmap.rb. Read more: https://github.com/rails/importmap-rails
-import "@hotwired/turbo-rails"
+import { Turbo } from "@hotwired/turbo-rails"
 import "controllers"
+import { ask } from "dialogs"
+
+Turbo.config.forms.confirm = ask
 
 // FOUC Prevention: Mark DOM as loading until Turbo finishes
 document.documentElement.setAttribute("data-turbo-preview", "true")

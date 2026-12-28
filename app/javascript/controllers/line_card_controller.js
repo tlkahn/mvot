@@ -1,5 +1,6 @@
 // app/javascript/controllers/line_card_controller.js
 import { Controller } from "@hotwired/stimulus"
+import { ask } from "dialogs"
 
 export default class extends Controller {
   static targets = ["original", "decomp", "details", "translation", "token", "mask", "actions", "criticalApparatus", "translationsToggle", "translationsList"]
@@ -488,7 +489,7 @@ export default class extends Controller {
   async reanalyze(e) {
     if (e) { e.preventDefault(); e.stopPropagation() }
 
-    if (!confirm("Re-analyze this verse? This will delete existing analysis and fetch new data from the AI.")) {
+    if (!await ask("Re-analyze this verse? This will delete existing analysis and fetch new data from the AI.")) {
       return
     }
 
