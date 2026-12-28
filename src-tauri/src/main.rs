@@ -20,7 +20,8 @@ fn belongs_to_mvot(url: &Url) -> bool {
 
 /// Pages can hold any link, and `open` also starts programs. So only these kinds are passed on.
 fn may_open(url: &Url) -> bool {
-    matches!(url.scheme(), "http" | "https" | "mailto" | "skim")
+    let opens_note = url.scheme() == "obsidian" && url.host_str() == Some("open");
+    opens_note || matches!(url.scheme(), "http" | "https" | "mailto" | "skim")
 }
 
 fn open_outside(url: &Url) {
@@ -103,6 +104,8 @@ mod tests {
             ("http://localhost.evil.example:47315/", false, true),
             ("https://www.wisdomlib.org/", false, true),
             ("skim:///Users/me/a.pdf#page=3", false, true),
+            ("obsidian://open?vault=Ekuro&file=PPP", false, true),
+            ("obsidian://new?vault=Ekuro&content=x", false, false),
             ("file:///Applications/Calculator.app", false, false),
             ("ssh://evil.example", false, false),
         ];

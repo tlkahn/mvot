@@ -43,21 +43,41 @@ bin/rails db:abort_if_pending_migrations </dev/null >>"$log" 2>&1 || {
   fail "mvot cannot use its database. $(grep -m1 -iE 'could not|cannot|failed|refused|error' "$log")"
 }
 
-if ! curl -s -m 2 -o /dev/null http://127.0.0.1:5001/; then
-  lib/transliteration_api/start.sh </dev/null >>"$log" 2>&1 &
-  groups+=($!)
-fi
+# When stdin closes, the window is gone.
+{ cat >/dev/null; kill $$; } <&0 2>/dev/null &
+groups+=($!)
+
+healthy() { curl -s -m 5 http://127.0.0.1:5001/health | grep -q '"status": *"ok"'; }
+
+# With another address, mvot opens in any case, so that a wrong one can be corrected on the settings page.
+address=${TRANSLITERATION_API_URL:-$(sed -n 's/^TRANSLITERATION_API_URL=//p' .env.local 2>/dev/null)}
+service=
+case "${address%/}" in "" | http://127.0.0.1:5001 | http://localhost:5001)
+  if ! healthy; then
+    lib/transliteration_api/start.sh </dev/null >>"$log" 2>&1 &
+    service=$!
+    groups+=("$service")
+  fi
+esac
 
 bin/rails server -p "$port" -P "tmp/pids/desktop-$port.pid" </dev/null >>"$log" 2>&1 &
 server=$!
 groups+=("$server")
 
-{ cat >/dev/null; kill "$server"; } <&0 2>/dev/null &
-groups+=($!)
-
-until curl -sf -m 5 -o /dev/null "http://localhost:$port/up"; do
-  kill -0 "$server" 2>/dev/null || fail "The mvot server stopped while it was starting."
+# Puma says that it is listening only when it has the port, so another program cannot answer in its place.
+until grep -q "Listening on .*:$port" "$log" && curl -sf -m 5 -o /dev/null "http://localhost:$port/up"; do
+  kill -0 "$server" 2>/dev/null || {
+    grep -q "Address already in use" "$log" && fail "Port $port is used by another program."
+    fail "The mvot server stopped while it was starting."
+  }
   sleep 0.2
 done
+
+# The first start can take minutes, because it installs the service.
+until [ -z "$service" ] || healthy; do
+  kill -0 "$service" 2>/dev/null || fail "The transliteration service could not start."
+  sleep 0.2
+done
+
 echo "ready"
 wait "$server"
