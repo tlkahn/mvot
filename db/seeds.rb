@@ -14,6 +14,11 @@ unless Rails.env.development? || Rails.env.test?
   exit 1
 end
 
+# The development database holds the only copy of the data (issue #31).
+if Work.exists? && ENV["FORCE_SEED"] != "yes"
+  abort "Seeding would delete all #{Work.count} works. FORCE_SEED=yes does it anyway."
+end
+
 Work.destroy_all
 w = Work.create!(name: "Mālinīvijayottaratantra", slug: "mvot")
 
