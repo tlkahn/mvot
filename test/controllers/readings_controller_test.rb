@@ -179,4 +179,12 @@ class ReadingsControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to line_readings_path(@reading.line)
   end
+
+  # The job can finish before this response arrives. A "loading" button in it would then replace the finished one.
+  test "starting editorial notes leaves the button to the job" do
+    post generate_editorial_notes_reading_path(@reading), headers: { "Accept" => "text/vnd.turbo-stream.html, text/html, application/json" }
+
+    assert_response :accepted
+    assert_empty response.body
+  end
 end

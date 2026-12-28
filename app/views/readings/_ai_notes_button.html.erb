@@ -1,12 +1,5 @@
 <span id="reading-<%= reading.id %>-ai-btn">
-  <% if local_assigns[:loading] %>
-    <button type="button"
-            class="btn btn-sm btn-outline-secondary ai-notes-btn loading"
-            disabled
-            title="Generating notes...">
-      <span class="spinner">⟳</span>
-    </button>
-  <% elsif local_assigns[:error] %>
+  <% if local_assigns[:error] %>
     <button type="button"
             class="btn btn-sm btn-outline-danger ai-notes-btn"
             title="Error: <%= error %>. Click to retry."

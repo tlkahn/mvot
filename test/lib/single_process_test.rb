@@ -20,10 +20,22 @@ class SingleProcessTest < ActiveSupport::TestCase
     end
   end
 
-  test "the database pool has room for web and job threads" do
-    web_threads = 3
-    job_threads = ActiveJob::QueueAdapters::AsyncAdapter::Scheduler::DEFAULT_EXECUTOR_OPTIONS[:max_threads]
+  # Live updates do not cross processes, and the pool has to serve web and job threads.
+  test "Puma stays in one process and the database pool fits all threads" do
+    [ {}, { "WEB_CONCURRENCY" => "2", "RAILS_MAX_THREADS" => "8" } ].each do |env|
+      script = <<~RUBY
+        require "puma/configuration"
+        puma = Puma::Configuration.new(config_files: [ "config/puma.rb" ])
+        puma.clamp
+        jobs = ActiveJob::QueueAdapters::AsyncAdapter::Scheduler::DEFAULT_EXECUTOR_OPTIONS[:max_threads]
+        puts [ puma.options[:workers], puma.options[:max_threads].to_i + jobs, ActiveRecord::Base.connection_db_config.pool ].join(" ")
+      RUBY
+      out, status = Open3.capture2e({ "WEB_CONCURRENCY" => nil, "RAILS_MAX_THREADS" => nil }.merge(env), "bin/rails", "runner", script, chdir: Rails.root.to_s)
 
-    assert_operator ActiveRecord::Base.connection_db_config.pool, :>=, web_threads + job_threads
+      assert status.success?, out
+      workers, threads, pool = out.lines.last.split.map(&:to_i)
+      assert_equal 0, workers
+      assert_operator pool, :>=, threads, env.inspect
+    end
   end
 end
