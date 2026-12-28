@@ -20,4 +20,13 @@ class LocalOnlyTest < ActiveSupport::TestCase
 
     assert_match %r{\Atcp://localhost:\d+\z}, config.options[:binds].sole
   end
+
+  # `puma -p 3000` and `rails server -b 0.0.0.0` listen on all interfaces, whatever config/puma.rb says.
+  test "answers this computer only, however the server was started" do
+    statuses = %w[127.0.0.1 ::1 ::ffff:127.0.0.1 192.168.1.20 ::ffff:192.168.1.20 fe80::1%en0].index_with do |address|
+      Rails.application.call(Rack::MockRequest.env_for("http://localhost/up", "REMOTE_ADDR" => address)).first
+    end
+
+    assert_equal [ 200, 200, 200, 403, 403, 403 ], statuses.values, statuses
+  end
 end
