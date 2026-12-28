@@ -1,8 +1,8 @@
 class ApplicationController < ActionController::Base
-  before_action :refuse_other_websites
+  prepend_before_action :refuse_other_websites
 
-  # Only allow modern browsers supporting webp images, web push, badges, import maps, CSS nesting, and CSS :has.
-  allow_browser versions: { chrome: "90+", firefox: "88+", safari: "14+" }
+  # Older versions of Firefox and Safari do not send Sec-Fetch-Site, which the guard above needs.
+  allow_browser versions: { chrome: 90, firefox: 90, safari: 16.4 }
 
   private
 
