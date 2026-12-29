@@ -90,6 +90,14 @@ class LocalSettingsTest < ActiveSupport::TestCase
     assert_equal "# my notes\nEDITOR=emacs\n\nSANSKRIT_API_KEY=def\n", LocalSettings.file.read
   end
 
+  test "quotes around a value written by hand are not part of it, as in .env" do
+    LocalSettings.file.write(%(OPENAI_API_KEY="abc"\nSANSKRIT_API_KEY='it"s'\nTRANSLITERATION_API_URL="http://127.0.0.1:1\n))
+
+    restart
+
+    assert_equal [ "abc", 'it"s', '"http://127.0.0.1:1' ], ENV.values_at("OPENAI_API_KEY", "SANSKRIT_API_KEY", "TRANSLITERATION_API_URL")
+  end
+
   test "only the owner can read the file" do
     LocalSettings.save("SANSKRIT_API_KEY" => "abc")
 

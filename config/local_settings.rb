@@ -55,7 +55,8 @@ module LocalSettings
     def read
       return {} unless file.exist?
 
-      file.readlines(chomp: true).filter_map { |line| line.split("=", 2) if line.include?("=") }.to_h.slice(*KEYS)
+      saved = file.readlines(chomp: true).filter_map { |line| line.split("=", 2) if line.include?("=") }.to_h.slice(*KEYS)
+      saved.transform_values { |value| value.sub(/\A(["'])(.*)\1\z/, '\2') } # as foreman reads .env
     end
 
     def other_lines
