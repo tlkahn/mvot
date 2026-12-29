@@ -23,15 +23,28 @@
   align-items: center;
 }
 
-.site-title {
+.back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   font-size: 16px;
-  font-weight: 600;
-  color: var(--ink);
+  color: var(--accent);
   text-decoration: none;
 }
 
-.site-title:hover {
-  color: var(--ink-muted);
+.back-button[hidden] {
+  display: none;
+}
+
+.back-button:hover {
+  opacity: 0.7;
+}
+
+.back-button span {
+  max-width: 12em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* Header Controls (search, script selector - used on lines page) */
@@ -592,6 +605,10 @@
 @media (max-width: 600px) {
   .site-header {
     padding: 0.5rem 1rem;
+  }
+
+  .back-button span {
+    max-width: 7em;
   }
 
   .header-controls {
