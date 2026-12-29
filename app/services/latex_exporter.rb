@@ -157,7 +157,7 @@ class LatexExporter
       include_locus_in_endnotes: false, # Include verse locus (number) in endnote headers (default: hidden)
       include_preamble: true,         # Include document preamble
       include_postamble: true,        # Include document postamble
-      max_line_id: nil,               # Maximum line ID to include (nil = all lines)
+      max_line_id: nil,               # ID of the last line to include, in text order (nil = all lines)
       title: nil,                     # Custom document title (nil = use work name)
       author: nil,                    # Custom author name (nil = use "Anonymous")
       include_bibliography: true,     # Include bibliography support (biblatex)
@@ -171,11 +171,12 @@ class LatexExporter
     latex = []
 
     # Eager load associations to avoid N+1 queries
-    lines = work.lines.order(:id).includes(originals: :items, readings: :manuscript)
+    lines = work.lines.in_text_order.includes(originals: :items, readings: :manuscript)
 
     # Filter lines by max_line_id if specified
     if @options[:max_line_id].present? && @options[:max_line_id] > 0
-      lines = lines.where("id <= ?", @options[:max_line_id])
+      last_line = work.lines.find_by(id: @options[:max_line_id])
+      lines = last_line ? lines.up_to(last_line) : lines.where("#{Line::POSITION} <= ?", @options[:max_line_id])
     end
 
     # Collect all manuscripts for command definitions

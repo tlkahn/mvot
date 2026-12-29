@@ -27,7 +27,7 @@
 
 namespace :lines do
   desc "Process lines: decompose or translate (usage: rails lines:process [start_id] [end_id] [mode=decompose|translate])"
-  task :process, [ :start_id, :end_id, :mode ] => :environment do |t, args|
+  task :process, [ :start_id, :end_id, :mode, :work_id ] => :environment do |t, args|
     mode = args[:mode] || "decompose"
 
     unless %w[decompose translate].include?(mode)
@@ -36,7 +36,7 @@ namespace :lines do
     end
 
     # Build query based on arguments
-    query = Line.all
+    query = args[:work_id] ? Line.where(work_id: args[:work_id]) : Line.all
 
     if args[:start_id] && args[:end_id]
       start_id = args[:start_id].to_i
@@ -171,6 +171,6 @@ namespace :lines do
     puts "Processing #{line_ids.count} lines (IDs: #{start_id}..#{end_id})"
     puts
 
-    Rake::Task["lines:process"].invoke(start_id.to_s, end_id.to_s, mode)
+    Rake::Task["lines:process"].invoke(start_id.to_s, end_id.to_s, mode, work_id)
   end
 end

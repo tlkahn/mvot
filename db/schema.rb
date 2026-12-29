@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_01_31_070255) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_24_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -86,6 +86,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_01_31_070255) do
     t.text "sharada"
     t.integer "translations_count", default: 0, null: false
     t.jsonb "adopted_variants", default: {}, null: false
+    t.float "position"
     t.index ["created_at"], name: "index_lines_on_created_at"
     t.index ["critical_apparatus_data"], name: "index_lines_on_critical_apparatus_data", using: :gin
     t.index ["originals_count"], name: "index_lines_on_originals_count"
