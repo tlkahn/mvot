@@ -33,6 +33,16 @@ class LinesControllerTest < ActionDispatch::IntegrationTest
 
   # === Text Order Tests ===
 
+  test "the line list shows an added line at its position, with and without a chapter" do
+    first, heading, second = lines_with_heading
+    log_in_as(@verified_user)
+
+    [ {}, { chapter: 1 } ].each do |params|
+      get work_lines_path(first.work, params)
+      assert_equal [ first, heading, second ].map { |line| "line-#{line.id}" }, css_select(".line-card").map { |card| card["id"] }
+    end
+  end
+
   test "previous and next on the line page follow the text order and stay within the work" do
     first, heading, second = lines_with_heading
     log_in_as(@verified_user)
