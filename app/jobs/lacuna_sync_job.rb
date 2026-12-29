@@ -15,7 +15,6 @@
 # Usage:
 #   LacunaSyncJob.perform_now                    # Sync all works
 #   LacunaSyncJob.perform_now(work_id: 123)      # Sync specific work
-#   LacunaSyncJob.perform_later                  # Queue for background processing
 class LacunaSyncJob < ApplicationJob
   queue_as :default
 

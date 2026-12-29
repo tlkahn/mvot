@@ -98,6 +98,15 @@ class LocalSettingsTest < ActiveSupport::TestCase
     assert_equal [ "abc", 'it"s', '"http://127.0.0.1:1' ], ENV.values_at("OPENAI_API_KEY", "SANSKRIT_API_KEY", "TRANSLITERATION_API_URL")
   end
 
+  test "a value entered with quotes means the same at once and after a restart" do
+    LocalSettings.save("SANSKRIT_API_KEY" => '"abc"')
+    assert_equal "abc", ENV["SANSKRIT_API_KEY"]
+
+    restart
+
+    assert_equal "abc", ENV["SANSKRIT_API_KEY"]
+  end
+
   test "only the owner can read the file" do
     LocalSettings.save("SANSKRIT_API_KEY" => "abc")
 
