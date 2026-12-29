@@ -24,9 +24,8 @@ module LocalSettings
       return errors if errors.any?
 
       LOCK.synchronize do
-        saved = read.except(*remove).merge(values).compact_blank
-        write(saved)
-        apply(saved)
+        write(read.except(*remove).merge(values).compact_blank)
+        apply(read) # the same values as after a restart
       end
       errors
     end
