@@ -2,7 +2,7 @@
 //!
 //! bin/desktop runs the servers. It stops them when its stdin closes, which the system does
 //! when this process ends, however it ends.
-// ponytail: only works with this checkout, its Ruby and its PostgreSQL. Bundle them if mvot has to run on other Macs.
+// ponytail: only works with this checkout and its Ruby. Bundle them if mvot has to run on other Macs.
 
 use std::io::{BufRead, BufReader};
 use std::process::{Child, Command, Stdio};

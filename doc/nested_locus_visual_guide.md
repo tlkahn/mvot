@@ -127,7 +127,7 @@ The beauty of this approach is that everything is stored in a single string fiel
 
 ```ruby
 root_locus = "VSpk 1.1"
-commentaries = Line.where("locus ~ ?", "^VSpkC #{root_locus.split.last}:")
+commentaries = Line.where("locus REGEXP ?", "^VSpkC #{root_locus.split.last}:")
                    .order(:locus)
 
 # Result:

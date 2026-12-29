@@ -72,15 +72,29 @@ The OpenAI key and the other local settings are on the Settings page (/settings)
 
 ✦ Desktop App
 
-mvot runs in its own window on a Mac. The app is a window around this checkout: it needs Ruby in ~/.rubies, the gems and a running PostgreSQL with the database `mvot-pre-migration-to-sqlite`. To build it (needs Rust and Node):
+mvot runs in its own window on a Mac. The app is a window around this checkout: it needs Ruby in ~/.rubies and the gems. To build it (needs Rust and Node):
 
 npx @tauri-apps/cli@2 build
 
 Run this in the project folder, then move src-tauri/target/release/bundle/macos/mvot.app to Applications. After changes to the Rails code, just restart the app. Build it again only after changes in src-tauri, or when the project folder has moved.
 
-The app starts the servers and stops them when it is closed. If something goes wrong, the window says so, and log/desktop.log has the details. After an update with a new migration, run `bin/rails db:migrate`.
+The app starts the servers and stops them when it is closed. If something goes wrong, the window says so, and log/desktop.log has the details. After an update with a new migration, run `bin/rails db:migrate`. It makes a backup first.
 
 For development in a browser, use bin/dev as before.
+
+⸻
+
+✦ Data and Backups
+
+All data is in one file: ~/Library/Application Support/mvot/mvot.sqlite3. The desktop app and bin/dev use the same file. To use another one, set MVOT_DATABASE to its path.
+
+bin/rails db:backup
+
+This writes a copy to the folder "backups" next to the file, also while mvot runs. Use this and not the Finder: SQLite keeps the latest changes in a second file for a while, so a copy made in the Finder can miss them. Copy the backups to another disk from time to time.
+
+To go back to a backup, close mvot, delete mvot.sqlite3, mvot.sqlite3-wal and mvot.sqlite3-shm, and copy the backup to mvot.sqlite3.
+
+`db:drop`, `db:schema:load` and similar commands refuse to touch this file. Tests use storage/test.sqlite3.
 
 ⸻
 
@@ -88,7 +102,7 @@ For development in a browser, use bin/dev as before.
 
 Layer	Technology
 Backend	Ruby 3.3 / Rails 8.0
-Database	PostgreSQL (local)
+Database	SQLite (one local file)
 Frontend	Stimulus + Hotwire + ESM
 Desktop	Tauri 2 (macOS)
 Styles	Plain CSS (no framework), Devanāgarī-optimized typography
@@ -108,7 +122,7 @@ yarn install --check-files
 
 2. Database setup
 
-rails db:create db:migrate
+bin/rails db:prepare
 
 3. Start the app
 
