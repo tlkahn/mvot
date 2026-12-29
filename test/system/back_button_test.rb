@@ -231,6 +231,29 @@ class BackButtonTest < ApplicationSystemTestCase
     assert_current_path line_readings_path(@line)
   end
 
+  test "the works list is one page, although it has two addresses" do
+    visit root_path
+    click_link "Works"
+
+    assert_current_path works_path
+    assert_no_selector ".back-button"
+  end
+
+  test "a form with errors does not hide the page with the same address" do
+    TransliterationService.any_instance.stubs(:healthy?).returns(false)
+    visit line_path(@line)
+    page.execute_script("Turbo.visit('#{edit_line_path(@line)}')")
+    fill_in "line_iast", with: "kiṃ vā"
+    click_button "Save Changes"
+    assert_text "Transliteration service is unavailable"
+    assert_current_path line_path(@line)
+    back_button("Back").click
+
+    assert_no_text "Transliteration service is unavailable"
+    assert_current_path line_path(@line)
+    assert_no_selector "h1", text: "Editing line"
+  end
+
   private
 
   def visit(path)

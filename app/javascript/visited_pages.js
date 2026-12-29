@@ -7,7 +7,8 @@ const KEY = "visited-pages"
 const load = () => JSON.parse(sessionStorage.getItem(KEY)) || { pages: [] }
 const save = data => sessionStorage.setItem(KEY, JSON.stringify(data))
 const position = () => history.state?.turbo?.restorationIndex ?? 0
-const here = () => location.pathname + location.search
+// The works list has two addresses
+const here = () => (location.pathname === "/works" ? "/" : location.pathname) + location.search
 // Tells whether the entry changed. Some web views, such as the desktop window on macOS 15, have only
 // history.length, which stops growing when the history is full.
 const entry = () => window.navigation?.currentEntry?.key ?? history.length
@@ -24,9 +25,9 @@ if (!history.state?.turbo) {
 
 addEventListener("pagehide", () => save({ ...load(), left: { index: position(), url: here(), entry: entry() } }))
 
-export function rememberPage(title) {
+export function rememberPage(title, form) {
   const data = load()
-  data.pages[position()] = { url: here(), title }
+  data.pages[position()] = { url: here(), title, form }
   save(data)
 }
 
@@ -38,10 +39,12 @@ export function markFormAsSent(sent) {
 }
 
 // Skips forms that were sent, and entries of the same page, which links to a footnote leave behind.
+// A form that came back with errors has the address of the record, but is another page.
 export function previousPage() {
   const { pages } = load()
+  const form = pages[position()]?.form
   for (let steps = 1; steps <= position(); steps++) {
     const page = pages[position() - steps]
-    if (!page?.sent && page?.url !== here()) return { ...page, steps }
+    if (!page?.sent && (page?.url !== here() || page.form !== form)) return { ...page, steps }
   }
 }

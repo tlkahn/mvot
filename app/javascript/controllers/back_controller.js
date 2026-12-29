@@ -11,7 +11,7 @@ export default class extends Controller {
   }
 
   update() {
-    rememberPage(this.titleValue)
+    rememberPage(this.titleValue, this.formValue)
     const previous = previousPage()
     const label = previous ? previous.title || "Back" : this.fallbackLabelValue
 
