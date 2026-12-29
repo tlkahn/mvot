@@ -94,7 +94,7 @@ This writes a copy to the folder "backups" next to the file, also while mvot run
 
 To go back to a backup, close mvot, delete mvot.sqlite3, mvot.sqlite3-wal and mvot.sqlite3-shm, and copy the backup to mvot.sqlite3.
 
-`db:drop`, `db:schema:load` and similar commands refuse to touch this file. Tests use storage/test.sqlite3.
+`db:drop`, `db:schema:load`, `db:fixtures:load` and similar commands refuse to touch this file. Tests use storage/test.sqlite3.
 
 ⸻
 
@@ -122,7 +122,9 @@ yarn install --check-files
 
 2. Database setup
 
-bin/rails db:prepare
+bin/rails db:setup
+
+This makes a new database with an example verse. Skip it if there is already data, see "Data and Backups". It never replaces data.
 
 3. Start the app
 

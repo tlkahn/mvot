@@ -35,6 +35,21 @@ class DataFileTest < ActiveSupport::TestCase
     assert status.success?, output
   end
 
+  # An empty database looks like lost data, and the import does not replace it.
+  test "only db:setup makes a new database" do
+    %w[db:migrate db:prepare].each do |command|
+      output, status = rails(command, "RAILS_ENV" => "development")
+
+      assert_not status.success?, command
+      assert_match(/no data in #{@file}.*db:setup/m, output)
+      assert_not @file.exist?
+    end
+
+    output, status = rails("db:setup", "RAILS_ENV" => "development")
+    assert status.success?, output
+    assert_equal 1, query(@file, "SELECT count(*) FROM works")
+  end
+
   # Jobs and web requests write from several threads of one process.
   test "many threads can write at the same time" do
     copy_data
@@ -114,7 +129,7 @@ class DataFileTest < ActiveSupport::TestCase
     copy_data
     %w[development production].each do |environment|
       query(@file, "UPDATE ar_internal_metadata SET value = '#{environment}' WHERE key = 'environment'")
-      %w[db:drop db:schema:load db:truncate_all].each do |command|
+      %w[db:drop db:schema:load db:truncate_all db:fixtures:load].each do |command|
         output, status = rails(command, "RAILS_ENV" => environment)
 
         assert_not status.success?, "#{command} in #{environment}"
