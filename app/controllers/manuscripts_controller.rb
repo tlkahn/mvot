@@ -18,7 +18,7 @@ class ManuscriptsController < ApplicationController
 
   # GET /manuscripts/1/readings
   def readings
-    @readings = @manuscript.readings.includes(:line).order("lines.locus, readings.lemma_occurrence, readings.id")
+    @readings = @manuscript.readings.includes(:line).order(Arel.sql("lines.locus NULLS LAST, readings.lemma_occurrence NULLS LAST, readings.id"))
   end
 
   # GET /works/:work_id/manuscripts/new

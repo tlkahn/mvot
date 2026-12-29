@@ -119,6 +119,7 @@ class SearchService
     # Search in Devanagari (raw_line) and IAST transliteration
     Line.where("contains(raw_line, :query) OR contains(iast, :query)", query: query)
         .includes(:work)
+        .order(:id)
         .limit(10)
         .map do |line|
           {
@@ -137,6 +138,7 @@ class SearchService
   def search_word_definitions
     # Search lemmas table for word definitions
     Lemma.where("contains(lemma, :query) OR contains(iast, :query)", query: query)
+         .order(:id)
          .limit(10)
          .map do |lemma|
            {
@@ -152,6 +154,7 @@ class SearchService
     # Search items (morphological components) and return the lines they appear in
     items = Item.where("contains(form, :query) OR contains(lemma, :query)", query: query)
                 .includes(original: { line: :work })
+                .order(:id)
                 .limit(20)
 
     # Group by line to avoid duplicates
@@ -175,6 +178,7 @@ class SearchService
     # Search English translations
     Line.where("contains(translation_en, ?)", query)
         .includes(:work)
+        .order(:id)
         .limit(10)
         .map do |line|
           {
