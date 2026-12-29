@@ -36,7 +36,7 @@ The critical apparatus employs these family sigla where all members of a group s
 - {ms:S2145} [γ², ζ] — 142 folios, complete; includes Vallabhadeva's commentary and the *Vāgīśvarīvidyā*
 - {ms:S7716} [β] — 81 folios, complete; Śiva Upādhyāya's *ṭīkā*; personal collection, unstitched
 
-To these must be added {ms:B28} [γ², ν] from the Śrī Ranvīr Central Sanskrit Vidyāpīṭham (22 folios, fair condition), the fragmentary {ms:A9} [γ², μ] from the Raghunath Temple collection (remnants salvaged after the destruction of Srinagar libraries in the 1990s), and {ms:B} [α] from Baramulla (14 folios, incomplete), digitized by the eGangotri Trust.
+To these must be added {ms:B28} [γ², ν] from the Śrī Ranvīr Central Sanskrit Vidyāpīṭham (22 folios, fair condition), the fragmentary {ms:A9} [γ², μ] from the Raghunath Temple collection, and {ms:B} [α] from Baramulla (14 folios, incomplete), digitized by the eGangotri Trust.
 
 *The Nepalese witness.* A single Devanagari manuscript from the Nepal National Archives, catalogued under the *Rudrayāmala*:
 
