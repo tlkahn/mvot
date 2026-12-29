@@ -79,8 +79,7 @@
   display: none;
 }
 
-.nav-menu-item,
-.header-right .nav-menu-item {
+.nav-menu-item {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -90,6 +89,7 @@
   font: inherit;
   font-weight: 400;
   text-align: left;
+  text-decoration: none;
   color: var(--ink);
   background: none;
   border: none;
@@ -97,8 +97,7 @@
   cursor: pointer;
 }
 
-.nav-menu-item:hover,
-.header-right .nav-menu-item:hover {
+.nav-menu-item:hover {
   background: var(--tool-hover);
 }
 
@@ -115,4 +114,57 @@
   height: 1px;
   margin: 4px 0;
   background: var(--border-default);
+}
+
+/* Script selector: one segmented control, like bold, italic and underline in TextEdit */
+.script-selector {
+  display: flex;
+  flex: none;
+  padding: 2px;
+  background: var(--tool-hover);
+  border-radius: 7px;
+}
+
+.script-btn {
+  min-width: 32px;
+  height: 24px;
+  padding: 0 8px;
+  font-size: 15px;
+  line-height: 24px;
+  color: var(--ink-muted);
+  background: none;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.script-btn:hover {
+  color: var(--ink);
+}
+
+.script-btn.active {
+  color: var(--ink);
+  background: var(--bg);
+  box-shadow: var(--shadow-medium);
+}
+
+:root[data-theme="night"] .script-btn.active {
+  background: var(--tool-active);
+}
+
+.script-btn:focus-visible {
+  outline: 2px solid var(--accent);
+}
+
+.script-btn--devanagari {
+  font-family: "Sanskrit 2003", serif;
+}
+
+/* Without serifs, this letter looks like a daṇḍa next to a Devanagari letter */
+.script-btn--iast {
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+.script-btn--sharada {
+  font-family: "Satisar Sharada", serif;
 }

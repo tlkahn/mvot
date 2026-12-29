@@ -56,7 +56,7 @@ class ToolbarTest < ApplicationSystemTestCase
   end
 
   test "in a narrow window nothing covers the menu" do
-    [ 760, 500 ].each do |width|
+    [ 760, 500, 360 ].each do |width|
       resize_to(width)
       visit_verses
       open_menu
@@ -109,6 +109,43 @@ class ToolbarTest < ApplicationSystemTestCase
 
     assert_selector ".nav-toggle[aria-expanded=false]"
     assert_no_selector ".nav-menu"
+  end
+
+  test "the header fits into the window, with a long name and many edits" do
+    Version.stubs(:unreviewed).returns(stub(count: 1234))
+    other = Work.create!(name: "Īśvarapratyabhijñāvivṛtivimarśinī of Abhinavagupta", category: Work::CATEGORIES.first)
+    visit work_lines_path(other)
+    page.execute_script("Turbo.visit('#{work_lines_path(@work, chapter: 2)}')")
+    assert_selector ".back-button", text: "Īśvara"
+
+    [ 1280, 760, 500, 360 ].each do |width|
+      resize_to(width)
+      parts = page.evaluate_script(<<~JS)
+        [...document.querySelectorAll("header :is(.back-button, .search-container, .script-selector, .header-right > *)")]
+          .map(part => part.getBoundingClientRect().toJSON()).filter(box => box.width > 0)
+      JS
+
+      assert_equal 7, parts.size
+      outside = parts.reject { |box| box["left"] >= 0 && box["right"] <= width }
+      assert_empty outside, "Outside of the window at #{width} px"
+      overlaps = parts.combination(2).select do |a, b|
+        a["left"] < b["right"] && b["left"] < a["right"] && a["top"] < b["bottom"] && b["top"] < a["bottom"]
+      end
+      assert_empty overlaps, "On top of each other at #{width} px"
+      search = parts[1]
+      assert_operator search["width"], :>=, 120, "The search field is too small at #{width} px"
+    end
+  end
+
+  test "the script selector changes the verses" do
+    visit_verses
+    { "IAST" => "kiṃ vā", "Devanagari" => "किं वा" }.each do |script, text|
+      click_button script
+
+      assert_selector ".script-btn[aria-pressed=true]", count: 1
+      assert_selector ".script-btn[title=#{script}][aria-pressed=true]"
+      assert_selector ".orig-text", text: text
+    end
   end
 
   test "meta data and reader mode apply on pages without the button as well" do

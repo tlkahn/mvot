@@ -3,32 +3,19 @@
    ========================================================================== */
 
 .versions-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 8px;
-  margin-left: 8px;
+  padding: 0 6px;
+  margin-left: 2px;
   background: var(--warning-subtle, #fff3cd);
   color: var(--warning, #856404);
   border-radius: 10px;
   font-size: 12px;
   font-weight: 600;
-  text-decoration: none;
-  transition: all 0.2s ease;
-}
-
-.versions-badge:hover {
-  background: var(--warning, #ffc107);
-  color: #000;
-  text-decoration: none;
+  line-height: 18px;
 }
 
 :root[data-theme="night"] .versions-badge {
   background: rgba(255, 193, 7, 0.2);
   color: #ffc107;
-}
-
-:root[data-theme="night"] .versions-badge:hover {
-  background: rgba(255, 193, 7, 0.4);
 }
 
 /* ==========================================================================

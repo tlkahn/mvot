@@ -47,8 +47,8 @@
           <%= render "shared/view_menu" %>
           <%= turbo_stream_from "versions_badge" %>
           <%= render "shared/versions_badge" %>
-          <%= link_to "About", about_path %>
-          <%= link_to "Settings", settings_path %>
+          <%= link_to icon(:info), about_path, class: "tool-btn", **icon_label("About") %>
+          <%= link_to icon(:gear), settings_path, class: "tool-btn", **icon_label("Settings") %>
         </nav>
       </div>
     </header>
