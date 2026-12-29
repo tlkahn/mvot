@@ -1,5 +1,27 @@
 require "test_helper"
 
+module NewChrome
+  # If a page goes away while it is read, Chrome now reports an unknown error. Read the new page then.
+  def invalid_element_errors = super + [ Selenium::WebDriver::Error::UnknownError ]
+
+  # Since version 158, Chrome rejects the origin "*" that Capybara 3.40 sends after each test.
+  # This is the fix from Capybara's main branch. Remove it when a newer Capybara is released.
+  def reset!
+    @origin = URI.parse(current_url).then { |url| url.origin if url.is_a?(URI::HTTP) } if @browser
+    super
+  end
+
+  private
+
+  def execute_cdp(command, params = {})
+    return super unless params[:origin] == "*"
+
+    super("Network.clearBrowserCookies")
+    super("Storage.clearDataForOrigin", origin: @origin, storageTypes: "local_storage") if @origin
+  end
+end
+Capybara::Selenium::Driver::ChromeDriver.prepend NewChrome
+
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   driven_by :selenium, using: :headless_chrome, screen_size: [ 1400, 1400 ]
 end
