@@ -8,6 +8,9 @@ class Work < ApplicationRecord
 
   enum :visibility, { free: 0, premium: 1, hidden: 2 }, default: :premium
 
+  scope :by_name, -> { order(Arel.sql("sort_key(works.name), works.id")) }
+  scope :in_list_order, -> { order(Arel.sql("category NULLS LAST, subcategory NULLS LAST")).by_name }
+
   CATEGORIES = [
     "Veda",
     "Epics",

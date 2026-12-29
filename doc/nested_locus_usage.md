@@ -95,7 +95,7 @@ root_line = Line.find_by(locus: "VSpk 1.1")
 root_locus = root_line.locus
 
 # Find all lines whose root_locus matches
-commentaries = Line.where("locus ~ ?", "^VSpkC #{root_locus.split.last}:").order(:locus)
+commentaries = Line.where("locus REGEXP ?", "^VSpkC #{root_locus.split.last}:").order(:locus)
 ```
 
 Or using a more flexible approach:

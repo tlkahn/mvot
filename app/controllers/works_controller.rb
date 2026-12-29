@@ -3,7 +3,7 @@ class WorksController < ApplicationController
 
   # GET /works or /works.json
   def index
-    works = Work.where.not(visibility: :hidden).order(:category, :subcategory, :name)
+    works = Work.where.not(visibility: :hidden).in_list_order
 
     if params[:subcategory].present?
       works = works.where(subcategory: params[:subcategory])
@@ -28,7 +28,7 @@ class WorksController < ApplicationController
 
   # GET /works/edit_all
   def edit_all
-    @works = Work.order(:category, :subcategory, :name)
+    @works = Work.in_list_order
   end
 
   # PATCH /works/update_all

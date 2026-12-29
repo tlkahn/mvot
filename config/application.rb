@@ -15,6 +15,9 @@ module Mvot
 
     config.middleware.insert_before 0, ThisComputerOnly
 
+    # Both use the same file, the only copy of the data. db:drop and similar commands refuse to delete it.
+    config.active_record.protected_environments = %w[development production]
+
     # Please, add to the `ignore` list any other `lib` subdirectories that do
     # not contain `.rb` files, or that should not be reloaded or eager loaded.
     # Common ones are `templates`, `generators`, or `middleware`, for example.

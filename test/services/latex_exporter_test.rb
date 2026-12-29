@@ -4434,4 +4434,14 @@ class LatexExporterTest < ActiveSupport::TestCase
 
     assert_equal "23", exporter.send(:extract_verse_number, "VBT 1.23")
   end
+
+  # Without an order, the database may return them in any order.
+  test "notes on readings come in the order in which the readings were added" do
+    manuscript = Manuscript.create!(work: @work, title: "New", identifiers: { "items" => [ { "type" => "siglum", "value" => "N1" } ] })
+    %w[zzz mmm aaa].each { |lemma| Reading.create!(manuscript: manuscript, line: @line, lemma_text: lemma, reading_text: "x", editorial_notes: "note on #{lemma}") }
+
+    notes = LatexExporter.new(@line.reload, include_notes: true).export.scan(/note on (\w+)/).flatten.uniq
+
+    assert_equal %w[zzz mmm aaa], notes
+  end
 end

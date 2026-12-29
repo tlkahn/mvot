@@ -74,8 +74,7 @@ class SearchServiceTest < ActiveSupport::TestCase
     assert_equal "item", results.first[:source]
   end
 
-  test "search_notes is case-sensitive for LIKE queries" do
-    # PostgreSQL LIKE is case-sensitive by default
+  test "search_notes is case-sensitive" do
     results_upper = SearchService.search_notes("MVT", quiet: true)
     results_lower = SearchService.search_notes("mvt", quiet: true)
 
@@ -84,4 +83,46 @@ class SearchServiceTest < ActiveSupport::TestCase
     # Lowercase should not match
     assert_empty results_lower
   end
+
+  test "search_notes takes % and _ as plain characters" do
+    items(:item_with_notes).update_columns(notes: "50% of a_b")
+
+    assert_equal [ 1, 1, 0, 0 ], [ "50%", "a_b", "5%b", "a_" + "_" ].map { |term| SearchService.search_notes(term, quiet: true).size }
+  end
+
+  # Rails saves these characters as \u0026 and \u003c in a JSON column.
+  test "search_notes finds & and < in apparatus notes" do
+    readings(:reading_with_apparatus_notes).update!(apparatus_notes: { "note" => "S1 & S2 <om.>" })
+
+    assert_equal [ 1, 1 ], [ "S1 & S2", "<om" ].map { |term| SearchService.search_notes(term, quiet: true).size }
+  end
+
+  # Tests for SearchService#search
+
+  test "search ignores case, also for letters with diacritics" do
+    lines(:one).update_columns(iast: "Śivaśaktyātmakaṃ", translation_en: "Āgama")
+    lemma = Lemma.create!(lemma: "शिव", iast: "Śiva", definition_html: "x")
+    items(:item_with_notes).update_columns(form: "Ṛṣi")
+
+    %w[śivaś ŚIVAŚ Śivaś].each { |query| assert_equal [ lines(:one).id ], ids(query, :verses), query }
+    assert_equal [ lines(:one).id ], ids("āGAMA", :translations)
+    assert_equal [ lemma.lemma ], search("ŚIVA", :word_definitions).pluck(:lemma)
+    assert_equal [ items(:item_with_notes).original.line_id ], ids("ṛṢI", :word_usages)
+  end
+
+  test "search finds Devanagari" do
+    assert_equal [ lines(:line_without_readings).id ], ids("शिवशक्त्या", :verses)
+  end
+
+  test "search takes %, _ and backslash as plain characters" do
+    lines(:one).update_columns(iast: 'half 50% a_b c\d')
+
+    [ "50%", "a_b", 'c\d' ].each { |query| assert_equal [ lines(:one).id ], ids(query, :verses), query }
+    [ "h%f", "a_" + "_", "_" * 3 ].each { |query| assert_empty ids(query, :verses), query }
+  end
+
+  private
+
+  def search(query, kind) = SearchService.new(query).search[kind]
+  def ids(query, kind) = search(query, kind).pluck(:id)
 end

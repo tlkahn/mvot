@@ -13,7 +13,7 @@
   <div class="form-group">
     <%= form.label :work_id, "Work (Optional)", class: "form-label" %>
     <%= form.collection_select :work_id,
-        Work.order(:name),
+        Work.by_name,
         :id,
         :name,
         { include_blank: "All Works / General" },

@@ -25,9 +25,9 @@ class Reading < ApplicationRecord
   validates :lemma_occurrence, numericality: { only_integer: true, greater_than_or_equal_to: 0 }, allow_nil: true
 
   # Scopes
-  scope :by_position, -> { order(:lemma_occurrence, :id) }
+  scope :by_position, -> { order(arel_table[:lemma_occurrence].asc.nulls_last, :id) }
   scope :with_pdf_link, -> { where.not(pdf_link: nil) }
-  scope :with_pdf_url_containing, ->(pattern) { where("pdf_link->>'url' LIKE ?", "%#{pattern}%") }
+  scope :with_pdf_url_containing, ->(pattern) { where("instr(pdf_link->>'url', ?)", pattern) }
 
   # PDF link query class methods
   def self.pdf_url_contains?(pattern)

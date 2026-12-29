@@ -7,11 +7,11 @@ require "timeout"
 class DesktopTest < ActiveSupport::TestCase
   teardown { FileUtils.rm_f(log) }
 
-  setup { @port = TCPServer.open("localhost", 0) { |server| server.addr[1] } }
+  setup { @port = TCPServer.open("127.0.0.1", 0) { |server| server.addr[1] } }
 
   # The system closes stdin even if the window is killed.
   test "runs until stdin closes and leaves no server behind" do
-    Open3.popen2e(env, script) do |stdin, output, process|
+    run_desktop(env) do |stdin, output, process|
       assert_equal "ready", first_line(output)
       assert_equal "200", Net::HTTP.get_response("localhost", "/up", @port).code
 
@@ -26,7 +26,7 @@ class DesktopTest < ActiveSupport::TestCase
     FileUtils.mkdir_p("tmp/pids")
     File.write("tmp/pids/desktop-#{@port}.pid", Process.pid)
 
-    Open3.popen2e(env, script) do |stdin, output, _|
+    run_desktop(env) do |stdin, output, _|
       assert_equal "ready", first_line(output)
       stdin.close
     end
@@ -36,15 +36,31 @@ class DesktopTest < ActiveSupport::TestCase
   test "stops soon even if a request is still running" do
     never_answers = TCPServer.open("127.0.0.1", 0)
     slow_service = { "TRANSLITERATION_API_URL" => "http://127.0.0.1:#{never_answers.addr[1]}" }
-    Open3.popen2e(env.merge(slow_service), script) do |stdin, output, process|
+    run_desktop(env.merge(slow_service)) do |stdin, output, process|
       assert_equal "ready", first_line(output)
-      Thread.new { Net::HTTP.get(URI("http://localhost:#{@port}/sanskrit_fragments/analyze?paragraphs[]=x")) rescue nil }
-      never_answers.accept
+      new_text = SecureRandom.hex # The answer for a text that is already in the database needs no service.
+      Thread.new { Net::HTTP.get(URI("http://localhost:#{@port}/sanskrit_fragments/analyze?paragraphs[]=#{new_text}")) rescue nil }
+      Timeout.timeout(30) { never_answers.accept }
 
       stdin.close
       assert process.join(10), "bin/desktop did not stop"
     ensure
       never_answers.close
+    end
+  end
+
+  # Otherwise mvot cannot be opened again, because the port stays in use.
+  test "stops a server that does not react" do
+    Dir.mktmpdir do |dir|
+      File.write("#{dir}/curl", "#!/bin/sh\nexit 7\n", perm: 0o755)
+      File.write("#{dir}/uv", "#!/bin/sh\ntrap '' TERM\necho $$ > #{dir}/started\nwhile :; do sleep 1; done\n", perm: 0o755)
+
+      run_desktop(env.merge("PATH" => "#{dir}:#{ENV["PATH"]}")) do |stdin, _, process|
+        Timeout.timeout(30) { sleep 0.1 until File.size?("#{dir}/started") }
+        stdin.close
+        assert process.join(15), "bin/desktop did not stop"
+        assert_raises(Errno::ESRCH) { Process.kill(0, File.read("#{dir}/started").to_i) }
+      end
     end
   end
 
@@ -57,7 +73,7 @@ class DesktopTest < ActiveSupport::TestCase
   end
 
   test "is not fooled by a program that takes the port while mvot is starting" do
-    Open3.popen2e(env, script) do |stdin, output, process|
+    run_desktop(env) do |stdin, output, process|
       Timeout.timeout(30) { sleep 0.05 until File.exist?(log) && File.read(log).include?("dependencies are satisfied") }
       sleep 0.5
       server = TCPServer.open("127.0.0.1", @port)
@@ -79,7 +95,7 @@ class DesktopTest < ActiveSupport::TestCase
       assert_match "transliteration service could not start", start_error(path)
 
       # With another address, mvot opens, so that a wrong one can be corrected on the settings page.
-      Open3.popen2e(env.merge(path, "TRANSLITERATION_API_URL" => "http://127.0.0.1:1"), script) do |stdin, output, _|
+      run_desktop(env.merge(path, "TRANSLITERATION_API_URL" => "http://127.0.0.1:1")) do |stdin, output, _|
         assert_equal "ready", first_line(output)
         stdin.close
       end
@@ -87,10 +103,13 @@ class DesktopTest < ActiveSupport::TestCase
   end
 
   test "says why the database cannot be used" do
-    missing = URI(ENV.fetch("DATABASE_URL", "postgres:///")).tap { |url| url.path = "/no_such_database" }.to_s
+    Dir.mktmpdir do |dir|
+      production = { "RAILS_ENV" => "production", "DATABASE_URL" => nil, "MVOT_DATABASE" => "#{dir}/mvot.sqlite3" }
 
-    assert_match(/database.*no_such_database/, start_error("DATABASE_URL" => missing))
-    assert_match(/database.*connection to server.*failed/, start_error("DATABASE_URL" => "postgres:///any", "PGPORT" => "1"))
+      assert_match "no data in #{dir}/mvot.sqlite3", start_error(production)
+      File.write("#{dir}/mvot.sqlite3", "This is not a database. " * 100)
+      assert_match(/cannot use its database.*file is not a database/, start_error(production))
+    end
     assert_not listening?
   end
 
@@ -98,12 +117,12 @@ class DesktopTest < ActiveSupport::TestCase
     assert_match "needs Ruby #{RUBY_VERSION}", start_error("HOME" => "/nonexistent", "PATH" => "/usr/bin:/bin")
   end
 
-  test "production uses the only copy of the data and needs no asset build" do
-    env = { "RAILS_ENV" => "production", "SECRET_KEY_BASE_DUMMY" => "1", "DATABASE_URL" => nil }
+  test "production uses the data in the home folder and needs no asset build" do
+    env = { "RAILS_ENV" => "production", "SECRET_KEY_BASE_DUMMY" => "1", "DATABASE_URL" => nil, "MVOT_DATABASE" => nil }
     code = "puts ActiveRecord::Base.connection_db_config.database, Rails.application.config.assets.server"
     output, = Open3.capture2e(env, "bin/rails", "runner", code, chdir: Rails.root.to_s)
 
-    assert_equal "mvot-pre-migration-to-sqlite\ntrue\n", output
+    assert_equal "#{Dir.home}/Library/Application Support/mvot/mvot.sqlite3\ntrue\n", output
   end
 
   private
@@ -112,10 +131,29 @@ class DesktopTest < ActiveSupport::TestCase
   def env = { "RAILS_ENV" => "test", "PORT" => @port.to_s, "DESKTOP_LOG" => log, "TRANSLITERATION_API_URL" => nil }
   def log = "log/desktop_test_#{Process.pid}.log"
 
+  # Open3 waits forever if bin/desktop does not stop. This says what it was doing instead.
+  def run_desktop(env)
+    stdin, output, process = Open3.popen2e(env, script)
+    yield stdin, output, process
+  ensure
+    stdin.close
+    flunk "bin/desktop did not stop. #{$!&.message}\n#{kill_desktop(process.pid)}" unless process.join(20)
+    output.close
+  end
+
+  def kill_desktop(pid)
+    processes = `ps -A -o pid,ppid,stat,etime,args`.lines.map(&:strip)
+    children = processes.filter_map { |line| line.to_i if line.split[1].to_i == pid }
+    children.each { |child| Process.kill("ABRT", -child) rescue nil } # Ruby then writes its stack to the log.
+    sleep 2
+    (children.map { |child| -child } << pid).each { |target| Process.kill("KILL", target) rescue nil }
+    [ *processes.select { |line| line.match?(/desktop|ruby|puma|rails/) }, *File.readlines(log).grep_v(/^\s*\d+ \/|\.rb$|\.so$/).first(150) ].join("\n")
+  end
+
   def first_line(output) = Timeout.timeout(60) { output.gets.to_s.chomp }
 
   def start_error(extra = {})
-    Open3.popen2e(env.merge(extra), script) do |_, output, process|
+    run_desktop(env.merge(extra)) do |_, output, process|
       text = Timeout.timeout(60) { output.read }
       assert_not process.value.success?, text
       text

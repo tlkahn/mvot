@@ -396,7 +396,7 @@ class LatexExporter
     # Editorial notes from readings as endnotes (B-series)
     # Testimonia patterns (word cf: reference) are extracted as A-series footnotes
     if @options[:include_notes]
-      line.readings.each do |reading|
+      line.readings.sort_by(&:id).each do |reading|
         if reading.editorial_notes.present?
           # Check for testimonia patterns in reading notes
           process_note_with_testimonia(
@@ -775,7 +775,7 @@ class LatexExporter
 
     # Step 1: Process line.readings (primary traceable source)
     if line.readings.any?
-      apparatus.merge!(build_apparatus_from_readings(line.readings, line))
+      apparatus.merge!(build_apparatus_from_readings(line.readings.sort_by(&:id), line))
     end
 
     # Step 2: Merge/append from critical_apparatus_data (ad-hoc external sources)
@@ -797,7 +797,7 @@ class LatexExporter
     apparatus = {}
 
     # Get all manuscripts for this work
-    all_manuscripts = line.work.manuscripts.to_a
+    all_manuscripts = line.work.manuscripts.sort_by(&:id)
 
     # Group readings by lemma_text and lemma_occurrence
     readings.group_by { |r| [ r.lemma_text, r.lemma_occurrence ] }.each do |(lemma_text, occurrence), grouped_readings|

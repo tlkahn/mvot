@@ -1,22 +1,24 @@
+<%# The data is one file outside the checkout. MVOT_DATABASE names another file. %>
+<% data = ENV["MVOT_DATABASE"].presence || File.expand_path("~/Library/Application Support/mvot/mvot.sqlite3") %>
 default: &default
-  adapter: postgresql
-  encoding: unicode
+  adapter: sqlite3
   # Shared by the web threads (config/puma.rb) and the job threads (Active Job's async adapter).
   pool: <%= [ 10, 2 * ENV.fetch("RAILS_MAX_THREADS", 5).to_i ].max %>
+  # SQLite has one writer at a time. The others wait for it, at most this many milliseconds.
+  timeout: 15000
 
 development:
   <<: *default
-  # Merged from the two old copies (issue #31). It is the only copy of the data.
-  database: mvot-pre-migration-to-sqlite
+  database: <%= data.to_json %>
 
-# Warning: The database defined as "test" will be erased and
-# re-generated from your development database when you run "rake".
-# Do not set this db to the same as development or production.
+# "bin/rails test" erases this file.
 test:
   <<: *default
-  database: mvot_test
+  database: storage/test.sqlite3
 
-# The desktop window (bin/desktop) uses this database. It is made from the two old copies in issue #31.
+# The desktop window (bin/desktop) uses this section.
 production:
   <<: *default
-  database: mvot-pre-migration-to-sqlite
+  database: <%= data.to_json %>
+  # A missing file is an error. SQLite would make a new, empty one.
+  readwrite: true

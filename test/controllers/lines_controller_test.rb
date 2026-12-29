@@ -29,6 +29,20 @@ class LinesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "the chapter filter knows ASCII and Devanagari digits" do
+    lines = { "MVT 1.1" => 1, "MVT १.२" => 1, "MVT 1,3" => 1, "MVT 11.1" => 11, "MVT १२.१" => 12, "MVT x" => nil }.map do |locus, chapter|
+      line = works(:two).lines.create!(locus: locus, raw_line: "क")
+      [ line, chapter ]
+    end
+
+    [ 1, 11, 12 ].each do |chapter|
+      get work_lines_path(works(:two), chapter: chapter)
+      expected = lines.filter_map { |line, its_chapter| "line-#{line.id}" if its_chapter == chapter }
+      assert_equal expected, css_select(".line-card").map { |card| card["id"] }
+      assert_equal %w[1 11 12], css_select("a[href*='chapter=']").map { |a| a["href"][/chapter=(\d+)/, 1] }.uniq.sort_by(&:to_i)
+    end
+  end
+
   test "previous and next on the line page follow the text order and stay within the work" do
     first, heading, second = lines_with_heading
 

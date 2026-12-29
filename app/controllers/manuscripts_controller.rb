@@ -6,9 +6,9 @@ class ManuscriptsController < ApplicationController
   def index
     if params[:work_id].present?
       @work = Work.find(params[:work_id])
-      @manuscripts = @work.manuscripts.order(:title)
+      @manuscripts = @work.manuscripts.order(Arel.sql("sort_key(title)"), :id)
     else
-      @manuscripts = Manuscript.includes(:work).order("works.name, manuscripts.title")
+      @manuscripts = Manuscript.includes(:work).order(Arel.sql("sort_key(works.name), sort_key(manuscripts.title), manuscripts.id"))
     end
   end
 
@@ -18,7 +18,7 @@ class ManuscriptsController < ApplicationController
 
   # GET /manuscripts/1/readings
   def readings
-    @readings = @manuscript.readings.includes(:line).order("lines.locus, readings.lemma_occurrence, readings.id")
+    @readings = @manuscript.readings.includes(:line).order(Arel.sql("lines.locus NULLS LAST, readings.lemma_occurrence NULLS LAST, readings.id"))
   end
 
   # GET /works/:work_id/manuscripts/new
