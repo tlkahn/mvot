@@ -393,6 +393,12 @@ class SanskritFragmentsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".orig-text p", text: @fragment.text
   end
 
+  test "the copy button of a fragment is an icon" do
+    get analyze_sanskrit_fragments_path, params: { paragraphs: [ "धर्मो रक्षति रक्षितः" ] }
+
+    assert_icon_buttons [ "Copy raw verse" ], ".line-controls"
+  end
+
   test "fragment card should display decomposed tokens when analysis exists" do
     post_with_api_key analyze_text_sanskrit_fragments_path, params: { text: @fragment.text }
     assert_response :success

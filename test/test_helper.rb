@@ -17,3 +17,15 @@ module ActiveSupport
     # Add more helper methods to be used by all tests here...
   end
 end
+
+module IconAssertions
+  # The buttons with only an icon in this part of the page, in this order, each with a tooltip and a label
+  def assert_icon_buttons(names, within)
+    buttons = css_select("#{within} .tool-btn")
+
+    assert_equal names, buttons.map { |button| button["title"] }
+    assert_equal names, buttons.map { |button| button["aria-label"] }
+    assert buttons.all? { |button| button.at_css("svg.icon") && button.text.blank? }, "Not only icons: #{buttons.to_html}"
+  end
+end
+ActionDispatch::IntegrationTest.include IconAssertions

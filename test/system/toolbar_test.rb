@@ -148,6 +148,33 @@ class ToolbarTest < ApplicationSystemTestCase
     end
   end
 
+  test "the copy button of a fragment shows a check mark for a moment and keeps its icon" do
+    fragment = SanskritFragment.create!(text: "किं वा", devanagari: "किं वा", text_hash: "toolbar", analysis_data: [])
+    visit about_path
+    page.execute_script("localStorage.setItem('meta-state', 'visible')")
+    visit sanskrit_fragment_path(fragment)
+    page.execute_script("Object.defineProperty(navigator, 'clipboard', { value: { writeText: async text => { window.copied = text } } })")
+    icon = find(".copy-btn svg.icon")
+    click_button "Copy raw verse"
+
+    assert_selector ".copy-btn.is-copied svg.icon", count: 1
+    assert_equal "किं वा", page.evaluate_script("window.copied")
+    assert_selector ".copy-btn:not(.is-copied) svg.icon", count: 1
+    assert_equal icon, find(".copy-btn svg.icon")
+  end
+
+  test "an open verse has a close button, but not while the meta data is hidden" do
+    line = lines(:one)
+    visit about_path
+    { "visible" => 1, "hidden" => 0 }.each do |meta, count|
+      page.execute_script("localStorage.setItem('meta-state', '#{meta}'); sessionStorage.setItem('line-#{line.id}-ingested', 'true')")
+      visit work_lines_path(line.work)
+
+      assert_selector "#line-#{line.id} .line-actions [title='Edit line']"
+      assert_selector "#line-#{line.id} .line-actions [title=Close]", count: count
+    end
+  end
+
   test "meta data and reader mode apply on pages without the button as well" do
     visit about_path
     assert_no_selector ".nav-toggle"

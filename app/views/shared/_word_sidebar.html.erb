@@ -6,7 +6,7 @@
        aria-live="polite">
   <div class="word-sidebar-header">
     <strong data-word-sidebar-target="headerTitle">Details</strong>
-    <button class="btn-link" data-action="click->word-sidebar#clear" aria-label="Close">×</button>
+    <%= button_tag icon(:close), type: "button", class: "tool-btn", **icon_label("Close"), data: { action: "word-sidebar#clear" } %>
   </div>
   <div class="word-sidebar-body" data-word-sidebar-target="content">
     <div class="empty">Click a word to see details.</div>

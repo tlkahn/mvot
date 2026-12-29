@@ -54,26 +54,14 @@
           <% end %>
         </div>
 
-        <button type="button"
-                class="decompose-button"
-                data-action="click->line-card#manualDecompose click->line-card#stop"
-                title="Decompose and analyze this line">
-          स
-        </button>
-        <button class="translation-edit-btn decompose-button"
-          data-action="click->translation-editor#edit click->line-card#stop"
-          title="Edit translation">
-          T
-        </button>
-          <button type="button"
-                  class="decompose-button"
-                  data-action="click->iast-editor#edit click->line-card#stop"
-                  title="Edit IAST text">
-            ✎
-          </button>
-          <%= link_to line_history_path(line), class: "decompose-button", title: "View edit history", data: { action: "click->line-card#stop" } do %>
-            H
-          <% end %>
+        <%= button_tag icon(:decompose), type: "button", class: "tool-btn", **icon_label("Decompose and analyze this line"),
+              data: { action: "line-card#manualDecompose line-card#stop" } %>
+        <%= button_tag icon(:translate), type: "button", class: "tool-btn", **icon_label("Edit translation"),
+              data: { action: "translation-editor#edit line-card#stop" } %>
+        <%= button_tag icon(:edit), type: "button", class: "tool-btn", **icon_label("Edit IAST text"),
+              data: { action: "iast-editor#edit line-card#stop" } %>
+        <%= link_to icon(:history), line_history_path(line), class: "tool-btn", **icon_label("View edit history"),
+              data: { action: "line-card#stop" } %>
       </div>
     </div>
   </div>
