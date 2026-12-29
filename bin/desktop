@@ -1,0 +1,84 @@
+#!/bin/bash
+# Runs the servers for the desktop window (src-tauri/src/main.rs) and stops them when stdin closes.
+# Prints "ready", or the reason why mvot cannot start.
+
+set -m # Each server gets its own process group, so that its child processes stop with it.
+cd "$(dirname "$0")/.." || exit 1
+
+ruby_version=$(sed 's/^ruby-//' .ruby-version)
+port=${PORT:-47315}
+log=${DESKTOP_LOG:-log/desktop.log}
+export RAILS_ENV=${RAILS_ENV:-production}
+export SECRET_KEY_BASE_DUMMY=1 # Rails makes its own random key for this checkout.
+# Programs started from Finder do not get the PATH of the shell.
+export PATH="$HOME/.rubies/ruby-$ruby_version/bin:$PATH:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/Library/TeX/texbin"
+
+groups=()
+trap 'for group in "${groups[@]}"; do kill -- "-$group" 2>/dev/null; done; wait' EXIT
+trap 'exit 1' HUP INT TERM PIPE
+
+fail() {
+  echo "$1"
+  echo "Details: $PWD/$log"
+  exit 1
+}
+
+port_in_use() { (exec 3<>"/dev/tcp/localhost/$port") 2>/dev/null; }
+
+mkdir -p log tmp/pids
+: > "$log"
+
+[ "$(ruby -e 'print RUBY_VERSION' 2>>"$log")" = "$ruby_version" ] ||
+  fail "mvot needs Ruby $ruby_version. It was not found in ~/.rubies."
+
+bundle check </dev/null >>"$log" 2>&1 ||
+  fail "Some gems are missing. Run 'bundle install' in $PWD."
+
+# The servers of a window that was closed a moment ago may still be stopping.
+for _ in {1..10}; do port_in_use || break; sleep 1; done
+port_in_use && fail "Port $port is used by another program."
+rm -f "tmp/pids/desktop-$port.pid" # Left behind by a crash. Rails would not start because of it.
+
+bin/rails db:abort_if_pending_migrations </dev/null >>"$log" 2>&1 || {
+  grep -q "pending migration" "$log" && fail "The database needs an update. Run 'bin/rails db:migrate' in $PWD."
+  fail "mvot cannot use its database. $(grep -m1 -iE 'could not|cannot|failed|refused|error' "$log")"
+}
+
+# When stdin closes, the window is gone.
+{ cat >/dev/null; kill $$; } <&0 2>/dev/null &
+groups+=($!)
+
+healthy() { curl -s -m 5 http://127.0.0.1:5001/health | grep -q '"status": *"ok"'; }
+
+# With another address, mvot opens in any case, so that a wrong one can be corrected on the settings page.
+address=${TRANSLITERATION_API_URL:-$(sed -n 's/^TRANSLITERATION_API_URL=//p' .env.local 2>/dev/null | tr -d "\"'")}
+service=
+case "${address%/}" in "" | http://127.0.0.1:5001 | http://localhost:5001)
+  if ! healthy; then
+    lib/transliteration_api/start.sh </dev/null >>"$log" 2>&1 &
+    service=$!
+    groups+=("$service")
+  fi
+esac
+
+bin/rails server -p "$port" -P "tmp/pids/desktop-$port.pid" </dev/null >>"$log" 2>&1 &
+server=$!
+groups+=("$server")
+
+# Puma says that it is listening only when it has the port, so another program cannot answer in its place.
+until grep -q "Listening on .*:$port" "$log" && curl -sf -m 5 -o /dev/null "http://localhost:$port/up"; do
+  kill -0 "$server" 2>/dev/null || {
+    grep -q "Address already in use" "$log" && fail "Port $port is used by another program."
+    fail "The mvot server stopped while it was starting."
+  }
+  sleep 0.2
+done
+
+# The first start can take minutes, because it installs the service.
+until [ -z "$service" ] || healthy; do
+  kill -0 "$service" 2>/dev/null || fail "The transliteration service could not start."
+  sleep 0.2
+done
+
+echo "ready"
+wait "$server"

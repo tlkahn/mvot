@@ -276,7 +276,30 @@
   margin-top: 16px;
 }
 
-/* Links */
+/* Confirmations and messages (app/javascript/dialogs.js) */
+.ask-dialog {
+  max-width: 420px;
+  padding: 24px;
+  font-size: 14px;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--border-default);
+  border-radius: 6px;
+}
+
+.ask-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.ask-dialog p {
+  margin: 0;
+}
+
+.ask-dialog .form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
 
 /* Admin Panel Styles */
 .admin-container {

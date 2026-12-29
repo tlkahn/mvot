@@ -70,12 +70,27 @@ The OpenAI key and the other local settings are on the Settings page (/settings)
 
 ⸻
 
+✦ Desktop App
+
+mvot runs in its own window on a Mac. The app is a window around this checkout: it needs Ruby in ~/.rubies, the gems and a running PostgreSQL with the database `mvot-pre-migration-to-sqlite`. To build it (needs Rust and Node):
+
+npx @tauri-apps/cli@2 build
+
+Run this in the project folder, then move src-tauri/target/release/bundle/macos/mvot.app to Applications. After changes to the Rails code, just restart the app. Build it again only after changes in src-tauri, or when the project folder has moved.
+
+The app starts the servers and stops them when it is closed. If something goes wrong, the window says so, and log/desktop.log has the details. After an update with a new migration, run `bin/rails db:migrate`.
+
+For development in a browser, use bin/dev as before.
+
+⸻
+
 ✦ Tech Stack
 
 Layer	Technology
 Backend	Ruby 3.3 / Rails 8.0
 Database	PostgreSQL (local)
 Frontend	Stimulus + Hotwire + ESM
+Desktop	Tauri 2 (macOS)
 Styles	Plain CSS (no framework), Devanāgarī-optimized typography
 AI Integration	rbai gem + OpenAI API
 

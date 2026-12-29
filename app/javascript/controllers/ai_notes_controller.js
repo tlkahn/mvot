@@ -1,5 +1,6 @@
 // app/javascript/controllers/ai_notes_controller.js
 import { Controller } from "@hotwired/stimulus"
+import { ask } from "dialogs"
 
 export default class extends Controller {
   static values = {
@@ -14,7 +15,7 @@ export default class extends Controller {
 
     // Confirm if regenerating existing notes
     if (this.hasNotesValue) {
-      if (!confirm("This will overwrite existing editorial notes. Continue?")) {
+      if (!await ask("This will overwrite existing editorial notes. Continue?")) {
         return
       }
     }
