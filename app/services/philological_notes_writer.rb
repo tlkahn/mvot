@@ -47,6 +47,8 @@ class PhilologicalNotesWriter
     end
 
     Rails.logger.info "PhilologicalNotesWriter response: #{full_response.length} chars total"
+    raise "The AI returned no text" if full_response.blank?
+
     full_response
   end
 
