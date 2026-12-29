@@ -50,7 +50,7 @@ groups+=($!)
 healthy() { curl -s -m 5 http://127.0.0.1:5001/health | grep -q '"status": *"ok"'; }
 
 # With another address, mvot opens in any case, so that a wrong one can be corrected on the settings page.
-address=${TRANSLITERATION_API_URL:-$(sed -n 's/^TRANSLITERATION_API_URL=//p' .env.local 2>/dev/null)}
+address=${TRANSLITERATION_API_URL:-$(sed -n 's/^TRANSLITERATION_API_URL=//p' .env.local 2>/dev/null | tr -d "\"'")}
 service=
 case "${address%/}" in "" | http://127.0.0.1:5001 | http://localhost:5001)
   if ! healthy; then
