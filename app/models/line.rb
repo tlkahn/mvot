@@ -13,6 +13,7 @@ class Line < ApplicationRecord
   # added later between two others: then `position` says where it goes (1955.5 is between 1955 and 1956).
   POSITION = "COALESCE(lines.position, lines.id)"
   scope :in_text_order, -> { order(Arel.sql(POSITION), :id) }
+  scope :up_to, ->(line) { where("(#{POSITION}, lines.id) <= (?, ?)", line.text_position, line.id) }
 
   validates :raw_line, presence: true
   validate :validate_critical_apparatus_schema

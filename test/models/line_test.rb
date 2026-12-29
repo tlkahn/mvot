@@ -638,4 +638,17 @@ class LineTest < ActiveSupport::TestCase
     assert_equal [ *lines.drop(1), nil ], lines.map(&:next_line)
     assert_equal [ nil, *lines[0..2] ], lines.map(&:previous_line)
   end
+
+  test "an export limited to an added line ends with that line" do
+    work = Work.create!(name: "Order", slug: "order")
+    first, last = %w[prathama antima].map { |text| work.lines.create!(raw_line: text) }
+    headings = %w[uvāca kṣepaka].map { |text| work.lines.create!(raw_line: text, position: first.id + 0.5) }
+    exported = ->(limit) { LatexExporter.new(work, script: :devanagari, max_line_id: limit).export.scan(/prathama|uvāca|kṣepaka|antima/) }
+
+    assert_equal %w[prathama], exported.(first.id)
+    assert_equal %w[prathama uvāca], exported.(headings.first.id)
+    assert_equal %w[prathama uvāca kṣepaka], exported.(headings.last.id)
+    assert_equal %w[prathama uvāca kṣepaka antima], exported.(last.id)
+    assert_equal %w[prathama uvāca kṣepaka antima], exported.(headings.last.id + 1000)
+  end
 end
