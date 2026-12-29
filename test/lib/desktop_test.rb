@@ -59,7 +59,11 @@ class DesktopTest < ActiveSupport::TestCase
         Timeout.timeout(30) { sleep 0.1 until File.size?("#{dir}/started") }
         stdin.close
         assert process.join(15), "bin/desktop did not stop"
-        assert_raises(Errno::ESRCH) { Process.kill(0, File.read("#{dir}/started").to_i) }
+
+        # bin/desktop does not wait for a killed program. The system may need a moment to remove it.
+        pid = File.read("#{dir}/started").to_i
+        50.times { running?(pid) ? sleep(0.1) : break }
+        assert_not running?(pid), "Still there: #{`ps -o pid,ppid,stat,etime,args -p #{pid}`}"
       end
     end
   end
@@ -158,6 +162,13 @@ class DesktopTest < ActiveSupport::TestCase
       assert_not process.value.success?, text
       text
     end
+  end
+
+  def running?(pid)
+    Process.kill(0, pid)
+    true
+  rescue Errno::ESRCH
+    false
   end
 
   def listening?
