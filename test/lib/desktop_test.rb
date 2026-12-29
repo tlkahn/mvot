@@ -7,7 +7,7 @@ require "timeout"
 class DesktopTest < ActiveSupport::TestCase
   teardown { FileUtils.rm_f(log) }
 
-  setup { @port = TCPServer.open("localhost", 0) { |server| server.addr[1] } }
+  setup { @port = TCPServer.open("127.0.0.1", 0) { |server| server.addr[1] } }
 
   # The system closes stdin even if the window is killed.
   test "runs until stdin closes and leaves no server behind" do
