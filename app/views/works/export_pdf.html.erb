@@ -37,9 +37,10 @@
             max: @work.lines.maximum(:id),
             style: "width: 100%; padding: 8px; font-size: 14px;" %>
         <small style="color: #666; display: block; margin-top: 5px;">
-          Enter a line ID to limit the export. Lines with IDs up to and including this value will be included.
+          Enter a line ID to limit the export. It will end with this line, in the order of the text.
           <br>
-          Total lines in work: <%= @work.lines.count %> (IDs: <%= @work.lines.minimum(:id) %> - <%= @work.lines.maximum(:id) %>)
+          <% line_ids = @work.lines.in_text_order.ids %>
+          Total lines in work: <%= line_ids.size %> (from ID <%= line_ids.first %> to ID <%= line_ids.last %>)
         </small>
       </div>
 
