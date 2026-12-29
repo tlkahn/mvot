@@ -38,8 +38,9 @@ class DesktopTest < ActiveSupport::TestCase
     slow_service = { "TRANSLITERATION_API_URL" => "http://127.0.0.1:#{never_answers.addr[1]}" }
     Open3.popen2e(env.merge(slow_service), script) do |stdin, output, process|
       assert_equal "ready", first_line(output)
-      Thread.new { Net::HTTP.get(URI("http://localhost:#{@port}/sanskrit_fragments/analyze?paragraphs[]=x")) rescue nil }
-      never_answers.accept
+      new_text = SecureRandom.hex # The answer for a text that is already in the database needs no service.
+      Thread.new { Net::HTTP.get(URI("http://localhost:#{@port}/sanskrit_fragments/analyze?paragraphs[]=#{new_text}")) rescue nil }
+      Timeout.timeout(30) { never_answers.accept }
 
       stdin.close
       assert process.join(10), "bin/desktop did not stop"
@@ -87,10 +88,13 @@ class DesktopTest < ActiveSupport::TestCase
   end
 
   test "says why the database cannot be used" do
-    missing = URI(ENV.fetch("DATABASE_URL", "postgres:///")).tap { |url| url.path = "/no_such_database" }.to_s
+    Dir.mktmpdir do |dir|
+      production = { "RAILS_ENV" => "production", "DATABASE_URL" => nil, "MVOT_DATABASE" => "#{dir}/mvot.sqlite3" }
 
-    assert_match(/database.*no_such_database/, start_error("DATABASE_URL" => missing))
-    assert_match(/database.*connection to server.*failed/, start_error("DATABASE_URL" => "postgres:///any", "PGPORT" => "1"))
+      assert_match "no data in #{dir}/mvot.sqlite3", start_error(production)
+      File.write("#{dir}/mvot.sqlite3", "This is not a database. " * 100)
+      assert_match(/cannot use its database.*file is not a database/, start_error(production))
+    end
     assert_not listening?
   end
 
@@ -98,12 +102,12 @@ class DesktopTest < ActiveSupport::TestCase
     assert_match "needs Ruby #{RUBY_VERSION}", start_error("HOME" => "/nonexistent", "PATH" => "/usr/bin:/bin")
   end
 
-  test "production uses the only copy of the data and needs no asset build" do
-    env = { "RAILS_ENV" => "production", "SECRET_KEY_BASE_DUMMY" => "1", "DATABASE_URL" => nil }
+  test "production uses the data in the home folder and needs no asset build" do
+    env = { "RAILS_ENV" => "production", "SECRET_KEY_BASE_DUMMY" => "1", "DATABASE_URL" => nil, "MVOT_DATABASE" => nil }
     code = "puts ActiveRecord::Base.connection_db_config.database, Rails.application.config.assets.server"
     output, = Open3.capture2e(env, "bin/rails", "runner", code, chdir: Rails.root.to_s)
 
-    assert_equal "mvot-pre-migration-to-sqlite\ntrue\n", output
+    assert_equal "#{Dir.home}/Library/Application Support/mvot/mvot.sqlite3\ntrue\n", output
   end
 
   private
