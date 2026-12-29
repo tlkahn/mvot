@@ -1,6 +1,7 @@
 require_relative "boot"
 
 require "rails/all"
+require_relative "local_settings"
 require_relative "this_computer_only"
 
 # Require the gems listed in Gemfile, including any gems
@@ -27,6 +28,6 @@ module Mvot
     # config.time_zone = "Central Time (US & Canada)"
     # config.eager_load_paths << Rails.root.join("extras")
 
-    ENV["OPENAI_API_KEY"] ||= Rails.application.credentials.dig(:openai, :api_key)
+    LocalSettings.load!
   end
 end

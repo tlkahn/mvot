@@ -1,0 +1,59 @@
+<% content_for :title, "Settings" %>
+<%
+  hints = {
+    "OPENAI_API_KEY" => "Used for word analysis and philological notes. OpenAI charges for each request.",
+    "SANSKRIT_API_KEY" => "Lets Emacs and scripts use the analysis API. Any long random value works, for example from: openssl rand -hex 24",
+    "USE_REAL_GENAI" => "Only matters in development, where analyses are samples unless this is on.",
+    "TRANSLITERATION_API_URL" => "Address of the transliteration service. Leave empty for http://127.0.0.1:5001"
+  }
+  sources = {
+    shell: "Set outside this page, in the shell or by bin/dev from .env. Change it there.",
+    saved: "Saved here.",
+    credentials: "Comes from the Rails credentials. A value saved here replaces it.",
+    nil => "Not set."
+  }
+  # After an error, the form shows what was entered, except for keys.
+  entered = @errors.any? ? params[:settings] : ENV
+%>
+<div class="admin-container">
+  <div class="admin-header">
+    <h1>Settings</h1>
+    <p class="subtitle">Changes work at once. They are stored in <code>.env.local</code> on this Mac.</p>
+  </div>
+
+  <% if @errors.any? %>
+    <div class="form-errors">
+      <h2>Nothing was saved. Please correct this and enter new keys again.</h2>
+      <ul>
+        <% @errors.each do |key, message| %>
+          <li><%= key %> <%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <%= form_with url: settings_path, method: :patch do |form| %>
+    <% LocalSettings::KEYS.each do |key| %>
+      <% source = LocalSettings.source(key) %>
+      <% name = "settings[#{key}]" %>
+      <% locked = source == :shell %>
+      <% value = locked ? ENV[key] : entered[key] %>
+      <div class="form-group" data-setting="<%= key %>">
+        <%= label_tag name, key %>
+        <% if LocalSettings::SECRETS.include?(key) %>
+          <%= password_field_tag name, nil, disabled: locked, autocomplete: "off", placeholder: ("Unchanged" if source) %>
+        <% elsif key == "USE_REAL_GENAI" %>
+          <%= hidden_field_tag name, "", id: nil, disabled: locked %>
+          <%= check_box_tag name, "true", value == "true", disabled: locked, style: "width: auto" %>
+        <% else %>
+          <%= text_field_tag name, value, disabled: locked %>
+        <% end %>
+        <span class="form-hint"><%= hints[key] %><br><%= sources[source] %></span>
+        <% if source == :saved && LocalSettings::SECRETS.include?(key) %>
+          <label><%= check_box_tag "remove[]", key, Array(params[:remove]).include?(key), id: nil %> Remove this key</label>
+        <% end %>
+      </div>
+    <% end %>
+    <%= form.submit "Save", class: "btn btn-primary" %>
+  <% end %>
+</div>
