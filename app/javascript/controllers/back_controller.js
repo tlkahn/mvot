@@ -1,10 +1,10 @@
 import { Controller } from "@hotwired/stimulus"
-import { previousPage, rememberPage } from "visited_pages"
+import { markFormAsSent, previousPage, rememberPage } from "visited_pages"
 
 // The back button in the header. Without a previous page it is a link to the fallback.
 export default class extends Controller {
   static targets = ["label"]
-  static values = { title: String, fallbackUrl: String, fallbackLabel: String }
+  static values = { title: String, fallbackUrl: String, fallbackLabel: String, form: Boolean }
 
   connect() {
     this.update()
@@ -27,5 +27,18 @@ export default class extends Controller {
 
     event.preventDefault()
     history.go(-previous.steps)
+  }
+
+  formSent({ type, target }) {
+    // Turbo fires its own event, after the user has confirmed
+    if (type === "submit" && !target.matches("[data-turbo=false]")) return
+    // A dry run saves nothing
+    if (target.elements.dry_run?.checked) return
+
+    if (this.formValue) markFormAsSent(true)
+  }
+
+  formFinished({ detail: { success } }) {
+    if (!success) markFormAsSent(false)
   }
 }

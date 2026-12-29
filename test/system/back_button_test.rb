@@ -6,7 +6,7 @@ class BackButtonTest < ApplicationSystemTestCase
     @line = lines(:one)
 
     # All tests share one browser tab. This page has no JavaScript that remembers it.
-    visit rails_health_check_path
+    page.visit rails_health_check_path
     page.execute_script("sessionStorage.clear()")
   end
 
@@ -71,6 +71,8 @@ class BackButtonTest < ApplicationSystemTestCase
   end
 
   test "a form that is sent twice to the same address does not need a second press" do
+    # Browsers keep a limited number of entries. history.length does not change any more after that.
+    page.execute_script("for (let i = 0; i < 60; i++) history.pushState(null, '')")
     visit root_path
     page.execute_script("Turbo.visit('#{new_admin_markdown_import_path}')")
     2.times do
@@ -119,7 +121,133 @@ class BackButtonTest < ApplicationSystemTestCase
     assert_current_path root_path
   end
 
+  test "after saving, the button skips the form" do
+    visit root_path
+    page.execute_script("Turbo.visit('#{new_work_path}')")
+    fill_in "Name", with: "Śivasūtra"
+    fill_in "Category", with: Work::CATEGORIES.first
+    click_button "Create Work"
+    assert_text "Work was successfully created."
+    back_button("Works").click
+
+    assert_current_path root_path
+    assert_no_selector ".back-button"
+  end
+
+  test "after saving a line, whose form is sent without Turbo, the button skips the form" do
+    visit root_path
+    page.execute_script("Turbo.visit('#{edit_line_path(@line)}')")
+    click_button "Save Changes"
+    assert_text "Line was successfully updated."
+
+    assert back_button("Works")[:href].end_with?(root_path)
+    back_button("Works").click
+    assert_no_selector ".back-button"
+  end
+
+  test "a form that came back with errors and was then saved is skipped as well" do
+    TransliterationService.any_instance.stubs(:healthy?).returns(false)
+    visit root_path
+    page.execute_script("Turbo.visit('#{edit_line_path(@line)}')")
+    fill_in "line_iast", with: "kiṃ vā"
+    click_button "Save Changes"
+    assert_text "Transliteration service is unavailable"
+    fill_in "line_iast", with: ""
+    click_button "Save Changes"
+    assert_text "Line was successfully updated."
+    back_button("Works").click
+
+    assert_current_path root_path
+  end
+
+  test "a form that was not sent is not skipped" do
+    visit edit_line_path(@line)
+    click_link "Settings"
+    back_button("Editing line").click
+
+    assert_current_path edit_line_path(@line)
+  end
+
+  test "a form with errors is not skipped" do
+    visit new_work_path
+    click_button "Create Work"
+    assert_text "Name can't be blank"
+    click_link "Settings"
+
+    assert back_button("New work")
+  end
+
+  test "a form that did not reach the server is not skipped" do
+    visit new_work_path
+    page.execute_script("window.realFetch = fetch; window.fetch = () => Promise.reject(new TypeError('Load failed'))")
+    page.execute_script("addEventListener('turbo:submit-end', () => { window.fetch = realFetch; document.body.dataset.failed = '' })")
+    click_button "Create Work"
+    assert_selector "body[data-failed]"
+    click_link "Settings"
+
+    assert back_button("New work")
+  end
+
+  test "a sent form that the user opens again is not skipped" do
+    visit edit_line_path(@line)
+    click_button "Save Changes"
+    assert_text "Line was successfully updated."
+    page.go_back
+    assert_selector "h1", text: "Editing line"
+    wait_for_javascript
+    click_link "Settings"
+
+    assert back_button("Editing line")
+  end
+
+  test "a form is not skipped if the user does not confirm" do
+    visit edit_reading_path(readings(:one))
+    click_button "Delete"
+    within("dialog") { click_button "Cancel" }
+    click_link "Settings"
+
+    back_button("Back").click
+    assert_current_path edit_reading_path(readings(:one))
+  end
+
+  test "the import form is not skipped after a dry run" do
+    visit new_admin_markdown_import_path
+    fill_in "markdown_text", with: "### Work\n\nverse // 1.1"
+    check "dry_run"
+    click_button "Import"
+    assert_text "Import Preview"
+    back_button("Back").click
+
+    assert_current_path new_admin_markdown_import_path
+  end
+
+  test "a page that stays open after sending something is not skipped" do
+    visit line_readings_path(@line)
+    first(".adopt-btn").click
+    assert_selector ".adopt-btn[title^=Remove]"
+    click_link "Settings"
+    back_button("Back").click
+
+    assert_current_path line_readings_path(@line)
+  end
+
   private
 
-  def back_button(label) = find(".back-button", text: label, exact_text: true)
+  def visit(path)
+    super
+    wait_for_javascript
+  end
+
+  def back_button(label)
+    wait_for_javascript
+    find(".back-button", text: label, exact_text: true)
+  end
+
+  # A link that is clicked earlier works, but leaves no record of the page.
+  def wait_for_javascript
+    page.document.synchronize do
+      connected = page.evaluate_script("Boolean(window.Stimulus?.controllers.some(c => c.identifier === 'back'))")
+      raise Capybara::ElementNotFound, "The back button is not connected" unless connected
+    end
+  end
 end
