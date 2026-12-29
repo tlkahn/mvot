@@ -37,6 +37,7 @@ bundle check </dev/null >>"$log" 2>&1 ||
 # The servers of a window that was closed a moment ago may still be stopping.
 for _ in {1..10}; do port_in_use || break; sleep 1; done
 port_in_use && fail "Port $port is used by another program."
+rm -f "tmp/pids/desktop-$port.pid" # Left behind by a crash. Rails would not start because of it.
 
 bin/rails db:abort_if_pending_migrations </dev/null >>"$log" 2>&1 || {
   grep -q "pending migration" "$log" && fail "The database needs an update. Run 'bin/rails db:migrate' in $PWD."

@@ -21,6 +21,17 @@ class DesktopTest < ActiveSupport::TestCase
     assert_not listening?
   end
 
+  # After a power cut, the number in the file can belong to any program.
+  test "starts even if an old pid file names a running program" do
+    FileUtils.mkdir_p("tmp/pids")
+    File.write("tmp/pids/desktop-#{@port}.pid", Process.pid)
+
+    Open3.popen2e(env, script) do |stdin, output, _|
+      assert_equal "ready", first_line(output)
+      stdin.close
+    end
+  end
+
   # Otherwise mvot cannot be opened again until, for example, a PDF export has finished.
   test "stops soon even if a request is still running" do
     never_answers = TCPServer.open("127.0.0.1", 0)
