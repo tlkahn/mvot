@@ -73,11 +73,10 @@ class BackButtonTest < ApplicationSystemTestCase
   test "a form that is sent twice to the same address does not need a second press" do
     visit root_path
     page.execute_script("Turbo.visit('#{new_admin_markdown_import_path}')")
-    2.times do |i|
-      page.execute_script("document.querySelector('h1').id = 'sent-#{i}'")
+    2.times do
+      page.execute_script("document.body.dataset.old = ''")
       click_button "Import"
-      assert_no_selector "#sent-#{i}"
-      assert_text "Please enter markdown text"
+      assert_selector "body:not([data-old]) .flash-alert"
     end
     back_button("Works").click
 
@@ -103,6 +102,21 @@ class BackButtonTest < ApplicationSystemTestCase
     click_link "Settings"
 
     assert back_button("Śivasūtra")
+  end
+
+  test "a decomposed verse does not need a second press" do
+    visit root_path
+    page.execute_script("localStorage.setItem('meta-state', 'visible'); Turbo.visit('#{work_lines_path(@work)}')")
+    assert_selector ".line-card"
+    length = page.evaluate_script("history.length")
+    [ @line, lines(:two) ].each do |line|
+      find("#line-#{line.id} [data-action*=manualDecompose]").click
+      assert_selector "#line-#{line.id} [data-line-card-target=decomp]"
+    end
+
+    assert_equal length, page.evaluate_script("history.length")
+    back_button("Works").click
+    assert_current_path root_path
   end
 
   private

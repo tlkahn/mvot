@@ -312,10 +312,8 @@ export default class extends Controller {
     const anchor = `#line-${lineId}`
     const newUrl = window.location.pathname + window.location.search + anchor
 
-    // Use pushState to preserve history, allowing proper back/forward navigation
-    // Preserve the current Turbo state
-    const state = window.history.state || {}
-    window.history.pushState(state, '', newUrl)
+    // No new history entry: going back has to leave the page, not only undo the anchor
+    window.history.replaceState(window.history.state, '', newUrl)
   }
 
   showOriginal(e) {
