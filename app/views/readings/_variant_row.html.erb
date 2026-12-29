@@ -14,10 +14,10 @@
         <span class="siglum-text"><%= reading.siglum %></span>
         <div class="siglum-actions">
           <%= link_to edit_reading_path(reading), class: "icon-btn", title: "Edit reading" do %>
-            <%= edit_icon_svg %>
+            <%= icon(:edit) %>
           <% end %>
           <% if (url = safe_skim_url(reading)) %>
-            <a href="<%= url %>" class="icon-btn" title="Open in Skim"><%= pdf_icon_svg %></a>
+            <a href="<%= url %>" class="icon-btn" title="Open in Skim"><%= icon(:document) %></a>
           <% end %>
           <%= render "readings/manuscript_viewer", reading: reading, icon_only: true %>
         </div>
