@@ -86,6 +86,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_28_150000) do
     t.text "sharada"
     t.integer "translations_count", default: 0, null: false
     t.jsonb "adopted_variants", default: {}, null: false
+    t.float "position"
     t.index ["created_at"], name: "index_lines_on_created_at"
     t.index ["critical_apparatus_data"], name: "index_lines_on_critical_apparatus_data", using: :gin
     t.index ["originals_count"], name: "index_lines_on_originals_count"
