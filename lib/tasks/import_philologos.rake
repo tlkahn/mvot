@@ -1,5 +1,5 @@
 namespace :import do
-  desc "Import data from philologos SQLite database to mvot PostgreSQL database"
+  desc "Import data from philologos SQLite database to mvot"
   task philologos: :environment do
     require "sqlite3"
 
@@ -43,7 +43,7 @@ namespace :import do
        JOIN sections s ON sl.section_id = s.id
        WHERE sl.book_id = ?
        ORDER BY s.number, sl.patala, sl.sloka",
-      book["id"]
+      [ book["id"] ]
     )
 
     puts "Found #{sloka_lines.length} sloka lines to import"

@@ -1,8 +1,6 @@
 # mvot has no accounts any more. These are authors of old versions and comments.
 admin:
   email: admin@example.com
-  password_digest: unused
 
 verified_user:
   email: verified@example.com
-  password_digest: unused

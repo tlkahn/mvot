@@ -6,9 +6,9 @@ class ManuscriptsController < ApplicationController
   def index
     if params[:work_id].present?
       @work = Work.find(params[:work_id])
-      @manuscripts = @work.manuscripts.order(:title)
+      @manuscripts = @work.manuscripts.order(Arel.sql("sort_key(title)"), :id)
     else
-      @manuscripts = Manuscript.includes(:work).order("works.name, manuscripts.title")
+      @manuscripts = Manuscript.includes(:work).order(Arel.sql("sort_key(works.name), sort_key(manuscripts.title), manuscripts.id"))
     end
   end
 

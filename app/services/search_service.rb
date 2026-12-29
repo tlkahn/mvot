@@ -12,7 +12,7 @@ class SearchService
     results = []
 
     # Items notes (text field)
-    Item.where("notes LIKE ?", "%#{term}%").find_each do |item|
+    Item.where("instr(notes, ?)", term).find_each do |item|
       line = item.original.line
       results << {
         source: "item",
@@ -25,7 +25,7 @@ class SearchService
     end
 
     # Lines critical_apparatus (text field)
-    Line.where("critical_apparatus LIKE ?", "%#{term}%").find_each do |line|
+    Line.where("instr(critical_apparatus, ?)", term).find_each do |line|
       results << {
         source: "line",
         id: line.id,
@@ -36,7 +36,7 @@ class SearchService
     end
 
     # Readings editorial_notes (text field)
-    Reading.where("editorial_notes LIKE ?", "%#{term}%").includes(:line, :manuscript).find_each do |r|
+    Reading.where("instr(editorial_notes, ?)", term).includes(:line, :manuscript).find_each do |r|
       results << {
         source: "reading_editorial",
         id: r.id,
@@ -46,8 +46,10 @@ class SearchService
       }
     end
 
-    # Readings apparatus_notes (jsonb field - cast to text)
-    Reading.where("apparatus_notes::text LIKE ?", "%#{term}%").includes(:line, :manuscript).find_each do |r|
+    # Readings apparatus_notes (JSON field, searched here because the stored text has escaped characters)
+    Reading.includes(:line, :manuscript).find_each do |r|
+      next unless JSON.generate(r.apparatus_notes).include?(term)
+
       results << {
         source: "reading_apparatus",
         id: r.id,
@@ -115,7 +117,7 @@ class SearchService
 
   def search_verses
     # Search in Devanagari (raw_line) and IAST transliteration
-    Line.where("raw_line ILIKE ? OR iast ILIKE ?", "%#{sanitize_sql_like(query)}%", "%#{sanitize_sql_like(query)}%")
+    Line.where("contains(raw_line, :query) OR contains(iast, :query)", query: query)
         .includes(:work)
         .limit(10)
         .map do |line|
@@ -134,7 +136,7 @@ class SearchService
 
   def search_word_definitions
     # Search lemmas table for word definitions
-    Lemma.where("lemma ILIKE ? OR iast ILIKE ?", "%#{sanitize_sql_like(query)}%", "%#{sanitize_sql_like(query)}%")
+    Lemma.where("contains(lemma, :query) OR contains(iast, :query)", query: query)
          .limit(10)
          .map do |lemma|
            {
@@ -148,7 +150,7 @@ class SearchService
 
   def search_word_usages
     # Search items (morphological components) and return the lines they appear in
-    items = Item.where("form ILIKE ? OR lemma ILIKE ?", "%#{sanitize_sql_like(query)}%", "%#{sanitize_sql_like(query)}%")
+    items = Item.where("contains(form, :query) OR contains(lemma, :query)", query: query)
                 .includes(original: { line: :work })
                 .limit(20)
 
@@ -171,7 +173,7 @@ class SearchService
 
   def search_translations
     # Search English translations
-    Line.where("translation_en ILIKE ?", "%#{sanitize_sql_like(query)}%")
+    Line.where("contains(translation_en, ?)", query)
         .includes(:work)
         .limit(10)
         .map do |line|
@@ -204,10 +206,5 @@ class SearchService
       translations: [],
       query: query
     }
-  end
-
-  def sanitize_sql_like(string)
-    # Escape special SQL LIKE characters
-    string.gsub(/[%_]/) { |match| "\\#{match}" }
   end
 end

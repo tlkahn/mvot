@@ -7,6 +7,19 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     @hidden_work = works(:hidden_work)
   end
 
+  # === Order Tests ===
+
+  test "works are listed by name, and a diacritic does not change the place" do
+    Work.update_all(name: "Tantrasāra", category: "Philosophy", subcategory: "b")
+    names = %w[Abhinavagupta Īśvarapratyabhijñā kubjikā Śivasūtra Svacchanda]
+    names.reverse_each { |name| Work.create!(name: name, slug: name.parameterize, category: "Philosophy", subcategory: "b") }
+
+    [ works_path, edit_all_works_path, new_translation_work_path ].each do |path|
+      get path
+      assert_equal names, response.body.scan(Regexp.union(names)).uniq, path
+    end
+  end
+
   # === Export Tests ===
 
   test "should export work as LaTeX" do

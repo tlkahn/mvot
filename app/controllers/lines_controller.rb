@@ -14,7 +14,7 @@ class LinesController < ApplicationController
       devanagari_chapter = convert_to_devanagari(chapter_num)
 
       @lines = @work.lines.includes(:translations, :readings, originals: :items)
-                     .where("locus ~ ? OR locus ~ ?",
+                     .where("locus REGEXP ? OR locus REGEXP ?",
                             "^\\w+ #{chapter_num}[,.]",
                             "^\\w+ #{devanagari_chapter}[,.]")
                      .in_text_order
@@ -31,7 +31,7 @@ class LinesController < ApplicationController
 
     # Get available chapters for navigation
     @available_chapters = @work.lines.where.not(locus: [ nil, "" ])
-                                .where("locus ~ ?", "^\\w+ [०-९\\d]+[,.]")
+                                .where("locus REGEXP ?", "^\\w+ [०-९\\d]+[,.]")
                                 .pluck(:locus)
                                 .map { |locus|
                                   # Try ASCII digits first

@@ -284,4 +284,24 @@ class ReadingTest < ActiveSupport::TestCase
     variants = reading.reading_variants_for_lemma
     PhilologicalNotesWriter.new(variants, line: reading.line)
   end
+
+  test "readings without an occurrence come after the others" do
+    without, second, first = [ nil, 2, 1 ].map do |occurrence|
+      Reading.create!(manuscript: manuscripts(:nepal_manuscript), line: lines(:line_without_readings), lemma_text: "a", reading_text: "b", lemma_occurrence: occurrence)
+    end
+
+    assert_equal [ first, second, without ], lines(:line_without_readings).readings.by_position
+  end
+
+  # Old readings hold JSON text inside a JSON string.
+  test "PDF addresses are found in the database, but not in a string that holds JSON" do
+    Reading.update_all(pdf_link: nil)
+    readings(:reading_with_apparatus_notes).update!(pdf_link: { "url" => "skim:///a&b/X_1.pdf", "page" => 3 })
+    in_a_string = readings(:different_lemma_reading).tap { |reading| reading.update!(pdf_link: '{"url": "skim:///c.pdf"}') }
+
+    assert_equal [ "skim:///a&b/X_1.pdf" ], Reading.unique_pdf_urls
+    assert_equal({ "skim:///a&b/X_1.pdf" => 1, nil => 1 }, Reading.count_by_pdf_url)
+    assert_equal [ true, false, false ], [ "a&b/X_1", "x_1", "c.pdf" ].map { |part| Reading.pdf_url_contains?(part) }
+    assert_equal "skim:///c.pdf", in_a_string.reload.pdf_url
+  end
 end
