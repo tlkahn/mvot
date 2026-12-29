@@ -1,0 +1,13 @@
+<% label, url = back_fallback %>
+<%# The browser can show a page again without loading it: pageshow %>
+<% actions = %w[
+     back#go turbo:load@document->back#update pageshow@window->back#update
+     submit@document->back#formSent turbo:submit-start@document->back#formSent turbo:submit-end@document->back#formFinished
+   ] %>
+<%= link_to url || root_path, class: "back-button", hidden: url.nil?, aria: { label: "Back to #{label}" },
+      data: { controller: "back", action: actions.join(" "), turbo_prefetch: false,
+              back_title_value: content_for(:title), back_fallback_url_value: url, back_fallback_label_value: label,
+              back_form_value: action_name.in?(%w[ new edit create update edit_all ]) } do %>
+  <svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2L2 10L10 18"/></svg>
+  <span data-back-target="label"><%= label %></span>
+<% end %>

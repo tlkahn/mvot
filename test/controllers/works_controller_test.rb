@@ -20,6 +20,14 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  # === Header Tests ===
+
+  test "the header links to the About page, left of the settings" do
+    get works_path
+
+    assert_equal [ about_path, settings_path ], css_select(".header-right a").map { |link| link["href"] }.last(2)
+  end
+
   # === Export Tests ===
 
   test "should export work as LaTeX" do

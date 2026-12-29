@@ -37,12 +37,13 @@
     <header class="site-header">
       <div class="header-content">
         <div class="header-left">
-          <%= link_to "MVOT", about_path, class: "site-title" %>
+          <%= render "shared/back_button" %>
         </div>
         <%= yield :header_controls %>
         <nav class="header-right">
           <%= turbo_stream_from "versions_badge" %>
           <%= render "shared/versions_badge" %>
+          <%= link_to "About", about_path %>
           <%= link_to "Settings", settings_path %>
         </nav>
       </div>
