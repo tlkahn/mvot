@@ -19,11 +19,11 @@ class LinesController < ApplicationController
                      .where("locus ~ ? OR locus ~ ?",
                             "^\\w+ #{chapter_num}[,.]",
                             "^\\w+ #{devanagari_chapter}[,.]")
-                     .order(id: :asc)
+                     .in_text_order
       @current_chapter = chapter_num
     else
       # Show all lines
-      @lines = @work.lines.includes(:translations, :readings, originals: :items).order(id: :asc)
+      @lines = @work.lines.includes(:translations, :readings, originals: :items).in_text_order
     end
 
     # Precompute readings counts for all lines (since readings are eager loaded)

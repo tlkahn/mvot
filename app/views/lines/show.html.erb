@@ -49,8 +49,12 @@
         <%= link_to edit_line_path(@line), class: "btn btn-outline" do %>
           <%= edit_icon_svg %> Edit line
         <% end %>
-        <%= link_to "Previous", line_path(@line.id - 1), class: "btn btn-outline" %>
-        <%= link_to "Next", line_path(@line.id + 1), class: "btn btn-outline" %>
+        <% if (previous_line = @line.previous_line) %>
+          <%= link_to "Previous", line_path(previous_line), class: "btn btn-outline" %>
+        <% end %>
+        <% if (next_line = @line.next_line) %>
+          <%= link_to "Next", line_path(next_line), class: "btn btn-outline" %>
+        <% end %>
       </div>
     </div>
   </main>
