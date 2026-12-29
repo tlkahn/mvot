@@ -2,7 +2,7 @@ class ApplicationController < ActionController::Base
   # Only allow modern browsers supporting webp images, web push, badges, import maps, CSS nesting, and CSS :has.
   allow_browser versions: { chrome: "90+", firefox: "88+", safari: "14+" }
 
-  before_action :set_version_user
+  around_action :set_version_user
 
   helper_method :current_user, :logged_in?, :admin?, :unreviewed_versions_count
 
@@ -10,6 +10,9 @@ class ApplicationController < ActionController::Base
 
   def set_version_user
     Thread.current[:version_user] = current_user
+    yield
+  ensure
+    Thread.current[:version_user] = nil
   end
 
   def unreviewed_versions_count

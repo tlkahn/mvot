@@ -45,8 +45,50 @@
         22
       ],
       "note": "False positive: Filename is sanitized via sanitize_filename() which removes path traversal characters (../, /, \\), and files are constrained to tmp/latex_exports directory using Rails.root.join(). The sanitize_filename method only allows alphanumeric, hyphens, underscores, and dots."
+    },
+    {
+      "warning_type": "Mass Assignment",
+      "warning_code": 105,
+      "fingerprint": "b61423efd19ede6d0b6915fcb530dbee450aadae815317c69e9570eeaa486af2",
+      "check_name": "PermitAttributes",
+      "message": "Potentially dangerous key allowed for mass assignment",
+      "file": "app/controllers/admin/users_controller.rb",
+      "line": 35,
+      "link": "https://brakemanscanner.org/docs/warning_types/mass_assignment/",
+      "code": "params.require(:user).permit(:email, :role, :email_verified)",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "Admin::UsersController",
+        "method": "user_params"
+      },
+      "user_input": ":role",
+      "confidence": "Medium",
+      "cwe_id": [
+        915
+      ],
+      "note": "By design: Admin::UsersController is admin-only (before_action :require_admin!), and changing a user role is the purpose of this form."
+    },
+    {
+      "warning_type": "Unmaintained Dependency",
+      "warning_code": 120,
+      "fingerprint": "d84924377155b41e094acae7404ec2e521629d86f97b0ff628e3d1b263f8101c",
+      "check_name": "EOLRails",
+      "message": "Support for Rails 8.0.4 ended on 2026-11-07",
+      "file": "Gemfile.lock",
+      "line": 276,
+      "link": "https://brakemanscanner.org/docs/warning_types/unmaintained_dependency/",
+      "code": null,
+      "render_path": null,
+      "location": null,
+      "user_input": null,
+      "confidence": "High",
+      "cwe_id": [
+        1104
+      ],
+      "note": "Known: Rails 8.0 reached end of life on 2026-11-07. The upgrade to Rails 8.1 is tracked in https://github.com/tlkahn/mvot/issues/35; remove this entry when that lands."
     }
   ],
-  "updated": "2025-11-24 18:46:00 +0900",
-  "brakeman_version": "7.1.1"
+  "updated": "2026-12-26 12:42:20 +0700",
+  "brakeman_version": "8.1.1"
 }

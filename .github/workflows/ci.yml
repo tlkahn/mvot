@@ -13,18 +13,6 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Add github.com to known_hosts (for SSH)
-        run: |
-          mkdir -p ~/.ssh
-          ssh-keyscan -t ed25519,ecdsa,rsa github.com >> ~/.ssh/known_hosts
-          chmod 700 ~/.ssh
-          chmod 644 ~/.ssh/known_hosts
-
-      - name: Setup SSH for private gems
-        uses: webfactory/ssh-agent@v0.7.0
-        with:
-          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
-
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
@@ -41,18 +29,6 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Add github.com to known_hosts (for SSH)
-        run: |
-          mkdir -p ~/.ssh
-          ssh-keyscan -t ed25519,ecdsa,rsa github.com >> ~/.ssh/known_hosts
-          chmod 700 ~/.ssh
-          chmod 644 ~/.ssh/known_hosts
-
-      - name: Setup SSH for private gems
-        uses: webfactory/ssh-agent@v0.7.0
-        with:
-          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
-
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
@@ -67,18 +43,6 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-
-      - name: Add github.com to known_hosts (for SSH)
-        run: |
-          mkdir -p ~/.ssh
-          ssh-keyscan -t ed25519,ecdsa,rsa github.com >> ~/.ssh/known_hosts
-          chmod 700 ~/.ssh
-          chmod 644 ~/.ssh/known_hosts
-
-      - name: Setup SSH for private gems
-        uses: webfactory/ssh-agent@v0.7.0
-        with:
-          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
 
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
@@ -115,23 +79,26 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Add github.com to known_hosts (for SSH)
-        run: |
-          mkdir -p ~/.ssh
-          ssh-keyscan -t ed25519,ecdsa,rsa github.com >> ~/.ssh/known_hosts
-          chmod 700 ~/.ssh
-          chmod 644 ~/.ssh/known_hosts
-
-      - name: Setup SSH for private gems
-        uses: webfactory/ssh-agent@v0.7.0
-        with:
-          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
-
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
           ruby-version: .ruby-version
           bundler-cache: true
+
+      # Line validations transliterate IAST through this service (see lib/transliteration_api).
+      - name: Set up Python for the transliteration service
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: lib/transliteration_api/requirements.txt
+
+      - name: Start transliteration service
+        working-directory: lib/transliteration_api
+        run: |
+          pip install -r requirements.txt
+          nohup python src/transliteration_api/app.py > "$RUNNER_TEMP/transliteration_api.log" 2>&1 &
+          curl --silent --show-error --fail --retry 30 --retry-delay 1 --retry-all-errors http://127.0.0.1:5001/health
 
       - name: Run tests
         env:
@@ -140,6 +107,10 @@ jobs:
           DATABASE_CABLE_URL: postgres://postgres:postgres@localhost:5432/mvot_test_cable
           # REDIS_URL: redis://localhost:6379/0
         run: bin/rails db:test:prepare test test:system
+
+      - name: Show transliteration service log
+        if: failure()
+        run: cat "$RUNNER_TEMP/transliteration_api.log" || true
 
       - name: Keep screenshots from failed system tests
         uses: actions/upload-artifact@v4
