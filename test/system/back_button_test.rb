@@ -13,7 +13,7 @@ class BackButtonTest < ApplicationSystemTestCase
   test "the start page has no back button" do
     visit root_path
 
-    assert_selector "header a", text: "Settings"
+    assert_selector "header a[title=Settings]"
     assert_no_selector "header a", text: "MVOT"
     assert_no_selector ".back-button"
   end
@@ -90,7 +90,7 @@ class BackButtonTest < ApplicationSystemTestCase
     click_link "About"
     assert_selector ".about-page"
     key = page.evaluate_script("navigator.platform").start_with?("Mac") ? :meta : :control
-    tab = window_opened_by { find("header a", text: "Settings").click(key) }
+    tab = window_opened_by { find("header a[title=Settings]").click(key) }
 
     within_window(tab) { assert back_button("Works")[:href].end_with?(root_path) }
     tab_of_button = window_opened_by { back_button("Works").click(key) }

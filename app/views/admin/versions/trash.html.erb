@@ -76,9 +76,9 @@
               <% end %>
             </td>
             <td class="version-actions">
-              <%= link_to "View", admin_version_path(version), class: "btn btn-sm btn-secondary" %>
-              <%= button_to "Restore", restore_admin_version_path(version), method: :post, class: "btn btn-sm btn-primary" %>
-              <%= button_to "Delete", permanently_delete_admin_version_path(version), method: :delete, class: "btn btn-sm btn-danger", data: { turbo_confirm: "Permanently delete this version? This cannot be undone." } %>
+              <%= link_to icon(:eye), admin_version_path(version), class: "tool-btn", **icon_label("View") %>
+              <%= button_to icon(:restore), restore_admin_version_path(version), method: :post, class: "tool-btn", **icon_label("Restore") %>
+              <%= button_to icon(:trash), permanently_delete_admin_version_path(version), method: :delete, class: "tool-btn tool-btn--danger", **icon_label("Delete"), data: { turbo_confirm: "Permanently delete this version? This cannot be undone." } %>
               <% comment_count = @comment_counts[version.id] || 0 %>
               <% if comment_count > 0 %>
                 <%= link_to admin_version_path(version, anchor: "comments-list"), class: "comments-badge" do %>

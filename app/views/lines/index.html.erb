@@ -1,10 +1,6 @@
 <!-- app/views/lines/index.html.erb -->
 <% content_for :title, @work.name %>
-<% content_for :nav_toggle do %>
-  <button class="nav-toggle" data-navigation-target="toggle" data-action="click->navigation#toggleMenu" aria-label="Toggle navigation">
-    +
-  </button>
-<% end %>
+<% content_for :view_menu_button, "true" %>
 
 <% content_for :breadcrumb do %>
   <%= link_to "Works", works_path, class: "nav-link" %>
@@ -15,18 +11,7 @@
 <% content_for :header_controls do %>
   <div class="header-controls">
     <%= render "search/search_bar" %>
-
-    <div class="script-selector" data-controller="script-selector" data-script-selector-scripts-value="<%= Line::SCRIPT_FIELDS.to_json %>">
-      <% Line::SCRIPT_FIELDS.each do |key, config| %>
-        <button class="script-btn"
-                data-script-selector-target="button"
-                data-script-key="<%= key %>"
-                data-action="click->script-selector#selectScript"
-                aria-pressed="false">
-          <%= config[:label] %>
-        </button>
-      <% end %>
-    </div>
+    <%= render "shared/script_selector" %>
   </div>
 <% end %>
 

@@ -10,12 +10,8 @@
        <% end %>>
 
     <% if icon_only %>
-      <button type="button"
-              class="icon-btn"
-              title="View Manuscript"
-              data-action="manuscript-viewer#open">
-        <%= image_icon_svg %>
-      </button>
+      <%= button_tag icon(:image), type: "button", class: "tool-btn", **icon_label("View Manuscript"),
+            data: { action: "manuscript-viewer#open" } %>
     <% else %>
       <button type="button"
               class="btn btn-secondary"

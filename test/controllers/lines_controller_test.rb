@@ -18,6 +18,17 @@ class LinesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  # === Icon Tests ===
+
+  test "the buttons on a verse are icons" do
+    get work_lines_path(@work)
+
+    assert_icon_buttons [ "Decompose and analyze this line", "Edit translation", "Edit IAST text", "View edit history" ],
+                        "#line-#{@line.id} .line-controls"
+    assert_icon_buttons [ "Re-analyze verse", "Edit line", "Close" ], "#line-#{@line.id} .line-actions"
+    assert_icon_buttons [ "Close" ], ".word-sidebar"
+  end
+
   # === Text Order Tests ===
 
   test "the line list shows an added line at its position, with and without a chapter" do
@@ -48,7 +59,7 @@ class LinesControllerTest < ActionDispatch::IntegrationTest
 
     { first => [ nil, heading ], heading => [ first, second ], second => [ heading, nil ] }.each do |line, neighbours|
       get line_path(line)
-      links = %w[Previous Next].map { |text| css_select(".edit-actions a").find { |a| a.text == text }&.[]("href") }
+      links = %w[Previous Next].map { |name| css_select(".edit-actions a[title=#{name}]").first&.[]("href") }
       assert_equal neighbours.map { |neighbour| neighbour && line_path(neighbour) }, links
     end
   end

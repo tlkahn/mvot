@@ -488,6 +488,7 @@
 .reading-actions {
   margin-top: 2rem;
   display: flex;
+  align-items: center;
   gap: 0.5rem;
 }
 
@@ -1000,27 +1001,12 @@
   position: absolute;
   top: 0.25rem;
   right: 0;
-  padding: 0.25rem 0.5rem;
-  background: transparent;
-  color: var(--ink-muted);
-  border: 1px solid transparent;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 0.875rem;
-  line-height: 1;
   opacity: 0;
-  transition: all 0.2s ease;
 }
 
-.reading-editorial-notes:hover .editorial-notes-edit-btn {
-  opacity: 0.6;
-}
-
-.editorial-notes-edit-btn:hover {
-  opacity: 1 !important;
-  color: var(--accent);
-  border-color: var(--accent);
-  background: rgba(184, 138, 59, 0.05);
+.reading-editorial-notes:hover .editorial-notes-edit-btn,
+.editorial-notes-edit-btn:focus-visible {
+  opacity: 1;
 }
 
 .editorial-notes-editor {
@@ -1176,21 +1162,6 @@
 
 .reading-adopt {
   white-space: nowrap;
-}
-
-.adopt-btn {
-  padding: 0.25rem 0.5rem;
-  font-size: 1rem;
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  opacity: 0.5;
-}
-
-.adopt-btn:hover {
-  opacity: 1;
-  transform: scale(1.1);
 }
 
 .btn-outline-primary {

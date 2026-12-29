@@ -472,15 +472,11 @@ export default class extends Controller {
         rawLine = paragraph.dataset.devanagari || paragraph.textContent
     }
 
-    const originalText = button.textContent
-
     try {
       await navigator.clipboard.writeText(rawLine)
-      // Visual feedback - briefly change button text
-      button.textContent = '✓'
-      setTimeout(() => {
-        button.textContent = originalText
-      }, 1000)
+      // Visual feedback - a check mark for a moment
+      button.classList.add('is-copied')
+      setTimeout(() => button.classList.remove('is-copied'), 1000)
     } catch (err) {
       console.error('Failed to copy text:', err)
       alert('Failed to copy to clipboard')

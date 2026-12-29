@@ -36,11 +36,10 @@
           <% end %>
         </div>
 
-        <button class="copy-btn decompose-button"
-          data-action="click->line-card#copyRawLine click->line-card#stop"
-          title="Copy raw verse">
-          c
-        </button>
+        <%= button_tag type: "button", class: "tool-btn copy-btn", **icon_label("Copy raw verse"),
+              data: { action: "line-card#copyRawLine line-card#stop" } do %>
+          <%= icon(:copy) %><%= icon(:check) %>
+        <% end %>
       </div>
     </div>
   </div>

@@ -3,32 +3,19 @@
    ========================================================================== */
 
 .versions-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 8px;
-  margin-left: 8px;
+  padding: 0 6px;
+  margin-left: 2px;
   background: var(--warning-subtle, #fff3cd);
   color: var(--warning, #856404);
   border-radius: 10px;
   font-size: 12px;
   font-weight: 600;
-  text-decoration: none;
-  transition: all 0.2s ease;
-}
-
-.versions-badge:hover {
-  background: var(--warning, #ffc107);
-  color: #000;
-  text-decoration: none;
+  line-height: 18px;
 }
 
 :root[data-theme="night"] .versions-badge {
   background: rgba(255, 193, 7, 0.2);
   color: #ffc107;
-}
-
-:root[data-theme="night"] .versions-badge:hover {
-  background: rgba(255, 193, 7, 0.4);
 }
 
 /* ==========================================================================
@@ -677,42 +664,7 @@
 .comment-actions {
   margin-left: auto;
   display: flex;
-  gap: 8px;
-}
-
-.comment-actions .btn-link {
-  background: none;
-  border: none;
-  padding: 0;
-  font-size: 12px;
-  color: var(--accent);
-  cursor: pointer;
-  text-decoration: none;
-}
-
-.comment-actions .btn-link:hover {
-  text-decoration: underline;
-}
-
-.comment-actions .btn-link.danger {
-  color: #c62828;
-}
-
-.comment-actions form {
-  display: inline;
-}
-
-.comment-actions form button {
-  background: none;
-  border: none;
-  padding: 0;
-  font-size: 12px;
-  color: #c62828;
-  cursor: pointer;
-}
-
-.comment-actions form button:hover {
-  text-decoration: underline;
+  gap: 2px;
 }
 
 .comment-body {

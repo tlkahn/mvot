@@ -1,9 +1,8 @@
 <!-- action buttons -->
 <div class="line-actions" data-line-card-target="actions">
-  <button class="reanalyze-btn action-btn"
-          data-action="click->line-card#reanalyze click->line-card#stop"
-          title="Re-analyze verse">⟳</button>
-  <%= link_to edit_icon_svg, edit_line_path(line), class: "edit-btn action-btn", title: "Edit line" %>
-  <button class="peek-hide close-btn action-btn"
-          data-action="click->line-card#hidePeek click->line-card#showOriginal">×</button>
+  <%= button_tag icon(:refresh), type: "button", class: "tool-btn", **icon_label("Re-analyze verse"),
+        data: { action: "line-card#reanalyze line-card#stop" } %>
+  <%= link_to icon(:form), edit_line_path(line), class: "tool-btn", **icon_label("Edit line") %>
+  <%= button_tag icon(:close), type: "button", class: "tool-btn peek-hide", **icon_label("Close"),
+        data: { action: "line-card#hidePeek line-card#showOriginal" } %>
 </div>

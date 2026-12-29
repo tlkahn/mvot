@@ -15,11 +15,8 @@
               data-text-truncate-target="toggle"
               data-action="click->text-truncate#toggle">show more</button>
     <% end %>
-    <button class="editorial-notes-edit-btn"
-            data-action="click->editorial-notes-editor#edit"
-            title="Edit editorial notes">
-      ✎
-    </button>
+    <%= button_tag icon(:edit), type: "button", class: "tool-btn editorial-notes-edit-btn", **icon_label("Edit editorial notes"),
+          data: { action: "editorial-notes-editor#edit" } %>
   </div>
 
   <div class="editorial-notes-editor hidden" data-editorial-notes-editor-target="editor">

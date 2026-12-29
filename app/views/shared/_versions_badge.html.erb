@@ -1,8 +1,9 @@
 <%= turbo_frame_tag "versions-badge" do %>
   <% count = Version.unreviewed.count %>
   <% if count > 0 %>
-    <%= link_to admin_versions_path(unreviewed: true), class: "versions-badge", data: { turbo_frame: "_top" } do %>
-      <%= count %> edits
+    <%= link_to admin_versions_path(unreviewed: true), class: "tool-btn", data: { turbo_frame: "_top" },
+          **icon_label("#{pluralize(count, "edit")} to review") do %>
+      <%= icon(:history) %> <span class="versions-badge"><%= count %></span>
     <% end %>
   <% end %>
 <% end %>

@@ -64,13 +64,13 @@
                 </span>
               </td>
               <td>
-                <div class="action-links">
+                <div class="action-links tool-group">
                   <% if (url = safe_skim_url(reading)) %>
-                    <%= link_to "View", url, class: "btn btn-sm", target: "_blank", rel: "noopener" %>
+                    <%= link_to icon(:eye), url, class: "tool-btn", **icon_label("View"), target: "_blank", rel: "noopener" %>
                   <% else %>
-                    <%= link_to "View", reading, class: "btn btn-sm" %>
+                    <%= link_to icon(:eye), reading, class: "tool-btn", **icon_label("View") %>
                   <% end %>
-                  <%= link_to "Edit", edit_reading_path(reading), class: "btn btn-sm btn-primary" %>
+                  <%= link_to icon(:edit), edit_reading_path(reading), class: "tool-btn", **icon_label("Edit") %>
                 </div>
               </td>
             </tr>

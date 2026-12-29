@@ -87,7 +87,7 @@
               <% end %>
             </td>
             <td class="version-actions">
-              <%= link_to "View", admin_version_path(version), class: "btn btn-sm btn-secondary" %>
+              <%= link_to icon(:eye), admin_version_path(version), class: "tool-btn", **icon_label("View") %>
               <% comment_count = @comment_counts[version.id] || 0 %>
               <% if comment_count > 0 %>
                 <%= link_to admin_version_path(version, anchor: "comments-list"), class: "comments-badge" do %>

@@ -28,6 +28,38 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ about_path, settings_path ], css_select(".header-right a").map { |link| link["href"] }.last(2)
   end
 
+  test "About and Settings are icons with a tooltip and a label" do
+    get works_path
+
+    { "About" => about_path, "Settings" => settings_path }.each do |name, path|
+      assert_select "header a[href='#{path}'][title='#{name}'][aria-label='#{name}']", text: "" do
+        assert_select "svg.icon"
+      end
+    end
+  end
+
+  test "the number of edits is a badge with a full label" do
+    Version.update_all(reviewed: false)
+    count = Version.unreviewed.count
+    get works_path
+
+    assert_select "header a[title='#{count} edits to review'][aria-label='#{count} edits to review']" do
+      assert_select "svg.icon"
+      assert_select ".versions-badge", text: count.to_s
+    end
+  end
+
+  test "the script selector shows a letter of each script, on both pages that have it" do
+    [ work_lines_path(@work), sanskrit_fragments_path(ids: [ 0 ]) ].each do |path|
+      get path
+
+      buttons = css_select("header .script-btn")
+      assert_equal %w[द I 𑆯], buttons.map { |button| button.text.strip }, path
+      assert_equal %w[Devanagari IAST Sharada], buttons.map { |button| button["title"] }, path
+      assert_equal %w[Devanagari IAST Sharada], buttons.map { |button| button["aria-label"] }, path
+    end
+  end
+
   # === Export Tests ===
 
   test "should export work as LaTeX" do

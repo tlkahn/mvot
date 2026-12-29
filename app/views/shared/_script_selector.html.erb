@@ -1,0 +1,7 @@
+<div class="script-selector" data-controller="script-selector">
+  <% { devanagari: "द", iast: "I", sharada: "𑆯" }.each do |key, letter| %>
+    <%= button_tag letter, type: "button", class: "script-btn script-btn--#{key}", aria: { pressed: false, label: Line::SCRIPT_FIELDS[key][:label] },
+          title: Line::SCRIPT_FIELDS[key][:label],
+          data: { script_selector_target: "button", script_key: key, action: "script-selector#selectScript" } %>
+  <% end %>
+</div>

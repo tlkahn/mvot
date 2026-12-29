@@ -79,12 +79,6 @@ body {
   flex-direction: column;
 }
 
-body > div[data-controller="navigation"] {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-}
-
 @font-face {
   font-family: "Sanskrit 2003";
   src: url("Sanskrit2003.otf") format("opentype");

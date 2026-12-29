@@ -1,0 +1,35 @@
+<%# The menu is on every page, because it also restores Meta and Reader Mode. A page asks for its button with content_for :view_menu_button. %>
+<div class="view-menu">
+  <% if content_for?(:view_menu_button) %>
+    <button type="button" class="tool-btn nav-toggle" data-navigation-target="toggle" data-action="navigation#toggleMenu"
+            title="View" aria-label="View" aria-expanded="false" aria-controls="view-menu"><%= icon(:plus) %><%= icon(:chevron_down) %></button>
+  <% end %>
+
+  <div id="view-menu" class="nav-menu hidden" data-navigation-target="menu">
+    <div class="chapter-nav-items hidden" data-navigation-target="chapterNav">
+      <button type="button" class="nav-menu-item" data-action="navigation#resetToSystem" title="Use the light or dark theme of the system">
+        <%= icon(:appearance) %> <span>System</span>
+      </button>
+      <button type="button" class="nav-menu-item" data-controller="global-meta" data-action="global-meta#toggle">
+        <%= icon(:eye) %> <span data-global-meta-target="label">Show Meta</span>
+      </button>
+      <button type="button" class="nav-menu-item" data-reading-mode-target="toggle" data-action="reading-mode#toggle navigation#closeMenu">
+        <%= icon(:book) %> <span class="nav-menu-label">Reader Mode</span>
+      </button>
+      <% if @work&.persisted? %>
+        <%= link_to export_pdf_work_path(@work), class: "nav-menu-item", data: { action: "navigation#closeMenu" } do %>
+          <%= icon(:document) %> <span>PDF</span>
+        <% end %>
+      <% end %>
+      <%= link_to admin_versions_path, class: "nav-menu-item", data: { action: "navigation#closeMenu" } do %>
+        <%= icon(:history) %> <span>Versions</span>
+      <% end %>
+
+      <div class="nav-menu-divider"></div>
+
+      <button type="button" class="nav-menu-item" data-action="navigation#scrollToTop"><%= icon(:top) %> <span>Top</span></button>
+      <button type="button" class="nav-menu-item" data-action="navigation#prevChapter" data-navigation-target="prevBtn"><%= icon(:chevron_left) %> <span>Previous</span></button>
+      <button type="button" class="nav-menu-item" data-action="navigation#nextChapter" data-navigation-target="nextBtn"><%= icon(:chevron_right) %> <span>Next</span></button>
+    </div>
+  </div>
+</div>

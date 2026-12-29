@@ -13,11 +13,9 @@
       <div class="siglum-entry">
         <span class="siglum-text"><%= reading.siglum %></span>
         <div class="siglum-actions">
-          <%= link_to edit_reading_path(reading), class: "icon-btn", title: "Edit reading" do %>
-            <%= edit_icon_svg %>
-          <% end %>
+          <%= link_to icon(:edit), edit_reading_path(reading), class: "tool-btn", **icon_label("Edit reading") %>
           <% if (url = safe_skim_url(reading)) %>
-            <a href="<%= url %>" class="icon-btn" title="Open in Skim"><%= pdf_icon_svg %></a>
+            <a href="<%= url %>" class="icon-btn" title="Open in Skim"><%= icon(:document) %></a>
           <% end %>
           <%= render "readings/manuscript_viewer", reading: reading, icon_only: true %>
         </div>
@@ -47,15 +45,15 @@
   <% if line %>
     <td class="reading-adopt">
       <% if variant.adopted? %>
-        <%= button_to "✘", unadopt_variant_line_path(line, lemma_text: variant.lemma_text),
+        <%= button_to icon(:close), unadopt_variant_line_path(line, lemma_text: variant.lemma_text),
               method: :delete,
-              class: "btn btn-sm btn-outline-secondary adopt-btn",
-              title: "Remove as editor's choice" %>
+              class: "tool-btn adopt-btn",
+              **icon_label("Remove as editor's choice") %>
       <% else %>
-        <%= button_to "✔", adopt_variant_line_path(line, lemma_text: variant.lemma_text, reading_text: variant.reading_text),
+        <%= button_to icon(:check), adopt_variant_line_path(line, lemma_text: variant.lemma_text, reading_text: variant.reading_text),
               method: :post,
-              class: "btn btn-sm btn-outline-primary adopt-btn",
-              title: "Mark as editor's adopted reading" %>
+              class: "tool-btn adopt-btn",
+              **icon_label("Mark as editor's adopted reading") %>
       <% end %>
     </td>
     <td class="reading-ai-notes">

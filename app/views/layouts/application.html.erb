@@ -33,7 +33,10 @@
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
   </head>
 
-  <body>
+  <body data-controller="navigation reading-mode"
+        data-navigation-work-id-value="<%= @work&.id || 0 %>"
+        data-navigation-current-chapter-value="<%= @current_chapter || 0 %>"
+        data-navigation-available-chapters-value="<%= (@available_chapters || []).to_json %>">
     <header class="site-header">
       <div class="header-content">
         <div class="header-left">
@@ -41,10 +44,11 @@
         </div>
         <%= yield :header_controls %>
         <nav class="header-right">
+          <%= render "shared/view_menu" %>
           <%= turbo_stream_from "versions_badge" %>
           <%= render "shared/versions_badge" %>
-          <%= link_to "About", about_path %>
-          <%= link_to "Settings", settings_path %>
+          <%= link_to icon(:info), about_path, class: "tool-btn", **icon_label("About") %>
+          <%= link_to icon(:gear), settings_path, class: "tool-btn", **icon_label("Settings") %>
         </nav>
       </div>
     </header>
@@ -62,69 +66,7 @@
       </div>
     <% end %>
 
-    <div data-controller="navigation reading-mode"
-         data-navigation-work-id-value="<%= @work&.id || 0 %>"
-         data-navigation-current-chapter-value="<%= @current_chapter || 0 %>"
-         data-navigation-available-chapters-value="<%= (@available_chapters || []).to_json %>">
-      <%= yield :nav_toggle %>
-
-      <div class="nav-menu hidden" data-navigation-target="menu">
-        <div data-navigation-target="chapterNav" class="chapter-nav-items hidden">
-          <button class="nav-menu-item" data-action="click->navigation#resetToSystem" aria-label="Reset to system theme">
-            <span>⟲</span>
-            <span class="nav-menu-label">System</span>
-          </button>
-
-          <button class="nav-menu-item meta-toggle"
-                  data-controller="global-meta"
-                  data-global-meta-target="btn"
-                  data-action="click->global-meta#toggle"
-                  aria-pressed="false">
-            <span>▶</span>
-            <span class="nav-menu-label">Meta</span>
-          </button>
-
-          <button class="nav-menu-item"
-                  data-reading-mode-target="toggle"
-                  data-action="click->reading-mode#toggle"
-                  aria-pressed="false"
-                  aria-label="Toggle reading mode">
-            <span>📖</span>
-            <span class="nav-menu-label">Reader Mode</span>
-          </button>
-
-          <% if @work&.persisted? %>
-            <button class="nav-menu-item"
-                    onclick="window.location.href='<%= export_pdf_work_path(@work) %>'"
-                    aria-label="Export PDF">
-              <span>P</span>
-              <span class="nav-menu-label">PDF</span>
-            </button>
-          <% end %>
-
-            <button class="nav-menu-item"
-                    onclick="window.location.href='<%= admin_versions_path %>'"
-                    aria-label="View edit history">
-              <span>V</span>
-              <span class="nav-menu-label">Versions</span>
-            </button>
-
-          <div class="nav-menu-divider"></div>
-
-          <button class="nav-menu-item" data-action="click->navigation#scrollToTop" aria-label="Back to top">
-            <span class="nav-menu-label">Top</span>
-          </button>
-
-          <button class="nav-menu-item" data-action="click->navigation#prevChapter" data-navigation-target="prevBtn" aria-label="Previous chapter">
-            <span class="nav-menu-label">Previous</span>
-          </button>
-
-          <button class="nav-menu-item" data-action="click->navigation#nextChapter" data-navigation-target="nextBtn" aria-label="Next chapter">
-            <span class="nav-menu-label">Next</span>
-          </button>
-        </div>
-      </div>
-
+    <div>
       <!-- Floating exit button for reading mode -->
       <button class="reading-mode-exit"
               data-action="click->reading-mode#toggle"
