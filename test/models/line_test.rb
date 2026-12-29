@@ -613,6 +613,17 @@ class LineTest < ActiveSupport::TestCase
     assert_equal "kiṃ vā", line.text_with_adopted_variants
   end
 
+  test "ingesting an analysis leaves the log level alone" do
+    level = Rails.logger.level
+    Rails.logger.level = :info
+
+    assert lines(:one).ingest_analysis!('[{"original":"rāmaḥ","items":[{"form":"rāmaḥ","lemma":"rāma","pos":"n","gram":"m","gloss":"g"}]}]')
+
+    assert_equal Logger::INFO, Rails.logger.level
+  ensure
+    Rails.logger.level = level
+  end
+
   test "a line added later appears at its position in lists, navigation and export" do
     work = Work.create!(name: "Order", slug: "order")
     first, second = %w[ka kha].map { |text| work.lines.create!(raw_line: text) }

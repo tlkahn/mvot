@@ -64,7 +64,6 @@ class Line < ApplicationRecord
   end
 
   def ingest_analysis!(json_str)
-    Rails.logger.level = 0  # Enable debug level logging
     payload = analyzer.parse_analysis(json_str)
 
     ActiveRecord::Base.transaction do

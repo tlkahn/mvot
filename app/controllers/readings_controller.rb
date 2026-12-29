@@ -85,13 +85,8 @@ class ReadingsController < ApplicationController
     EditorialNotesJob.perform_later(@reading.id, force: force)
 
     respond_to do |format|
-      format.turbo_stream do
-        render turbo_stream: turbo_stream.replace(
-          "reading-#{@reading.id}-ai-btn",
-          partial: "readings/ai_notes_button",
-          locals: { reading: @reading, loading: true }
-        )
-      end
+      # The page already shows the button as loading, and the job replaces it when it is done.
+      format.turbo_stream { head :accepted }
       format.html { redirect_to line_readings_path(line), notice: "Generating editorial notes..." }
       format.json { render json: { success: true, message: "Job enqueued", reading_id: @reading.id } }
     end

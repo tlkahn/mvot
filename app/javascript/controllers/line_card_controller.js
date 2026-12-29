@@ -109,6 +109,9 @@ export default class extends Controller {
     const isReplacingCard = (action === 'replace' && target === `line-${this.lineIdValue}`)
     const isUpdatingDecomp = (action === 'update' && target === `line-${this.lineIdValue}-decomp`)
 
+    // The job updates only the text if the analysis failed
+    if (isUpdatingDecomp) this.hideLoadingMask()
+
     if (isReplacingCard || isUpdatingDecomp) {
       console.log('[beforeStreamRender] MATCH! Event for our line:', {
         lineId: this.lineIdValue,
@@ -584,7 +587,7 @@ export default class extends Controller {
     el.setAttribute("data-line-card-target", "mask")
     el.setAttribute("role", "status")
     el.setAttribute("aria-live", "polite")
-    el.innerHTML = `<div class="loading-text">loading…</div>`
+    el.innerHTML = `<div class="loading-text">Analyzing with AI... This may take up to 5 minutes.</div>`
     this.element.appendChild(el)
     // Stimulus auto-detects new targets on next microtask; no extra wiring needed.
   }

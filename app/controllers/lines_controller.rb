@@ -63,8 +63,7 @@ class LinesController < ApplicationController
       Rails.logger.info "Enqueuing LineAnalysisJob for line #{@line.id}"
       LineAnalysisJob.perform_later(@line.id, force: force_reanalyze)
 
-      # Return immediately with a processing message
-      # The job will broadcast the results via Turbo Stream when complete
+      # The page already shows a loading mask. The job broadcasts the result via Turbo Stream.
       @processing = true
     end
 
