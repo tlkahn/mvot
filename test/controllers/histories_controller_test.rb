@@ -74,6 +74,6 @@ class HistoriesControllerTest < ActionDispatch::IntegrationTest
 
     get line_history_path(@line)
     assert_response :success
-    assert_select ".timeline-footer a", text: "View details"
+    assert_select ".timeline-footer a[title='View details']"
   end
 end

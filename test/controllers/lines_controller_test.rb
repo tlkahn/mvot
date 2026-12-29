@@ -59,7 +59,7 @@ class LinesControllerTest < ActionDispatch::IntegrationTest
 
     { first => [ nil, heading ], heading => [ first, second ], second => [ heading, nil ] }.each do |line, neighbours|
       get line_path(line)
-      links = %w[Previous Next].map { |text| css_select(".edit-actions a").find { |a| a.text == text }&.[]("href") }
+      links = %w[Previous Next].map { |name| css_select(".edit-actions a[title=#{name}]").first&.[]("href") }
       assert_equal neighbours.map { |neighbour| neighbour && line_path(neighbour) }, links
     end
   end

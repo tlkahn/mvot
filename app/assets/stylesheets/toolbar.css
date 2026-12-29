@@ -36,15 +36,29 @@
   background: var(--tool-hover);
 }
 
-.tool-btn[aria-expanded="true"] {
+.tool-btn[aria-expanded="true"],
+.tool-btn[aria-pressed="true"] {
   color: var(--ink);
   background: var(--tool-active);
+}
+
+.tool-btn--danger:hover {
+  color: var(--danger);
+  background: var(--danger-subtle);
 }
 
 .tool-btn:focus-visible,
 .nav-menu-item:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: -2px;
+}
+
+/* Related buttons stand together, also where text buttons are stacked */
+.tool-group {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
 }
 
 /* The chevron of a button that opens a menu */

@@ -11,7 +11,7 @@
     </h1>
     <div class="header-actions">
       <% if @work.present? %>
-        <%= link_to "New Manuscript", new_work_manuscript_path(@work), class: "btn btn-primary" %>
+        <%= link_to icon(:plus), new_work_manuscript_path(@work), class: "tool-btn", **icon_label("New Manuscript") %>
         <%= link_to "Back to Work", @work, class: "btn btn-secondary" %>
       <% else %>
         <%= link_to "All Works", works_path, class: "btn btn-secondary" %>
@@ -86,8 +86,8 @@
           </div>
 
           <div class="manuscript-actions">
-            <%= link_to "View", manuscript, class: "btn btn-sm btn-secondary" %>
-            <%= link_to "Edit", edit_manuscript_path(manuscript), class: "btn btn-sm btn-secondary" %>
+            <%= link_to icon(:eye), manuscript, class: "tool-btn", **icon_label("View") %>
+            <%= link_to icon(:edit), edit_manuscript_path(manuscript), class: "tool-btn", **icon_label("Edit") %>
           </div>
         </article>
       <% end %>

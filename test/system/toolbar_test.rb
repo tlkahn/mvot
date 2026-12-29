@@ -175,6 +175,23 @@ class ToolbarTest < ApplicationSystemTestCase
     end
   end
 
+  test "editing a comment keeps the icon of its button" do
+    visit admin_version_path(versions(:old_version))
+    within(first(".comment-item")) do
+      icon = find("[title=Edit] svg.icon")
+      { "true" => true, "false" => false }.each do |pressed, form|
+        click_button "Edit"
+        assert_selector "[title=Edit][aria-pressed=#{pressed}] svg.icon"
+        assert_equal form, has_button?("Save", wait: 0)
+      end
+      click_button "Edit"
+      click_button "Cancel"
+
+      assert_selector "[title=Edit][aria-pressed=false]"
+      assert_equal icon, find("[title=Edit] svg.icon")
+    end
+  end
+
   test "meta data and reader mode apply on pages without the button as well" do
     visit about_path
     assert_no_selector ".nav-toggle"

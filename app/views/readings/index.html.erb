@@ -13,12 +13,14 @@
       <% end %>
     </div>
     <div class="readings-actions">
-      <%= link_to "New Reading", new_line_reading_path(@line), class: "btn btn-primary" %>
+      <%= link_to icon(:plus), new_line_reading_path(@line), class: "tool-btn", **icon_label("New Reading") %>
       <% if @previous_line %>
-        <%= link_to "Previous", line_readings_path(@previous_line), class: "btn btn-secondary", title: @previous_line.locus %>
+        <%= link_to icon(:chevron_left), line_readings_path(@previous_line), class: "tool-btn",
+              **icon_label([ "Previous", @previous_line.locus.presence ].compact.join(": ")) %>
       <% end %>
       <% if @next_line %>
-        <%= link_to "Next", line_readings_path(@next_line), class: "btn btn-secondary", title: @next_line.locus %>
+        <%= link_to icon(:chevron_right), line_readings_path(@next_line), class: "tool-btn",
+              **icon_label([ "Next", @next_line.locus.presence ].compact.join(": ")) %>
       <% end %>
     </div>
     <% overlaps = @line.overlapping_lemmas %>

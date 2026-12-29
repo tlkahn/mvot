@@ -4,9 +4,10 @@
     <span class="comment-author"><%= version_comment.author_name %></span>
     <span class="comment-date"><%= version_comment.created_at.strftime("%Y-%m-%d %H:%M") %></span>
       <div class="comment-actions">
-        <button class="btn-link" data-action="click->comment#toggleEdit" data-comment-target="editBtn">Edit</button>
-        <%= button_to "Delete", admin_version_comment_path(version_comment.version, version_comment),
-            method: :delete, class: "btn-link danger",
+        <%= button_tag icon(:edit), type: "button", class: "tool-btn", title: "Edit", aria: { label: "Edit", pressed: false },
+              data: { action: "comment#toggleEdit", comment_target: "editBtn" } %>
+        <%= button_to icon(:trash), admin_version_comment_path(version_comment.version, version_comment),
+            method: :delete, class: "tool-btn tool-btn--danger", **icon_label("Delete"),
             data: { turbo_confirm: "Delete this comment?" } %>
       </div>
   </div>

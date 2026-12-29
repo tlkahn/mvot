@@ -11,8 +11,8 @@
       <% end %>
     </div>
     <div class="header-actions">
-      <%= link_to "Edit", edit_manuscript_path(@manuscript), class: "btn btn-primary" %>
-      <%= button_to "Delete", @manuscript, method: :delete, data: { turbo_confirm: "Are you sure?" }, class: "btn btn-danger" %>
+      <%= link_to icon(:edit), edit_manuscript_path(@manuscript), class: "tool-btn", **icon_label("Edit") %>
+      <%= button_to icon(:trash), @manuscript, method: :delete, data: { turbo_confirm: "Are you sure?" }, class: "tool-btn tool-btn--danger", **icon_label("Delete") %>
     </div>
   </header>
 
