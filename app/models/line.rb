@@ -372,13 +372,14 @@ class Line < ApplicationRecord
   # Get the next line in the work in text order
   # @return [Line, nil] the next line, or nil if this is the last line
   def next_line
-    work.lines.where("#{POSITION} > ?", text_position).in_text_order.first
+    work.lines.where("(#{POSITION}, lines.id) > (?, ?)", text_position, id).in_text_order.first
   end
 
   # Get the previous line in the work in text order
   # @return [Line, nil] the previous line, or nil if this is the first line
   def previous_line
-    work.lines.where("#{POSITION} < ?", text_position).order(Arel.sql("#{POSITION} DESC")).first
+    work.lines.where("(#{POSITION}, lines.id) < (?, ?)", text_position, id)
+        .order(Arel.sql("#{POSITION} DESC"), id: :desc).first
   end
 
   # Format anchor metadata for display

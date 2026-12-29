@@ -627,4 +627,15 @@ class LineTest < ActiveSupport::TestCase
     limited = LatexExporter.new(work, script: :devanagari, max_line_id: first.id).export
     assert_not_includes limited, "uvāca"
   end
+
+  test "navigation reaches every line when lines share a position" do
+    work = Work.create!(name: "Order", slug: "order")
+    first, last = %w[ka kha].map { |text| work.lines.create!(raw_line: text) }
+    headings = %w[uvāca iti].map { |text| work.lines.create!(raw_line: text, position: first.id + 0.5) }
+    lines = [ first, *headings, last ]
+
+    assert_equal lines, work.lines.in_text_order.to_a
+    assert_equal [ *lines.drop(1), nil ], lines.map(&:next_line)
+    assert_equal [ nil, *lines[0..2] ], lines.map(&:previous_line)
+  end
 end
