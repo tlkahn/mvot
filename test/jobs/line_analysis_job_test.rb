@@ -26,12 +26,14 @@ class LineAnalysisJobTest < ActiveSupport::TestCase
   end
 
   test "an unusable answer keeps the old analysis and is reported" do
-    answer ""
+    [ "", "[]" ].each do |json|
+      answer json
 
-    LineAnalysisJob.new.perform(@line.id, force: true)
+      LineAnalysisJob.new.perform(@line.id, force: true)
 
-    assert_equal "by hand", @line.originals.reload.first&.items&.first&.notes
-    assert_match "Analysis failed", broadcasts("line_#{@line.id}").last
+      assert_equal "by hand", @line.originals.reload.first&.items&.first&.notes, json
+      assert_match "Analysis failed", broadcasts("line_#{@line.id}").last
+    end
   end
 
   private

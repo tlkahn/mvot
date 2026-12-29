@@ -77,6 +77,7 @@ class SanskritAnalyzer
 
     payload = JSON.parse(clean_llm_json(json_str))
     raise ArgumentError, "expected an array payload" unless payload.is_a?(Array)
+    raise ArgumentError, "LLM response has no words" if payload.empty?
 
     validate_analysis_structure!(payload)
     payload
