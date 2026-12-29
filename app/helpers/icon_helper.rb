@@ -1,10 +1,19 @@
 module IconHelper
   # Line icons, drawn for mvot on a grid of 16 x 16
   ICONS = {
+    appearance: "M8 1.5A6.5 6.5 0 1 1 8 14.5A6.5 6.5 0 1 1 8 1.5M8 1.5V14.5M8 5L11.5 3.5M8 8H14.5M8 11L12 12.5",
+    book: "M8 3.5C6.5 2.4 4.3 2 1.5 2V12.5C4.3 12.5 6.5 12.9 8 14C9.5 12.9 11.7 12.5 14.5 12.5V2C11.7 2 9.5 2.4 8 3.5V14",
+    chevron_down: "M4 6L8 10L12 6",
+    chevron_left: "M10 3L5 8L10 13",
+    chevron_right: "M6 3L11 8L6 13",
     document: "M3 1H10L13 4V15H3V1ZM10 1V4H13M5 8H11M5 10.5H11M5 13H8",
     edit: "M11 2L14 5L5 14H2V11L11 2Z",
+    eye: "M1 8C3 4.7 5.3 3 8 3S13 4.7 15 8C13 11.3 10.7 13 8 13S3 11.3 1 8M8 5.75A2.25 2.25 0 1 1 8 10.25A2.25 2.25 0 1 1 8 5.75",
+    history: "M2.5 4.5A6.3 6.3 0 1 1 1.7 8M2.2 1.8V4.8H5.2M8 4.5V8L10.5 9.5",
     image: "M2 2H14A1 1 0 0 1 15 3V13A1 1 0 0 1 14 14H2A1 1 0 0 1 1 13V3A1 1 0 0 1 2 2ZM5 4.5A1.5 1.5 0 1 1 5 7.5A1.5 1.5 0 1 1 5 4.5M1 11L5 7L8 10L11 7L15 11",
-    search: "M6.5 2A4.5 4.5 0 1 1 6.5 11A4.5 4.5 0 1 1 6.5 2M10 10L14 14"
+    plus: "M8 3V13M3 8H13",
+    search: "M6.5 2A4.5 4.5 0 1 1 6.5 11A4.5 4.5 0 1 1 6.5 2M10 10L14 14",
+    top: "M3 2H13M8 14V5.5M4 9L8 5L12 9"
   }.freeze
 
   def icon(name)

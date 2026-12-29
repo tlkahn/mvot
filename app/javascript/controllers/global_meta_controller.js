@@ -2,7 +2,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["btn"]
+  static targets = ["label"]
 
   connect() {
     // Restore state from localStorage, default to hidden
@@ -32,18 +32,7 @@ export default class extends Controller {
 
   sync() {
     const hidden = document.body.classList.contains("meta-hidden")
-    if (this.hasBtnTarget) {
-      // Update only the icon span (first child)
-      const iconSpan = this.btnTarget.querySelector("span:first-child")
-      if (iconSpan) {
-        iconSpan.textContent = hidden ? "▶" : "▼"
-      } else {
-        // Fallback for old structure
-        this.btnTarget.innerHTML = hidden ? "▶" : "▼"
-      }
-      this.btnTarget.setAttribute("aria-pressed", hidden ? "true" : "false")
-      this.btnTarget.setAttribute("aria-label", hidden ? "Show meta" : "Hide meta")
-    }
+    this.labelTarget.textContent = hidden ? "Show Meta" : "Hide Meta"
     this.dispatch("changed", { bubbles: true, detail: { hidden } })
   }
 }

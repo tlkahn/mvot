@@ -1,10 +1,6 @@
 <!-- app/views/lines/index.html.erb -->
 <% content_for :title, @work.name %>
-<% content_for :nav_toggle do %>
-  <button class="nav-toggle" data-navigation-target="toggle" data-action="click->navigation#toggleMenu" aria-label="Toggle navigation">
-    +
-  </button>
-<% end %>
+<% content_for :view_menu_button, "true" %>
 
 <% content_for :breadcrumb do %>
   <%= link_to "Works", works_path, class: "nav-link" %>

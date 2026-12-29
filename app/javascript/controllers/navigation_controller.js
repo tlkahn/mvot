@@ -16,7 +16,8 @@ export default class extends Controller {
 
   initialize() {
     try {
-      this.isExpanded = false
+      // Turbo may bring back a page that was left with the menu open
+      this.showMenu(false)
 
       // Set up system theme preference detection
       this.systemThemeQuery = window.matchMedia('(prefers-color-scheme: dark)')
@@ -66,22 +67,24 @@ export default class extends Controller {
 
   toggleMenu(event) {
     event?.stopPropagation()
-    this.isExpanded = !this.isExpanded
+    this.showMenu(!this.isExpanded)
 
     if (this.isExpanded) {
-      this.menuTarget.classList.remove("hidden")
-      this.toggleTarget.textContent = "×"
       // Add event listeners to document after a small delay to avoid immediate trigger
       setTimeout(() => {
         document.addEventListener('click', this.handleClickOutside)
         document.addEventListener('keydown', this.handleEscKey)
       }, 0)
     } else {
-      this.menuTarget.classList.add("hidden")
-      this.toggleTarget.textContent = "+"
       document.removeEventListener('click', this.handleClickOutside)
       document.removeEventListener('keydown', this.handleEscKey)
     }
+  }
+
+  showMenu(open) {
+    this.isExpanded = open
+    this.menuTarget.classList.toggle("hidden", !open)
+    if (this.hasToggleTarget) this.toggleTarget.setAttribute("aria-expanded", open)
   }
 
   handleClickOutside(event) {
@@ -103,9 +106,7 @@ export default class extends Controller {
 
   closeMenu() {
     if (this.isExpanded) {
-      this.isExpanded = false
-      this.menuTarget.classList.add("hidden")
-      this.toggleTarget.textContent = "+"
+      this.showMenu(false)
       document.removeEventListener('click', this.handleClickOutside)
       document.removeEventListener('keydown', this.handleEscKey)
     }

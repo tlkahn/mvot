@@ -1,0 +1,153 @@
+require "application_system_test_case"
+
+class ToolbarTest < ApplicationSystemTestCase
+  setup do
+    @work = Work.create!(name: "Vijñānabhairava", category: Work::CATEGORIES.first)
+    3.times { |i| add_line("VBh #{i + 1}.1") }
+  end
+
+  teardown { page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride") }
+
+  test "the button is in the header, and the menu opens directly below it" do
+    visit_verses
+    assert_no_selector ".nav-menu"
+    open_menu
+
+    button, menu = rect("header .nav-toggle"), rect(".nav-menu")
+    assert_in_delta button["bottom"], menu["top"], 12
+    assert_operator menu["left"], :<, button["right"]
+    assert_operator menu["right"], :>, button["left"]
+  end
+
+  test "every entry has an icon and a text, also after its state has changed" do
+    visit_verses
+    open_menu
+    assert_entries_with_icons
+    click_button "Show Meta"
+    assert_entries_with_icons
+    click_button "Reader Mode"
+    click_button "Exit Reader"
+    open_menu
+    assert_entries_with_icons
+  end
+
+  test "the entry for the meta data says what it will do" do
+    visit_verses
+    open_menu
+    click_button "Show Meta"
+    assert_selector ".line-header"
+    click_button "Hide Meta"
+
+    assert_no_selector ".line-header"
+    assert_button "Show Meta"
+  end
+
+  test "reader mode closes the menu, and the button is back after leaving it" do
+    visit_verses
+    open_menu
+    click_button "Reader Mode"
+    assert_selector "body.reading-mode"
+    assert_no_selector ".nav-menu"
+    assert_no_selector ".nav-toggle"
+    click_button "Exit Reader"
+
+    assert_selector ".nav-toggle[aria-expanded=false]"
+    assert_no_selector ".nav-menu"
+  end
+
+  test "in a narrow window nothing covers the menu" do
+    [ 760, 500 ].each do |width|
+      resize_to(width)
+      visit_verses
+      open_menu
+
+      assert_empty page.evaluate_script(<<~JS), "Covered at #{width} px"
+        [...document.querySelectorAll(".nav-menu-item")].filter(entry => {
+          const box = entry.getBoundingClientRect()
+          return [box.left + 2, (box.left + box.right) / 2, box.right - 2]
+            .some(x => !entry.contains(document.elementFromPoint(x, (box.top + box.bottom) / 2)))
+        }).map(entry => entry.innerText)
+      JS
+    end
+  end
+
+  test "Esc and a click outside close the menu" do
+    visit_verses
+    open_menu
+    find("body").send_keys(:escape)
+    assert_no_selector ".nav-menu"
+    open_menu
+    find("h1").click
+
+    assert_no_selector ".nav-menu"
+    assert_selector ".nav-toggle[aria-expanded=false]"
+  end
+
+  test "Previous and Next change the chapter and are dimmed at the ends" do
+    visit_verses(chapter: 1)
+    open_menu
+    assert_selector ".nav-menu-item:disabled", text: "Previous"
+    click_button "Next"
+    assert_current_path work_lines_path(@work, chapter: 2)
+    open_menu
+    click_button "Next"
+    assert_current_path work_lines_path(@work, chapter: 3)
+    open_menu
+    assert_selector ".nav-menu-item:disabled", text: "Next"
+    click_button "Previous"
+
+    assert_current_path work_lines_path(@work, chapter: 2)
+  end
+
+  test "the menu is closed after going back to a page that was left with the menu open" do
+    visit root_path
+    page.execute_script("Turbo.visit('#{work_lines_path(@work, chapter: 1)}')")
+    open_menu
+    page.execute_script("Turbo.visit('#{about_path}')")
+    assert_selector ".about-page"
+    page.go_back
+
+    assert_selector ".nav-toggle[aria-expanded=false]"
+    assert_no_selector ".nav-menu"
+  end
+
+  test "meta data and reader mode apply on pages without the button as well" do
+    visit about_path
+    assert_no_selector ".nav-toggle"
+    assert_selector "body.meta-hidden"
+    page.execute_script("localStorage.setItem('meta-state', 'visible'); localStorage.setItem('readingMode', 'true')")
+    visit about_path
+
+    assert_selector "body.reading-mode:not(.meta-hidden)"
+    click_button "Exit Reader"
+    assert_no_selector "body.reading-mode"
+  end
+
+  private
+
+  def add_line(locus)
+    Line.new(work: @work, locus: locus, raw_line: "किं वा", iast: "kiṃ vā").tap { |line| line.skip_iast_sync = true }.save!
+  end
+
+  def visit_verses(chapter: 2) = visit(work_lines_path(@work, chapter: chapter))
+
+  def open_menu
+    # The button works as soon as its controller has set up the entries
+    assert_selector ".chapter-nav-items:not(.hidden)", visible: :all
+    find(".nav-toggle").click
+    assert_selector ".nav-menu"
+  end
+
+  def assert_entries_with_icons
+    entries = all(".nav-menu .nav-menu-item", minimum: 8)
+    without = entries.reject { |entry| entry.has_css?("svg.icon", wait: 0) && entry.text.present? }
+    assert_empty without.map(&:text)
+  end
+
+  def rect(selector) = page.evaluate_script("document.querySelector(#{selector.to_json}).getBoundingClientRect().toJSON()")
+
+  # Headless Chrome counts the frame of the window, and it has a minimum width. The emulation has neither.
+  def resize_to(width)
+    page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: width, height: 900, deviceScaleFactor: 1, mobile: false)
+  end
+end

@@ -1,0 +1,118 @@
+/* Toolbar: quiet line icons, like in TextEdit and Preview */
+:root {
+  --tool-hover: rgba(31, 35, 40, 0.07);
+  --tool-active: rgba(31, 35, 40, 0.13);
+}
+
+:root[data-theme="night"] {
+  --tool-hover: rgba(230, 237, 243, 0.09);
+  --tool-active: rgba(230, 237, 243, 0.17);
+}
+
+.icon {
+  flex: none;
+}
+
+.tool-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  box-sizing: border-box;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 6px;
+  font: inherit;
+  color: var(--ink-muted);
+  background: none;
+  border: none;
+  border-radius: 6px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.tool-btn:hover {
+  color: var(--ink);
+  background: var(--tool-hover);
+}
+
+.tool-btn[aria-expanded="true"] {
+  color: var(--ink);
+  background: var(--tool-active);
+}
+
+.tool-btn:focus-visible,
+.nav-menu-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* The chevron of a button that opens a menu */
+.nav-toggle .icon + .icon {
+  width: 10px;
+  height: 10px;
+}
+
+/* View menu */
+.view-menu {
+  position: relative;
+}
+
+.nav-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 1101; /* above the search field */
+  min-width: 180px;
+  padding: 4px;
+  background: var(--bg);
+  border: 1px solid var(--border-default);
+  border-radius: 8px;
+  box-shadow: var(--shadow-large);
+}
+
+:root[data-theme="night"] .nav-menu {
+  background: var(--bg-subtle);
+}
+
+.nav-menu.hidden {
+  display: none;
+}
+
+.nav-menu-item,
+.header-right .nav-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 6px 8px;
+  font: inherit;
+  font-weight: 400;
+  text-align: left;
+  color: var(--ink);
+  background: none;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.nav-menu-item:hover,
+.header-right .nav-menu-item:hover {
+  background: var(--tool-hover);
+}
+
+.nav-menu-item .icon {
+  color: var(--ink-muted);
+}
+
+.nav-menu-item:disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.nav-menu-divider {
+  height: 1px;
+  margin: 4px 0;
+  background: var(--border-default);
+}

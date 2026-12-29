@@ -50,14 +50,9 @@ export default class extends Controller {
     const isEnabled = document.body.classList.contains("reading-mode")
     if (this.hasToggleTarget) {
       this.toggleTarget.setAttribute("aria-pressed", isEnabled)
-      // Update the icon/label in nav menu
       const label = this.toggleTarget.querySelector(".nav-menu-label")
       if (label) {
         label.textContent = isEnabled ? "Exit Reader" : "Reader Mode"
-      }
-      const icon = this.toggleTarget.querySelector("span:first-child")
-      if (icon) {
-        icon.textContent = isEnabled ? "✕" : "📖"
       }
     }
   }
