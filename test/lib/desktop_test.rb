@@ -49,6 +49,21 @@ class DesktopTest < ActiveSupport::TestCase
     end
   end
 
+  # Otherwise mvot cannot be opened again, because the port stays in use.
+  test "stops a server that does not react" do
+    Dir.mktmpdir do |dir|
+      File.write("#{dir}/curl", "#!/bin/sh\nexit 7\n", perm: 0o755)
+      File.write("#{dir}/uv", "#!/bin/sh\ntrap '' TERM\necho $$ > #{dir}/started\nwhile :; do sleep 1; done\n", perm: 0o755)
+
+      run_desktop(env.merge("PATH" => "#{dir}:#{ENV["PATH"]}")) do |stdin, _, process|
+        Timeout.timeout(30) { sleep 0.1 until File.size?("#{dir}/started") }
+        stdin.close
+        assert process.join(15), "bin/desktop did not stop"
+        assert_raises(Errno::ESRCH) { Process.kill(0, File.read("#{dir}/started").to_i) }
+      end
+    end
+  end
+
   test "does not use a port that belongs to another program" do
     server = TCPServer.open("localhost", @port)
 

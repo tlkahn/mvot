@@ -14,7 +14,22 @@ export SECRET_KEY_BASE_DUMMY=1 # Rails makes its own random key for this checkou
 export PATH="$HOME/.rubies/ruby-$ruby_version/bin:$PATH:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/Library/TeX/texbin"
 
 groups=()
-trap 'for group in "${groups[@]}"; do kill -- "-$group" 2>/dev/null; done; wait' EXIT
+stop_all() {
+  trap '' HUP INT TERM PIPE
+  signal_all TERM
+  for _ in {1..40}; do
+    signal_all 0 || return
+    sleep 0.2
+  done
+  signal_all KILL # Otherwise the port stays in use, and mvot cannot be opened again.
+}
+# Fails if there is no program left.
+signal_all() {
+  local group found=1
+  for group in "${groups[@]}"; do kill -s "$1" -- "-$group" 2>/dev/null && found=0; done
+  return $found
+}
+trap stop_all EXIT
 trap 'exit 1' HUP INT TERM PIPE
 
 fail() {
