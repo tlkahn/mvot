@@ -118,7 +118,7 @@ class ToolbarTest < ApplicationSystemTestCase
     page.execute_script("Turbo.visit('#{work_lines_path(@work, chapter: 2)}')")
     assert_selector ".back-button", text: "Īśvara"
 
-    [ 1280, 760, 500, 360 ].each do |width|
+    [ 1280, 760, 620, 601, 500, 360 ].each do |width|
       resize_to(width)
       parts = page.evaluate_script(<<~JS)
         [...document.querySelectorAll("header :is(.back-button, .search-container, .script-selector, .header-right > *)")]

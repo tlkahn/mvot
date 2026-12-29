@@ -567,6 +567,22 @@
   border-color: var(--border-default);
 }
 
+/* A long name must leave room for the search field, which is in the same row above 600px */
+@media (max-width: 768px) {
+  .site-header {
+    padding: 16px;
+  }
+
+  .header-content,
+  .header-controls {
+    gap: 8px;
+  }
+
+  .back-button span {
+    max-width: 7em;
+  }
+}
+
 /* Mobile adjustments */
 @media (max-width: 600px) {
   .site-header {
@@ -576,10 +592,6 @@
   .header-content {
     flex-wrap: wrap;
     gap: 0.5rem;
-  }
-
-  .back-button span {
-    max-width: 7em;
   }
 
   .header-controls {
