@@ -29,6 +29,15 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     assert_equal "application/x-tex", response.content_type
   end
 
+  test "the export form names the first and last line of the text, not the lowest and highest id" do
+    work = Work.create!(name: "Order", slug: "order")
+    first, last = %w[ka kha].map { |text| work.lines.create!(raw_line: text) }
+    work.lines.create!(raw_line: "uvāca", position: first.id + 0.5)
+
+    get export_pdf_work_path(work)
+    assert_select "small", /from ID #{first.id} to ID #{last.id}/
+  end
+
   # === Index and Show ===
 
   test "shows works index" do
