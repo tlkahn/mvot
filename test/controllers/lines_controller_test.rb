@@ -4,29 +4,16 @@ class LinesControllerTest < ActionDispatch::IntegrationTest
   setup do
     @line = lines(:one)
     @work = works(:one)
-    @verified_user = users(:verified_user)
   end
 
   # === Authentication Tests ===
 
-  test "anonymous user is redirected to login from lines index" do
-    get work_lines_path(@work)
-    assert_redirected_to login_path
-  end
-
-  test "anonymous user is redirected to login from line show" do
-    get line_path(@line)
-    assert_redirected_to login_path
-  end
-
-  test "verified user can access lines index" do
-    log_in_as(@verified_user)
+  test "opens lines index" do
     get work_lines_path(@work)
     assert_response :success
   end
 
-  test "verified user can access line show" do
-    log_in_as(@verified_user)
+  test "opens line show" do
     get line_path(@line)
     assert_response :success
   end
@@ -35,7 +22,6 @@ class LinesControllerTest < ActionDispatch::IntegrationTest
 
   test "the line list shows an added line at its position, with and without a chapter" do
     first, heading, second = lines_with_heading
-    log_in_as(@verified_user)
 
     [ {}, { chapter: 1 } ].each do |params|
       get work_lines_path(first.work, params)
@@ -45,7 +31,6 @@ class LinesControllerTest < ActionDispatch::IntegrationTest
 
   test "previous and next on the line page follow the text order and stay within the work" do
     first, heading, second = lines_with_heading
-    log_in_as(@verified_user)
 
     { first => [ nil, heading ], heading => [ first, second ], second => [ heading, nil ] }.each do |line, neighbours|
       get line_path(line)
@@ -57,7 +42,6 @@ class LinesControllerTest < ActionDispatch::IntegrationTest
   # === Export Tests ===
 
   test "should export line as LaTeX" do
-    log_in_as(@verified_user)
     get export_latex_line_path(@line)
     assert_response :success
     assert_equal "application/x-tex", response.content_type
@@ -69,7 +53,6 @@ class LinesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "should export line with custom options" do
-    log_in_as(@verified_user)
     get export_latex_line_path(@line), params: {
       script: "devanagari",
       include_apparatus: "false"
@@ -80,7 +63,6 @@ class LinesControllerTest < ActionDispatch::IntegrationTest
 
   # The job can finish before the response arrives. The response must not overwrite its result.
   test "starting an analysis leaves the page to the job" do
-    log_in_as(users(:admin))
     LineAnalysisJob.expects(:perform_later).with(@line.id, force: true)
 
     post ingest_line_path(@line, force: true), as: :turbo_stream
@@ -101,9 +83,5 @@ class LinesControllerTest < ActionDispatch::IntegrationTest
     heading = work.lines.create!(raw_line: "uvāca", locus: "VBT 1.2", position: first.id + 0.5)
     other.lines.create!(raw_line: "ṅa")
     [ first, heading, second ]
-  end
-
-  def log_in_as(user)
-    post login_path, params: { email: user.email, password: "password123" }
   end
 end

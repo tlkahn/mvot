@@ -47,29 +47,6 @@
       "note": "False positive: Filename is sanitized via sanitize_filename() which removes path traversal characters (../, /, \\), and files are constrained to tmp/latex_exports directory using Rails.root.join(). The sanitize_filename method only allows alphanumeric, hyphens, underscores, and dots."
     },
     {
-      "warning_type": "Mass Assignment",
-      "warning_code": 105,
-      "fingerprint": "b61423efd19ede6d0b6915fcb530dbee450aadae815317c69e9570eeaa486af2",
-      "check_name": "PermitAttributes",
-      "message": "Potentially dangerous key allowed for mass assignment",
-      "file": "app/controllers/admin/users_controller.rb",
-      "line": 35,
-      "link": "https://brakemanscanner.org/docs/warning_types/mass_assignment/",
-      "code": "params.require(:user).permit(:email, :role, :email_verified)",
-      "render_path": null,
-      "location": {
-        "type": "method",
-        "class": "Admin::UsersController",
-        "method": "user_params"
-      },
-      "user_input": ":role",
-      "confidence": "Medium",
-      "cwe_id": [
-        915
-      ],
-      "note": "By design: Admin::UsersController is admin-only (before_action :require_admin!), and changing a user role is the purpose of this form."
-    },
-    {
       "warning_type": "Unmaintained Dependency",
       "warning_code": 120,
       "fingerprint": "d84924377155b41e094acae7404ec2e521629d86f97b0ff628e3d1b263f8101c",

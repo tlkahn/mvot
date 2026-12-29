@@ -31,15 +31,6 @@ Rails.application.configure do
   # Store uploaded files on the local file system (see config/storage.yml for options).
   config.active_storage.service = :local
 
-  # Don't care if the mailer can't send.
-  config.action_mailer.raise_delivery_errors = false
-
-  # Make template changes take effect immediately.
-  config.action_mailer.perform_caching = false
-
-  # Set localhost to be used by links generated in mailer templates.
-  config.action_mailer.default_url_options = { host: "localhost", port: 3000 }
-
   # Print deprecation notices to the Rails logger.
   config.active_support.deprecation = :log
 
@@ -72,6 +63,9 @@ Rails.application.configure do
 
   # Force SSL in development if using HTTPS (comment out if using HTTP only)
   # config.force_ssl = true
+
+  # Rails would also accept http://0.0.0.0:3000, where browsers do not say which website a request comes from.
+  config.hosts = %w[localhost 127.0.0.1]
 
   # Jobs run in the web process and are lost when it stops.
   # In development, a changed file is reloaded only after all jobs have finished. Until then, requests wait.

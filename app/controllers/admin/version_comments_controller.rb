@@ -1,13 +1,10 @@
 module Admin
   class VersionCommentsController < ApplicationController
-    before_action :require_login!
     before_action :set_version
     before_action :set_comment, only: [ :update, :destroy ]
-    before_action :authorize_comment!, only: [ :update, :destroy ]
 
     def create
       @comment = @version.comments.build(comment_params)
-      @comment.user = current_user
 
       if @comment.save
         redirect_to admin_version_path(@version), notice: "Comment added."
@@ -47,12 +44,6 @@ module Admin
 
     def set_comment
       @comment = @version.comments.find(params[:id])
-    end
-
-    def authorize_comment!
-      unless @comment.user == current_user || admin?
-        redirect_to admin_version_path(@version), alert: "You are not authorized to perform this action."
-      end
     end
 
     def comment_params

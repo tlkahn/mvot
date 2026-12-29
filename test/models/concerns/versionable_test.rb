@@ -4,14 +4,8 @@ class VersionableTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
 
   setup do
-    @admin = users(:admin)
     @work = works(:one)
     @line = lines(:one)
-    Thread.current[:version_user] = @admin
-  end
-
-  teardown do
-    Thread.current[:version_user] = nil
   end
 
   # Class configuration
@@ -43,7 +37,6 @@ class VersionableTest < ActiveSupport::TestCase
 
     version = Version.last
     assert_equal "create", version.event
-    assert_equal @admin, version.user
   end
 
   test "create version includes initial values in changes_data" do
@@ -73,7 +66,6 @@ class VersionableTest < ActiveSupport::TestCase
 
     version = Version.last
     assert_equal "update", version.event
-    assert_equal @admin, version.user
   end
 
   test "update version includes before and after values" do
@@ -111,7 +103,6 @@ class VersionableTest < ActiveSupport::TestCase
 
     version = Version.last
     assert_equal "destroy", version.event
-    assert_equal @admin, version.user
   end
 
   test "destroy version includes object_snapshot" do
@@ -133,22 +124,6 @@ class VersionableTest < ActiveSupport::TestCase
     assert_equal "destroy test", version.object_snapshot["raw_line"]
     assert_equal "iast value", version.object_snapshot["iast"]
     assert_equal "translation", version.object_snapshot["translation_en"]
-  end
-
-  # User tracking
-  test "version user is set from Thread.current" do
-    @line.update!(iast: "new value")
-
-    version = Version.last
-    assert_equal @admin, version.user
-  end
-
-  test "version user is nil when Thread.current has no user" do
-    Thread.current[:version_user] = nil
-    @line.update!(iast: "new value")
-
-    version = Version.last
-    assert_nil version.user
   end
 
   # version_history method

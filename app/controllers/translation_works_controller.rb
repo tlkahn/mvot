@@ -1,7 +1,5 @@
 class TranslationWorksController < ApplicationController
-  before_action :require_verified_user!
   before_action :set_translation_work, only: %i[ show edit update destroy ]
-  before_action :require_admin!, only: %i[ new create edit update destroy ]
 
   # GET /translation_works or /translation_works.json
   def index

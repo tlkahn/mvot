@@ -1,6 +1,4 @@
 class SearchController < ApplicationController
-  before_action :require_verified_user!
-
   def index
     @query = params[:q].to_s.strip
     @results = SearchService.new(@query).search

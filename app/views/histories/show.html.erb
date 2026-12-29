@@ -55,11 +55,9 @@
               <% end %>
             </div>
 
-            <% if admin? %>
-              <div class="timeline-footer">
-                <%= link_to "View details", admin_version_path(version), class: "btn btn-sm btn-secondary" %>
-              </div>
-            <% end %>
+            <div class="timeline-footer">
+              <%= link_to "View details", admin_version_path(version), class: "btn btn-sm btn-secondary" %>
+            </div>
           </div>
         </div>
       <% end %>

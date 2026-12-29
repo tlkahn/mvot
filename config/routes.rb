@@ -2,28 +2,6 @@ Rails.application.routes.draw do
   # Static pages
   get "about", to: "pages#about"
 
-  # Authentication routes
-  get    "login",  to: "sessions#new"
-  post   "login",  to: "sessions#create"
-  delete "logout", to: "sessions#destroy"
-
-  get  "signup", to: "registrations#new"
-  post "signup", to: "registrations#create"
-
-  # Email verification
-  get "verify_email/:token", to: "email_verifications#show", as: :verify_email
-  post "resend_verification", to: "email_verifications#create", as: :resend_verification
-
-  # Password reset
-  get   "password_reset",             to: "password_resets#new",    as: :new_password_reset
-  post  "password_reset",             to: "password_resets#create"
-  get   "password_reset/:token/edit", to: "password_resets#edit",   as: :edit_password_reset
-  patch "password_reset/:token/edit", to: "password_resets#update"
-
-  # Password change (when logged in)
-  get   "password", to: "passwords#edit"
-  patch "password", to: "passwords#update"
-
   resources :translation_works
   resources :works do
     member do
@@ -91,11 +69,6 @@ Rails.application.routes.draw do
     resources :markdown_imports, only: [ :new, :create ]
     post :transliterate_file, to: "transliterations#convert"
     post :transliterate_text, to: "transliterations#text"
-    resources :users, only: [ :index, :edit, :update ] do
-      member do
-        post :reset_password
-      end
-    end
     resources :versions, only: [ :index, :show, :destroy ] do
       collection do
         get :trash
@@ -119,6 +92,5 @@ Rails.application.routes.draw do
   # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
 
   # Defines the root path route ("/")
-  # Root is login page - authenticated users are redirected to works
-  root "sessions#new"
+  root "works#index"
 end

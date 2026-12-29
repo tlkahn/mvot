@@ -62,15 +62,10 @@ module Versionable
 
   def create_version(event, changes_data, object_snapshot: {})
     versions.create!(
-      user: version_user,
       event: event,
       changes_data: changes_data,
       object_snapshot: object_snapshot
     )
-  end
-
-  def version_user
-    Thread.current[:version_user]
   end
 
   def versioned_changes

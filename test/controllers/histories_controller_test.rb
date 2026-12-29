@@ -5,7 +5,6 @@ class HistoriesControllerTest < ActionDispatch::IntegrationTest
     @line = lines(:one)
     @item = items(:one)
     @reading = readings(:one)
-    @admin = users(:admin)
   end
 
   # === Line History ===
@@ -17,9 +16,7 @@ class HistoriesControllerTest < ActionDispatch::IntegrationTest
 
   test "line history displays version timeline" do
     # Create a version for the line
-    Thread.current[:version_user] = @admin
     @line.update!(iast: "updated iast")
-    Thread.current[:version_user] = nil
 
     get line_history_path(@line)
     assert_response :success
@@ -72,33 +69,11 @@ class HistoriesControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Record not found.", flash[:alert]
   end
 
-  # === Admin Features ===
-
-  test "admin can see view details link" do
-    log_in_as(@admin)
-    Thread.current[:version_user] = @admin
+  test "links to the version details" do
     @line.update!(iast: "test update")
-    Thread.current[:version_user] = nil
 
     get line_history_path(@line)
     assert_response :success
     assert_select ".timeline-footer a", text: "View details"
-  end
-
-  test "non-admin does not see view details link" do
-    # Not logged in
-    Thread.current[:version_user] = @admin
-    @line.update!(iast: "test update")
-    Thread.current[:version_user] = nil
-
-    get line_history_path(@line)
-    assert_response :success
-    assert_select ".timeline-footer a", count: 0
-  end
-
-  private
-
-  def log_in_as(user)
-    post login_path, params: { email: user.email, password: "password123" }
   end
 end
