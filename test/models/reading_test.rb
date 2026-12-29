@@ -85,6 +85,18 @@ class ReadingTest < ActiveSupport::TestCase
     refute_includes @reading.editorial_notes, "Old note that should be replaced."
   end
 
+  test "an empty answer does not replace existing notes" do
+    @reading.primary_reading_in_variant.update!(editorial_notes: "by hand")
+    GenaiClient.any_instance.stubs(:generate_content)
+    original_key = ENV["OPENAI_API_KEY"]
+    ENV["OPENAI_API_KEY"] = "mock"
+
+    assert_raises(RuntimeError) { @reading.generate_editorial_notes_for_variant!(stub: false, force: true) }
+    assert_equal "by hand", @reading.primary_reading_in_variant.reload.editorial_notes
+  ensure
+    ENV["OPENAI_API_KEY"] = original_key
+  end
+
   # === Skip if notes already exist ===
 
   test "generate_editorial_notes_for_variant! skips if any sibling reading already has notes" do

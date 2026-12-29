@@ -201,7 +201,7 @@ module Rbai
 
     def stream_post(url, opts)
       buffer = +""
-      HTTParty.post(url, opts.merge(stream_body: true)) do |frag|
+      resp = HTTParty.post(url, opts.merge(stream_body: true)) do |frag|
         buffer << frag
         while (cut = buffer.index("\n\n")) # SSE frames end with a blank line
           frame = buffer.slice!(0..cut+1)
@@ -210,6 +210,7 @@ module Rbai
           end
         end
       end
+      handle_response(resp)
     end
 
     def normalize_text(s)
