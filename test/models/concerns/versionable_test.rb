@@ -1,6 +1,8 @@
 require "test_helper"
 
 class VersionableTest < ActiveSupport::TestCase
+  include ActiveJob::TestHelper
+
   setup do
     @admin = users(:admin)
     @work = works(:one)
@@ -55,6 +57,12 @@ class VersionableTest < ActiveSupport::TestCase
     assert_includes version.changes_data.keys, "iast"
     assert_nil version.changes_data["raw_line"]["before"]
     assert_equal "test line", version.changes_data["raw_line"]["after"]
+  end
+
+  test "saving a record enqueues no job" do
+    assert_no_enqueued_jobs do
+      Line.create!(work: @work, locus: "test.nojob", raw_line: "test line")
+    end
   end
 
   # Version creation on update

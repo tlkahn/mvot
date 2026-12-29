@@ -72,11 +72,10 @@ The parsed data populates Original and Item tables automatically.
 
 Layer	Technology
 Backend	Ruby 3.3 / Rails 8.0
-Database	PostgreSQL (AWS RDS)
+Database	PostgreSQL (local)
 Frontend	Stimulus + Hotwire + ESM
 Styles	Plain CSS (no framework), Devanāgarī-optimized typography
 AI Integration	rbai gem + OpenAI API
-Hosting	Ubuntu 22.04 / Caddy reverse proxy
 
 
 ⸻
@@ -93,12 +92,6 @@ yarn install --check-files
 2. Database setup
 
 rails db:create db:migrate
-
-For AWS RDS, configure in .env or config/database.yml:
-
-production:
-  adapter: postgresql
-  url: <%= ENV["DATABASE_URL"] %>
 
 3. Start the app
 
@@ -135,54 +128,6 @@ Click word	sends word data via CustomEvent("word:show")
 Sidebar shows	word details (form, lemma, pos, gloss, etc.)
 Click lemma (IAST)	opens modal with fetched dictionary entry
 Press Escape	closes modal if open, otherwise restores original view
-
-
-⸻
-
-✦ Deployment Notes (AWS EC2 + RDS)
-	1.	SSH into server and install dependencies:
-
-sudo apt update
-sudo apt install -y build-essential libpq-dev nodejs yarn caddy
-
-
-	2.	Set environment variables in .env:
-
-export OPENAI_API_KEY=...
-export DATABASE_URL="postgresql://mvot:password@db-host/mvot_production"
-
-
-	3.	Run Rails in production mode:
-
-RAILS_ENV=production bundle exec rails db:migrate
-RAILS_ENV=production bundle exec rails assets:precompile
-RAILS_ENV=production bundle exec puma -C config/puma.rb
-
-
-	4.	Configure Caddy as HTTPS reverse proxy:
-
-{
-  "apps": {
-    "http": {
-      "servers": {
-        "mvot": {
-          "listen": [":443"],
-          "routes": [
-            {
-              "handle": [
-                {
-                  "handler": "reverse_proxy",
-                  "upstreams": [{ "dial": "localhost:3000" }]
-                }
-              ]
-            }
-          ]
-        }
-      }
-    }
-  }
-}
-
 
 
 ⸻

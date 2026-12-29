@@ -61,14 +61,12 @@ module Versionable
   end
 
   def create_version(event, changes_data, object_snapshot: {})
-    version = versions.create!(
+    versions.create!(
       user: version_user,
       event: event,
       changes_data: changes_data,
       object_snapshot: object_snapshot
     )
-
-    notify_admins_of_version(version) if version.persisted?
   end
 
   def version_user
@@ -98,11 +96,5 @@ module Versionable
     self.class.versioned_fields.each_with_object({}) do |field, hash|
       hash[field] = send(field)
     end
-  end
-
-  def notify_admins_of_version(version)
-    AdminNotificationJob.perform_later(version.id)
-  rescue StandardError => e
-    Rails.logger.error "Failed to enqueue admin notification: #{e.message}"
   end
 end

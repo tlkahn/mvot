@@ -1397,7 +1397,7 @@ class LatexExporterTest < ActiveSupport::TestCase
     # Create a temporary bib file for this test
     bib_dir = Rails.root.join("lib/bibliography")
     FileUtils.mkdir_p(bib_dir)
-    temp_bib = bib_dir.join("temp_test.bib")
+    temp_bib = bib_dir.join("temp_test_#{Process.pid}.bib")
 
     begin
       File.write(temp_bib, "@book{test2020, author={Test}, title={Test}, year={2020}}")
@@ -1415,7 +1415,7 @@ class LatexExporterTest < ActiveSupport::TestCase
     # Create a temporary bib file for this test
     bib_dir = Rails.root.join("lib/bibliography")
     FileUtils.mkdir_p(bib_dir)
-    temp_bib = bib_dir.join("temp_test.bib")
+    temp_bib = bib_dir.join("temp_test_#{Process.pid}.bib")
 
     begin
       File.write(temp_bib, "@book{test2020, author={Test}, title={Test}, year={2020}}")
@@ -1443,7 +1443,7 @@ class LatexExporterTest < ActiveSupport::TestCase
     # Create a temporary bib file for this test
     bib_dir = Rails.root.join("lib/bibliography")
     FileUtils.mkdir_p(bib_dir)
-    temp_bib = bib_dir.join("temp_test.bib")
+    temp_bib = bib_dir.join("temp_test_#{Process.pid}.bib")
 
     begin
       File.write(temp_bib, "@book{test2020, author={Test}, title={Test}, year={2020}}")
@@ -1468,7 +1468,7 @@ class LatexExporterTest < ActiveSupport::TestCase
     # Create a temporary bib file for this test
     bib_dir = Rails.root.join("lib/bibliography")
     FileUtils.mkdir_p(bib_dir)
-    temp_bib = bib_dir.join("temp_test.bib")
+    temp_bib = bib_dir.join("temp_test_#{Process.pid}.bib")
 
     begin
       File.write(temp_bib, "@book{test2020, author={Test}, title={Test}, year={2020}}")
@@ -1562,7 +1562,7 @@ class LatexExporterTest < ActiveSupport::TestCase
     # Create a temporary bib file for this test
     bib_dir = Rails.root.join("lib/bibliography")
     FileUtils.mkdir_p(bib_dir)
-    temp_bib = bib_dir.join("temp_test.bib")
+    temp_bib = bib_dir.join("temp_test_#{Process.pid}.bib")
 
     begin
       File.write(temp_bib, "@book{test2020, author={Test}, title={Test}, year={2020}}")
