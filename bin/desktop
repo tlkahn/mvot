@@ -35,7 +35,7 @@ bundle check </dev/null >>"$log" 2>&1 ||
   fail "Some gems are missing. Run 'bundle install' in $PWD."
 
 # The servers of a window that was closed a moment ago may still be stopping.
-for _ in 1 2 3 4 5; do port_in_use || break; sleep 1; done
+for _ in {1..10}; do port_in_use || break; sleep 1; done
 port_in_use && fail "Port $port is used by another program."
 
 bin/rails db:abort_if_pending_migrations </dev/null >>"$log" 2>&1 || {

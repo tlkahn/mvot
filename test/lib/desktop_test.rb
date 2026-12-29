@@ -21,6 +21,22 @@ class DesktopTest < ActiveSupport::TestCase
     assert_not listening?
   end
 
+  # Otherwise mvot cannot be opened again until, for example, a PDF export has finished.
+  test "stops soon even if a request is still running" do
+    never_answers = TCPServer.open("127.0.0.1", 0)
+    slow_service = { "TRANSLITERATION_API_URL" => "http://127.0.0.1:#{never_answers.addr[1]}" }
+    Open3.popen2e(env.merge(slow_service), script) do |stdin, output, process|
+      assert_equal "ready", first_line(output)
+      Thread.new { Net::HTTP.get(URI("http://localhost:#{@port}/sanskrit_fragments/analyze?paragraphs[]=x")) rescue nil }
+      never_answers.accept
+
+      stdin.close
+      assert process.join(10), "bin/desktop did not stop"
+    ensure
+      never_answers.close
+    end
+  end
+
   test "does not use a port that belongs to another program" do
     server = TCPServer.open("localhost", @port)
 
