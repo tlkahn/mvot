@@ -64,6 +64,10 @@
   margin: 0;
 }
 
+:root[data-theme="night"] .inline-error-msg {
+  color: #ff6b6b;
+}
+
 .lemma-highlight {
   font-weight: 500;
   transition: all 0.2s;
@@ -1065,69 +1069,6 @@
   white-space: nowrap;
 }
 
-@media (prefers-color-scheme: dark) {
-  .line-header,
-  .reading-header,
-  .reading-section h2,
-  .readings-table thead,
-  .context-header {
-    background: var(--bg-secondary, #2a2a2a);
-  }
-
-  .reading-context-card {
-    background: var(--bg, #1a1a1a);
-    border-color: var(--rule, #3a3a3a);
-  }
-
-  .context-row {
-    border-bottom-color: var(--rule, #3a3a3a);
-  }
-
-  .delete-warning {
-    background: #450a0a;
-    border-color: #7f1d1d;
-  }
-
-  .delete-warning h3 {
-    color: #fca5a5;
-  }
-
-  .delete-warning p {
-    color: #fecaca;
-  }
-
-  .error-messages {
-    background: #450a0a;
-    border-color: #7f1d1d;
-    border-left-color: #f87171;
-  }
-
-  .error-messages h2 {
-    color: #fca5a5;
-  }
-
-  .error-messages ul,
-  .error-messages li {
-    color: #fecaca;
-  }
-
-  .json-display {
-    background: var(--bg-code, #1e1e1e);
-  }
-
-  .btn-secondary {
-    background: #3a3a3a;
-  }
-
-  .btn-secondary:hover {
-    background: #4a4a4a;
-  }
-
-  .inline-error-msg {
-    color: #ff6b6b;
-  }
-}
-
 .header-with-action {
   padding-bottom: 15px;
 }
@@ -1159,13 +1100,6 @@
 .btn-sm {
   padding: 0.25rem 0.5rem;
   font-size: 0.8rem;
-}
-
-/* Dark mode support for adopted variants */
-@media (prefers-color-scheme: dark) {
-  .adopted-variant {
-    background-color: rgba(40, 167, 69, 0.15);
-  }
 }
 
 /* ==========================================================================
@@ -1330,20 +1264,5 @@
       0 0 18px 6px rgba(0, 200, 255, 0.5),
       0 0 28px 10px rgba(0, 180, 255, 0.25);
     transform: scale(1.05);
-  }
-}
-
-/* Dark mode support for manuscript viewer */
-@media (prefers-color-scheme: dark) {
-  .osd-viewer {
-    background: var(--bg-secondary, #2a2a2a);
-  }
-
-  .variant-marker-overlay {
-    background: rgba(0, 220, 255, 0.12);
-    box-shadow:
-      0 0 8px 3px rgba(0, 220, 255, 0.6),
-      0 0 16px 6px rgba(0, 200, 255, 0.4),
-      0 0 24px 10px rgba(0, 180, 255, 0.2);
   }
 }
