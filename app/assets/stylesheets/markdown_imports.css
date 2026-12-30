@@ -86,7 +86,7 @@
 .markdown-import-guide {
   margin-top: 2rem;
   padding: 1rem;
-  background-color: #f9fafb;
+  background-color: var(--bg-subtle);
   border-radius: 0.25rem;
   font-size: 0.875rem;
 }
@@ -99,7 +99,7 @@
 .markdown-import-guide-list {
   list-style-type: disc;
   list-style-position: inside;
-  color: #374151;
+  color: var(--ink);
 }
 
 .markdown-import-guide-list li {
@@ -107,7 +107,7 @@
 }
 
 .markdown-import-guide-list code {
-  background-color: #e5e7eb;
+  background-color: var(--border-muted);
   padding: 0.125rem 0.25rem;
   border-radius: 0.125rem;
   font-family: monospace;
