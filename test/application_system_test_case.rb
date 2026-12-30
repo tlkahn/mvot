@@ -1,4 +1,8 @@
 require "test_helper"
+require "support/stranded_chrome"
+
+# Once, before the test workers start their browsers
+StrandedChrome.clean_up
 
 module NewChrome
   # If a page goes away while it is read, Chrome now reports an unknown error. Read the new page then.
