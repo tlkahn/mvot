@@ -4,7 +4,7 @@
 <%= tag.article class: "manuscript-view", data: { controller: ("manuscript-viewer" if image),
       action: ("turbo:before-cache@document->manuscript-viewer#tearDown" if image), **image.to_h } do %>
   <header class="manuscript-view-header">
-    <h1><%= link_to "#{@manuscript.siglum}: #{verse_name(@line)}", line_witness_path(@line, @manuscript), data: { turbo_frame: "_top" } %></h1>
+    <h1><%= link_to "#{@manuscript.siglum}: #{verse_name(@line)}", request.fullpath, data: { turbo_frame: "_top" } %></h1>
     <div class="manuscript-verses tool-group">
       <% { "Previous" => [ @line.previous_line, :chevron_left ], "Next" => [ @line.next_line, :chevron_right ] }.each do |name, (line, arrow)| %>
         <% if line %>

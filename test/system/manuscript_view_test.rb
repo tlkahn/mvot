@@ -72,7 +72,7 @@ class ManuscriptViewTest < ApplicationSystemTestCase
 
     open_panel
     click_link "B28: VBT 1.2"
-    assert_current_path line_witness_path(@verse, @b28)
+    assert_current_path line_witness_path(@verse, @b28, reading: @reading)
     assert_no_selector ".manuscript-panel"
     assert_no_selector "body.modal-open"
     assert_no_button "Close"

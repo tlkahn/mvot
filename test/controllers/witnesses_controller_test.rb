@@ -88,6 +88,18 @@ class WitnessesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "the title of the panel leads to the page that shows the same" do
+    [ 4, 5 ].each { |number| outline(@b28, number, @verse => [ number ]) }
+    reading, = record(@verse, @b28, { "saṃśayaḥ" => "saṃśayāḥ" }, pdf_link: SPOT)
+
+    [ {}, { page: 5 }, { reading: reading.id }, { page: 4, reading: reading.id } ].each do |choice|
+      get line_witness_path(@verse, @b28, choice), headers: { "Turbo-Frame" => "manuscript-panel" }
+      assert_select ".manuscript-view h1 a[data-turbo-frame=_top]" do |(title)|
+        assert_equal line_witness_path(@verse, @b28, choice), title["href"]
+      end
+    end
+  end
+
   test "each page leads to the page before and after it that has a verse" do
     before, after = verse("VBT 1.1", "śrutaṃ deva"), verse("VBT 1.3")
     outline(@b28, 1, before => [ 0 ])
