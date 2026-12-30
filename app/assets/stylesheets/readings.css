@@ -1219,6 +1219,27 @@
   gap: 0.5rem;
 }
 
+.manuscript-pages {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.manuscript-pages button[aria-pressed="true"] {
+  outline: 2px solid var(--ink-muted);
+}
+
+/* The lines of a verse on the page. The colour is the marker's below */
+.line-outlines {
+  pointer-events: none;
+}
+
+.line-outlines polygon {
+  fill: rgba(0, 220, 255, 0.06);
+  stroke: rgb(0, 150, 200);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
+
 /* OpenSeadragon marker overlay - borderless glowing */
 /* Marker's top-left corner is positioned at the coordinate point */
 /* Using bright cyan for high contrast against yellowed old manuscripts */

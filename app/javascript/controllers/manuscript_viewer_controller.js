@@ -3,9 +3,13 @@ import { Controller } from "@hotwired/stimulus"
 // OpenSeadragon is loaded via script tag as a global
 // (it's a UMD library, not an ES module)
 
+// Shows either the pages that hold a verse, with the outlines of its lines (`pages`), or the tiles of one page with a
+// spot that was placed by hand (`dziPath` and `marker`).
 export default class extends Controller {
-  static targets = ["modal", "viewer", "toggleBtn"]
+  static targets = ["modal", "viewer", "toggleBtn", "page"]
   static values = {
+    pages: Array,
+    start: Number,
     dziPath: String,
     markerX: Number,
     markerY: Number
@@ -38,9 +42,9 @@ export default class extends Controller {
   initializeViewer() {
     this.osd = OpenSeadragon({
       element: this.viewerTarget,
-      tileSources: this.dziPathValue,
+      tileSources: this.hasPagesValue ? [] : this.dziPathValue,
       prefixUrl: "/openseadragon-4.1.1/images/",
-      showNavigator: true,
+      showNavigator: !this.hasPagesValue, // It would cover a part of the lines.
       navigatorPosition: "BOTTOM_RIGHT",
       showZoomControl: true,
       showHomeControl: true,
@@ -48,8 +52,46 @@ export default class extends Controller {
     })
 
     this.osd.addHandler("open", () => {
-      this.addMarkerOverlay()
+      if (this.hasPagesValue) this.addOutlines()
+      else this.addMarkerOverlay()
     })
+    if (this.hasPagesValue) this.showPage(this.startValue)
+  }
+
+  choosePage({ params }) {
+    this.showPage(params.index)
+  }
+
+  showPage(index) {
+    this.page = this.pagesValue[index]
+    this.pageTargets.forEach((button, i) => button.setAttribute("aria-pressed", i === index))
+    this.osd.open({ type: "image", url: this.page.url })
+  }
+
+  // The outlines are in pixels of the image, so they turn and grow with it.
+  addOutlines() {
+    const image = this.osd.world.getItemAt(0)
+    const { x: width, y: height } = image.getContentSize()
+    const create = name => document.createElementNS("http://www.w3.org/2000/svg", name)
+
+    this.marker = create("svg")
+    this.marker.setAttribute("class", "line-outlines")
+    this.marker.setAttribute("viewBox", `0 0 ${width} ${height}`)
+    this.page.outlines.forEach(outline => {
+      const polygon = create("polygon")
+      polygon.setAttribute("points", outline.join(" "))
+      this.marker.append(polygon)
+    })
+    this.showMarker()
+    this.osd.addOverlay({ element: this.marker, location: image.imageToViewportRectangle(0, 0, width, height) })
+
+    const points = this.page.outlines.flat()
+    const [left, right] = [Math.min, Math.max].map(end => end(...points.map(([x]) => x)))
+    const [top, bottom] = [Math.min, Math.max].map(end => end(...points.map(([, y]) => y)))
+    const margin = (right - left) / 20
+    this.osd.viewport.setRotation(this.page.rotation, true)
+    this.osd.viewport.fitBounds(image.imageToViewportRectangle(
+      left - margin, top - margin, right - left + 2 * margin, bottom - top + 2 * margin), true)
   }
 
   addMarkerOverlay() {
@@ -75,11 +117,16 @@ export default class extends Controller {
     if (!this.marker) return
 
     this.markerVisible = !this.markerVisible
-    this.marker.style.display = this.markerVisible ? "" : "none"
+    this.showMarker()
 
     if (this.hasToggleBtnTarget) {
       this.toggleBtnTarget.textContent = this.markerVisible ? "Hide Marker" : "Show Marker"
     }
+  }
+
+  showMarker() {
+    // OpenSeadragon sets `display` itself.
+    this.marker.style.visibility = this.markerVisible ? "" : "hidden"
   }
 
   handleKeydown(event) {

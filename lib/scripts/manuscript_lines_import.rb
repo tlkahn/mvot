@@ -60,6 +60,7 @@ class ManuscriptLinesImport
 
     @pages.each do |page|
       file = @directory.join(page["file"])
+      raise Conflict, "page #{page["page"]}: #{file} is not a .jpg or .png file" unless ManuscriptPage::IMAGE.match?(image_name(page))
       raise Conflict, "page #{page["page"]}: there is no #{file}" unless file.file?
       raise Conflict, "page #{page["page"]}: #{file} is not the image in pages.jsonl" unless sha256(file) == page["sha256"]
     end

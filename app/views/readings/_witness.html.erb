@@ -1,4 +1,4 @@
-<% scanned = dzi_path(reading) %>
+<% scanned = manuscript_image?(reading) %>
 <div id="reading-<%= reading.id %>" class="<%= class_names("witness", "witness--noted": reading.editorial_notes.present?) %>"
      data-action="pointerenter->witnesses#enter pointerleave->witnesses#leave focusin->witnesses#focus focusout->witnesses#blur"
      <%= tag.attributes(data: manuscript_viewer_data(reading)) if scanned %>>

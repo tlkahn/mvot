@@ -47,6 +47,7 @@ Rails.application.routes.draw do
       post :analyze_text  # POST /lines/analyze_text
     end
   end
+  get "/manuscript_images/:name", to: "manuscript_images#show", as: :manuscript_image, format: false, constraints: { name: /\h{64}\.(jpg|png)/ }
   get "/words/:lemma", to: "items#browse", as: :query_word_entry
   get "/search", to: "search#index", as: :search
   post "/search/analyze", to: "search#analyze", as: :analyze_search

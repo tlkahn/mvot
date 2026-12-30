@@ -7,7 +7,7 @@ json.extract! reading, :id, :manuscript_id, :line_id,
 json.url reading_url(reading, format: :json)
 json.siglum reading.siglum
 json.apparatus_entry reading.apparatus_entry
-json.skim_url reading.skim_url
+json.skim_url reading.manuscript_lines.any? ? nil : reading.skim_url
 
 json.manuscript do
   json.id reading.manuscript.id

@@ -7,7 +7,16 @@
       <div class="ws-modal-header">
         <h5>Manuscript: <%= reading.manuscript.title %> - <%= reading.folio_reference %></h5>
         <div class="ws-modal-header-actions">
-          <% if pdf_to_image_coordinates(reading.pdf_link) %>
+          <% pages = manuscript_pages(reading) %>
+          <% if pages.many? %>
+          <div class="manuscript-pages" role="group" aria-label="Pages with this verse">
+            <% pages.each_with_index do |page, index| %>
+              <%= button_tag "p. #{page[:number]}", type: "button", class: "btn btn-sm btn-secondary", aria: { pressed: false },
+                    data: { manuscript_viewer_target: "page", action: "manuscript-viewer#choosePage", manuscript_viewer_index_param: index } %>
+            <% end %>
+          </div>
+          <% end %>
+          <% if pages.any? || pdf_to_image_coordinates(reading.pdf_link) %>
           <button type="button"
                   class="btn btn-sm btn-secondary"
                   data-manuscript-viewer-target="toggleBtn"

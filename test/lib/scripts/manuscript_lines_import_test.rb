@@ -160,6 +160,13 @@ class ManuscriptLinesImportTest < ActiveSupport::TestCase
     assert_refused(/page 2: .*002.jpg/, save: false)
   end
 
+  test "it stops if a page image is of a kind that mvot does not show" do
+    @witness.pages.last[:file] = "pages/002.tif"
+    @witness.file("pages/002.tif", "page 2")
+
+    assert_refused(/page 2: .*002.tif.*jpg or .png/)
+  end
+
   test "it stops if a page was extracted again after its lines were found" do
     @witness.file("pages/002.jpg", "a better scan")
     @witness.pages.last[:sha256] = Digest::SHA256.hexdigest("a better scan")

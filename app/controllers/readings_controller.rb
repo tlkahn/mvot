@@ -15,7 +15,7 @@ class ReadingsController < ApplicationController
       @next_line = @line.next_line
       @previous_line = @line.previous_line
     else
-      @readings = Reading.includes(:manuscript, :line).order(created_at: :desc)
+      @readings = Reading.includes(:manuscript, line: :manuscript_lines).order(created_at: :desc)
       @reading_variants = ReadingVariant.group_readings(@readings)
     end
   end

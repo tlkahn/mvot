@@ -45,6 +45,29 @@
         22
       ],
       "note": "False positive: Filename is sanitized via sanitize_filename() which removes path traversal characters (../, /, \\), and files are constrained to tmp/latex_exports directory using Rails.root.join(). The sanitize_filename method only allows alphanumeric, hyphens, underscores, and dots."
+    },
+    {
+      "warning_type": "File Access",
+      "warning_code": 16,
+      "fingerprint": "f59f942326d9626c208dafde618f4f1eb3a576a1c05e4dad59d45de79c6c1d1f",
+      "check_name": "SendFile",
+      "message": "Model attribute used in file name",
+      "file": "app/controllers/manuscript_images_controller.rb",
+      "line": 9,
+      "link": "https://brakemanscanner.org/docs/warning_types/file_access/",
+      "code": "send_file(ManuscriptPage.find_by!(:image => params[:name]).image_file, :disposition => \"inline\")",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "ManuscriptImagesController",
+        "method": "show"
+      },
+      "user_input": "ManuscriptPage.find_by!(:image => params[:name]).image_file",
+      "confidence": "Medium",
+      "cwe_id": [
+        22
+      ],
+      "note": "False positive: ManuscriptPage and the route both accept only names of 64 hexadecimal digits with .jpg or .png (ManuscriptPage::IMAGE), so the name cannot lead out of the folder of the images."
     }
   ],
   "updated": "2026-12-26 12:42:20 +0700",
