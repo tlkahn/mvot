@@ -31,6 +31,7 @@
   margin: 0;
   padding: 10px 12px;
   overflow: auto;
+  overscroll-behavior: contain; /* scrolling the page closes the note */
   color: var(--ink);
   background: var(--bg);
   border: 1px solid var(--border-default);

@@ -14,7 +14,8 @@ class WordNoteTest < ActiveSupport::TestCase
   end
 
   test "a block that cannot be read stays in the text" do
-    [ "---\nsv: [a\n---\nText", "---\nA line, not a field\n---\nText", "--- a dash", "---" ].each { |notes| assert_equal [ {}, notes ], split(notes) }
+    [ "---\nsv: [a\n---\nText", "---\nA line, not a field\n---\nText", "--- a dash", "---",
+      "---\nsv: !!float abc\n---\nText", "---\nsv: 2024-01-01\n---\nText" ].each { |notes| assert_equal [ {}, notes ], split(notes) }
   end
 
   test "the word is written as in the verse" do

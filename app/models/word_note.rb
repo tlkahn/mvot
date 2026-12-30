@@ -19,7 +19,7 @@ class WordNote
     _, block, text = notes.split(/^---\s*$/, 3)
     fields = YAML.safe_load(block.to_s)
     fields.is_a?(Hash) ? [ fields, text.to_s.strip ] : [ {}, notes ]
-  rescue Psych::Exception => error
+  rescue Psych::Exception, ArgumentError => error # an ArgumentError comes from values such as "!!float abc"
     Rails.logger.warn "The fields of a word note cannot be read: #{error.message}"
     [ {}, notes ]
   end

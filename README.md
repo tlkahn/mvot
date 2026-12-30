@@ -38,7 +38,7 @@ Main Reading Interface
 	•	The analysis below the verse gives the lemma, part of speech, grammar and gloss of each word.
 
 Notes on Words
-	•	Words with a note are highlighted. Hold Cmd (Ctrl on other systems) and point at one to read its note. Enter or a tap on the word opens it too.
+	•	Words with a note are highlighted. Hold Cmd (Ctrl on other systems) and point at one to read its note. Enter or a tap on the word opens it too, and Enter again edits it.
 	•	The icon in the note turns it into an editor. Drag its corner to make it larger. Ctrl+Enter or Cmd+Enter saves, Esc cancels.
 	•	Hold Cmd and click on any word to start a note. An empty note is deleted.
 	•	Notes are Markdown. A block at the start can hold fields: sv (the word as in the verse) and testt (passages to compare).

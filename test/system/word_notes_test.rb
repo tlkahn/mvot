@@ -232,6 +232,50 @@ class WordNotesTest < ApplicationSystemTestCase
     assert_equal 1, sizes.uniq.size, sizes.inspect
   end
 
+  test "with the keyboard alone, a note in the list can be read, edited and left, and the next Tab goes on from its word" do
+    show_details
+    verse("VBT 1.3")
+    open_page work_lines_path(@verse.work)
+    page.execute_script("document.querySelectorAll('.line-card').forEach(card => card.style.marginBottom = '150vh'); arguments[0].focus()", word("deva"))
+    2.times { keys.send_keys(:enter).perform }
+    assert_equal field, page.active_element
+    assert_equal "The *god*", field.value
+    field.send_keys "!", [ :control, :enter ]
+    assert_no_selector POPOVER
+
+    assert_equal "The *god*!", @deva.reload.notes
+    assert_equal word("deva"), page.active_element
+  end
+
+  test "scrolling past the end of a long note does not close it" do
+    @deva.update_columns(notes: "A long note. " * 300)
+    open_page
+    page.execute_script("document.body.style.minHeight = '300vh'")
+    point_with_cmd word("deva")
+    note = find(POPOVER)
+    keys.move_to(note.native).perform
+    4.times do
+      keys.scroll_from(Selenium::WebDriver::WheelActions::ScrollOrigin.element(note.native), 0, 600).perform
+      sleep 0.2
+    end
+
+    assert_selector POPOVER
+    assert_equal 0, page.evaluate_script("scrollY")
+    assert_operator page.evaluate_script("arguments[0].scrollTop", note), :>, 0
+  end
+
+  test "Escape in another field leaves an open editor alone" do
+    show_details
+    open_page work_lines_path(@verse.work)
+    click_with_cmd word("loka")
+    field.set("My draft")
+    search = find("[data-search-target=input]")
+    search.click
+    search.send_keys "x", :escape
+
+    assert_equal "My draft", field.value
+  end
+
   test "Cancel drops the draft" do
     open_page
     click_with_cmd word("loka")

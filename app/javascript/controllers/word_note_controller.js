@@ -39,8 +39,16 @@ export default class extends InlineEditor {
 
   key(event) {
     if (["Meta", "Control"].includes(event.key)) this.read(this.pointed)
-    if (event.key === "Enter" && event.target.matches(".has-note")) this.read(event.target)
-    if (event.key === "Escape" && this.isShown) this.cancel(event) // the verse would react to it
+    if (event.key === "Enter" && event.target.matches(".has-note")) {
+      if (event.target === this.word) this.edit(event) // the note is the last thing on the page, too far away for Tab
+      else this.read(event.target)
+    }
+    if (event.key === "Escape" && this.isShown && !this.isElsewhere(event.target)) this.cancel(event) // the verse would react to it
+  }
+
+  // Escape in the search closes the search, and not a draft
+  isElsewhere(target) {
+    return this.isOpen && target.matches("input, textarea, select") && !this.element.contains(target)
   }
 
   // A finger cannot point
@@ -80,6 +88,7 @@ export default class extends InlineEditor {
   close() {
     clearTimeout(this.closing)
     if (this.isOpen) return this.showEditor(false)
+    if (this.element.contains(document.activeElement)) this.word?.focus({ preventScroll: true })
     if (this.isShown) this.element.hidePopover()
     this.word = null
   }
