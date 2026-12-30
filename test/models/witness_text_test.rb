@@ -122,6 +122,18 @@ class WitnessTextTest < ActiveSupport::TestCase
     assert_empty line.text_of_witness(@b28).pieces.first.certainty_symbol.to_s
   end
 
+  test "a gap in one half of a split verse belongs to the line with this half" do
+    first, second, following = { "VBT 1.7ab" => "a .", "VBT 1.7" => "b .", "VBT 1.8" => "a / b" }.map { |locus, iast| verse(locus, iast) }
+
+    { %w[1.7c 1.7d] => %i[none missing none], %w[1.7a 1.7b] => %i[missing none none], %w[1.7c 1.8d] => %i[none missing missing],
+      %w[1.6a 1.7b] => %i[missing none none], %w[1.7b 1.7c] => %i[gap gap none] }.each do |(from, to), expected|
+      Lacuna.where(manuscript: @b28).delete_all
+      gap(from, to)
+      found = [ first, second, following ].map { |line| line.text_of_witness(@b28).then { |text| text.missing? ? :missing : text.gaps.any? ? :gap : :none } }
+      assert_equal expected, found, "#{from} to #{to}"
+    end
+  end
+
   private
 
   def gap(first, last, stale: false)

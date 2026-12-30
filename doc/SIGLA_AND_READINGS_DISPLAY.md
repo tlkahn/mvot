@@ -592,7 +592,7 @@ text.gaps      # gaps that touch the verse: "Gap: 1.14c-1.15b"
 
 ### Missing Verses
 
-`Lacuna#covers?(first, last)` is true if everything between two padas is missing, `Lacuna#touches?` if something is. The padas of a verse come from `Line#padas`: a to d, a to f with three halves, or those in the locus, such as `VBT 1.7ab`. A gap that names its words, or begins after or before some (post, ante), never covers a verse. Stale gaps do not count. A line without a locus is missing if the lines before and after it are missing in the same gap. A verse with a recorded reading is never missing.
+`Lacuna#covers?(first, last)` is true if everything between two padas is missing, `Lacuna#touches?` if something is. The padas of a verse come from `Line#padas`: a to d, a to f with three halves, or those in the locus, such as `VBT 1.7ab`. If a verse is split into `VBT 1.7ab` and `VBT 1.7`, the second line begins with c. A gap that names its words, or begins after or before some (post, ante), never covers a verse. Stale gaps do not count. A line without a locus is missing if the lines before and after it are missing in the same gap. A verse with a recorded reading is never missing.
 
 ### What Stays the Edition
 

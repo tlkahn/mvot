@@ -33,6 +33,9 @@ class Work < ApplicationRecord
                .sort_by { |manuscript| manuscript.siglum.gsub(/\d+/) { |number| number.rjust(9, "0") } }
   end
 
+  # The loci of first halves with a line of their own, such as "VBT 1.7ab" before "VBT 1.7"
+  def first_halves = @first_halves ||= lines.where("locus LIKE '%ab'").pluck(:locus)
+
   def subsection
     meta["subsection"]
   end

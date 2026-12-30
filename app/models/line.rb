@@ -178,13 +178,19 @@ class Line < ApplicationRecord
   end
 
   # The first and the last pada, each as [chapter, verse, pada]. A verse has four, or six if it has three halves.
+  # "VBT 1.7" is only the second half if there is a line "VBT 1.7ab".
   # @return [Array, nil] nil if the locus is not the number of a verse
   def padas
     chapter, verse, letters = transliterate_devanagari_digits(verse_reference.to_s).match(/\A(\d+)\.(\d+)([a-z]*)\z/)&.captures
     return unless chapter
 
-    halves = iast.to_s.split("/").count(&:present?)
-    first, last = letters.presence&.then { |pada| [ pada.first, pada.last ] } || [ "a", halves > 2 ? "f" : "d" ]
+    if letters.present?
+      first, last = letters.first, letters.last
+    else
+      split = work&.first_halves&.include?("#{locus}ab")
+      halves = iast.to_s.split("/").count(&:present?) + (split ? 1 : 0)
+      first, last = split ? "c" : "a", halves > 2 ? "f" : "d"
+    end
     [ [ chapter.to_i, verse.to_i, first ], [ chapter.to_i, verse.to_i, last ] ]
   end
 

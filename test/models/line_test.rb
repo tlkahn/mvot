@@ -672,4 +672,13 @@ class LineTest < ActiveSupport::TestCase
       expected ? assert_equal(expected, padas&.map { |chapter, verse, pada| "#{chapter}.#{verse}#{pada}" }, locus) : assert_nil(padas, locus)
     end
   end
+  test "the second half of a verse that is split into two lines begins with the third pada" do
+    work = Work.create!(name: "Vijñānabhairava")
+    [ "VBT 1.7ab", "VBT १.८ab" ].each { |locus| work.lines.create!(locus: locus, raw_line: "किं वा") }
+
+    { [ "VBT 1.7", "a ." ] => "cd", [ "VBT 1.7", "a / b" ] => "cf", [ "VBT 1.7ab", "a ." ] => "ab", [ "VBT १.८", "a ." ] => "cd",
+      [ "VBT 1.9", "a ." ] => "ad", [ "VBT 1.17", "a ." ] => "ad" }.each do |(locus, iast), expected|
+      assert_equal expected, Line.new(work: work, locus: locus, iast: iast).padas.map(&:last).join, "#{locus}: #{iast}"
+    end
+  end
 end
