@@ -348,6 +348,9 @@ class Line < ApplicationRecord
     text
   end
 
+  # The lines of a manuscript that hold the verse, in the order of the text. None if they are not imported.
+  def lines_in(manuscript) = manuscript_lines.select { |line| line.page.manuscript_id == manuscript.id }
+
   # The verse as one manuscript reads it
   # @return [WitnessText]
   def text_of_witness(manuscript) = WitnessText.new(self, manuscript)

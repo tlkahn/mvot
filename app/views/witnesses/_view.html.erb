@@ -1,0 +1,32 @@
+<article class="manuscript-view">
+  <header class="manuscript-view-header">
+    <h1><%= link_to "#{@manuscript.siglum}: #{verse_name(@line)}", line_witness_path(@line, @manuscript) %></h1>
+    <div class="manuscript-verses tool-group">
+      <% { "Previous" => [ @line.previous_line, :chevron_left ], "Next" => [ @line.next_line, :chevron_right ] }.each do |name, (line, arrow)| %>
+        <% if line %>
+          <%= link_to icon(arrow), line_witness_path(line, @manuscript), class: "tool-btn", **icon_label("#{name}: #{verse_name(line)}") %>
+        <% end %>
+      <% end %>
+    </div>
+  </header>
+  <div class="manuscript-view-body">
+    <section class="manuscript-lines">
+      <% @manuscript_lines.group_by(&:page).each do |page, lines| %>
+        <h2>p. <%= page.number %></h2>
+        <ol>
+          <% lines.each do |line| %>
+            <% reading, state = manuscript_line_reading(line) %>
+            <li value="<%= line.position %>">
+              <% if reading.present? %><span class="manuscript-reading"><%= reading %></span><% end %>
+              <span class="badge <%= line.checked ? "badge-certain" : "badge-probable" %>"><%= state %></span>
+            </li>
+          <% end %>
+        </ol>
+      <% end %>
+    </section>
+  </div>
+  <section class="manuscript-edition">
+    <h2>Edition</h2>
+    <p><%= @line.iast.presence || @line.raw_line %></p>
+  </section>
+</article>
