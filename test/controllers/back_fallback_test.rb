@@ -67,6 +67,18 @@ class BackFallbackTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "a manuscript without a title leads back under 'Manuscript'" do
+    manuscript = manuscripts(:vijnanabhairava_manuscript)
+
+    [ "", "  " ].each do |title|
+      manuscript.update_column(:title, title)
+      [ edit_manuscript_path(manuscript), readings_manuscript_path(manuscript) ].each do |path|
+        get path
+        assert_back_to "Manuscript", manuscript_path(manuscript), "#{path} with title #{title.inspect}"
+      end
+    end
+  end
+
   test "a history leads to the verse of the record, and for a reading to the readings of the verse" do
     translation = lines(:two).translations.create!(content: "A translation")
 

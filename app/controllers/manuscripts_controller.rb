@@ -80,7 +80,7 @@ class ManuscriptsController < ApplicationController
     # A manuscript and a new one belong to the manuscripts of the work, the other pages to the manuscript
     def back_fallback
       if @manuscript&.persisted? && action_name.in?(%w[edit update readings])
-        [ @manuscript.title || "Manuscript", manuscript_path(@manuscript) ]
+        [ @manuscript.title.presence || "Manuscript", manuscript_path(@manuscript) ]
       elsif action_name != "index" && (work = @manuscript&.work || @work)
         [ "Manuscripts", work_manuscripts_path(work) ]
       else
