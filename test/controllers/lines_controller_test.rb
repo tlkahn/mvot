@@ -80,7 +80,7 @@ class LinesControllerTest < ActionDispatch::IntegrationTest
     get line_path(line)
 
     assert_select "#line-#{line.id}-decomp[data-loaded=false]", count: 1
-    assert_select "#line-#{line.id} .readings-count-badge", text: "1 var"
+    assert_select "#line-#{line.id} .readings-count-badge", text: "1 variant"
   end
 
   test "the View menu of the verses leads to the page of the work" do

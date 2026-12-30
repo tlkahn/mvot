@@ -1,5 +1,6 @@
 :root {
   /* GitHub-inspired light theme */
+  --serif: "Gentium", "Iowan Old Style", Palatino, serif;
   --bg: #ffffff;
   --bg-subtle: #f6f8fa;
   --bg-inset: #f6f8fa;
@@ -97,10 +98,42 @@ body {
   src: url("Sharada.ttf") format("truetype");
 }
 
-/* On the card of a verse, only the verse and its words are in the font of the script. As the card is around them, the rule
+@font-face {
+  font-family: "Gentium";
+  src: url("Gentium-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "Gentium";
+  src: url("Gentium-Italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+}
+
+@font-face {
+  font-family: "Gentium";
+  src: url("Gentium-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "Gentium";
+  src: url("Gentium-BoldItalic.woff2") format("woff2");
+  font-weight: 700;
+  font-style: italic;
+}
+
+/* On the card of a verse, only the verse and its words are in the font of the script. IAST is in Gentium. As the card is around them, the rule
    for them has no priority over others. */
+:where(.line-card :is(.orig-text, .decomp-text, .word-entry-form)) {
+  font-family: var(--serif);
+}
+
 .devanagari:where(:not(.line-card)),
-:where(.line-card.devanagari :is(.orig-text, .decomp-text)) {
+:where(.line-card.devanagari :is(.orig-text, .decomp-text, .word-entry-form)) {
   font-family: "Sanskrit 2003", serif;
   font-feature-settings: "locl","liga","clig","kern","mark","mkmk";
   line-height: 1.9;
@@ -108,7 +141,7 @@ body {
 }
 
 .sharada:where(:not(.line-card)),
-:where(.line-card.sharada :is(.orig-text, .decomp-text)) {
+:where(.line-card.sharada :is(.orig-text, .decomp-text, .word-entry-form)) {
   font-family: "Satisar Sharada", serif;
   font-feature-settings: "locl","liga","clig","kern","mark","mkmk";
   line-height: 1.9;

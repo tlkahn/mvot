@@ -1,0 +1,318 @@
+/* The pages with verses, and the card of a verse. Without the details ("meta-hidden") a card is only its text. */
+
+/* The parts of the page share one width, so title, chapters and verses have the same edges */
+.lines-page {
+  --page-width: 40rem;
+  padding: 1rem 16px 0;
+  overflow-x: hidden;
+}
+
+body:not(.meta-hidden, .reading-mode) .lines-page {
+  --page-width: 48.5rem;
+}
+
+/* Two columns, if there is a word analysis for the second one. In the narrowest page a half of a verse still fits into the first.
+   Not in ch, which depends on the font and so on the script. */
+@media (min-width: 1000px) {
+  body:not(.meta-hidden, .reading-mode) .lines-page:has(.word-by-word-container) {
+    --page-width: clamp(66rem, 72vw, 90rem);
+  }
+}
+
+body.reading-mode .lines-page {
+  --page-width: 50rem;
+}
+
+.lines-page > * {
+  max-inline-size: var(--page-width);
+  margin-inline: auto;
+}
+
+.lines-page > .header {
+  padding: 28px 0 6px;
+}
+
+.lines-page > .chapter-navigation {
+  margin-block: 0 20px;
+}
+
+.lines-page .header h1 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 32px;
+  font-weight: 400;
+  line-height: 1.25;
+  overflow-wrap: break-word;
+}
+
+.line-card {
+  position: relative;
+  box-sizing: border-box;
+  overflow-wrap: break-word;
+  scroll-margin-top: 80px; /* The header of the page covers the top */
+}
+
+/* A verse was reached by its link */
+.line-card.scroll-highlight {
+  animation: scroll-highlight 1.5s ease-out;
+}
+
+@keyframes scroll-highlight {
+  from { box-shadow: 0 0 0 3px var(--accent-emphasis); }
+  to { box-shadow: 0 0 0 3px transparent; }
+}
+
+/* The number in the margin, where there is no header */
+.verse-number {
+  display: none;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-muted);
+}
+
+body:not(.meta-hidden, .reading-mode) .line-card {
+  margin-block: 0 20px;
+  padding: 14px 24px 22px;
+  border: 1px solid var(--border-default);
+  border-radius: 8px;
+}
+
+.meta-hidden .line-card {
+  margin-block: 0 30px;
+}
+
+.meta-hidden .line-card:not(.meta-peek) .verse-number {
+  display: block;
+}
+
+@media (min-width: 720px) {
+  .meta-hidden .verse-number {
+    position: absolute;
+    top: 9px;
+    right: calc(100% + 16px);
+    inline-size: 60px;
+    text-align: end;
+  }
+}
+
+.meta-hidden [data-meta]:not(.meta-peek *) {
+  display: none !important;
+}
+
+.meta-hidden .line-card:not(.meta-peek) .peek-hide {
+  display: none;
+}
+
+/* One row: the number and what there is to the verse, and the buttons */
+.verse-top {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.line-card .line-header {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  min-block-size: 28px;
+  margin-block-end: 6px;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+.line-header-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.line-header-info > span:first-child {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.readings-count-badge {
+  color: var(--ink-muted);
+}
+
+.notes-indicator {
+  cursor: default;
+}
+
+.line-controls,
+.line-actions {
+  display: flex;
+  gap: 2px;
+}
+
+@media (hover: hover) {
+  .line-card:not(:hover, :focus-within) .line-controls {
+    opacity: 0;
+  }
+}
+
+.line-actions {
+  margin: 0 0 6px auto;
+}
+
+/* The verse, its translation and notes, and next to them the words */
+.verse-main > [data-line-card-target="details"] > * > :first-child:not(:empty) > :first-child,
+.verse-main .translation-editor {
+  margin-top: 14px;
+}
+
+.word-by-word-container {
+  margin: 18px 0 0;
+  padding: 12px 0 0;
+  list-style: none;
+  font-family: var(--serif);
+  font-size: 14.5px;
+  line-height: 1.4;
+  border-top: 1px solid var(--border-default);
+}
+
+@media (min-width: 1000px) {
+  body:not(.meta-hidden, .reading-mode) .verse-body:has(> .word-by-word-container) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    column-gap: 36px;
+  }
+
+  body:not(.meta-hidden, .reading-mode) .word-by-word-container {
+    margin-top: 0;
+    padding: 0 0 0 24px;
+    border-top: 0;
+    border-inline-start: 1px solid var(--border-default);
+  }
+}
+
+.word-by-word-container .word-entry {
+  padding: 4px 0 4px 1em;
+  text-indent: -1em;
+}
+
+.word-entry-form {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.word-entry-form:hover {
+  text-decoration: underline;
+}
+
+.word-entry--has-notes .word-entry-form {
+  background: rgba(255, 220, 130, 0.25);
+}
+
+:root[data-theme="night"] .word-entry--has-notes .word-entry-form {
+  background: rgba(255, 220, 130, 0.15);
+}
+
+/* The analysis has the lemma only in Devanagari */
+.word-lemma {
+  font-family: "Sanskrit 2003", serif;
+}
+
+.word-lemma,
+.word-grammar {
+  color: var(--ink-muted);
+  text-decoration: none;
+}
+
+.word-lemma.adopted-reading {
+  padding: 0 3px;
+  font-weight: 600;
+  color: #16a34a;
+  background: rgba(22, 163, 74, 0.1);
+  border-radius: 3px;
+  cursor: help;
+}
+
+:root[data-theme="night"] .word-lemma.adopted-reading {
+  color: #4ade80;
+  background: rgba(74, 222, 128, 0.15);
+}
+
+/* The translation. What comes after a line in it ("---") are notes. */
+[data-line-card-target="translation"],
+.translation-content {
+  max-inline-size: 36em;
+  font-family: var(--serif);
+  font-size: 18px;
+  line-height: 1.55;
+}
+
+:is([data-line-card-target="translation"], .translation-content) > * {
+  margin-block: 0 0.6em;
+}
+
+[data-line-card-target="translation"] > hr {
+  height: auto;
+  margin-block: 18px 4px;
+  border: 0;
+}
+
+[data-line-card-target="translation"] > hr::before {
+  content: "Notes";
+  font-family: system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+[data-line-card-target="translation"] > hr ~ hr {
+  display: none;
+}
+
+[data-line-card-target="translation"] > hr ~ * {
+  font-size: 15.5px;
+  color: var(--ink-muted);
+}
+
+[data-line-card-target="translation"] > hr ~ * code {
+  padding: 0;
+  font: inherit;
+  font-style: italic;
+  color: inherit;
+  background: none;
+}
+
+/* The text */
+.verse-line {
+  display: block;
+  padding-inline-start: 1.4em; /* What does not fit is indented */
+  text-indent: -1.4em;
+}
+
+.verse {
+  text-wrap: pretty;
+}
+
+.orig-text p {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.65;
+  cursor: text;
+}
+
+@media (max-width: 600px) {
+  .orig-text p {
+    font-size: 20px;
+  }
+
+  .line-card {
+    overflow-wrap: anywhere;
+  }
+
+  body:not(.meta-hidden, .reading-mode) .line-card {
+    padding: 12px 14px 16px;
+  }
+}

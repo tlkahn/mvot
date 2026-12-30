@@ -13,7 +13,7 @@
 }
 
 .witness-verse {
-  font-family: system-ui, sans-serif;
+  font-family: var(--serif);
   color: var(--ink-muted);
 }
 

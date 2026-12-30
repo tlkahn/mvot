@@ -1,120 +1,3 @@
-.lines-page .header {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: .5rem;
-  padding: 10px 12px;
-}
-
-.lines-page .header h1 {
-  word-break: break-word;
-  overflow-wrap: break-word;
-  text-align: center;
-  max-width: 100%;
-}
-
-.lines-page,
-body.lines-index {
-  max-inline-size: 90rem;
-  margin-inline: auto;
-  padding-inline: 16px;
-  overflow-x: hidden;
-}
-
-.line-card {
-  position: relative;
-  border: 1px solid var(--border-default);
-  border-radius: 6px;
-  padding: 16px;
-  margin: 16px 0;
-  background: var(--bg);
-  box-shadow: var(--shadow-small);
-  max-inline-size: clamp(48.5rem, 72vw, 90rem); /* Not in ch, which depends on the font and so on the script */
-  margin-inline: auto;
-  cursor: pointer;
-  box-sizing: border-box;
-  scroll-margin-top: 80px; /* Account for fixed header when scrolling to anchor */
-}
-
-/* Scroll anchor highlight effect */
-.line-card.scroll-highlight {
-  animation: scroll-highlight 1.5s ease-out;
-}
-
-@keyframes scroll-highlight {
-  0% {
-    box-shadow: 0 0 0 3px var(--accent-emphasis);
-  }
-  100% {
-    box-shadow: var(--shadow-small);
-  }
-}
-
-.line-header {
-  margin-bottom: 6px;
-  color: var(--ink-muted);
-  font-size: .95rem;
-  padding-right: 130px; /* Reserve space for action buttons */
-}
-
-.line-header-content {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.line-header-info {
-  display: flex;
-  gap: 10px;
-  align-items: baseline;
-  flex-wrap: wrap;
-}
-
-.readings-count-badge {
-  display: inline-block;
-  padding: 2px 8px;
-  border-radius: 10px;
-  font-size: 12px;
-  font-weight: 500;
-  background: #6e7781;
-  color: #ffffff;
-  text-decoration: none;
-  transition: background-color 0.2s ease, transform 0.1s ease;
-}
-
-.readings-count-badge:hover {
-  background: #57606a;
-  transform: translateY(-1px);
-}
-
-:root[data-theme="night"] .readings-count-badge {
-  background: #6e7681;
-  color: #ffffff;
-}
-
-:root[data-theme="night"] .readings-count-badge:hover {
-  background: #8b949e;
-}
-
-.notes-indicator {
-  display: inline-block;
-  padding: 0.2rem 0.5rem;
-  font-size: 0.8rem;
-  color: var(--ink-muted);
-  text-decoration: none;
-  cursor: default;
-}
-
-:root[data-theme="night"] .notes-indicator {
-  color: var(--ink-muted);
-}
-
-.line-controls {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-}
-
 .line-card.is-loading { box-shadow: inset 0 0 0 2px #0969da; }
 
 .loading-mask {
@@ -143,36 +26,7 @@ body.lines-index {
   100% { opacity:.55; transform: translateY(0); }
 }
 
-.orig-text p {
-  font-size: 1.5rem;
-  line-height: 1.7;
-  user-select: text;
-  -webkit-user-select: text;
-  cursor: text;
-}
 .decomp-text p { margin: .25rem 0 .5rem 0; font-size: 1.5rem; }
-
-.verse {
-  font-size: clamp(1.8rem,1.6rem + 1.2vw,2.5rem);
-  text-wrap: pretty;
-  overflow-wrap: break-word;
-}
-
-.verse-line { display: block; }
-
-.orig-text,
-.decomp-text {
-  display: inline-block;
-  inline-size: fit-content;
-  max-inline-size: 100%;
-}
-
-.orig-text.verse { font-size: clamp(1.78rem, 1.62rem + 1.5vw, 2.25rem); }
-
-@media (max-width: 600px) {
-  .orig-text.verse { font-size: clamp(1.08rem, .98rem + 2.0vw, 1.35rem); }
-  .orig-text p { font-size: 1.08rem; }
-}
 
 .danda { color: var(--accent); padding: 0 .15em; }
 .pada-gap { display: inline-block; width: .4em; }
@@ -218,59 +72,6 @@ body.lines-index {
   color: var(--ink-muted);
 }
 
-.meta-hidden [data-meta] { display: none !important; }
-
-.meta-hidden .line-card.meta-peek [data-meta] { display: block !important; }
-.meta-hidden .line-card.meta-peek {
-  border: 1px solid var(--rule);
-  background: linear-gradient(180deg,rgba(255,255,255,.65),rgba(255,255,255,.3)),var(--bg);
-  box-shadow: 0 1px 0 rgba(0,0,0,.02);
-  padding-top: 16px;
-  padding-bottom: 16px;
-}
-
-.meta-hidden .line-card:not(.meta-peek) {
-  border-color: transparent;
-  background: transparent;
-  box-shadow: none;
-  padding-top: 8px;
-  padding-bottom: 8px;
-}
-
-.meta-hidden .line-card:not(.meta-peek) .verse { margin: 0; }
-.meta-hidden .line-card:not(.meta-peek) .orig-text p,
-.meta-hidden .line-card:not(.meta-peek) .decomp-text p { margin: 0; }
-.meta-hidden .line-card:not(.meta-peek) [data-line-card-target="details"] { display: none; }
-
-/* The close button of a verse */
-.meta-hidden .line-card:not(.meta-peek) .peek-hide {
-  display: none;
-}
-
-/* Line actions container */
-.line-actions {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  display: flex;
-  gap: 2px;
-  align-items: center;
-  z-index: 5;
-}
-
-/* Inside of the box around the header, if the verse shows one */
-body:not(.meta-hidden) .line-header ~ .line-actions,
-.meta-peek .line-header ~ .line-actions {
-  top: 20px;
-  right: 20px;
-}
-
-.line-actions.hidden {
-  display: none !important;
-}
-
-.decomp-text { position: relative; padding-right: 30px; }
-
 .slug { color: #6b7280; font-size: .875em; margin-left: .25rem; }
 
 .mono { font-family: ui-monospace,SFMono-Regular,Menlo,monospace; }
@@ -283,28 +84,6 @@ body:not(.meta-hidden) .line-header ~ .line-actions,
 .btn-link:hover { text-decoration: underline; }
 
 @media (max-width: 600px) {
-  .line-card {
-    padding: 12px 14px;
-    margin: 10px 0;
-    max-inline-size: 100%;
-    box-sizing: border-box;
-    width: 100%;
-  }
-  .verse {
-    font-size: clamp(1.05rem,.92rem + 2.2vw,1.35rem);
-    line-height: 1.8;
-    overflow-wrap: anywhere;
-    word-break: break-word;
-    line-break: anywhere;
-    max-inline-size: 100%;
-  }
-  .orig-text,
-  .decomp-text {
-    display: block;
-    inline-size: 100%;
-    max-inline-size: 100%;
-    box-sizing: border-box;
-  }
   .orig-text p,
   .decomp-text p {
     max-inline-size: 100%;
@@ -326,20 +105,7 @@ body:not(.meta-hidden) .line-header ~ .line-actions,
   .decomp-text .hyphen { margin: 0 1px; opacity: .6; }
   .word-sidebar-body { padding: 10px; }
 
-  /* Mobile adjustments for action buttons */
-  .line-actions {
-    top: 6px;
-    right: 6px;
-  }
-
-  body:not(.meta-hidden) .line-header ~ .line-actions,
-  .meta-peek .line-header ~ .line-actions {
-    top: 16px;
-    right: 16px;
-  }
 }
-
-@media (max-width: 360px) { .verse { font-size: 1rem; } }
 
 .scraped-content {
   font-family: -apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif;
@@ -616,88 +382,8 @@ body.modal-open .theme-toggle {
   color: var(--ink);
 }
 
-/* The words of a verse, one row for each */
-.word-by-word-container {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  line-height: 1.5;
-}
-
-.word-by-word-container .word-entry {
-  padding: 4px 0 4px 1em;
-  text-indent: -1em;
-}
-
-.word-lemma {
-  font-family: "Sanskrit 2003", serif;
-}
-
-.word-lemma,
-.word-grammar {
-  color: var(--ink-muted);
-  text-decoration: none;
-}
-
-.word-entry-form {
-  color: var(--ink);
-  text-decoration: none;
-  font-weight: 600;
-}
-
-.word-entry-form:hover {
-  text-decoration: underline;
-}
-
-.word-entry--has-notes .word-entry-form {
-  background: rgba(255, 220, 130, 0.25);
-}
-
-/* Dark theme */
-:root[data-theme="night"] .word-entry--has-notes .word-entry-form {
-  background: rgba(255, 220, 130, 0.15);
-}
-
-/* Adopted variant styling */
-.word-entry--adopted-variant {
-  position: relative;
-}
-
-.adopted-reading {
-  color: #16a34a;
-  font-weight: 600;
-  background: rgba(22, 163, 74, 0.1);
-  padding: 0 3px;
-  border-radius: 3px;
-  cursor: help;
-}
-
-:root[data-theme="night"] .adopted-reading {
-  color: #4ade80;
-  background: rgba(74, 222, 128, 0.15);
-}
-
-/* Simplified translation container */
 .translation-container {
   position: relative;
-}
-
-.translation-container hr {
-  border: none;
-  height: auto;
-  text-align: center;
-  margin: 1rem 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--accent);
-  opacity: 0.6;
-}
-
-.translation-container hr::before {
-  content: "☙ ❧";
-  font-size: 1.2rem;
-  letter-spacing: 0.5em;
 }
 
 /* Edit page styles */
@@ -895,27 +581,7 @@ body.modal-open .theme-toggle {
   font-size: 14px;
 }
 
-/* Section dividers */
-.section-divider {
-  border: 0;
-  height: 1px;
-  background: linear-gradient(to right, transparent, var(--rule), transparent);
-  margin: 16px 0;
-  opacity: 0.6;
-}
-
-/* Hide dividers when adjacent content is hidden */
-.decomp-text.hidden + .section-divider,
-[data-line-card-target="details"].hidden + .section-divider,
-.section-divider:has(+ .hidden) {
-  display: none;
-}
-
 @media (max-width: 600px) {
-  .section-divider {
-    margin: 12px 0;
-  }
-
   .edit-line-page {
     padding: 16px 12px;
   }
@@ -1183,12 +849,6 @@ body.modal-open .theme-toggle {
 }
 
 /* Night theme specific adjustments */
-:root[data-theme="night"] .line-card {
-  background: var(--bg-subtle);
-  border-color: var(--border-default);
-  box-shadow: var(--shadow-small);
-}
-
 :root[data-theme="night"] .token:hover,
 :root[data-theme="night"] .token:focus {
   background: var(--bg-inset);
@@ -1261,15 +921,6 @@ body.modal-open .theme-toggle {
 }
 
 /* Chapter Navigation */
-.chapter-navigation {
-  margin: 16px 0;
-  padding: 16px;
-  background: var(--bg-subtle);
-  border: 1px solid var(--border-default);
-  border-radius: 6px;
-  box-shadow: var(--shadow-small);
-}
-
 .chapter-nav-links {
   display: flex;
   align-items: center;
@@ -1308,11 +959,6 @@ body.modal-open .theme-toggle {
   margin-top: 8px;
   font-size: 12px;
   color: var(--ink-muted);
-}
-
-:root[data-theme="night"] .chapter-navigation {
-  background: var(--bg-subtle);
-  border-color: var(--border-default);
 }
 
 :root[data-theme="night"] .chapter-link {
@@ -1453,10 +1099,6 @@ body.modal-open .theme-toggle {
    via stylesheet_link_tag :app in the layout. No need for @import statements. */
 
 /* Lines page layout */
-.lines-page {
-  padding-top: 1rem;
-}
-
 /* Breadcrumb Navigation */
 .breadcrumb-nav {
   display: flex;
@@ -2141,7 +1783,7 @@ body.modal-open .theme-toggle {
 
 /* Reading mode body state */
 body.reading-mode {
-  --reading-verse-size: clamp(2.2rem, 2rem + 2vw, 3rem);
+  --reading-verse-size: 2rem; /* A half of a śloka fits into one line */
   --reading-line-height: 1.9;
   --reading-card-padding: 24px 32px;
   --reading-card-gap: 32px;
@@ -2153,30 +1795,17 @@ body.reading-mode .word-by-word-container,
 body.reading-mode .word-sidebar,
 body.reading-mode .chapter-navigation,
 body.reading-mode .header-controls,
-body.reading-mode .nav-toggle,
-body.reading-mode .section-divider {
+body.reading-mode .nav-toggle {
   display: none !important;
 }
 
 /* Style header info in reading mode */
-body.reading-mode .line-header {
-  padding-right: 0;
-  text-align: center;
-  margin-bottom: 12px;
-}
-
-body.reading-mode .line-header-info {
+body.reading-mode .line-card .line-header {
   justify-content: center;
-}
-
-body.reading-mode .lines-column {
-  max-width: 50rem;
-  margin: 0 auto;
 }
 
 /* Enhanced line card styling for reading */
 body.reading-mode .line-card {
-  max-inline-size: none;
   padding: var(--reading-card-padding);
   margin: var(--reading-card-gap) auto;
   border: none;
@@ -2190,7 +1819,7 @@ body.reading-mode .line-card:first-child {
   margin-top: 16px;
 }
 
-/* Much larger verse text */
+/* Larger verse text */
 body.reading-mode .orig-text.verse,
 body.reading-mode .orig-text p {
   font-size: var(--reading-verse-size);
@@ -2205,18 +1834,22 @@ body.reading-mode .decomp-text p {
   text-align: center;
 }
 
-body.reading-mode .orig-text,
-body.reading-mode .decomp-text {
-  display: block;
-  max-inline-size: 100%;
-  margin: 0 auto;
+body.reading-mode .verse-line {
+  padding: 0;
+  text-indent: 0;
 }
 
 /* Translation styling in reading mode */
 body.reading-mode .translation-container {
+  text-align: center;
   margin-top: 24px;
   padding-top: 20px;
   border-top: 1px solid var(--rule);
+}
+
+body.reading-mode [data-line-card-target="translation"],
+body.reading-mode .translation-content {
+  max-inline-size: none;
 }
 
 body.reading-mode .translation-container p {
@@ -2243,8 +1876,9 @@ body.reading-mode .critical-apparatus {
 }
 
 /* Page header in reading mode */
-body.reading-mode .lines-page .header {
+body.reading-mode .lines-page > .header {
   padding: 24px 16px 32px;
+  text-align: center;
 }
 
 body.reading-mode .lines-page .header h1 {
@@ -2269,7 +1903,7 @@ body.reading-mode .translation-container {
 /* Mobile adjustments for reading mode */
 @media (max-width: 600px) {
   body.reading-mode {
-    --reading-verse-size: clamp(1.5rem, 1.3rem + 2vw, 2rem);
+    --reading-verse-size: 1.5rem;
     --reading-card-padding: 20px 16px;
     --reading-card-gap: 20px;
   }

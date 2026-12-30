@@ -172,7 +172,7 @@ class WitnessPagesTest < ApplicationSystemTestCase
       show_verse
       assert_selector ".orig-text mark", text: "saṃśayā"
       assert_shown "B28"
-      assert_selector "[title='Edit IAST text']:disabled"
+      assert_selector "[title='Edit IAST text']:disabled", visible: :all
       choose "Edition"
       assert_selector ".orig-text", text: "adyāpi na nivṛtto me saṃśayaḥ"
       @line.originals.destroy_all
@@ -203,7 +203,7 @@ class WitnessPagesTest < ApplicationSystemTestCase
 
     assert_selector "#line-#{@line.id}-decomp[data-loaded=true]", visible: :all
     assert_no_selector "mark"
-    assert_no_selector "[title='Edit IAST text']:disabled"
+    assert_no_selector "[title='Edit IAST text']:disabled", visible: :all
   end
 
   test "on the readings page the verse changes, and the table does not" do

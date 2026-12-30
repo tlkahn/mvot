@@ -12,9 +12,11 @@
      data-action="global-meta:changed@window->line-card#onGlobalMetaChanged translation-editor:saved->line-card#rememberTranslation"
      tabindex="0">
 
+  <%= tag.span verse_number(line), class: "verse-number" if line.locus.present? %>
+
   <!-- header -->
-  <div class="line-header" data-meta>
-    <div class="line-header-content">
+  <div class="verse-top">
+    <div class="line-header" data-meta>
       <div class="line-header-info">
         <% if line.locus.present? %>
           <span><%= line.locus %></span>
@@ -23,12 +25,12 @@
         <% end %>
         <% readings_count = @readings_counts[line.id] || 0 %>
         <% if readings_count > 0 %>
-          <%= link_to line_readings_path(line, witness: @witness&.siglum), class: "readings-count-badge badge", data: { action: "click->line-card#stop" } do %>
-            <%= readings_count %> var
+          <%= link_to line_readings_path(line, witness: @witness&.siglum), class: "readings-count-badge", data: { action: "click->line-card#stop" } do %>
+            <%= pluralize(readings_count, "variant") %>
           <% end %>
         <% end %>
         <% if line_has_notes?(line) %>
-          <span class="notes-indicator badge" title="This line contains words with notes">※</span>
+          <span class="notes-indicator" title="This line contains words with notes">※</span>
         <% end %>
       </div>
 
@@ -44,64 +46,60 @@
               data: { action: "line-card#stop" } %>
       </div>
     </div>
+
+    <%= render "lines/action_buttons", line: line %>
   </div>
 
-  <%= render "lines/action_buttons", line: line %>
-
-  <!-- original -->
-  <div data-line-card-target="original"
-       data-iast-editor-target="display"
-       class="orig-text verse">
-    <%= verse_paragraph(texts_of(line), hidden: @witness.present?) %>
-    <%= render "lines/witness_text", line: line, witness: @witness if @witness %>
-  </div>
-
-  <!-- IAST inline editor -->
-  <div data-iast-editor-target="editor" class="iast-inline-editor hidden">
-    <textarea data-iast-editor-target="textarea"
-              data-action="input->iast-editor#resizeTextarea keydown->iast-editor#handleKeydown"
-              class="iast-inline-textarea"
-              placeholder="Enter IAST text..."></textarea>
-    <div class="iast-inline-actions">
-      <button type="button"
-              data-iast-editor-target="saveButton"
-              data-action="click->iast-editor#save"
-              class="btn btn-primary btn-sm">Save</button>
-      <button type="button"
-              data-iast-editor-target="cancelButton"
-              data-action="click->iast-editor#cancel"
-              class="btn btn-secondary btn-sm">Cancel</button>
-      <span class="iast-inline-hint">Ctrl+Enter to save, Esc to cancel</span>
-    </div>
-  </div>
-
-  <hr class="section-divider">
-
-  <!-- decomposed (dash-joined) -->
-  <% has_originals = line.association(:originals).loaded? ? line.originals.any? : line.originals.exists? %>
-  <div id="line-<%= line.id %>-decomp"
-       data-line-card-target="decomp"
-       class="decomp-text decomp-text--md verse hidden"
-       data-loaded="<%= has_originals ? 'true' : 'false' %>">
-    <%= render "lines/split_words", groups: line.originals.map(&:items), line: line if has_originals %>
-  </div>
-
-  <hr class="section-divider">
-
-  <% if has_originals %>
-    <%= render "lines/word_list", words: line.originals.flat_map(&:items), line: line %>
-    <hr class="section-divider">
-  <% end %>
-
-  <!-- translation stays here; sidebar is for per-word details -->
-  <div data-line-card-target="details" data-meta>
-    <%= render "lines/translations", line: line %>
-    <% if line.critical_apparatus.present? %>
-      <hr class="section-divider">
-      <div class="critical-apparatus-container" data-line-card-target="criticalApparatus">
-        <%= render_critical_apparatus_from_markdown(line).html_safe %>
+  <div class="verse-body">
+    <div class="verse-main">
+      <!-- original -->
+      <div data-line-card-target="original"
+           data-iast-editor-target="display"
+           class="orig-text verse">
+        <%= verse_paragraph(texts_of(line), hidden: @witness.present?) %>
+        <%= render "lines/witness_text", line: line, witness: @witness if @witness %>
       </div>
-    <% end %>
+
+      <!-- IAST inline editor -->
+      <div data-iast-editor-target="editor" class="iast-inline-editor hidden">
+        <textarea data-iast-editor-target="textarea"
+                  data-action="input->iast-editor#resizeTextarea keydown->iast-editor#handleKeydown"
+                  class="iast-inline-textarea"
+                  placeholder="Enter IAST text..."></textarea>
+        <div class="iast-inline-actions">
+          <button type="button"
+                  data-iast-editor-target="saveButton"
+                  data-action="click->iast-editor#save"
+                  class="btn btn-primary btn-sm">Save</button>
+          <button type="button"
+                  data-iast-editor-target="cancelButton"
+                  data-action="click->iast-editor#cancel"
+                  class="btn btn-secondary btn-sm">Cancel</button>
+          <span class="iast-inline-hint">Ctrl+Enter to save, Esc to cancel</span>
+        </div>
+      </div>
+
+      <!-- decomposed (dash-joined) -->
+      <% has_originals = line.association(:originals).loaded? ? line.originals.any? : line.originals.exists? %>
+      <div id="line-<%= line.id %>-decomp"
+           data-line-card-target="decomp"
+           class="decomp-text decomp-text--md verse hidden"
+           data-loaded="<%= has_originals ? 'true' : 'false' %>">
+        <%= render "lines/split_words", groups: line.originals.map(&:items), line: line if has_originals %>
+      </div>
+
+      <!-- translation stays here; sidebar is for per-word details -->
+      <div data-line-card-target="details" data-meta>
+        <%= render "lines/translations", line: line %>
+        <% if line.critical_apparatus.present? %>
+          <div class="critical-apparatus-container" data-line-card-target="criticalApparatus">
+            <%= render_critical_apparatus_from_markdown(line).html_safe %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    <%= render "lines/word_list", words: line.originals.flat_map(&:items), line: line if has_originals %>
   </div>
 
   <!-- loading mask -->

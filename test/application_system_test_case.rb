@@ -42,6 +42,12 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: width, height: 900, deviceScaleFactor: 1, mobile: false)
   end
 
+  # The buttons of a verse appear when the pointer is on it
+  def click_verse_button(name, verse = find(".line-card", match: :first))
+    verse.hover
+    verse.click_button name
+  end
+
   # From now on, what the page saves with fetch waits for finish_saves. "saves" counts it.
   def hold_saves
     page.execute_script(<<~JS)

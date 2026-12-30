@@ -22,6 +22,9 @@ module LinesHelper
     safe_join(lines)
   end
 
+  # The number of the verse without the short name of the work
+  def verse_number(line) = line.locus.gsub(/[[:alpha:]]+ ?(?=[\d०-९])/, "")
+
   # The lines of a verse in each script
   def verse_lines(texts)
     Line::SCRIPT_FIELDS.keys.index_with { |script| VerseLines.of(texts[script], script.to_s) }

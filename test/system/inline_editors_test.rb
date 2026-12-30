@@ -313,7 +313,9 @@ class InlineEditorsTest < ApplicationSystemTestCase
   end
 
   def click_edit(editor)
-    within(editor[:field] == :editorial_notes ? "#reading-#{@reading.id}-notes" : "#line-#{@line.id}") { click_button editor[:button] }
+    return within("#reading-#{@reading.id}-notes") { click_button editor[:button] } if editor[:field] == :editorial_notes
+
+    click_verse_button editor[:button], find("#line-#{@line.id}")
   end
 
   def field = find("textarea")

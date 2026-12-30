@@ -156,6 +156,7 @@ class ToolbarTest < ApplicationSystemTestCase
     page.execute_script("localStorage.setItem('meta-state', 'visible')")
     visit sanskrit_fragment_path(fragment)
     page.execute_script("Object.defineProperty(navigator, 'clipboard', { value: { writeText: async text => { window.copied = text } } })")
+    find(".line-card").hover
     icon = find(".copy-btn svg.icon")
     click_button "Copy raw verse"
 

@@ -7,8 +7,8 @@
      tabindex="0">
 
   <!-- header -->
-  <div class="line-header" data-meta>
-    <div class="line-header-content">
+  <div class="verse-top">
+    <div class="line-header" data-meta>
       <div class="line-header-info">
         <span class="fragment-label">Fragment #<%= fragment.id %></span>
       </div>
@@ -23,26 +23,26 @@
     </div>
   </div>
 
-  <!-- original text -->
-  <div data-line-card-target="original" class="orig-text verse">
-    <% texts = { devanagari: fragment.devanagari || fragment.text, iast: fragment.iast, sharada: fragment.sharada } %>
-    <%= verse_paragraph(texts, data: texts) %>
+  <div class="verse-body">
+    <div class="verse-main">
+      <!-- original text -->
+      <div data-line-card-target="original" class="orig-text verse">
+        <% texts = { devanagari: fragment.devanagari || fragment.text, iast: fragment.iast, sharada: fragment.sharada } %>
+        <%= verse_paragraph(texts, data: texts) %>
+      </div>
+
+      <!-- decomposed (dash-joined) -->
+      <% word_groups = fragment.word_groups %>
+      <div id="<%= fragment_id %>-decomp"
+           data-line-card-target="decomp"
+           class="decomp-text decomp-text--md verse hidden"
+           data-loaded="<%= word_groups.any? %>">
+        <%= render "lines/split_words", groups: word_groups, line: nil if word_groups.any? %>
+      </div>
+    </div>
+
+    <%= render "lines/word_list", words: word_groups.flatten, line: nil if word_groups.any? %>
   </div>
-
-  <hr class="section-divider">
-
-  <!-- decomposed (dash-joined) -->
-  <% word_groups = fragment.word_groups %>
-  <div id="<%= fragment_id %>-decomp"
-       data-line-card-target="decomp"
-       class="decomp-text decomp-text--md verse hidden"
-       data-loaded="<%= word_groups.any? %>">
-    <%= render "lines/split_words", groups: word_groups, line: nil if word_groups.any? %>
-  </div>
-
-  <hr class="section-divider">
-
-  <%= render "lines/word_list", words: word_groups.flatten, line: nil if word_groups.any? %>
 
   <!-- loading mask -->
   <div class="loading-mask hidden" data-line-card-target="mask" role="status" aria-live="polite">

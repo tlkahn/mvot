@@ -9,11 +9,7 @@ export default class extends Controller {
     // Defer initialization to avoid forcing layout before page is fully loaded
     requestAnimationFrame(() => {
       // Save the current scroll position and target element before making changes
-      const hash = window.location.hash
-      let targetElement = null
-      if (hash) {
-        targetElement = document.querySelector(hash)
-      }
+      const targetElement = document.getElementById(window.location.hash.slice(1))
 
       this.setActiveScript(currentScript())
 
