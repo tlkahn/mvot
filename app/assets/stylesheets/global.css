@@ -97,14 +97,18 @@ body {
   src: url("Sharada.ttf") format("truetype");
 }
 
-.devanagari {
+/* On the card of a verse, only the verse and its words are in the font of the script. As the card is around them, the rule
+   for them has no priority over others. */
+.devanagari:where(:not(.line-card)),
+:where(.line-card.devanagari :is(.orig-text, .decomp-text)) {
   font-family: "Sanskrit 2003", serif;
   font-feature-settings: "locl","liga","clig","kern","mark","mkmk";
   line-height: 1.9;
   letter-spacing: 0;
 }
 
-.sharada {
+.sharada:where(:not(.line-card)),
+:where(.line-card.sharada :is(.orig-text, .decomp-text)) {
   font-family: "Satisar Sharada", serif;
   font-feature-settings: "locl","liga","clig","kern","mark","mkmk";
   line-height: 1.9;
