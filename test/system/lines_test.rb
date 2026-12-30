@@ -15,4 +15,37 @@ class LinesTest < ApplicationSystemTestCase
     assert_no_text @line.translation_en
     assert_nil page.evaluate_script("localStorage.getItem('meta-state')")
   end
+
+  test "the words of an analysed verse open without a request" do
+    LineAnalysisJob.expects(:perform_later).never
+    visit line_path(@line)
+    click_button "Decompose and analyze this line"
+
+    within ".line-card" do
+      assert_selector ".decomp-text .token", count: 2
+      assert_no_selector ".loading-mask"
+      assert_equal 0, ingest_requests
+      click_button "Close"
+      assert_no_selector ".decomp-text"
+      assert_text @line.raw_line
+    end
+  end
+
+  test "an analysis that was made in the meantime appears" do
+    line = lines(:line_without_readings)
+    visit line_path(line)
+    assert_selector "#line-#{line.id}-decomp[data-loaded=false]", visible: :all
+    line.originals.create!(original: "विश्वम्", seq: 1).items.create!(form: "विश्वम्", lemma: "विश्व", pos: "noun", gram: "n.sg.nom", gloss: "universe", seq: 1)
+    click_button "Decompose and analyze this line"
+
+    assert_selector ".line-card .decomp-text .token", text: "विश्वम्"
+    assert_no_selector ".loading-mask"
+    assert_equal 1, ingest_requests
+    assert_text line.translation_en
+    assert_link "Back to chapter"
+  end
+
+  private
+
+  def ingest_requests = page.evaluate_script("performance.getEntriesByType('resource').filter(entry => entry.name.includes('/ingest')).length")
 end
