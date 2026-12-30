@@ -9,7 +9,7 @@
     <%= button_tag icon(:edit), type: "button", class: "tool-btn", **icon_label("Edit editorial notes"),
           data: { action: "editorial-notes-editor#edit", editorial_notes_editor_target: "editButton" } %>
   <% end %>
-  <div class="editorial-notes-content" data-editorial-notes-editor-target="display"><%= markdown(reading.editorial_notes) %></div>
+  <div class="editorial-notes-content" data-editorial-notes-editor-target="display"><%= note_html(reading.editorial_notes, reading.line) %></div>
 
   <div class="hidden" data-editorial-notes-editor-target="editor">
     <textarea class="editorial-notes-textarea" aria-label="Editorial notes"

@@ -16,7 +16,7 @@
          data-iast="<%= h(it.iast) %>"
          data-sharada="<%= h(it.sharada) %>"
          data-notes="<%= h(it.notes) %>"
-         data-notes-html="<%= ERB::Util.html_escape_once(markdown(it.notes)) %>"
+         data-notes-html="<%= note_html(it.notes, line).to_str %>"
          >
          <%= it.form %></a>
     <% end %>

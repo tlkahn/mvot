@@ -129,7 +129,7 @@
                data-gram="<%= h(it.gram) %>"
                data-gloss="<%= h(it.gloss) %>"
                data-notes="<%= h(it.notes) %>"
-               data-notes-html="<%= ERB::Util.html_escape_once(markdown(it.notes)) %>"
+               data-notes-html="<%= note_html(it.notes, line).to_str %>"
                >
                <%= it.form %></a>
           <% end %>
@@ -177,7 +177,7 @@
                data-gram="<%= h(item.gram) %>"
                data-gloss="<%= h(item.gloss) %>"
                data-notes="<%= h(item.notes) %>"
-               data-notes-html="<%= ERB::Util.html_escape_once(markdown(item.notes)) %>">
+               data-notes-html="<%= note_html(item.notes, line).to_str %>">
               <%= item.form %>
             </a>
             <% if has_adopted %>

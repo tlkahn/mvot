@@ -142,6 +142,17 @@
   }
 }
 
+/* A manuscript named in a note, without a link to it. The tooltip says why */
+.manuscript-tag {
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  cursor: help;
+}
+
+.manuscript-tag--unknown {
+  color: var(--warning);
+}
+
 /* The lines of a verse on the page. The colour is the marker's below */
 .line-outlines {
   pointer-events: none;

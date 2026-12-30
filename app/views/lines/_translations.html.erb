@@ -1,7 +1,7 @@
 <div class="translation-container">
   <div data-line-card-target="translation" data-translation-editor-target="display">
     <% if line.translation_en.present? %>
-      <%= markdown(line.translation_en) %>
+      <%= note_html(line.translation_en, line) %>
     <% end %>
   </div>
 
@@ -45,7 +45,7 @@
               <% end %>
             </div>
             <div class="translation-content">
-              <%= markdown(translation.content) %>
+              <%= note_html(translation.content, line) %>
             </div>
           </div>
         <% end %>

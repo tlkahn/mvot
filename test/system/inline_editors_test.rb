@@ -119,6 +119,19 @@ class InlineEditorsTest < ApplicationSystemTestCase
     end
   end
 
+  test "a saved translation shows its links and its Markdown at once" do
+    open_editor(EDITORS["translation"])
+    field.set("- See {ms:S. 617}\n- *two*")
+    click_button "Save"
+
+    within(".translation-container") do
+      assert_selector "li", text: /\ASee S\. 617\z/
+      assert_selector "li em", text: "two"
+      click_link "S. 617"
+    end
+    assert_selector ".manuscript-panel[open] h1", text: "S. 617: 1.1"
+  end
+
   test "a draft typed after coming back stays open when the save ends, and Esc shows the saved text" do
     start_saving(EDITORS["translation"])
     leave

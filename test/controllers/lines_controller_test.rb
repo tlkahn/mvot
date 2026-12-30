@@ -132,6 +132,15 @@ class LinesControllerTest < ActionDispatch::IntegrationTest
     assert_empty response.body.strip
   end
 
+  test "the JSON of a line has its note as safe HTML" do
+    patch line_path(@line, format: :json), params: { line: { translation_en: "- one\n- two {ms:X9}\n\n<script>alert(1)</script>" } }
+
+    html = Nokogiri::HTML5.fragment(response.parsed_body["translation_en_html"].to_s)
+    assert_equal [ "one", "two X9" ], html.css("ul li").map(&:text)
+    assert_equal "X9", html.at(".manuscript-tag--unknown").text
+    assert_empty html.css("script")
+  end
+
   private
 
   # Two lines of a work and a heading that was added later between them. Lines of another work have the ids around them.

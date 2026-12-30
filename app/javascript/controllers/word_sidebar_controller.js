@@ -219,8 +219,6 @@ export default class extends Controller {
     this.hideBackdrop();
   }
 
-  stop(e) { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); }
-
   async showWordModal(e) {
     e.preventDefault()
     const lemma = e.currentTarget?.dataset?.lemma || ""
