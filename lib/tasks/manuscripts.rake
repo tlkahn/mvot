@@ -1,4 +1,12 @@
 namespace :manuscripts do
+  desc "Import the pages and lines of a witness from sharada-htr, such as path/to/sharada-htr/witnesses/A9. APPLY=yes saves them"
+  task :import_lines, [ :directory ] => [ :environment, "db:abort_if_pending_migrations" ] do |_t, args|
+    require Rails.root.join("lib/scripts/manuscript_lines_import")
+    abort "Usage: bin/rails \"manuscripts:import_lines[path/to/sharada-htr/witnesses/A9]\"" if args[:directory].blank?
+
+    exit 1 unless ManuscriptLinesImport.new(args[:directory]).run(apply: ENV["APPLY"] == "yes")
+  end
+
   desc "Convert PDF page to deep-zoom tiles and update related readings"
   task :generate_tiles, [ :pdf_path, :page_num, :output_name ] => :environment do |_t, args|
     pdf_path = args[:pdf_path]

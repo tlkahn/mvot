@@ -30,4 +30,26 @@ class ManuscriptsTaskTest < ActiveSupport::TestCase
   test "manuscripts:generate_tiles task exists" do
     assert Rake::Task.task_defined?("manuscripts:generate_tiles"), "generate_tiles task should be defined"
   end
+
+  test "manuscripts:import_lines saves only with APPLY=yes, and fails if the import stops" do
+    require Rails.root.join("lib/scripts/manuscript_lines_import")
+
+    { nil => false, "no" => false, "yes" => true }.each do |answer, apply|
+      ManuscriptLinesImport.any_instance.expects(:run).with(apply: apply).returns(true)
+      import_lines("witnesses/A9", answer)
+    end
+
+    ManuscriptLinesImport.any_instance.expects(:run).returns(false)
+    assert_raises(SystemExit) { import_lines("witnesses/A9") }
+    capture_io { assert_raises(SystemExit) { import_lines(nil) } }
+  end
+
+  private
+
+  def import_lines(directory, answer = nil)
+    before, ENV["APPLY"] = ENV["APPLY"], answer
+    Rake::Task["manuscripts:import_lines"].tap(&:reenable).invoke(directory)
+  ensure
+    ENV["APPLY"] = before
+  end
 end

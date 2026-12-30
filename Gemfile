@@ -64,6 +64,7 @@ gem "kaminari"
 gem "json-schema"
 gem "diff-lcs"
 gem "pandoc-ruby"
+gem "tomlrb", require: false
 
 # LLM client, formerly github.com/tlkahn/rbai (archived), vendored at 0ca7c0b
 gem "rbai", path: "vendor/gems/rbai"
