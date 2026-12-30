@@ -1,5 +1,9 @@
 import { Controller } from "@hotwired/stimulus"
 
+// The last save of each text. Turbo keeps copies of the pages, with their drafts, and a copy may be older.
+const saves = new Map()
+let count = 0
+
 // A text that is edited in its place on the page. A subclass says which one:
 //   text                 the saved text (get and set)
 //   url, params(text)    where and how it is saved
@@ -10,7 +14,22 @@ export default class extends Controller {
 
   connect() {
     this.setSaving(false) // Turbo may have kept a copy of the page from the middle of a save
+    this.element.dataset.savesBefore ??= count // a copy has it already, a page from the server does not
+    this.catchUp()
   }
+
+  // Shows what was saved since the server made this page
+  catchUp() {
+    const save = saves.get(this.key)
+    if (!save || save.number <= this.element.dataset.savesBefore) return
+
+    const hasDraft = this.isOpen && this.textareaTarget.value !== save.text
+    this.text = save.text
+    this.showSaved(save.data)
+    if (!hasDraft) this.showEditor(false)
+  }
+
+  get key() { return `${this.identifier} ${this.url}` }
 
   edit(e) {
     this.stop(e)
@@ -51,9 +70,9 @@ export default class extends Controller {
       if (!response.ok) throw new Error(await this.reason(response))
 
       const data = await response.json()
-      this.text = text
-      this.showSaved(data)
-      this.showEditor(false)
+      saves.set(this.key, { text, data, number: ++count })
+      // The user may have left the page, and may have come back to a copy of it
+      this.application.controllers.filter(({ key }) => key === this.key).forEach(editor => editor.catchUp())
     } catch (error) {
       console.error("Failed to save:", error)
       alert(this.failure(error))
