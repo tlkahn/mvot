@@ -180,6 +180,14 @@ class ReadingsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to line_readings_path(@reading.line)
   end
 
+  test "the JSON of a reading has its note as safe HTML" do
+    patch reading_path(@reading, format: :json), params: { reading: { editorial_notes: "- one\n- two\n\n<script>alert(1)</script>" } }
+
+    html = Nokogiri::HTML5.fragment(response.parsed_body["editorial_notes_html"].to_s)
+    assert_equal %w[one two], html.css("ul li").map(&:text)
+    assert_empty html.css("script")
+  end
+
   # The job can finish before this response arrives. A "loading" button in it would then replace the finished one.
   test "starting editorial notes leaves the button to the job" do
     post generate_editorial_notes_reading_path(@reading), headers: { "Accept" => "text/vnd.turbo-stream.html, text/html, application/json" }

@@ -70,7 +70,7 @@ export default class extends Controller {
       this.originalContent = newContent
       this.editorialNotesValue = newContent
 
-      // Update the display with the new markdown-rendered content
+      // Update the display with the HTML that the server made
       // Find or create the content container, preserving the edit button
       let contentContainer = this.displayTarget.querySelector('.editorial-notes-content')
 
@@ -82,7 +82,7 @@ export default class extends Controller {
           const editButton = this.displayTarget.querySelector('.editorial-notes-edit-btn')
           this.displayTarget.insertBefore(contentContainer, editButton)
         }
-        contentContainer.innerHTML = this.escapeAndFormatMarkdown(newContent)
+        contentContainer.innerHTML = data.editorial_notes_html
       } else {
         // Remove content container if empty
         if (contentContainer) {
@@ -128,29 +128,5 @@ export default class extends Controller {
   csrfToken() {
     const meta = document.querySelector('meta[name="csrf-token"]')
     return meta ? meta.content : ""
-  }
-
-  escapeAndFormatMarkdown(text) {
-    if (!text) return ""
-
-    // Basic markdown-to-HTML conversion
-    const escaped = this.escape(text)
-
-    // Convert **bold** to <strong>
-    let formatted = escaped.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-
-    // Convert *italic* to <em>
-    formatted = formatted.replace(/\*(.+?)\*/g, '<em>$1</em>')
-
-    // Convert newlines to <br> tags for paragraphs
-    formatted = formatted.split('\n\n').map(p => `<p>${p.replace(/\n/g, '<br>')}</p>`).join('')
-
-    return formatted
-  }
-
-  escape(text) {
-    const div = document.createElement('div')
-    div.textContent = text
-    return div.innerHTML
   }
 }

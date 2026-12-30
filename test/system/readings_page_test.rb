@@ -19,6 +19,15 @@ class ReadingsPageTest < ApplicationSystemTestCase
     end
   end
 
+  test "a saved note looks as it does after a reload" do
+    visit_readings
+    edit_note(@noted, "- one\n- `two`")
+
+    assert_selector "#{notes(@noted)} ul li code", text: "two"
+    visit_readings
+    assert_selector "#{notes(@noted)} ul li code", text: "two"
+  end
+
   private
 
   def visit_readings
