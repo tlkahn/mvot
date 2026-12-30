@@ -3,11 +3,12 @@ import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
   static targets = ["label"]
+  static values = { always: Boolean }
 
   connect() {
-    // Restore state from localStorage, default to hidden
+    // Restore state from localStorage, default to hidden. Some pages always show the meta data.
     const savedState = localStorage.getItem("meta-state")
-    const isHidden = savedState === null ? true : savedState === "hidden"
+    const isHidden = !this.alwaysValue && (savedState === null || savedState === "hidden")
 
     if (isHidden) {
       document.body.classList.add("meta-hidden")
