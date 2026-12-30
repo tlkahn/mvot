@@ -29,3 +29,27 @@ module IconAssertions
   end
 end
 ActionDispatch::IntegrationTest.include IconAssertions
+
+# A work with verses of the Vijñānabhairava, and manuscripts that read them differently
+module WitnessData
+  VERSES = {
+    "VBT 1.2" => "adyāpi na nivṛtto me saṃśayaḥ parameśvara / kiṃrūpaṃ tattvato deva śabdarāśikalāmayam",
+    "VBT 1.3" => "kiṃ vā navātmabhedena bhairave bhairavākṛtau / triśirobhedabhinnaṃ vā kiṃ vā śaktitrayātmakam",
+    "VBT 1.18" => "śaktiśaktimator yadvad abhedaḥ sarvadā sthitaḥ / atas taddharmadharmitvāt parā śaktiḥ parātmanaḥ"
+  }.freeze
+
+  def vijnanabhairava = @vijnanabhairava ||= Work.create!(name: "Vijñānabhairava", slug: "vbt", category: Work::CATEGORIES.first)
+
+  def verse(locus, iast = VERSES.fetch(locus), raw_line: "किं वा", **attributes)
+    Line.new(work: vijnanabhairava, locus: locus, iast: iast, raw_line: raw_line, **attributes).tap { |line| line.skip_iast_sync = true }.tap(&:save!)
+  end
+
+  def manuscript(siglum, work: vijnanabhairava)
+    work.manuscripts.create!(title: siglum, identifiers: { items: [ { type: "siglum", value: siglum } ] })
+  end
+
+  # Readings: the lemma => what the manuscript has instead
+  def record(line, manuscript, readings, **attributes)
+    readings.map { |lemma, reading| line.readings.create!(manuscript: manuscript, lemma_text: lemma, reading_text: reading, **attributes) }
+  end
+end

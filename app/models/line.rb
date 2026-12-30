@@ -294,6 +294,10 @@ class Line < ApplicationRecord
     reading_variants.select(&:adopted?)
   end
 
+  # Finds a lemma in the text of a verse, also if its words are separated differently there
+  # @return [Regexp]
+  def self.pattern_of(lemma_text) = Regexp.new(lemma_text.split.map { |word| Regexp.escape(word) }.join('\s*'))
+
   # Get the line text for a given script with adopted variants applied
   # @param script [Symbol] the script to use (:iast, :devanagari, :sharada)
   # @return [String, nil] the text with adopted variants applied, or nil if base text is blank
@@ -319,13 +323,14 @@ class Line < ApplicationRecord
 
     text = base_text
     adopted_variants.each do |lemma_text, reading_text|
-      # Allow flexible whitespace matching between words in the lemma
-      lemma_words = lemma_text.split(/\s+/)
-      pattern = lemma_words.map { |w| Regexp.escape(w) }.join('\s*')
-      text = text.sub(/#{pattern}/, reading_text)
+      text = text.sub(self.class.pattern_of(lemma_text), reading_text)
     end
     text
   end
+
+  # The verse as one manuscript reads it
+  # @return [WitnessText]
+  def text_of_witness(manuscript) = WitnessText.new(self, manuscript)
 
   # Detect lemmas that overlap with each other in the IAST line
   # @return [Array<Hash>] array of overlap info hashes with :lemma1, :lemma2, :range1, :range2
