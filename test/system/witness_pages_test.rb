@@ -3,6 +3,7 @@ require "application_system_test_case"
 # The verses as one manuscript reads them
 class WitnessPagesTest < ApplicationSystemTestCase
   include WitnessData
+  include ActionCable::TestHelper
 
   setup do
     @line = verse("VBT 1.2")
@@ -158,6 +159,63 @@ class WitnessPagesTest < ApplicationSystemTestCase
     page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride")
   end
 
+  test "a new analysis keeps the chosen manuscript, also if the verse has to be loaded again" do
+    page.execute_script("localStorage.setItem('preferredScript', 'iast')")
+    [ nil, "fetch = () => Promise.reject(new TypeError('Failed to fetch'))" ].each do |failure|
+      visit work_lines_path(vijnanabhairava, witness: "B28")
+      assert_selector "mark", text: "saṃśayā"
+      page.execute_script(failure) if failure
+      analysis_arrives
+
+      assert_selector "#line-#{@line.id}-decomp[data-loaded=true]", visible: :all
+      show_verse
+      assert_selector ".orig-text mark", text: "saṃśayā"
+      assert_shown "B28"
+      assert_selector "[title='Edit IAST text']:disabled"
+      choose "Edition"
+      assert_selector ".orig-text", text: "adyāpi na nivṛtto me saṃśayaḥ"
+      @line.originals.destroy_all
+    end
+  end
+
+  test "an analysis that is late does not bring the text of the edition to another manuscript" do
+    record @line, manuscript("C4245"), { "nivṛtto" => "nivṛttaṃ" }
+    visit work_lines_path(vijnanabhairava, witness: "B28")
+    page.execute_script(<<~JS)
+      const now = window.fetch
+      window.fetch = (url, ...rest) => String(url.url ?? url).includes("/lines/") ? new Promise(done => window.answer = () => done(now(url, ...rest))) : now(url, ...rest)
+    JS
+    analysis_arrives
+    choose "C4245"
+    show_verse
+    assert_selector "mark", text: "nivṛttaṃ"
+    page.execute_script("window.answer?.()")
+
+    sleep 0.5 # nothing must happen
+    assert_selector "mark", text: "nivṛttaṃ", count: 1
+  end
+
+  test "a new analysis shows the edition where the edition was" do
+    visit work_lines_path(vijnanabhairava)
+    click_button "IAST"
+    analysis_arrives
+
+    assert_selector "#line-#{@line.id}-decomp[data-loaded=true]", visible: :all
+    assert_no_selector "mark"
+    assert_no_selector "[title='Edit IAST text']:disabled"
+  end
+
+  test "on the readings page the verse changes, and the table does not" do
+    record @line, manuscript("C4245"), { "saṃśayaḥ" => "saṃśayo" }
+    visit line_readings_path(@line)
+    table = find(".readings-by-lemma").text
+    assert_includes table, "saṃśayo"
+    choose "B28"
+
+    assert_selector ".line-iast mark", text: "saṃśayā"
+    assert_equal table, find(".readings-by-lemma").text
+  end
+
   private
 
   def choose(witness) = find("select[aria-label=Witness]").select(witness)
@@ -181,5 +239,19 @@ class WitnessPagesTest < ApplicationSystemTestCase
     point = { x: box["left"] + 5, y: box["top"] + box["height"] / 2 }
     page.driver.browser.execute_cdp("Input.dispatchTouchEvent", type: "touchStart", touchPoints: [ point ])
     page.driver.browser.execute_cdp("Input.dispatchTouchEvent", type: "touchEnd", touchPoints: [])
+  end
+
+  # A new analysis is open, instead of the verse
+  def show_verse
+    assert_selector "#line-#{@line.id}-decomp"
+    find("#line-#{@line.id} [data-action~='line-card#showOriginal']").click
+    assert_no_selector "#line-#{@line.id}-decomp"
+  end
+
+  # What LineAnalysisJob sends to all pages with the verse
+  def analysis_arrives
+    @line.originals.create!(original: "adya", seq: 1)
+    stream, = capture_broadcasts("line_#{@line.id}") { LineAnalysisJob.new.send(:broadcast_line_update, @line.reload) }
+    page.execute_script("Turbo.renderStreamMessage(arguments[0])", stream)
   end
 end
