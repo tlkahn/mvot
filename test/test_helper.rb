@@ -48,6 +48,18 @@ module WitnessData
     work.manuscripts.create!(title: siglum, identifiers: { items: [ { type: "siglum", value: siglum } ] })
   end
 
+  # A page with one line for each number. The numbers are the places of the lines in the verse
+  def outline(manuscript, number, verses, attributes = {})
+    page = manuscript.pages.create!(number: number, image: "#{number.to_s.rjust(64, "0")}.jpg", width: 600, height: 400, **attributes)
+    verses.flat_map { |verse, places| places.map { |place| [ verse, place ] } }.each.with_index(1).map do |(verse, place), row|
+      top = 50 * row
+      line = page.lines.create!(key: format("p%03d.l%02d", number, row), position: row, crop_sha256: "0" * 64,
+                                outline: [ [ 100, top ], [ 500, top ], [ 500, top + 40 ], [ 100, top + 40 ] ])
+      line.places.create!(line: verse, position: place)
+      line
+    end
+  end
+
   # Readings: the lemma => what the manuscript has instead
   def record(line, manuscript, readings, **attributes)
     readings.map { |lemma, reading| line.readings.create!(manuscript: manuscript, lemma_text: lemma, reading_text: reading, **attributes) }

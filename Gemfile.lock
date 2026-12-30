@@ -333,6 +333,7 @@ GEM
       railties (>= 6.0.0)
     thor (1.5.0)
     timeout (0.6.1)
+    tomlrb (3.0.0)
     tsort (0.2.0)
     turbo-rails (2.0.21)
       actionpack (>= 7.1.0)
@@ -395,6 +396,7 @@ DEPENDENCIES
   selenium-webdriver
   sqlite3 (~> 2.1)
   stimulus-rails
+  tomlrb
   turbo-rails
   tzinfo-data
   web-console

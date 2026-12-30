@@ -49,6 +49,11 @@ class Reading < ApplicationRecord
     link_data["url"]
   end
 
+  # The lines of the manuscript that hold the verse, in the order of the text. None if they are not imported.
+  def manuscript_lines
+    line.manuscript_lines.select { |manuscript_line| manuscript_line.page.manuscript_id == manuscript_id }
+  end
+
   # Generate siglum for this reading (MS identifier + witness type marker)
   def siglum
     base = manuscript.siglum

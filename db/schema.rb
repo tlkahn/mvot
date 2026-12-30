@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_28_150000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_30_145307) do
   create_table "items", force: :cascade do |t|
     t.bigint "original_id", null: false
     t.integer "seq", null: false
@@ -83,6 +83,42 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_150000) do
     t.index ["originals_count"], name: "index_lines_on_originals_count"
     t.index ["work_id", "id"], name: "index_lines_on_work_id_and_id"
     t.index ["work_id"], name: "index_lines_on_work_id"
+  end
+
+  create_table "manuscript_line_places", force: :cascade do |t|
+    t.integer "manuscript_line_id", null: false
+    t.integer "line_id", null: false
+    t.integer "position", null: false
+    t.index ["line_id"], name: "index_manuscript_line_places_on_line_id"
+    t.index ["manuscript_line_id", "line_id"], name: "index_manuscript_line_places_on_manuscript_line_id_and_line_id", unique: true
+  end
+
+  create_table "manuscript_lines", force: :cascade do |t|
+    t.integer "manuscript_page_id", null: false
+    t.string "key", null: false
+    t.integer "position", null: false
+    t.json "outline", null: false
+    t.string "crop_sha256", null: false
+    t.text "machine_reading"
+    t.text "editor_reading"
+    t.boolean "checked", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["manuscript_page_id", "key"], name: "index_manuscript_lines_on_manuscript_page_id_and_key", unique: true
+  end
+
+  create_table "manuscript_pages", force: :cascade do |t|
+    t.integer "manuscript_id", null: false
+    t.integer "number", null: false
+    t.string "image", null: false
+    t.integer "width", null: false
+    t.integer "height", null: false
+    t.integer "rotation", default: 0, null: false
+    t.integer "duplicate_of"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["image"], name: "index_manuscript_pages_on_image"
+    t.index ["manuscript_id", "number"], name: "index_manuscript_pages_on_manuscript_id_and_number", unique: true
   end
 
   create_table "manuscripts", force: :cascade do |t|
@@ -246,6 +282,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_150000) do
   add_foreign_key "lacunae", "lines"
   add_foreign_key "lacunae", "manuscripts"
   add_foreign_key "lines", "works"
+  add_foreign_key "manuscript_line_places", "lines", on_delete: :cascade
+  add_foreign_key "manuscript_line_places", "manuscript_lines", on_delete: :cascade
+  add_foreign_key "manuscript_lines", "manuscript_pages", on_delete: :cascade
+  add_foreign_key "manuscript_pages", "manuscripts", on_delete: :cascade
   add_foreign_key "manuscripts", "works"
   add_foreign_key "originals", "lines", on_delete: :cascade
   add_foreign_key "readings", "lines"
