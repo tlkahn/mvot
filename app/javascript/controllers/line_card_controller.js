@@ -288,25 +288,6 @@ export default class extends Controller {
     this.updateUrlWithAnchor()
   }
 
-  // Toggle original <-> decomposed; also "peek" meta for this line if meta is globally hidden
-  async toggleView(e) {
-    // Don't toggle if user has selected text
-    const selection = window.getSelection()
-    if (selection.toString().length > 0) {
-      return
-    }
-
-    this.peekMeta()
-    if (!this.decompTarget.classList.contains("hidden")) {
-      this.showOriginal(e)
-    } else {
-      await this.ensureDecompLoaded()  // << fetch if originals missing
-      this.showDecomp(e)
-      // Update URL with anchor when decomposing
-      this.updateUrlWithAnchor()
-    }
-  }
-
   updateUrlWithAnchor() {
     const lineId = this.lineIdValue
     const anchor = `#line-${lineId}`
