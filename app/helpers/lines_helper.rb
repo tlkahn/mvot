@@ -21,6 +21,23 @@ module LinesHelper
     "#{reading.lemma_text} → #{reading.reading_text}#{reading.certainty_symbol}#{" (#{later.downcase_first})" if later}"
   end
 
+  # A word of the analysis. The popover (shared/_word_note) shows its note, and the script selectors read its data.
+  def analysis_word(item, line, css)
+    data = { line_card_target: "token", item_id: item.id, form: item.form, iast: item.iast, sharada: item.sharada }
+    return tag.span(item.form, class: css, data: data) if item.notes.blank?
+
+    tag.span(item.form, class: [ css, "has-note" ], tabindex: 0, role: "button", data: data.merge(notes_html: word_note_html(item, line).to_str))
+  end
+
+  # The note on a word: the word, the passages to compare, and the text
+  def word_note_html(item, line)
+    return "" if item.notes.blank?
+
+    note = item.note
+    heading = tag.p(safe_join([ tag.strong(note.word), ("cf. #{note.testimonia}" if note.testimonia.present?) ].compact, " "))
+    safe_join([ heading, note_html(note.text, line) ])
+  end
+
   # Render critical apparatus as HTML
   # Uses the CriticalApparatusRenderer to convert structured data to HTML
   def render_critical_apparatus(line)
@@ -53,11 +70,6 @@ module LinesHelper
     else
       {}
     end
-  end
-
-  # Check if line has any items with notes
-  def line_has_notes?(line)
-    line.originals.any? { |o| o.items.any? { |item| item.notes.present? } }
   end
 
   # Apply adopted variant replacements to IAST text

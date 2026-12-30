@@ -27,9 +27,6 @@
             <%= readings_count %> var
           <% end %>
         <% end %>
-        <% if line_has_notes?(line) %>
-          <span class="notes-indicator badge" title="This line contains words with notes">※</span>
-        <% end %>
       </div>
 
       <!-- Script selector and decompose button wrapper -->
@@ -109,34 +106,7 @@
        data-line-card-target="decomp"
        class="decomp-text decomp-text--md verse hidden"
        data-loaded="<%= has_originals ? 'true' : 'false' %>">
-    <% if has_originals %>
-      <p>
-        <% line.originals.each_with_index do |o, gi| %>
-          <% o.items.each_with_index do |it, ii| %>
-            <% if ii > 0 %>
-              <span class="hyphen">-</span>
-            <% end %>
-            <a href="#"
-               class="token <%= 'token--has-notes' if it.notes.present? %>"
-               data-line-card-target="token"
-               data-action="click->line-card#showItemDetails click->line-card#stop"
-               data-id="<%= it.id %>"
-               data-form="<%= h(it.form) %>"
-               data-lemma="<%= h(it.lemma) %>"
-               data-pos="<%= h(it.pos) %>"
-               data-iast="<%= h(it.iast) %>"
-               data-sharada="<%= h(it.sharada) %>"
-               data-gram="<%= h(it.gram) %>"
-               data-gloss="<%= h(it.gloss) %>"
-               data-notes="<%= h(it.notes) %>"
-               data-notes-html="<%= note_html(it.notes, line).to_str %>"
-               >
-               <%= it.form %></a>
-          <% end %>
-          <% if gi < line.originals.size - 1 %> <span class="pada-gap"></span> <% end %>
-        <% end %>
-      </p>
-    <% end %>
+    <%= render "lines/decomp_dash", line: line if has_originals %>
   </div>
 
   <hr class="section-divider">
@@ -163,23 +133,8 @@
             adopted_match = adopted_items[item.iast]
             has_adopted = adopted_match.present?
           %>
-          <span class="word-entry <%= 'word-entry--has-notes' if item.notes.present? %> <%= 'word-entry--adopted-variant' if has_adopted %>">
-            <a href="#"
-               class="word-entry-form"
-               data-line-card-target="token"
-               data-action="click->line-card#showItemDetails click->line-card#stop"
-               data-id="<%= item.id %>"
-               data-form="<%= h(item.form) %>"
-               data-lemma="<%= h(item.lemma) %>"
-               data-pos="<%= h(item.pos) %>"
-               data-iast="<%= h(item.iast) %>"
-               data-sharada="<%= h(item.sharada) %>"
-               data-gram="<%= h(item.gram) %>"
-               data-gloss="<%= h(item.gloss) %>"
-               data-notes="<%= h(item.notes) %>"
-               data-notes-html="<%= note_html(item.notes, line).to_str %>">
-              <%= item.form %>
-            </a>
+          <span class="word-entry <%= 'word-entry--adopted-variant' if has_adopted %>">
+            <%= analysis_word(item, line, "word-entry-form") %>
             <% if has_adopted %>
               <span class="adopted-reading" title="Adopted: <%= adopted_match[:reading_text] %> (from: <%= adopted_match[:lemma_text] %>)"><%= item.lemma %></span>
             <% else %>
@@ -196,7 +151,7 @@
     <hr class="section-divider">
   <% end %>
 
-  <!-- translation stays here; sidebar is for per-word details -->
+  <!-- translation -->
   <div data-line-card-target="details" data-meta>
     <%= render "lines/translations", line: line %>
     <% if line.critical_apparatus.present? %>

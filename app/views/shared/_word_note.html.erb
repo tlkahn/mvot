@@ -1,0 +1,7 @@
+<%# The note on the word under the pointer. One popover for all words of the page %>
+<%= tag.div class: "word-note", popover: "manual", role: "dialog", aria: { label: "Note" }, data: { controller: "word-note", action: %w[
+      pointerover@document->word-note#point keydown@document->word-note#key click@document->word-note#click
+      scroll@window->word-note#close resize@window->word-note#place turbo:before-cache@document->word-note#close
+    ].join(" ") } do %>
+  <div data-word-note-target="text"></div>
+<% end %>

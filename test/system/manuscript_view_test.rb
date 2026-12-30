@@ -111,8 +111,8 @@ class ManuscriptViewTest < ApplicationSystemTestCase
     [ work_lines_path(@verse.work), line_path(@verse) ].each do |path|
       visit path
       assert_tag_opens_panel "#line-#{@verse.id} .translation-container"
-      find(".word-entry-form").click
-      assert_tag_opens_panel ".word-sidebar.open .word-notes"
+      page.driver.browser.action.key_down(:meta).move_to(find(".word-entry-form").native).key_up(:meta).perform
+      assert_tag_opens_panel ".word-note:popover-open"
     end
     visit line_readings_path(@verse)
     find("#reading-#{@reading.id} .siglum").hover
@@ -140,6 +140,8 @@ class ManuscriptViewTest < ApplicationSystemTestCase
     find(note).click_link "B28"
     assert_selector ".manuscript-panel[open] h1", text: "B28: VBT 1.2"
     assert_selector ".manuscript-panel .line-outlines polygon", count: 2
+    find(".manuscript-panel h1").hover
+    sleep 0.4 # a note on a word closes if the pointer leaves it for longer
     press_escape
 
     assert_no_selector ".manuscript-panel"

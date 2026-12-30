@@ -55,6 +55,14 @@ class SanskritFragmentsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".line-card", minimum: 1
   end
 
+  test "the words of a fragment are plain text" do
+    get analyze_sanskrit_fragments_path, params: { paragraphs: [ @fragment.text ] }
+
+    assert_select "span.token", text: "धर्मः"
+    assert_select "span.word-entry-form"
+    assert_select ".word-sidebar, a.token, a.word-entry-form", false
+  end
+
   test "should return JSON when analyzing via GET" do
     get analyze_sanskrit_fragments_path(format: :json), params: {
       paragraphs: [ @fragment.text ]

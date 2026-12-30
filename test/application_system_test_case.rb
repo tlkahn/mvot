@@ -42,6 +42,12 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: width, height: 900, deviceScaleFactor: 1, mobile: false)
   end
 
+  # The details of the verses, from the next page on
+  def show_details(shown = true)
+    visit about_path
+    page.execute_script("localStorage.setItem('meta-state', arguments[0])", shown ? "visible" : "hidden")
+  end
+
   # From now on, what the page saves with fetch waits for finish_saves. "saves" counts it.
   def hold_saves
     page.execute_script(<<~JS)

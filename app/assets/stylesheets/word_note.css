@@ -1,0 +1,59 @@
+/* Words with a note, and the popover that shows it */
+
+:root {
+  --note-highlight: #ffe98a;
+  --note-highlight-strong: #ffd94a;
+}
+
+:root[data-theme="night"] {
+  --note-highlight: rgba(255, 214, 64, 0.32);
+  --note-highlight-strong: rgba(255, 214, 64, 0.5);
+}
+
+.has-note {
+  padding: 0 3px;
+  border-radius: 3px;
+  background: var(--note-highlight);
+}
+
+.has-note:is(:hover, :focus-visible) {
+  outline: 0;
+  background: var(--note-highlight-strong);
+}
+
+.word-note {
+  position: fixed;
+  inset: auto;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(420px, 90vw);
+  max-height: min(320px, 80vh);
+  margin: 0;
+  padding: 10px 12px;
+  overflow: auto;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--border-default);
+  border-radius: 8px;
+  box-shadow: var(--shadow-large);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.word-note p {
+  margin: 0 0 6px;
+}
+
+.word-note p:last-child {
+  margin-bottom: 0;
+}
+
+.word-note table {
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.word-note :is(th, td) {
+  padding: 4px 8px;
+  border: 1px solid var(--border-default);
+}

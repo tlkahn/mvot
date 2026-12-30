@@ -67,18 +67,11 @@
             <% if ii > 0 %>
               <span class="hyphen">-</span>
             <% end %>
-            <a href="#"
-               class="token"
+            <span class="token"
                data-line-card-target="token"
-               data-action="click->line-card#showItemDetails click->line-card#stop"
                data-form="<%= h(it.fetch('form', '')) %>"
-               data-lemma="<%= h(it.fetch('lemma', '')) %>"
-               data-pos="<%= h(it.fetch('pos', '')) %>"
                data-iast="<%= h(it['iast'] || '') %>"
-               data-sharada="<%= h(it['sharada'] || '') %>"
-               data-gram="<%= h(it.fetch('gram', '')) %>"
-               data-gloss="<%= h(it.fetch('gloss', '')) %>"
-               ><%= it.fetch("form", "") %></a>
+               data-sharada="<%= h(it['sharada'] || '') %>"><%= it.fetch("form", "") %></span>
           <% end %>
           <% if gi < fragment.analysis_data.size - 1 %> <span class="pada-gap"></span> <% end %>
         <% end %>
@@ -95,19 +88,13 @@
         <% items = group.fetch("items", []).flatten.compact %>
         <% items.each_with_index do |item, ii| %>
           <span class="word-entry">
-            <a href="#"
-               class="word-entry-form"
+            <span class="word-entry-form"
                data-line-card-target="token"
-               data-action="click->line-card#showItemDetails click->line-card#stop"
                data-form="<%= h(item.fetch('form', '')) %>"
-               data-lemma="<%= h(item.fetch('lemma', '')) %>"
-               data-pos="<%= h(item.fetch('pos', '')) %>"
                data-iast="<%= h(item['iast'] || '') %>"
-               data-sharada="<%= h(item['sharada'] || '') %>"
-               data-gram="<%= h(item.fetch('gram', '')) %>"
-               data-gloss="<%= h(item.fetch('gloss', '')) %>">
+               data-sharada="<%= h(item['sharada'] || '') %>">
               <%= item['iast'].presence || item.fetch("form", "") %>
-            </a>
+            </span>
             <%= item.fetch("lemma", "") %>
             <%= item.fetch("pos", "") %>.
             <% if item.fetch("gram", "").present? %><%= item.fetch("gram", "") %>.<% end %>

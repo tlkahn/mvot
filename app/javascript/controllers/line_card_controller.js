@@ -87,10 +87,8 @@ export default class extends Controller {
     }
 
     this.handleEscapeBinding = this.handleEscape.bind(this)
-    this.handleItemUpdateBinding = this.handleItemUpdate.bind(this)
     this.handlePopStateBinding = this.handlePopState.bind(this)
     window.addEventListener('keydown', this.handleEscapeBinding)
-    window.addEventListener('item:updated', this.handleItemUpdateBinding)
     window.addEventListener('popstate', this.handlePopStateBinding)
 
     // Restore translations toggle state from localStorage
@@ -239,30 +237,14 @@ export default class extends Controller {
     }
 
     window.removeEventListener('keydown', this.handleEscapeBinding)
-    window.removeEventListener('item:updated', this.handleItemUpdateBinding)
     window.removeEventListener('popstate', this.handlePopStateBinding)
     document.removeEventListener('turbo:before-stream-render', this.beforeStreamRenderBinding)
-  }
-
-  handleItemUpdate(e) {
-    const { id, pos, gram, gloss, notes, notesHtml } = e.detail || {}
-    if (!id) return
-
-    // Find all tokens with this ID in this card and update their data attributes
-    const tokens = this.element.querySelectorAll(`[data-id="${id}"]`)
-    tokens.forEach(token => {
-      if (pos !== undefined) token.dataset.pos = pos
-      if (gram !== undefined) token.dataset.gram = gram
-      if (gloss !== undefined) token.dataset.gloss = gloss
-      if (notes !== undefined) token.dataset.notes = notes
-      if (notesHtml !== undefined) token.dataset.notesHtml = notesHtml
-    })
   }
 
   handleEscape(event) {
     if (event.key !== 'Escape') return
 
-    // If a modal is open, let the word-sidebar controller handle it
+    // An open window handles it itself
     if (document.body.classList.contains('modal-open')) {
       return
     }
@@ -592,36 +574,6 @@ export default class extends Controller {
   csrfToken() {
     const m = document.querySelector('meta[name="csrf-token"]')
     return m ? m.content : ""
-  }
-
-  // Clicking a token shows details and peeks meta for this line
-  showItemDetails(e) {
-    e.preventDefault()
-    e.stopPropagation()
-    this.peekMeta()
-
-    const el    = e.currentTarget
-    const id    = el.dataset.id    || ""
-    const form  = el.dataset.form  || ""
-    const lemma = el.dataset.lemma || ""
-    const pos   = el.dataset.pos   || ""
-    const gram  = el.dataset.gram  || ""
-    const gloss = el.dataset.gloss || ""
-    const iast = el.dataset.iast || ""
-    const notes = el.dataset.notes || ""
-    const notesHtml = el.dataset.notesHtml || ""
-
-     // Get translation from this line card
-    const translationEn = this.hasTranslationTarget ? this.translationTarget.textContent.trim() : ""
-
-    // highlight clicked token within this card
-    this.tokenTargets?.forEach(t => t.classList.remove("selected"))
-    el.classList.add("selected")
-
-    // send details to the global sidebar including line translation
-    window.dispatchEvent(new CustomEvent("word:show", {
-      detail: { id, form, lemma, pos, gram, gloss, iast, notes, notesHtml, translationEn }
-    }))
   }
 
   // showTranslation puts this text back after the meta data was hidden
