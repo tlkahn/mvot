@@ -246,28 +246,5 @@ module ReadingsHelper
     "/manuscripts/#{path}"
   end
 
-  # The pages of a manuscript that hold the verse of a reading, each with the outlines of its lines
-  def manuscript_pages(reading)
-    reading.manuscript_lines.group_by(&:page).map do |page, lines|
-      { number: page.number, url: manuscript_image_path(page.image), rotation: page.rotation, outlines: lines.map(&:outline) }
-    end
-  end
-
   def manuscript_image?(reading) = reading.manuscript_lines.any? || dzi_path(reading).present?
-
-  # For the element that contains the button and the modal of the manuscript viewer
-  def manuscript_viewer_data(reading)
-    pages = manuscript_pages(reading)
-    if pages.any?
-      # Skim counts the pages from 0
-      spot = reading.pdf_link["page"] if reading.pdf_link.is_a?(Hash)
-      start = pages.index { |page| page[:number] == spot + 1 } if spot.is_a?(Integer)
-      return { controller: "manuscript-viewer", manuscript_viewer_pages_value: pages, manuscript_viewer_start_value: start.to_i }
-    end
-
-    x, y = pdf_to_image_coordinates(reading.pdf_link)
-
-    { controller: "manuscript-viewer", manuscript_viewer_dzi_path_value: dzi_path(reading),
-      manuscript_viewer_marker_x_value: x, manuscript_viewer_marker_y_value: y }.compact
-  end
 end

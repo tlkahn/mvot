@@ -1,6 +1,10 @@
-<article class="manuscript-view">
+<%# The verse in the manuscript: the image, next to it what the manuscript reads, and below it the text of the edition %>
+<% image = verse_image_data(@manuscript_lines, @reading, params[:page]) %>
+<% pages = image&.dig(:manuscript_viewer_pages_value) || [] %>
+<%= tag.article class: "manuscript-view", data: { controller: ("manuscript-viewer" if image),
+      action: ("turbo:before-cache@document->manuscript-viewer#tearDown" if image), **image.to_h } do %>
   <header class="manuscript-view-header">
-    <h1><%= link_to "#{@manuscript.siglum}: #{verse_name(@line)}", line_witness_path(@line, @manuscript) %></h1>
+    <h1><%= link_to "#{@manuscript.siglum}: #{verse_name(@line)}", line_witness_path(@line, @manuscript), data: { turbo_frame: "_top" } %></h1>
     <div class="manuscript-verses tool-group">
       <% { "Previous" => [ @line.previous_line, :chevron_left ], "Next" => [ @line.next_line, :chevron_right ] }.each do |name, (line, arrow)| %>
         <% if line %>
@@ -8,25 +12,58 @@
         <% end %>
       <% end %>
     </div>
+    <% if pages.any? %>
+      <div class="manuscript-pages" role="group" aria-label="Pages">
+        <%= link_to icon(:chevron_left), "#", class: "tool-btn", hidden: true, data: { manuscript_viewer_target: "previous" } %>
+        <% pages.each_with_index do |page, index| %>
+          <%= button_tag "p. #{page[:number]}", type: "button", class: "btn btn-sm btn-secondary", aria: { pressed: false },
+                data: { manuscript_viewer_target: "page", action: "manuscript-viewer#choosePage", manuscript_viewer_index_param: index } %>
+        <% end %>
+        <%= link_to icon(:chevron_right), "#", class: "tool-btn", hidden: true, data: { manuscript_viewer_target: "next" } %>
+      </div>
+    <% end %>
+    <% if pages.any? || image&.key?(:manuscript_viewer_marker_x_value) %>
+      <%= button_tag "Hide Marker", type: "button", class: "btn btn-sm btn-secondary",
+            data: { manuscript_viewer_target: "toggleBtn", action: "manuscript-viewer#toggleMarker" } %>
+    <% end %>
+    <% if turbo_frame_request? %>
+      <%= button_tag icon(:close), type: "button", class: "tool-btn", **icon_label("Close"), data: { action: "manuscript-panel#close" } %>
+    <% end %>
   </header>
   <div class="manuscript-view-body">
-    <section class="manuscript-lines">
-      <% @manuscript_lines.group_by(&:page).each do |page, lines| %>
-        <h2>p. <%= page.number %></h2>
-        <ol>
-          <% lines.each do |line| %>
-            <% reading, state = manuscript_line_reading(line) %>
-            <li value="<%= line.position %>">
-              <% if reading.present? %><span class="manuscript-reading"><%= reading %></span><% end %>
-              <span class="badge <%= line.checked ? "badge-certain" : "badge-probable" %>"><%= state %></span>
-            </li>
-          <% end %>
-        </ol>
-      <% end %>
-    </section>
+    <% if image %>
+      <div class="osd-viewer" data-manuscript-viewer-target="viewer"></div>
+    <% else %>
+      <p class="manuscript-view-empty">No image of <%= verse_name(@line) %> in <%= @manuscript.siglum %> is linked.</p>
+    <% end %>
+    <% if @manuscript_lines.any? || @readings.any? %>
+      <section class="manuscript-lines">
+        <% @manuscript_lines.group_by(&:page).each do |page, lines| %>
+          <h2>p. <%= page.number %></h2>
+          <ol>
+            <% lines.each do |line| %>
+              <% reading, state = manuscript_line_reading(line) %>
+              <li value="<%= line.position %>">
+                <% if reading.present? %><span class="manuscript-reading"><%= reading %></span><% end %>
+                <span class="badge <%= line.checked ? "badge-certain" : "badge-probable" %>"><%= state %></span>
+              </li>
+            <% end %>
+          </ol>
+        <% end %>
+        <% if @manuscript_lines.empty? %>
+          <h2>Readings</h2>
+          <ul>
+            <% @readings.each do |reading| %>
+              <li><%= link_to_if dzi_path(reading) && reading != @reading, "#{reading.lemma_text}] #{reading.apparatus_entry}",
+                        line_witness_path(@line, @manuscript, reading: reading) %></li>
+            <% end %>
+          </ul>
+        <% end %>
+      </section>
+    <% end %>
   </div>
   <section class="manuscript-edition">
     <h2>Edition</h2>
     <p><%= @line.iast.presence || @line.raw_line %></p>
   </section>
-</article>
+<% end %>

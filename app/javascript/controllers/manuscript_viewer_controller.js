@@ -1,12 +1,26 @@
 import { Controller } from "@hotwired/stimulus"
 
-// OpenSeadragon is loaded via script tag as a global
-// (it's a UMD library, not an ES module)
+// OpenSeadragon sets a global: it is a classic script and not an ES module
+const SCRIPT = "/openseadragon-4.1.1/openseadragon.min.js"
+let library
+
+function loadOpenSeadragon() {
+  return library ||= new Promise((resolve, reject) => {
+    const script = document.createElement("script")
+    script.src = SCRIPT
+    script.onload = resolve
+    script.onerror = () => {
+      library = null // The next viewer tries again
+      reject(new Error(`${SCRIPT} did not load`))
+    }
+    document.head.append(script)
+  })
+}
 
 // Shows either the pages that hold a verse, with the outlines of its lines (`pages`), or the tiles of one page with a
 // spot that was placed by hand (`dziPath` and `marker`).
 export default class extends Controller {
-  static targets = ["modal", "viewer", "toggleBtn", "page"]
+  static targets = ["viewer", "toggleBtn", "page", "previous", "next"]
   static values = {
     pages: Array,
     start: Number,
@@ -15,28 +29,10 @@ export default class extends Controller {
     markerY: Number
   }
 
-  connect() {
-    this.osd = null
-    this.marker = null
+  async connect() {
     this.markerVisible = true
-    this.boundHandleKeydown = this.handleKeydown.bind(this)
-  }
-
-  open() {
-    this.modalTarget.classList.add("ws-open")
-    document.body.classList.add("modal-open")
-
-    if (!this.osd) {
-      this.initializeViewer()
-    }
-
-    document.addEventListener("keydown", this.boundHandleKeydown)
-  }
-
-  close() {
-    this.modalTarget.classList.remove("ws-open")
-    document.body.classList.remove("modal-open")
-    document.removeEventListener("keydown", this.boundHandleKeydown)
+    await loadOpenSeadragon()
+    if (this.element.isConnected && !this.osd) this.initializeViewer()
   }
 
   initializeViewer() {
@@ -66,6 +62,18 @@ export default class extends Controller {
     this.page = this.pagesValue[index]
     this.pageTargets.forEach((button, i) => button.setAttribute("aria-pressed", i === index))
     this.osd.open({ type: "image", url: this.page.url })
+    this.linkTo(this.previousTarget, "Previous", this.page.previous)
+    this.linkTo(this.nextTarget, "Next", this.page.next)
+  }
+
+  // Blank and repeated pages are left out, so the next page is not always the next number
+  linkTo(link, name, page) {
+    link.hidden = !page
+    if (!page) return
+
+    link.href = page.url
+    link.title = `${name} page: p. ${page.number}`
+    link.setAttribute("aria-label", link.title)
   }
 
   // The outlines are in pixels of the image, so they turn and grow with it.
@@ -129,23 +137,13 @@ export default class extends Controller {
     this.marker.style.visibility = this.markerVisible ? "" : "hidden"
   }
 
-  handleKeydown(event) {
-    if (event.key === "Escape") {
-      this.close()
-    }
-  }
-
-  backdropClick(event) {
-    if (event.target.classList.contains("ws-modal-backdrop")) {
-      this.close()
-    }
-  }
-
   disconnect() {
-    if (this.osd) {
-      this.osd.destroy()
-      this.osd = null
-    }
-    document.removeEventListener("keydown", this.boundHandleKeydown)
+    this.tearDown()
+  }
+
+  // Also before Turbo keeps a copy of the page: the viewer builds itself again
+  tearDown() {
+    this.osd?.destroy()
+    this.osd = null
   }
 }

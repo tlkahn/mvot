@@ -1,0 +1,7 @@
+<%# A link with data-turbo-frame="manuscript-panel" opens its page in here, over the present one %>
+<%= tag.dialog class: "manuscript-panel", tabindex: -1, aria: { label: "Manuscript" }, data: { controller: "manuscript-panel", action: %w[
+      turbo:before-fetch-request->manuscript-panel#open turbo:frame-load->manuscript-panel#loaded close->manuscript-panel#closed
+      click->manuscript-panel#backdropClick keydown->manuscript-panel#keydown turbo:before-cache@document->manuscript-panel#close
+    ].join(" ") } do %>
+  <%= turbo_frame_tag "manuscript-panel", data: { manuscript_panel_target: "frame" } %>
+<% end %>

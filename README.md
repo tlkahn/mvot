@@ -108,7 +108,9 @@ bin/rails "manuscripts:import_lines[../sharada-htr/witnesses/A9]"
 
 This only shows what would change. To save it, put APPLY=yes in front. It makes a backup first, and it saves everything or nothing. Run it again after changes in sharada-htr: it updates what is different. If the files there do not fit together, for example because a step was not run again, it stops and says which step.
 
-The readings of the manuscript then open the page with the lines of their verse outlined. The Skim links and the spots placed by hand stay in the data, but are only shown for verses without imported lines. What the machine read is saved as a draft and never becomes a reading.
+Each verse then has a page for this manuscript, /lines/<verse>/witnesses/<manuscript>. It shows the image with the lines of the verse outlined, what each line reads, and the text of the edition. A reading that nobody checked is marked as a machine draft, and it never becomes a reading of the edition. "View Manuscript" on a reading opens the same page as a panel over the readings. In a page of mvot, any link with data-turbo-frame="manuscript-panel" does that.
+
+The Skim links and the spots placed by hand stay in the data, but are only shown for verses without imported lines.
 
 ⸻
 

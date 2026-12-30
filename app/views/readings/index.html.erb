@@ -42,7 +42,7 @@
   <% if @reading_variants.any? %>
     <div class="readings-list">
       <table class="readings-table readings-by-lemma" data-controller="witnesses"
-             data-action="pointerdown@document->witnesses#closeOutside keydown.esc@document->witnesses#escape
+             data-action="pointerover@document->witnesses#over pointerdown@document->witnesses#closeOutside keydown.esc@document->witnesses#escape
                           resize@window->witnesses#place turbo:before-cache@document->witnesses#close">
         <thead>
           <tr>

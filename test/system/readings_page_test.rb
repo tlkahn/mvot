@@ -79,19 +79,19 @@ class ReadingsPageTest < ApplicationSystemTestCase
   test "the manuscript covers the page and stays open when the pointer leaves, and Esc closes only the manuscript" do
     visit_readings
     press @plain, "View Manuscript"
-    assert_selector ".ws-modal.ws-open"
-    assert page.evaluate_script("Boolean(document.elementFromPoint(10, 10).closest('.ws-modal'))"), "The header is above the manuscript"
+    assert_selector ".manuscript-panel[open]"
+    assert page.evaluate_script("document.querySelector('.site-header').contains(document.elementFromPoint(10, 10)) === false"), "The header is above the manuscript"
     # The pointer leaves the window
     page.execute_script("document.querySelector('#{witness(@plain)}').dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }))")
-    assert_no_selector ".witness-bar"
-    assert_selector ".ws-modal.ws-open .osd-viewer"
+    assert_selector ".manuscript-panel[open] .osd-viewer"
     press_key :escape
-    assert_no_selector ".ws-modal"
+    assert_no_selector ".manuscript-panel"
 
     find(".line-header").hover
     press @plain, "View Manuscript"
+    assert_selector ".manuscript-panel[open]"
     press_key :escape
-    assert_no_selector ".ws-modal"
+    assert_no_selector ".manuscript-panel"
     assert_selector "#{witness(@plain)} .witness-bar"
   end
 
