@@ -165,4 +165,22 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     get edit_all_works_path
     assert_response :success
   end
+
+  test "edit all names the work that failed and why, and keeps what was typed" do
+    patch update_all_works_path, params: { works: {
+      @work.id => { name: "Śivasūtra", slug: "", category: "", subcategory: "" },
+      @premium_work.id => { name: "", slug: "typed" }
+    } }
+
+    assert_response :unprocessable_entity
+    assert_select ".flash-alert span", text: "Updated 1 work(s), but 1 failed. Premium Work: Name can't be blank."
+    assert_select "input[name='works[#{@premium_work.id}][slug]'][value='typed']"
+  end
+
+  test "edit all saves the other works if one fails" do
+    patch update_all_works_path, params: { works: { @premium_work.id => { name: "" }, @work.id => { name: "Śivasūtra", category: "Veda" } } }
+
+    assert_equal [ "Śivasūtra", "Veda" ], @work.reload.values_at(:name, :category)
+    assert_equal "Premium Work", @premium_work.reload.name
+  end
 end
