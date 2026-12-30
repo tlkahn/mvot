@@ -185,6 +185,13 @@ export default class extends Controller {
     }
   }
 
+  // The rest of the address stays, such as the chosen manuscript
+  chapterUrl(chapter) {
+    const params = new URLSearchParams(location.search)
+    params.set("chapter", chapter)
+    return `/works/${this.workIdValue}/lines?${params}`
+  }
+
   prevChapter(event) {
     event.preventDefault()
     try {
@@ -195,7 +202,7 @@ export default class extends Controller {
       if (currentIndex > 0) {
         const prevChapter = chapters[currentIndex - 1]
         this.closeMenu()
-        window.location.href = `/works/${this.workIdValue}/lines?chapter=${prevChapter}`
+        window.location.href = this.chapterUrl(prevChapter)
       }
     } catch (e) {
       console.error("[navigation#prevChapter]", e)
@@ -212,7 +219,7 @@ export default class extends Controller {
       if (currentIndex >= 0 && currentIndex < chapters.length - 1) {
         const nextChapter = chapters[currentIndex + 1]
         this.closeMenu()
-        window.location.href = `/works/${this.workIdValue}/lines?chapter=${nextChapter}`
+        window.location.href = this.chapterUrl(nextChapter)
       }
     } catch (e) {
       console.error("[navigation#nextChapter]", e)

@@ -177,6 +177,17 @@ class Line < ApplicationRecord
     locus.match(/\s+(.+)$/)&.[](1)
   end
 
+  # The first and the last pada, each as [chapter, verse, pada]. A verse has four, or six if it has three halves.
+  # @return [Array, nil] nil if the locus is not the number of a verse
+  def padas
+    chapter, verse, letters = transliterate_devanagari_digits(verse_reference.to_s).match(/\A(\d+)\.(\d+)([a-z]*)\z/)&.captures
+    return unless chapter
+
+    halves = iast.to_s.split("/").count(&:present?)
+    first, last = letters.presence&.then { |pada| [ pada.first, pada.last ] } || [ "a", halves > 2 ? "f" : "d" ]
+    [ [ chapter.to_i, verse.to_i, first ], [ chapter.to_i, verse.to_i, last ] ]
+  end
+
   # Convert Devanagari digits (०-९) to Arabic digits (0-9)
   def transliterate_devanagari_digits(text)
     text.tr("०-९", "0-9")

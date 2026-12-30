@@ -1,5 +1,7 @@
 <% content_for :show_meta, "true" %>
 
+<% content_for(:header_controls) { tag.div(render("shared/witness_picker"), class: "header-controls") } if @witnesses.present? %>
+
 <p><strong>Work:</strong> <%= @line.work.name %> <% if @line.locus.present? %>• <%= @line.locus %><% end %></p>
 
 <div class="columns">
@@ -8,15 +10,15 @@
 
     <%# Outside of the card, because a new analysis replaces it %>
     <div class="edit-actions">
-      <%= link_to "Back to chapter", work_lines_path(@line.work, chapter: @line.chapter), class: "btn btn-secondary" %>
+      <%= link_to "Back to chapter", work_lines_path(@line.work, chapter: @line.chapter, **witness_choice), class: "btn btn-secondary" %>
       <%= link_to "Export LaTeX", export_latex_line_path(@line), class: "btn btn-outline export-link" %>
       <div class="tool-group">
         <%= link_to icon(:form), edit_line_path(@line), class: "tool-btn", **icon_label("Edit line") %>
         <% if (previous_line = @line.previous_line) %>
-          <%= link_to icon(:chevron_left), line_path(previous_line), class: "tool-btn", **icon_label("Previous") %>
+          <%= link_to icon(:chevron_left), line_path(previous_line, **witness_choice), class: "tool-btn", **icon_label("Previous") %>
         <% end %>
         <% if (next_line = @line.next_line) %>
-          <%= link_to icon(:chevron_right), line_path(next_line), class: "tool-btn", **icon_label("Next") %>
+          <%= link_to icon(:chevron_right), line_path(next_line, **witness_choice), class: "tool-btn", **icon_label("Next") %>
         <% end %>
       </div>
     </div>

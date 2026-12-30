@@ -27,6 +27,12 @@ class Work < ApplicationRecord
 
   validates :category, inclusion: { in: CATEGORIES, allow_nil: true }
 
+  # The manuscripts with a reading in this work, by siglum: S617 before S1328
+  def witnesses
+    manuscripts.where(id: Reading.joins(:line).where(lines: { work_id: id }).select(:manuscript_id))
+               .sort_by { |manuscript| manuscript.siglum.gsub(/\d+/) { |number| number.rjust(9, "0") } }
+  end
+
   def subsection
     meta["subsection"]
   end

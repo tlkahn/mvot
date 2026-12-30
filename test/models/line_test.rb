@@ -662,4 +662,14 @@ class LineTest < ActiveSupport::TestCase
     assert_equal %w[prathama uvāca kṣepaka antima], exported.(last.id)
     assert_equal %w[prathama uvāca kṣepaka antima], exported.(headings.last.id + 1000)
   end
+  test "the padas of a verse, and none without the number of a verse" do
+    whole, half = "a / b", "a ."
+    { [ "VBT 1.2", whole ] => %w[1.2a 1.2d], [ "VBT 1.7", half ] => %w[1.7a 1.7d], [ "VBT 1.7ab", half ] => %w[1.7a 1.7b],
+      [ "VBT 1.5c", half ] => %w[1.5c 1.5c], [ "VBT 1.23", "a / b / c" ] => %w[1.23a 1.23f], [ "VBT १.१२", whole ] => %w[1.12a 1.12d],
+      [ "VBT 1.2", nil ] => %w[1.2a 1.2d], [ "VSpkC 1.1:2", whole ] => nil, [ nil, whole ] => nil, [ "VBT", whole ] => nil }.each do |(locus, iast), expected|
+      padas = Line.new(locus: locus, iast: iast).padas
+
+      expected ? assert_equal(expected, padas&.map { |chapter, verse, pada| "#{chapter}.#{verse}#{pada}" }, locus) : assert_nil(padas, locus)
+    end
+  end
 end
