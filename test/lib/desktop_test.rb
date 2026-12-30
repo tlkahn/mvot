@@ -5,7 +5,10 @@ require "timeout"
 
 # Runs the real bin/desktop, which starts the servers for the desktop window (src-tauri).
 class DesktopTest < ActiveSupport::TestCase
-  teardown { FileUtils.rm_f(log) }
+  teardown do
+    warn "bin/desktop wrote to stderr in #{name}:", File.read(errors) if !passed? && File.size?(errors)
+    FileUtils.rm_f([ log, errors ])
+  end
 
   setup { @port = TCPServer.open("127.0.0.1", 0) { |server| server.addr[1] } }
 
@@ -121,6 +124,17 @@ class DesktopTest < ActiveSupport::TestCase
     assert_match "needs Ruby #{RUBY_VERSION}", start_error("HOME" => "/nonexistent", "PATH" => "/usr/bin:/bin")
   end
 
+  # The window shows what bin/desktop writes to stdout. Bash runs the file in BASH_ENV when it starts.
+  test "tells the window only the reason, not the messages of bash" do
+    Dir.mktmpdir do |dir|
+      File.write("#{dir}/message", "echo 'child setpgid (1 to 1): Operation not permitted' >&2\n")
+      no_ruby = { "HOME" => "/nonexistent", "PATH" => "/usr/bin:/bin", "BASH_ENV" => "#{dir}/message" }
+
+      reason = "mvot needs Ruby #{RUBY_VERSION}. It was not found in ~/.rubies.\nDetails: #{Rails.root.join(log)}\n"
+      assert_equal reason, start_error(no_ruby)
+    end
+  end
+
   test "production uses the data in the home folder and needs no asset build" do
     env = { "RAILS_ENV" => "production", "SECRET_KEY_BASE_DUMMY" => "1", "DATABASE_URL" => nil, "MVOT_DATABASE" => nil }
     code = "puts ActiveRecord::Base.connection_db_config.database, Rails.application.config.assets.server"
@@ -134,10 +148,12 @@ class DesktopTest < ActiveSupport::TestCase
   def script = Rails.root.join("bin/desktop").to_s
   def env = { "RAILS_ENV" => "test", "PORT" => @port.to_s, "DESKTOP_LOG" => log, "TRANSLITERATION_API_URL" => nil }
   def log = "log/desktop_test_#{Process.pid}.log"
+  def errors = "#{log}.stderr"
 
+  # Reads only stdout, as the desktop window does. Bash can write harmless messages to stderr.
   # Open3 waits forever if bin/desktop does not stop. This says what it was doing instead.
   def run_desktop(env)
-    stdin, output, process = Open3.popen2e(env, script)
+    stdin, output, process = Open3.popen2(env, script, err: [ errors, "a" ])
     yield stdin, output, process
   ensure
     stdin.close
