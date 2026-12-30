@@ -2,7 +2,6 @@ import { Controller } from "@hotwired/stimulus"
 
 // The last save of each text. Turbo keeps copies of the pages, with their drafts, and a copy may be older.
 const saves = new Map()
-let count = 0
 
 // A text that is edited in its place on the page. A subclass says which one:
 //   text                 the saved text (get and set)
@@ -14,19 +13,15 @@ export default class extends Controller {
 
   connect() {
     this.setSaving(false) // Turbo may have kept a copy of the page from the middle of a save
-    this.element.dataset.savesBefore ??= count // a copy has it already, a page from the server does not
-    this.catchUp()
+    const save = saves.get(this.key)
+    if (save && this.element.dataset.updatedAt < save.data.updated_at) this.show(save)
   }
 
-  // Shows what was saved since the server made this page
-  catchUp() {
-    const save = saves.get(this.key)
-    if (!save || save.number <= this.element.dataset.savesBefore) return
-
-    // A field that was only opened still has the old text
-    const hasDraft = this.isOpen && ![this.text, save.text].includes(this.textareaTarget.value)
-    this.text = save.text
-    this.showSaved(save.data)
+  // A field that was only opened still has the old text
+  show({ text, data }) {
+    const hasDraft = this.isOpen && ![this.text, text].includes(this.textareaTarget.value)
+    this.text = text
+    this.showSaved(data)
     if (!hasDraft) this.showEditor(false)
   }
 
@@ -71,9 +66,10 @@ export default class extends Controller {
       if (!response.ok) throw new Error(await this.reason(response))
 
       const data = await response.json()
-      saves.set(this.key, { text, data, number: ++count })
+      const save = { text, data }
+      saves.set(this.key, save)
       // The user may have left the page, and may have come back to a copy of it
-      this.application.controllers.filter(({ key }) => key === this.key).forEach(editor => editor.catchUp())
+      this.application.controllers.filter(({ key }) => key === this.key).forEach(editor => editor.show(save))
     } catch (error) {
       console.error("Failed to save:", error)
       alert(this.failure(error))

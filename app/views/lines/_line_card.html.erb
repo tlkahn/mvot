@@ -2,6 +2,7 @@
 <%= turbo_stream_from "line_#{line.id}" %>
 <div id="line-<%= line.id %>" class="line-card devanagari"
      data-controller="line-card translation-editor iast-editor"
+     data-updated-at="<%= line.updated_at.as_json %>"
      data-line-card-line-id-value="<%= line.id %>"
      data-line-card-ingest-url-value="<%= ingest_line_path(line) %>"
      data-translation-editor-line-id-value="<%= line.id %>"

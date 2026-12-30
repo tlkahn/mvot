@@ -2,6 +2,7 @@
      data-reading-panel-target="panel"
      data-controller="editorial-notes-editor"
      data-action="reading-panel:opened->editorial-notes-editor#editIfEmpty"
+     data-updated-at="<%= reading.updated_at.as_json %>"
      data-editorial-notes-editor-reading-id-value="<%= reading.id %>"
      data-editorial-notes-editor-editorial-notes-value="<%= reading.editorial_notes %>">
   <%= render "readings/panel_header", title: "Editorial notes: #{reading.siglum}" do %>

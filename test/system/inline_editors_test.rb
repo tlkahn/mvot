@@ -153,12 +153,28 @@ class InlineEditorsTest < ApplicationSystemTestCase
     assert_shown EDITORS["translation"]
   end
 
+  test "a card that the server made before the save shows the saved text" do
+    open_editor(EDITORS["translation"])
+    card = page.evaluate_async_script("fetch(location).then(page => page.text()).then(arguments[0])")
+    field.set("A new translation")
+    click_button "Save"
+    assert_no_selector "textarea"
+    page.execute_script(<<~JS, card, "line-#{@line.id}")
+      const card = new DOMParser().parseFromString(arguments[0], "text/html").getElementById(arguments[1])
+      Turbo.renderStreamMessage(`<turbo-stream action="replace" target="${card.id}"><template>${card.outerHTML}</template></turbo-stream>`)
+      window.replaced = document.getElementById(card.id)
+    JS
+    page.document.synchronize { raise Capybara::ExpectationNotMet, "Not replaced" if page.evaluate_script("window.replaced.isConnected") }
+
+    assert_shown EDITORS["translation"]
+  end
+
   test "a page from the server wins over an older save" do
     open_editor(EDITORS["translation"])
     field.set("A new translation")
     click_button "Save"
     assert_no_selector "textarea"
-    @line.update_columns(translation_en: "Changed elsewhere")
+    @line.reload.update!(translation_en: "Changed elsewhere")
     leave
     turbo_visit line_path(@line)
 
