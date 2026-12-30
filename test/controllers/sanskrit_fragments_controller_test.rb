@@ -411,6 +411,14 @@ class SanskritFragmentsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".word-by-word-container .word-entry", minimum: 1
   end
 
+  test "each word of a fragment is a row with its form, lemma, grammar and meaning" do
+    post_with_api_key analyze_text_sanskrit_fragments_path, params: { text: @fragment.text }
+
+    assert_equal [ [ "धर्मः", "धर्म", "noun m.sg.nom", "righteousness" ], [ "रक्षति", "रक्ष्", "verb 3.sg.pres", "protects" ],
+                   [ "रक्षितः", "रक्षित", "ppp m.sg.nom", "protected" ] ], rows_of_words
+    assert_select ".word-entry-form[data-id]", 0
+  end
+
   # Caching behavior tests
 
   test "should use cached fragment when text already analyzed" do

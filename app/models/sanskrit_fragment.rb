@@ -65,6 +65,13 @@ class SanskritFragment < ApplicationRecord
     nil
   end
 
+  # The words of the analysis, as the words of a verse, but they are not saved
+  def word_groups
+    analysis_data.to_a.map do |group|
+      group.fetch("items", []).flatten.compact.map { |item| Item.new(item.slice("form", "lemma", "pos", "gram", "gloss", "iast", "sharada")) }
+    end
+  end
+
   # Populate missing script fields by transliterating from Devanagari
   def populate_script_fields!
     return if devanagari.blank?

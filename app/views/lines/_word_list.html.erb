@@ -1,0 +1,13 @@
+<%# The word analysis. words: the words of the verse. line: the verse, or nil for a text that is in no work %>
+<ul class="word-by-word-container" data-line-card-target="wordByWord" data-meta>
+  <% adopted = line ? adopted_readings(line) : {} %>
+  <% words.each do |word| %>
+    <% reading = adopted[word.iast] %>
+    <li class="word-entry<%= " word-entry--has-notes" if word.notes.present? %><%= " word-entry--adopted-variant" if reading %>">
+      <a href="#" class="word-entry-form" <%= word_data word, line %>><%= word.form %></a>
+      <span class="word-lemma<%= " adopted-reading" if reading %>"<% if reading %> title="<%= reading %>"<% end %>><%= word.lemma %></span>
+      <%= word_grammar word %>
+      <span class="word-meaning"><%= word.gloss %></span>
+    </li>
+  <% end %>
+</ul>

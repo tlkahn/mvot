@@ -76,7 +76,7 @@ class LinesController < ApplicationController
 
     respond_to do |format|
       format.turbo_stream
-      format.html { render partial: "lines/decomp_dash", locals: { line: @line } }
+      format.html { render partial: "lines/split_words", locals: { groups: @line.originals.map(&:items), line: @line } }
     end
   end
 
