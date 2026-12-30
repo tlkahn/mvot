@@ -24,4 +24,21 @@ Capybara::Selenium::Driver::ChromeDriver.prepend NewChrome
 
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   driven_by :selenium, using: :headless_chrome, screen_size: [ 1400, 1400 ]
+
+  private
+
+  # From now on, what the page saves with fetch waits for finish_saves. "saves" counts it.
+  def hold_saves
+    page.execute_script(<<~JS)
+      const send = window.fetch
+      const gate = new Promise(resolve => { window.finishSaves = resolve })
+      window.saves = 0
+      window.fetch = async (url, options) => {
+        if (options?.method === "PATCH") { window.saves++; await gate }
+        return send(url, options)
+      }
+    JS
+  end
+
+  def finish_saves = page.execute_script("finishSaves()")
 end

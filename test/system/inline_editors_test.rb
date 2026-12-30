@@ -1,0 +1,149 @@
+require "application_system_test_case"
+
+# What the editors inside the page have in common, above all while a save runs
+class InlineEditorsTest < ApplicationSystemTestCase
+  setup do
+    @line = lines(:one)
+    @line.update_columns(iast: "jagadarṇavamagnānāṃ")
+    @reading = readings(:kashmir_orthographic_variant)
+  end
+
+  EDITORS = {
+    "translation" => { button: "Edit translation", field: :translation_en, new: "A new translation" },
+    "verse text" => { button: "Edit IAST text", field: :iast, new: "tārakaṃ" },
+    "notes" => { button: "Edit editorial notes", field: :editorial_notes, new: "A new note" }
+  }
+
+  EDITORS.each do |name, editor|
+    test "#{name}: a save closes the editor, and the next edit starts with the saved text" do
+      open_editor(editor)
+      field.set(editor[:new])
+      click_button "Save"
+      assert_no_selector "textarea"
+      assert_equal editor[:new], saved_text(editor)
+      click_edit(editor)
+
+      assert_equal editor[:new], field.value
+      assert_button "Save"
+    end
+
+    test "#{name}: Esc closes the editor and drops the change" do
+      open_editor(editor)
+      field.send_keys "draft", :escape
+      assert_no_selector "textarea"
+      click_edit(editor)
+
+      assert_equal saved_text(editor), field.value
+    end
+
+    test "#{name}: no text can be typed while a save runs, and the field keeps the focus" do
+      start_saving(editor)
+      press_keys "lost"
+
+      assert_equal editor[:new], field.value
+      assert_equal field, page.active_element
+      finish_saves
+      assert_no_selector "textarea"
+      assert_equal editor[:new], saved_text(editor)
+    end
+
+    test "#{name}: a second Ctrl+Enter during a save sends no second request" do
+      start_saving(editor)
+      press_keys [ :control, :enter ]
+
+      assert_equal 1, page.evaluate_script("saves")
+    end
+
+    test "#{name}: Esc during a save does nothing, and the page does not see the key" do
+      start_saving(editor)
+      page.execute_script("addEventListener('keydown', () => { window.keyReachedPage = true })")
+      press_keys :escape
+
+      assert_equal editor[:new], field.value
+      assert_nil page.evaluate_script("window.keyReachedPage")
+      finish_saves
+      assert_no_selector "textarea"
+    end
+
+    test "#{name}: after a failed save the text is still there and can be changed and saved" do
+      record(editor).class.any_instance.stubs(:update).returns(false)
+      start_saving(editor)
+      press_keys :escape
+      finish_saves
+      within("dialog") { click_button "OK" }
+      assert_equal editor[:new], field.value
+      record(editor).class.any_instance.unstub(:update)
+      field.click # the dialog took the caret
+      press_keys [ :end, "m" ]
+      click_button "Save"
+
+      assert_no_selector "textarea"
+      assert_equal "#{editor[:new]}m", saved_text(editor)
+    end
+  end
+
+  EDITORS.except("notes").each do |name, editor| # the notes block their button
+    test "#{name}: Edit does not reset the text of an open editor" do
+      open_editor(editor)
+      field.set("My draft")
+      click_edit(editor)
+
+      assert_equal "My draft", field.value
+      assert_equal field, page.active_element
+    end
+  end
+
+  test "after leaving the page during a save and coming back, the text can be edited" do
+    start_saving(EDITORS["notes"])
+    page.execute_script("Turbo.visit('/settings')")
+    assert_selector "h1", text: "Settings"
+    page.go_back
+    assert_selector "textarea"
+    assert_button "Save"
+    field.send_keys "m"
+
+    assert_equal "A new notem", field.value
+  end
+
+  private
+
+  def open_editor(editor)
+    if editor[:field] == :editorial_notes
+      visit line_readings_path(@line)
+      wait_for_controllers
+      find("#reading-#{@reading.id} .siglum").hover
+      within("#reading-#{@reading.id}") { click_button "Editorial notes" }
+    else
+      # The buttons of a verse are part of the meta data, which is hidden at first
+      visit work_lines_path(@line.work)
+      page.execute_script("localStorage.setItem('meta-state', 'visible')")
+      visit work_lines_path(@line.work)
+      wait_for_controllers
+    end
+    click_edit(editor)
+  end
+
+  def start_saving(editor)
+    open_editor(editor)
+    field.set(editor[:new])
+    hold_saves
+    press_keys [ :control, :enter ]
+    assert_button "Saving...", disabled: true
+  end
+
+  def wait_for_controllers
+    page.document.synchronize do
+      connected = page.evaluate_script("Boolean(window.Stimulus?.controllers.some(c => c.identifier.endsWith('-editor')))")
+      raise Capybara::ElementNotFound, "The page is not ready" unless connected
+    end
+  end
+
+  def click_edit(editor)
+    within(editor[:field] == :editorial_notes ? "#reading-#{@reading.id}-notes" : "#line-#{@line.id}") { click_button editor[:button] }
+  end
+
+  def field = find("textarea")
+  def press_keys(keys) = page.active_element.send_keys(keys)
+  def record(editor) = editor[:field] == :editorial_notes ? @reading : @line
+  def saved_text(editor) = record(editor).reload[editor[:field]]
+end

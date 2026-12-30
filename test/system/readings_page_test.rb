@@ -218,16 +218,12 @@ class ReadingsPageTest < ApplicationSystemTestCase
 
   test "a diff that is opened while an emptied note is being saved stays open" do
     visit_readings
-    page.execute_script(<<~JS)
-      const send = window.fetch
-      const gate = new Promise(resolve => { window.finishSaving = resolve })
-      window.fetch = async (...request) => { await gate; return send(...request) }
-    JS
+    hold_saves
     edit_note @noted, ""
     press @noted, "Diff"
     assert_selector ".reading-panel .reading-diff"
     assert_selector "#{witness(@noted)} .note-dot"
-    page.execute_script("finishSaving()")
+    finish_saves
 
     assert_no_selector "#{witness(@noted)} .note-dot"
     assert_selector ".reading-panel .reading-diff"

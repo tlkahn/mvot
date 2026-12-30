@@ -2,6 +2,7 @@
 
 pin "application"
 pin "dialogs"
+pin "inline_editor"
 pin "visited_pages"
 pin "@hotwired/turbo-rails", to: "turbo.min.js"
 pin "@hotwired/stimulus", to: "stimulus.min.js"
