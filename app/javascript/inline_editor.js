@@ -36,6 +36,7 @@ export default class extends Controller {
     if (this.saving) return
 
     const text = this.textareaTarget.value
+    this.textareaTarget.focus() // a click on Save took it, and the button is about to be disabled
     this.setSaving(true)
     try {
       const response = await fetch(this.url, {

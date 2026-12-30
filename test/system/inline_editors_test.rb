@@ -81,6 +81,21 @@ class InlineEditorsTest < ApplicationSystemTestCase
     end
   end
 
+  EDITORS.each do |name, editor|
+    test "#{name}: after a click on Save the field has the focus, and the page does not see Esc" do
+      open_editor(editor)
+      field.set(editor[:new])
+      hold_saves
+      click_button "Save"
+      assert_button "Saving...", disabled: true
+      page.execute_script("addEventListener('keydown', () => { window.keyReachedPage = true })")
+      press_keys :escape
+
+      assert_equal field, page.active_element
+      assert_nil page.evaluate_script("window.keyReachedPage")
+    end
+  end
+
   EDITORS.except("notes").each do |name, editor| # the notes block their button
     test "#{name}: Edit does not reset the text of an open editor" do
       open_editor(editor)
