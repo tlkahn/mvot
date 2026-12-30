@@ -73,13 +73,122 @@ class InlineEditorsTest < ApplicationSystemTestCase
       within("dialog") { click_button "OK" }
       assert_equal editor[:new], field.value
       record(editor).class.any_instance.unstub(:update)
-      field.click # the dialog took the caret
-      press_keys [ :end, "m" ]
+      press_keys "m"
       click_button "Save"
 
       assert_no_selector "textarea"
       assert_equal "#{editor[:new]}m", saved_text(editor)
     end
+  end
+
+  EDITORS.each do |name, editor|
+    test "#{name}: after a click on Save the field has the focus, and the page does not see Esc" do
+      open_editor(editor)
+      field.set(editor[:new])
+      hold_saves
+      click_button "Save"
+      assert_button "Saving...", disabled: true
+      page.execute_script("addEventListener('keydown', () => { window.keyReachedPage = true })")
+      press_keys :escape
+
+      assert_equal field, page.active_element
+      assert_nil page.evaluate_script("window.keyReachedPage")
+    end
+  end
+
+  EDITORS.each do |name, editor|
+    test "#{name}: a save that ends while the page is closed is shown after coming back" do
+      start_saving(editor)
+      leave
+      finish_saves
+      page.document.synchronize { raise Capybara::ExpectationNotMet, "Not saved" unless saved_text(editor) == editor[:new] }
+      page.go_back
+      assert_no_selector "h1", text: "Settings"
+
+      assert_shown editor
+    end
+
+    test "#{name}: a save that ends after coming back is shown" do
+      start_saving(editor)
+      leave
+      page.go_back
+      assert_selector "textarea"
+      finish_saves
+
+      assert_shown editor
+    end
+  end
+
+  test "a draft typed after coming back stays open when the save ends, and Esc shows the saved text" do
+    start_saving(EDITORS["translation"])
+    leave
+    page.go_back
+    field.send_keys " and more"
+    finish_saves
+    assert_selector ".translation-container p", text: /\AA new translation\z/, visible: :all
+    assert_equal "A new translation and more", field.value
+    field.send_keys :escape
+
+    assert_no_selector "textarea"
+    assert_text(/^A new translation$/)
+  end
+
+  test "a text saved on another page is shown after going back, and a draft there is kept" do
+    open_editor(EDITORS["verse text"])
+    field.set("My draft")
+    save_in_list "A new translation"
+    page.go_back
+    assert_link "Back to chapter"
+
+    assert_equal "My draft", field.value
+    assert_selector ".translation-container", text: /\AA new translation\z/
+  end
+
+  test "an editor that was only open does not bring back the old text" do
+    open_editor(EDITORS["translation"])
+    save_in_list "A new translation"
+    page.go_back
+    assert_link "Back to chapter"
+
+    assert_shown EDITORS["translation"]
+  end
+
+  test "a card that the server made before the save shows the saved text" do
+    open_editor(EDITORS["translation"])
+    card = page.evaluate_async_script("fetch(location).then(page => page.text()).then(arguments[0])")
+    field.set("A new translation")
+    click_button "Save"
+    assert_no_selector "textarea"
+    page.execute_script(<<~JS, card, "line-#{@line.id}")
+      const card = new DOMParser().parseFromString(arguments[0], "text/html").getElementById(arguments[1])
+      Turbo.renderStreamMessage(`<turbo-stream action="replace" target="${card.id}"><template>${card.outerHTML}</template></turbo-stream>`)
+      window.replaced = document.getElementById(card.id)
+    JS
+    page.document.synchronize { raise Capybara::ExpectationNotMet, "Not replaced" if page.evaluate_script("window.replaced.isConnected") }
+
+    assert_shown EDITORS["translation"]
+  end
+
+  test "a page from the server wins over an older save" do
+    open_editor(EDITORS["translation"])
+    field.set("A new translation")
+    click_button "Save"
+    assert_no_selector "textarea"
+    @line.reload.update!(translation_en: "Changed elsewhere")
+    leave
+    turbo_visit line_path(@line)
+
+    assert_text "Changed elsewhere"
+    assert_no_text "A new translation"
+  end
+
+  test "verse text: if it cannot be saved, the message says why" do
+    TransliterationService.any_instance.stubs(:healthy?).returns(false)
+    open_editor(EDITORS["verse text"])
+    field.set("tārakaṃ")
+    click_button "Save"
+
+    assert_selector "dialog", text: "Failed to save: Transliteration service is unavailable. Please try again later."
   end
 
   EDITORS.except("notes").each do |name, editor| # the notes block their button
@@ -95,8 +204,7 @@ class InlineEditorsTest < ApplicationSystemTestCase
 
   test "after leaving the page during a save and coming back, the text can be edited" do
     start_saving(EDITORS["notes"])
-    page.execute_script("Turbo.visit('/settings')")
-    assert_selector "h1", text: "Settings"
+    leave
     page.go_back
     assert_selector "textarea"
     assert_button "Save"
@@ -114,10 +222,7 @@ class InlineEditorsTest < ApplicationSystemTestCase
       find("#reading-#{@reading.id} .siglum").hover
       within("#reading-#{@reading.id}") { click_button "Editorial notes" }
     else
-      # The buttons of a verse are part of the meta data, which is hidden at first
-      visit work_lines_path(@line.work)
-      page.execute_script("localStorage.setItem('meta-state', 'visible')")
-      visit work_lines_path(@line.work)
+      visit line_path(@line)
       wait_for_controllers
     end
     click_edit(editor)
@@ -136,6 +241,32 @@ class InlineEditorsTest < ApplicationSystemTestCase
       connected = page.evaluate_script("Boolean(window.Stimulus?.controllers.some(c => c.identifier.endsWith('-editor')))")
       raise Capybara::ElementNotFound, "The page is not ready" unless connected
     end
+  end
+
+  def turbo_visit(path)
+    page.execute_script("Turbo.visit(arguments[0])", path)
+    assert_current_path path
+    assert_no_selector "html[aria-busy]"
+  end
+
+  def leave = turbo_visit("/settings")
+
+  def save_in_list(translation)
+    page.execute_script("localStorage.setItem('meta-state', 'visible')") # the list shows the buttons only then
+    turbo_visit work_lines_path(@line.work)
+    click_edit(EDITORS["translation"])
+    field.set(translation)
+    click_button "Save"
+    assert_no_selector "textarea"
+  end
+
+  # On the page, and in the field of the next edit
+  def assert_shown(editor)
+    assert_no_selector "textarea"
+    text = editor[:field] == :iast ? @line.reload.raw_line : editor[:new]
+    assert_selector ".line-card p, .editorial-notes-content", text: text
+    click_edit(editor)
+    assert_equal editor[:new], field.value
   end
 
   def click_edit(editor)

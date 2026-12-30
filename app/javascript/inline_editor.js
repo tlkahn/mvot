@@ -1,5 +1,8 @@
 import { Controller } from "@hotwired/stimulus"
 
+// The last save of each text. Turbo keeps copies of the pages, with their drafts, and a copy may be older.
+const saves = new Map()
+
 // A text that is edited in its place on the page. A subclass says which one:
 //   text                 the saved text (get and set)
 //   url, params(text)    where and how it is saved
@@ -10,7 +13,19 @@ export default class extends Controller {
 
   connect() {
     this.setSaving(false) // Turbo may have kept a copy of the page from the middle of a save
+    const save = saves.get(this.key)
+    if (save && this.element.dataset.updatedAt < save.data.updated_at) this.show(save)
   }
+
+  // A field that was only opened still has the old text
+  show({ text, data }) {
+    const hasDraft = this.isOpen && ![this.text, text].includes(this.textareaTarget.value)
+    this.text = text
+    this.showSaved(data)
+    if (!hasDraft) this.showEditor(false)
+  }
+
+  get key() { return `${this.identifier} ${this.url}` }
 
   edit(e) {
     this.stop(e)
@@ -36,6 +51,7 @@ export default class extends Controller {
     if (this.saving) return
 
     const text = this.textareaTarget.value
+    this.textareaTarget.focus() // a click on Save took it, and the button is about to be disabled
     this.setSaving(true)
     try {
       const response = await fetch(this.url, {
@@ -47,18 +63,27 @@ export default class extends Controller {
         },
         body: JSON.stringify(this.params(text))
       })
-      if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`)
+      if (!response.ok) throw new Error(await this.reason(response))
 
       const data = await response.json()
-      this.text = text
-      this.showSaved(data)
-      this.showEditor(false)
+      const save = { text, data }
+      saves.set(this.key, save)
+      // The user may have left the page, and may have come back to a copy of it
+      this.application.controllers.filter(({ key }) => key === this.key).forEach(editor => editor.show(save))
     } catch (error) {
       console.error("Failed to save:", error)
       alert(this.failure(error))
     } finally {
       this.setSaving(false)
     }
+  }
+
+  // A record that is not valid comes back as { field: [messages] }, with "base" for the record as a whole
+  async reason(response) {
+    const errors = Object.entries(await response.json().catch(() => ({})))
+    const messages = errors.filter(([, list]) => Array.isArray(list))
+                           .flatMap(([field, list]) => list.map(message => field === "base" ? message : `${field} ${message}`))
+    return messages.join(" ") || `HTTP error! status: ${response.status}`
   }
 
   // The field is not disabled, because that would take the focus away

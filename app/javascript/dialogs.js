@@ -15,6 +15,10 @@ export function ask(message, _form, _submitter, { cancel = true } = {}) {
 
   return new Promise(resolve => dialog.addEventListener("close", () => {
     dialog.remove()
+    // The browser gives the focus back, but Chrome has moved the caret to the button that was clicked
+    const focused = document.activeElement
+    focused.blur()
+    focused.focus({ preventScroll: true })
     resolve(dialog.returnValue === "ok")
   }, { once: true }))
 }
