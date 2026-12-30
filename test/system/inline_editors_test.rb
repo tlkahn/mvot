@@ -136,17 +136,21 @@ class InlineEditorsTest < ApplicationSystemTestCase
   test "a text saved on another page is shown after going back, and a draft there is kept" do
     open_editor(EDITORS["verse text"])
     field.set("My draft")
-    page.execute_script("localStorage.setItem('meta-state', 'visible')") # the list shows the buttons only then
-    turbo_visit work_lines_path(@line.work)
-    click_edit(EDITORS["translation"])
-    field.set("A new translation")
-    click_button "Save"
-    assert_no_selector "textarea"
+    save_in_list "A new translation"
     page.go_back
     assert_link "Back to chapter"
 
     assert_equal "My draft", field.value
     assert_selector ".translation-container", text: /\AA new translation\z/
+  end
+
+  test "an editor that was only open does not bring back the old text" do
+    open_editor(EDITORS["translation"])
+    save_in_list "A new translation"
+    page.go_back
+    assert_link "Back to chapter"
+
+    assert_shown EDITORS["translation"]
   end
 
   test "a page from the server wins over an older save" do
@@ -230,6 +234,15 @@ class InlineEditorsTest < ApplicationSystemTestCase
   end
 
   def leave = turbo_visit("/settings")
+
+  def save_in_list(translation)
+    page.execute_script("localStorage.setItem('meta-state', 'visible')") # the list shows the buttons only then
+    turbo_visit work_lines_path(@line.work)
+    click_edit(EDITORS["translation"])
+    field.set(translation)
+    click_button "Save"
+    assert_no_selector "textarea"
+  end
 
   # On the page, and in the field of the next edit
   def assert_shown(editor)

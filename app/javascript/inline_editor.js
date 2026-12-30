@@ -23,7 +23,8 @@ export default class extends Controller {
     const save = saves.get(this.key)
     if (!save || save.number <= this.element.dataset.savesBefore) return
 
-    const hasDraft = this.isOpen && this.textareaTarget.value !== save.text
+    // A field that was only opened still has the old text
+    const hasDraft = this.isOpen && ![this.text, save.text].includes(this.textareaTarget.value)
     this.text = save.text
     this.showSaved(save.data)
     if (!hasDraft) this.showEditor(false)
