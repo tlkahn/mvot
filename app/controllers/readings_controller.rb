@@ -1,5 +1,5 @@
 class ReadingsController < ApplicationController
-  before_action :set_reading, only: %i[show edit update destroy generate_editorial_notes]
+  before_action :set_reading, only: %i[show edit update destroy]
   before_action :set_line, only: %i[new create]
 
   # GET /readings or /readings.json
@@ -68,25 +68,6 @@ class ReadingsController < ApplicationController
     respond_to do |format|
       format.html { redirect_to line_readings_path(line), status: :see_other, notice: "Reading was successfully destroyed." }
       format.json { head :no_content }
-    end
-  end
-
-  # POST /readings/:id/generate_editorial_notes
-  def generate_editorial_notes
-    line = @reading.line
-    force = params[:force] == "true"
-
-    Rails.logger.info "=== ReadingsController#generate_editorial_notes called for Reading #{@reading.id} ==="
-    Rails.logger.info "Force regenerate: #{force}"
-
-    # Enqueue background job for long-running LLM analysis
-    EditorialNotesJob.perform_later(@reading.id, force: force)
-
-    respond_to do |format|
-      # The page already shows the button as loading, and the job replaces it when it is done.
-      format.turbo_stream { head :accepted }
-      format.html { redirect_to line_readings_path(line), notice: "Generating editorial notes..." }
-      format.json { render json: { success: true, message: "Job enqueued", reading_id: @reading.id } }
     end
   end
 

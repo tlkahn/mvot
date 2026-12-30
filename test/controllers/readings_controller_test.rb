@@ -188,11 +188,23 @@ class ReadingsControllerTest < ActionDispatch::IntegrationTest
     assert_empty html.css("script")
   end
 
-  # The job can finish before this response arrives. A "loading" button in it would then replace the finished one.
-  test "starting editorial notes leaves the button to the job" do
-    post generate_editorial_notes_reading_path(@reading), headers: { "Accept" => "text/vnd.turbo-stream.html, text/html, application/json" }
+  test "readings are adopted, and notes generated, only from the console" do
+    get line_readings_path(@line)
 
-    assert_response :accepted
-    assert_empty response.body
+    assert_empty css_select(".readings-table th").map { |th| th.text.strip } & [ "Adopt", "AI Notes" ]
+    assert_empty Rails.application.routes.routes.map(&:name).compact.grep(/adopt|generate_editorial/)
+  end
+
+  test "an adopted reading keeps its tick, its colour and its place in the verse" do
+    @line.skip_iast_sync = true
+    @line.update!(iast: "जगद् श्रुतं मग्नानां")
+    @line.adopt_variant!(@reading.lemma_text, @reading.reading_text)
+    get line_readings_path(@line)
+
+    assert_select "tr.adopted-variant", count: 1 do
+      assert_select ".reading-text", text: /श्रुतम्/
+      assert_select ".adopted-badge", text: "✓"
+    end
+    assert_select ".line-iast", text: "जगद् श्रुतम् मग्नानां"
   end
 end

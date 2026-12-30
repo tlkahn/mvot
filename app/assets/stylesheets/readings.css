@@ -926,9 +926,7 @@
 /* Hide columns on narrow screens */
 @media (max-width: 1024px) {
   .hide-on-narrow,
-  .reading-editorial-notes,
-  .reading-adopt,
-  .reading-ai-notes {
+  .reading-editorial-notes {
     display: none;
   }
 }
@@ -1160,31 +1158,6 @@
   vertical-align: middle;
 }
 
-.reading-adopt {
-  white-space: nowrap;
-}
-
-.btn-outline-primary {
-  color: #28a745;
-  background: rgba(40, 167, 69, 0.1);
-  border: 1px solid rgba(40, 167, 69, 0.3);
-  border-radius: 4px;
-}
-
-.btn-outline-primary:hover {
-  background: rgba(40, 167, 69, 0.2);
-}
-
-.btn-outline-secondary {
-  color: #6c757d;
-  background: rgba(108, 117, 125, 0.1);
-  border: 1px solid rgba(108, 117, 125, 0.3);
-  border-radius: 4px;
-}
-
-.btn-outline-secondary:hover {
-  background: rgba(108, 117, 125, 0.2);
-}
 
 .btn-sm {
   padding: 0.25rem 0.5rem;
@@ -1276,27 +1249,6 @@
 
 :root[data-theme="night"] .readings-table tbody tr.lemma-group-1.adopted-variant {
   background-color: rgba(40, 167, 69, 0.18);
-}
-
-/* AI Notes button colors for night theme */
-:root[data-theme="night"] .btn-outline-primary {
-  color: #5dd879;
-  background: rgba(40, 167, 69, 0.2);
-  border-color: rgba(40, 167, 69, 0.4);
-}
-
-:root[data-theme="night"] .btn-outline-primary:hover {
-  background: rgba(40, 167, 69, 0.35);
-}
-
-:root[data-theme="night"] .btn-outline-secondary {
-  color: #adb5bd;
-  background: rgba(108, 117, 125, 0.2);
-  border-color: rgba(108, 117, 125, 0.4);
-}
-
-:root[data-theme="night"] .btn-outline-secondary:hover {
-  background: rgba(108, 117, 125, 0.35);
 }
 
 /* Lemma highlight colors for night theme - deeper, muted tones */

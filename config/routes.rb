@@ -38,14 +38,9 @@ Rails.application.routes.draw do
     member do
       get :export_latex
       post :ingest  # POST /lines/:id/ingest
-      post :adopt_variant  # POST /lines/:id/adopt_variant
-      delete :unadopt_variant  # DELETE /lines/:id/unadopt_variant
     end
     resource :history, only: [ :show ], controller: "histories"
     resources :readings, shallow: true do
-      member do
-        post :generate_editorial_notes  # POST /readings/:id/generate_editorial_notes
-      end
       resource :history, only: [ :show ], controller: "histories"
     end
     collection do

@@ -1,6 +1,5 @@
 <div class="readings-index">
   <% if @line %>
-    <%= turbo_stream_from "line_#{@line.id}_readings" %>
     <div class="line-header">
       <div class="line-reference">
         <% display_text = @line.locus.presence || @line.anchor_range %>
@@ -46,10 +45,6 @@
             <th>Reading</th>
             <th>Diff</th>
             <th class="hide-on-narrow">Editorial Notes</th>
-            <% if @line %>
-              <th class="hide-on-narrow">Adopt</th>
-              <th class="hide-on-narrow" title="Generate philological notes using AI">AI Notes</th>
-            <% end %>
           </tr>
         </thead>
         <tbody id="reading-variants-tbody">
@@ -62,7 +57,6 @@
               <%= render partial: "readings/variant_row", locals: {
                 variant: variant,
                 unique_lemmas: unique_lemmas,
-                line: @line,
                 group_index: group_index,
                 is_first_in_group: variant_index == 0,
                 is_last_in_group: variant_index == variants.size - 1
