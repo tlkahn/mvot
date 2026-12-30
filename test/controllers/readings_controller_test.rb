@@ -180,11 +180,67 @@ class ReadingsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to line_readings_path(@reading.line)
   end
 
-  # The job can finish before this response arrives. A "loading" button in it would then replace the finished one.
-  test "starting editorial notes leaves the button to the job" do
-    post generate_editorial_notes_reading_path(@reading), headers: { "Accept" => "text/vnd.turbo-stream.html, text/html, application/json" }
+  test "the JSON of a reading has its note as safe HTML" do
+    patch reading_path(@reading, format: :json), params: { reading: { editorial_notes: "- one\n- two\n\n<script>alert(1)</script>" } }
 
-    assert_response :accepted
-    assert_empty response.body
+    html = Nokogiri::HTML5.fragment(response.parsed_body["editorial_notes_html"].to_s)
+    assert_equal %w[one two], html.css("ul li").map(&:text)
+    assert_empty html.css("script")
+  end
+
+  test "readings are adopted, and notes generated, only from the console" do
+    get line_readings_path(@line)
+
+    assert_empty css_select(".readings-table th").map { |th| th.text.strip } & [ "Adopt", "AI Notes" ]
+    assert_empty Rails.application.routes.routes.map(&:name).compact.grep(/adopt|generate_editorial/)
+  end
+
+  test "an adopted reading keeps its tick, its colour and its place in the verse" do
+    @line.skip_iast_sync = true
+    @line.update!(iast: "जगद् श्रुतं मग्नानां")
+    @line.adopt_variant!(@reading.lemma_text, @reading.reading_text)
+    get line_readings_path(@line)
+
+    assert_select "tr.adopted-variant", count: 1 do
+      assert_select ".reading-text", text: /श्रुतम्/
+      assert_select ".adopted-badge", text: "✓"
+    end
+    assert_select ".line-iast", text: "जगद् श्रुतम् मग्नानां"
+  end
+
+  test "notes and diff are panels below the reading, opened from each witness" do
+    get line_readings_path(@line)
+    witnesses = [ @reading, readings(:kashmir_orthographic_variant) ]
+
+    assert_empty css_select(".readings-table th").map { |th| th.text.strip } & [ "Diff", "Editorial Notes" ]
+    diffs = witnesses.map { |witness| css_select("#reading-#{witness.id} [title=Diff]").first["aria-controls"] }
+    assert_equal 1, diffs.uniq.size
+    assert_select "tr[hidden] ##{diffs.first}[hidden] .diff-added", text: "म"
+    witnesses.each do |witness|
+      controls = css_select("#reading-#{witness.id} [title='Editorial notes']").first["aria-controls"]
+      assert_select "tr[hidden] ##{controls}[hidden]", text: /#{witness.siglum}/
+    end
+    assert_select ".witness--noted", count: 2
+    assert_select "#reading-#{witnesses.last.id}.witness--noted", text: /has a note/
+  end
+
+  test "each lemma is shown once, in its colour, above its readings" do
+    get line_readings_path(@line)
+
+    assert_equal %w[Reading Witnesses], css_select(".readings-table thead th").map(&:text)
+    rows = css_select(".readings-table tr:not([hidden])").drop(1).map { |row| row.at_css("th, .reading-text").text.squish }
+    lemma = rows.index("श्रुतं")
+    assert_equal [ "श्रुतम्", "श्रुतो(?!)" ], rows[lemma + 1, 2].sort
+    assert_equal 1, rows.count("श्रुतं")
+    colours = css_select(".readings-table th .lemma-highlight").map { |heading| heading["class"][/lemma-color-\d+/] }
+    assert_equal @line.unique_lemmas_by_iast_position.size, colours.uniq.size
+  end
+
+  test "all readings have the same layout, without a line" do
+    get readings_path
+
+    assert_response :success
+    assert_select ".readings-table th .lemma-highlight", count: Reading.distinct.count(:lemma_text)
+    assert_select ".witness", count: Reading.count
   end
 end

@@ -26,6 +26,10 @@
 }
 
 .line-reference {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
   margin-bottom: 8px;
 }
 
@@ -50,10 +54,8 @@
 
 .readings-actions {
   display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-top: 12px;
-  margin-bottom: 16px;
+  flex: none;
+  gap: 2px;
 }
 
 .inline-error-msg {
@@ -89,37 +91,6 @@
 .lemma-color-10 { background-color: #FFB4D4; } /* Rose */
 .lemma-color-11 { background-color: #D4B4FF; } /* Purple */
 
-.readings-actions {
-  margin-bottom: 1.5rem;
-  display: flex;
-  gap: 0.5rem;
-}
-
-/* Reading Groups */
-.reading-group {
-  margin-bottom: 16px;
-  border: 1px solid var(--border-default);
-  border-radius: 6px;
-  overflow: hidden;
-}
-
-.lemma-heading {
-  background: var(--bg-subtle);
-  padding: 8px 16px;
-  margin: 0;
-  font-size: 14px;
-  font-weight: 600;
-  border-bottom: 1px solid var(--border-default);
-  color: var(--ink);
-}
-
-.lemma-count {
-  font-size: 12px;
-  font-weight: normal;
-  color: var(--ink-muted);
-  margin-left: 8px;
-}
-
 /* Readings Table */
 .readings-table {
   width: 100%;
@@ -145,64 +116,6 @@
   color: var(--ink);
 }
 
-
-.reading-lemma {
-  white-space: nowrap;
-}
-
-.reading-lemma .lemma-highlight {
-  padding: 0.125rem 0.375rem;
-}
-
-.reading-siglum {
-  white-space: nowrap;
-}
-
-.siglum-entry {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 4px;
-}
-
-.siglum-entry:last-child {
-  margin-bottom: 0;
-}
-
-.siglum-text {
-  font-weight: 600;
-  color: var(--accent);
-}
-
-.siglum-actions {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.icon-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 4px;
-  background: transparent;
-  border: 1px solid var(--border-default);
-  border-radius: 6px;
-  color: var(--ink-muted);
-  cursor: pointer;
-  transition: background-color 0.1s ease;
-}
-
-.icon-btn:hover {
-  color: var(--ink);
-  background: var(--bg-subtle);
-}
-
-.icon-btn svg {
-  width: 14px;
-  height: 14px;
-}
 
 .reading-text {
   font-size: 1.05rem;
@@ -923,32 +836,184 @@
   }
 }
 
-/* Hide columns on narrow screens */
-@media (max-width: 1024px) {
-  .hide-on-narrow,
-  .reading-editorial-notes,
-  .reading-adopt,
-  .reading-ai-notes {
-    display: none;
+/* ==========================================================================
+   Witnesses and Panels
+   ========================================================================== */
+
+/* With a fixed layout, a wide table in a note scrolls in its panel and does not widen the page */
+.readings-by-lemma {
+  table-layout: fixed;
+  border-bottom: 1px solid var(--rule);
+}
+
+.readings-by-lemma .lemma-heading {
+  border-top: 1px solid var(--rule);
+}
+
+.readings-by-lemma .lemma-heading th {
+  padding-bottom: 4px;
+  font-size: 14px;
+  border-bottom: none;
+}
+
+.readings-by-lemma td {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+.readings-by-lemma thead th:first-child {
+  width: 40%;
+}
+
+.readings-by-lemma .reading-text {
+  padding-left: 32px;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 768px) {
+  .readings-by-lemma .reading-text {
+    padding-left: 16px;
   }
+
+  .reading-panel {
+    padding: 4px 8px 8px;
+  }
+}
+
+.witnesses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  margin-left: -6px; /* aligns the first siglum with the heading */
+}
+
+.witness {
+  scroll-margin-top: 80px; /* a link to a witness must not put it under the header */
+  position: relative;
+}
+
+.siglum {
+  height: 28px;
+  padding: 0 6px;
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--accent);
+  background: none;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.siglum[aria-expanded="true"] {
+  background: var(--tool-hover);
+}
+
+.siglum:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* The padding joins the bar to the siglum, so that the pointer does not leave the witness on its way */
+.witness-actions {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  z-index: 10;
+  padding-bottom: 4px;
+}
+
+.witness-actions--below {
+  top: 100%;
+  bottom: auto;
+  padding: 4px 0 0;
+}
+
+.witness-actions[hidden] {
+  display: none;
+}
+
+.witness-bar {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  background: var(--bg);
+  border: 1px solid var(--border-default);
+  border-radius: 8px;
+  box-shadow: var(--shadow-large);
+}
+
+:root[data-theme="night"] .witness-bar {
+  background: var(--bg-subtle);
+}
+
+.note-dot {
+  display: none;
+  width: 6px;
+  height: 6px;
+  margin-left: 4px;
+  border-radius: 50%;
+  background: var(--warning);
+  vertical-align: middle;
+}
+
+.witness--noted .note-dot {
+  display: inline-block;
+}
+
+.witness:not(.witness--noted) [title="Editorial notes"] {
+  opacity: 0.45;
+}
+
+.reading-panel {
+  margin: 4px 0 12px;
+  padding: 8px 16px 16px;
+  background: var(--bg);
+  border: 1px solid var(--border-default);
+  border-radius: 6px;
+}
+
+.reading-panel[hidden] {
+  display: none;
+}
+
+.reading-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.reading-panel-header .tool-group {
+  margin-right: -8px;
+}
+
+.reading-panel-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.reading-diff {
+  font-size: 1.05rem;
+}
+
+/* Only for screen readers */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* ==========================================================================
    Editorial Notes Editor
    ========================================================================== */
 
-.reading-editorial-notes {
-  position: relative;
-  min-width: 200px;
-}
-
-.editorial-notes-display {
-  position: relative;
-  min-height: 36px;
-  padding: 0.5rem 0;
-}
-
 .editorial-notes-content {
+  overflow: auto hidden; /* wide tables */
+  overflow-wrap: anywhere;
   line-height: 1.6;
   color: var(--ink);
   font-size: 0.9rem;
@@ -962,57 +1027,6 @@
   margin-bottom: 0;
 }
 
-/* Truncation styles for editorial notes in table cells */
-.editorial-notes-content.truncated {
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  max-height: 4.8em; /* 3 lines * 1.6 line-height */
-}
-
-.editorial-notes-content.truncated.expanded {
-  display: block;
-  -webkit-line-clamp: unset;
-  overflow: visible;
-  max-height: none;
-}
-
-.text-truncate-toggle {
-  background: none;
-  border: none;
-  color: var(--accent);
-  font-size: 0.8rem;
-  padding: 0;
-  margin-top: 0.25rem;
-  cursor: pointer;
-  text-decoration: underline;
-}
-
-.text-truncate-toggle:hover {
-  color: var(--ink);
-}
-
-.text-truncate-toggle.hidden {
-  display: none;
-}
-
-.editorial-notes-edit-btn {
-  position: absolute;
-  top: 0.25rem;
-  right: 0;
-  opacity: 0;
-}
-
-.reading-editorial-notes:hover .editorial-notes-edit-btn,
-.editorial-notes-edit-btn:focus-visible {
-  opacity: 1;
-}
-
-.editorial-notes-editor {
-  margin-top: 0.5rem;
-}
-
 .editorial-notes-textarea {
   width: 100%;
   min-height: 80px;
@@ -1023,7 +1037,8 @@
   font-size: 0.9rem;
   line-height: 1.5;
   resize: vertical;
-  background: rgba(255, 255, 255, 0.95);
+  box-sizing: border-box;
+  background: var(--bg);
   color: var(--ink);
   transition: all 0.2s ease;
   box-shadow: 0 2px 8px rgba(184, 138, 59, 0.15);
@@ -1037,6 +1052,7 @@
 
 .editorial-notes-editor-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
   margin-top: 0.5rem;
@@ -1116,27 +1132,6 @@
   padding-bottom: 15px;
 }
 
-/* Multiple reading notes within a variant */
-.reading-note-entry {
-  position: relative;
-  margin-bottom: 0.75rem;
-  padding-bottom: 0.75rem;
-  border-bottom: 1px dashed var(--rule-light, #e0e0e0);
-}
-
-.reading-note-entry:last-child {
-  margin-bottom: 0;
-  padding-bottom: 0;
-  border-bottom: none;
-}
-
-.note-siglum {
-  font-weight: 600;
-  color: var(--accent);
-  font-size: 0.85rem;
-  margin-right: 0.25rem;
-}
-
 /* ==========================================================================
    Adopted Variants
    ========================================================================== */
@@ -1160,31 +1155,6 @@
   vertical-align: middle;
 }
 
-.reading-adopt {
-  white-space: nowrap;
-}
-
-.btn-outline-primary {
-  color: #28a745;
-  background: rgba(40, 167, 69, 0.1);
-  border: 1px solid rgba(40, 167, 69, 0.3);
-  border-radius: 4px;
-}
-
-.btn-outline-primary:hover {
-  background: rgba(40, 167, 69, 0.2);
-}
-
-.btn-outline-secondary {
-  color: #6c757d;
-  background: rgba(108, 117, 125, 0.1);
-  border: 1px solid rgba(108, 117, 125, 0.3);
-  border-radius: 4px;
-}
-
-.btn-outline-secondary:hover {
-  background: rgba(108, 117, 125, 0.2);
-}
 
 .btn-sm {
   padding: 0.25rem 0.5rem;
@@ -1238,15 +1208,6 @@
   background-color: var(--bg-secondary, #f8f9fa);
 }
 
-/* Group boundaries */
-.lemma-group-first {
-  border-top: 1px solid var(--rule, #dee2e6);
-}
-
-.lemma-group-last {
-  border-bottom: 1px solid var(--rule, #dee2e6);
-}
-
 /* Adopted variant overrides for grouped rows */
 .readings-table tbody tr.lemma-group-0.adopted-variant {
   background-color: rgba(40, 167, 69, 0.08);
@@ -1276,27 +1237,6 @@
 
 :root[data-theme="night"] .readings-table tbody tr.lemma-group-1.adopted-variant {
   background-color: rgba(40, 167, 69, 0.18);
-}
-
-/* AI Notes button colors for night theme */
-:root[data-theme="night"] .btn-outline-primary {
-  color: #5dd879;
-  background: rgba(40, 167, 69, 0.2);
-  border-color: rgba(40, 167, 69, 0.4);
-}
-
-:root[data-theme="night"] .btn-outline-primary:hover {
-  background: rgba(40, 167, 69, 0.35);
-}
-
-:root[data-theme="night"] .btn-outline-secondary {
-  color: #adb5bd;
-  background: rgba(108, 117, 125, 0.2);
-  border-color: rgba(108, 117, 125, 0.4);
-}
-
-:root[data-theme="night"] .btn-outline-secondary:hover {
-  background: rgba(108, 117, 125, 0.35);
 }
 
 /* Lemma highlight colors for night theme - deeper, muted tones */

@@ -222,13 +222,18 @@ class BackButtonTest < ApplicationSystemTestCase
   end
 
   test "a page that stays open after sending something is not skipped" do
-    visit line_readings_path(@line)
-    first(".adopt-btn").click
-    assert_selector ".adopt-btn[title^=Remove]"
+    version = versions(:old_version)
+    visit admin_version_path(version)
+    within(first(".comment-item")) do
+      click_button "Edit"
+      fill_in "version_comment[body]", with: "Changed"
+      click_button "Save"
+    end
+    assert_selector ".comment-body", text: "Changed"
     click_link "Settings"
     back_button("Back").click
 
-    assert_current_path line_readings_path(@line)
+    assert_current_path admin_version_path(version)
   end
 
   test "the works list is one page, although it has two addresses" do

@@ -42,6 +42,11 @@
   background: var(--tool-active);
 }
 
+.tool-btn:disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
 .tool-btn--danger:hover {
   color: var(--danger);
   background: var(--danger-subtle);
