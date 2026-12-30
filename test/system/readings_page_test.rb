@@ -102,6 +102,10 @@ class ReadingsPageTest < ApplicationSystemTestCase
       visit_readings
       all(".siglum").each do |siglum|
         [ 200, box(".site-header")["bottom"] + 2 ].each do |top|
+          # The bar is placed when the pointer enters the witness. The header does not scroll, so the pointer leaves the witness
+          # before the scroll and does not depend on what Chrome makes of a pointer that the page scrolls under.
+          find(".site-header").hover
+          assert_no_selector ".witness-bar"
           page.execute_script("scrollBy(0, arguments[0].getBoundingClientRect().top - arguments[1])", siglum, top)
           siglum.hover
           assert_bar_fits(width)
