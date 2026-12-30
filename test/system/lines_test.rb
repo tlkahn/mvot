@@ -35,7 +35,7 @@ class LinesTest < ApplicationSystemTestCase
     line = lines(:line_without_readings)
     visit line_path(line)
     assert_selector "#line-#{line.id}-decomp[data-loaded=false]", visible: :all
-    line.originals.create!(original: "विश्वम्", seq: 1).items.create!(form: "विश्वम्", lemma: "विश्व", pos: "noun", gram: "n.sg.nom", gloss: "universe", seq: 1)
+    add_analysis(line)
     click_button "Decompose and analyze this line"
 
     assert_selector ".line-card .decomp-text .token", text: "विश्वम्"
@@ -45,7 +45,27 @@ class LinesTest < ApplicationSystemTestCase
     assert_link "Back to chapter"
   end
 
+  test "an analysis that ends while the page is closed is shown after going back" do
+    LineAnalysisJob.stubs(:perform_later)
+    line = lines(:line_without_readings)
+    visit line_path(line)
+    click_button "Decompose and analyze this line"
+    assert_selector ".loading-mask"
+    assert_current_path(/#line-#{line.id}\z/, url: true)
+    click_link "Settings"
+    assert_selector "h1", text: "Settings"
+    add_analysis(line)
+    page.go_back
+
+    assert_selector ".line-card .decomp-text .token", text: "विश्वम्"
+    assert_no_selector ".loading-mask"
+  end
+
   private
+
+  def add_analysis(line)
+    line.originals.create!(original: "विश्वम्", seq: 1).items.create!(form: "विश्वम्", lemma: "विश्व", pos: "noun", gram: "n.sg.nom", gloss: "universe", seq: 1)
+  end
 
   def ingest_requests = page.evaluate_script("performance.getEntriesByType('resource').filter(entry => entry.name.includes('/ingest')).length")
 end

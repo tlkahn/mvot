@@ -544,6 +544,8 @@ export default class extends Controller {
   stop(e) { e.stopPropagation() }
 
   showLoadingMask() {
+    // Turbo's copy of the page would keep the mask, and the result may arrive while the page is closed
+    window.Turbo?.cache.exemptPageFromCache()
     this.ensureMaskPresent()
     this.element.classList.add("is-loading")
     this.element.setAttribute("aria-busy", "true")
