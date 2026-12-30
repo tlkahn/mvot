@@ -68,7 +68,7 @@ class VerseCardTest < ApplicationSystemTestCase
       left, card_width = place_of_card
       number = box_of("#line-#{@line.id} .verse-number")
 
-      assert_equal [ (width - 560) / 2, 560 ], [ left, card_width ], "At #{width} px"
+      assert_equal [ (room - 560) / 2.0, 560 ], [ left, card_width ], "At #{width} px"
       assert_operator number["right"], :<, left, "The number is not in the margin at #{width} px"
       assert_operator number["left"], :>=, 0
       assert_operator number["bottom"], :<, box_of("#line-#{@line.id} .orig-text")["bottom"]
@@ -94,7 +94,7 @@ class VerseCardTest < ApplicationSystemTestCase
         return (box.left + box.right) / 2
       })
     JS
-    centres.each { |centre| assert_in_delta 720, centre, 1 }
+    centres.each { |centre| assert_in_delta room / 2.0, centre, 1 }
   end
 
   test "a card without a translation has no gap at its end" do
@@ -132,8 +132,8 @@ class VerseCardTest < ApplicationSystemTestCase
         left, card_width = place_of_card
         translation, words = %w[.translation-container .word-by-word-container].map { |part| box_of("#line-#{@line.id} #{part}") }
 
-        assert_in_delta expected, card_width, 0.5, "In #{name} at #{width} px"
-        assert_in_delta (width - expected) / 2, left, 0.5, "Not in the middle in #{name} at #{width} px"
+        assert_in_delta [ expected, room - 32 ].min, card_width, 0.5, "In #{name} at #{width} px"
+        assert_in_delta (room - card_width) / 2, left, 0.5, "Not in the middle in #{name} at #{width} px"
         assert_equal width >= 1000, words["left"] > translation["right"], "In #{name} at #{width} px"
         assert_operator words["top"], width < 1000 ? :>= : :<, translation["bottom"], "In #{name} at #{width} px"
       end

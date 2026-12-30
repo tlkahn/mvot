@@ -27,7 +27,10 @@ end
 Capybara::Selenium::Driver::ChromeDriver.prepend NewChrome
 
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
-  driven_by :selenium, using: :headless_chrome, screen_size: [ 1400, 1400 ]
+  driven_by :selenium, using: :headless_chrome, screen_size: [ 1400, 1400 ] do |options|
+    # The tests have a mouse, also on a computer without one, such as in CI (2: hover, 4: fine pointer)
+    options.add_argument("--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4")
+  end
 
   # All tests share one window. Chrome keeps 50 entries, and when there are more it drops pages that a test goes back to.
   setup { page.driver.browser.execute_cdp("Page.resetNavigationHistory") }
@@ -41,6 +44,9 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     @resized = true
     page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: width, height: 900, deviceScaleFactor: 1, mobile: false)
   end
+
+  # The width of the window without a scroll bar, which takes room on Linux
+  def room = page.evaluate_script("document.documentElement.clientWidth")
 
   # The buttons of a verse appear when the pointer is on it
   def click_verse_button(name, verse = find(".line-card", match: :first))
