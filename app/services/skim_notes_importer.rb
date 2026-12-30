@@ -298,8 +298,7 @@ class SkimNotesImporter
 
       # Find line with matching meta["anchor"] values
       line = @work.lines.find do |l|
-        l.locus.nil? &&
-          l.meta["anchor"] &&
+        l.meta["anchor"] &&
           l.meta["anchor"]["prev"] == prev_anchor &&
           l.meta["anchor"]["next"] == next_anchor &&
           l.meta["anchor"]["gap_index"] == gap_index
@@ -333,20 +332,20 @@ class SkimNotesImporter
         locus_parsed[:pada] == pada
     end
 
-    # Strategy 3: If no line found with pada, try without pada (verse-level match)
-    # This handles cases where the XML has pada markers (e.g., "1.1d") but the database
-    # only has verse-level locus values (e.g., "VBT 1.1")
+    # Strategy 3: If no line has exactly this pada, look at the lines of the verse:
+    # first the half-verse that contains the pada (e.g. "1.7a" in "VBT 1.7ab"),
+    # then the line of the whole verse (e.g. "1.7c" in "VBT 1.7")
     if line.nil? && pada.present?
-      line = @work.lines.find do |line|
-        next unless line.locus
+      candidates = @work.lines.filter_map do |l|
+        locus_parsed = parse_locus(l.locus)
+        next unless locus_parsed && locus_parsed.values_at(:chapter, :verse) == [ chapter, verse ]
 
-        locus_parsed = parse_locus(line.locus)
-        next unless locus_parsed
-
-        # Match chapter and verse only, ignoring pada
-        locus_parsed[:chapter] == chapter &&
-          locus_parsed[:verse] == verse
+        [ l, locus_parsed[:pada] ]
       end
+
+      line = (candidates.find { |_, own| own && (pada.chars - own.chars).empty? } ||
+              candidates.find { |_, own| own.nil? } ||
+              candidates.first)&.first
     end
 
     line
