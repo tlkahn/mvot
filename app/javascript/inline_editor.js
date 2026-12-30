@@ -8,22 +8,33 @@ import { Controller } from "@hotwired/stimulus"
 export default class extends Controller {
   static targets = ["display", "editor", "textarea", "saveButton", "cancelButton"]
 
+  connect() {
+    this.setSaving(false) // Turbo may have kept a copy of the page from the middle of a save
+  }
+
   edit(e) {
     this.stop(e)
+    if (this.isOpen) return this.textareaTarget.focus() // with a draft, or with a text that is being saved
+
     this.showEditor(true)
     this.textareaTarget.value = this.text
     this.textareaTarget.focus()
     this.resizeTextarea()
   }
 
+  // The key must not reach the page during a save either: the line card would react to Esc
   cancel(e) {
     this.stop(e)
+    if (this.saving) return
+
     this.textareaTarget.value = this.text
     this.showEditor(false)
   }
 
   async save(e) {
     this.stop(e)
+    if (this.saving) return
+
     const text = this.textareaTarget.value
     this.setSaving(true)
     try {
@@ -50,7 +61,10 @@ export default class extends Controller {
     }
   }
 
+  // The field is not disabled, because that would take the focus away
   setSaving(saving) {
+    this.saving = saving
+    this.textareaTarget.readOnly = saving
     this.saveButtonTarget.disabled = saving
     this.cancelButtonTarget.disabled = saving
     this.saveButtonTarget.textContent = saving ? "Saving..." : "Save"

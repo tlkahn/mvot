@@ -35,6 +35,74 @@ class InlineEditorsTest < ApplicationSystemTestCase
 
       assert_equal saved_text(editor), field.value
     end
+
+    test "#{name}: no text can be typed while a save runs, and the field keeps the focus" do
+      start_saving(editor)
+      press_keys "lost"
+
+      assert_equal editor[:new], field.value
+      assert_equal field, page.active_element
+      finish_saves
+      assert_no_selector "textarea"
+      assert_equal editor[:new], saved_text(editor)
+    end
+
+    test "#{name}: a second Ctrl+Enter during a save sends no second request" do
+      start_saving(editor)
+      press_keys [ :control, :enter ]
+
+      assert_equal 1, page.evaluate_script("saves")
+    end
+
+    test "#{name}: Esc during a save does nothing, and the page does not see the key" do
+      start_saving(editor)
+      page.execute_script("addEventListener('keydown', () => { window.keyReachedPage = true })")
+      press_keys :escape
+
+      assert_equal editor[:new], field.value
+      assert_nil page.evaluate_script("window.keyReachedPage")
+      finish_saves
+      assert_no_selector "textarea"
+    end
+
+    test "#{name}: after a failed save the text is still there and can be changed and saved" do
+      record(editor).class.any_instance.stubs(:update).returns(false)
+      start_saving(editor)
+      press_keys :escape
+      finish_saves
+      within("dialog") { click_button "OK" }
+      assert_equal editor[:new], field.value
+      record(editor).class.any_instance.unstub(:update)
+      field.click # the dialog took the caret
+      press_keys [ :end, "m" ]
+      click_button "Save"
+
+      assert_no_selector "textarea"
+      assert_equal "#{editor[:new]}m", saved_text(editor)
+    end
+  end
+
+  EDITORS.except("notes").each do |name, editor| # the notes block their button
+    test "#{name}: Edit does not reset the text of an open editor" do
+      open_editor(editor)
+      field.set("My draft")
+      click_edit(editor)
+
+      assert_equal "My draft", field.value
+      assert_equal field, page.active_element
+    end
+  end
+
+  test "after leaving the page during a save and coming back, the text can be edited" do
+    start_saving(EDITORS["notes"])
+    page.execute_script("Turbo.visit('/settings')")
+    assert_selector "h1", text: "Settings"
+    page.go_back
+    assert_selector "textarea"
+    assert_button "Save"
+    field.send_keys "m"
+
+    assert_equal "A new notem", field.value
   end
 
   private
@@ -55,6 +123,14 @@ class InlineEditorsTest < ApplicationSystemTestCase
     click_edit(editor)
   end
 
+  def start_saving(editor)
+    open_editor(editor)
+    field.set(editor[:new])
+    hold_saves
+    press_keys [ :control, :enter ]
+    assert_button "Saving...", disabled: true
+  end
+
   def wait_for_controllers
     page.document.synchronize do
       connected = page.evaluate_script("Boolean(window.Stimulus?.controllers.some(c => c.identifier.endsWith('-editor')))")
@@ -67,6 +143,7 @@ class InlineEditorsTest < ApplicationSystemTestCase
   end
 
   def field = find("textarea")
+  def press_keys(keys) = page.active_element.send_keys(keys)
   def record(editor) = editor[:field] == :editorial_notes ? @reading : @line
   def saved_text(editor) = record(editor).reload[editor[:field]]
 end
