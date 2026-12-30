@@ -96,6 +96,15 @@ class InlineEditorsTest < ApplicationSystemTestCase
     end
   end
 
+  test "verse text: if it cannot be saved, the message says why" do
+    TransliterationService.any_instance.stubs(:healthy?).returns(false)
+    open_editor(EDITORS["verse text"])
+    field.set("tārakaṃ")
+    click_button "Save"
+
+    assert_selector "dialog", text: "Failed to save: Transliteration service is unavailable. Please try again later."
+  end
+
   EDITORS.except("notes").each do |name, editor| # the notes block their button
     test "#{name}: Edit does not reset the text of an open editor" do
       open_editor(editor)

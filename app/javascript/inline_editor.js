@@ -48,7 +48,7 @@ export default class extends Controller {
         },
         body: JSON.stringify(this.params(text))
       })
-      if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`)
+      if (!response.ok) throw new Error(await this.reason(response))
 
       const data = await response.json()
       this.text = text
@@ -60,6 +60,14 @@ export default class extends Controller {
     } finally {
       this.setSaving(false)
     }
+  }
+
+  // A record that is not valid comes back as { field: [messages] }, with "base" for the record as a whole
+  async reason(response) {
+    const errors = Object.entries(await response.json().catch(() => ({})))
+    const messages = errors.filter(([, list]) => Array.isArray(list))
+                           .flatMap(([field, list]) => list.map(message => field === "base" ? message : `${field} ${message}`))
+    return messages.join(" ") || `HTTP error! status: ${response.status}`
   }
 
   // The field is not disabled, because that would take the focus away
