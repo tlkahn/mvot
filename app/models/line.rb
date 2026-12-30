@@ -8,6 +8,9 @@ class Line < ApplicationRecord
   has_many :translations, dependent: :destroy
   has_many :readings, dependent: :destroy
   has_many :witnessed_by_manuscripts, through: :readings, source: :manuscript
+  # Rows of these two go with the verse or the manuscript: the database deletes them.
+  has_many :manuscript_line_places, -> { order(:position) }
+  has_many :manuscript_lines, through: :manuscript_line_places
   accepts_nested_attributes_for :translations, allow_destroy: true, reject_if: :all_blank
   # The order of the text. Lines are created in text order, so the id is the position, unless a line was
   # added later between two others: then `position` says where it goes (1955.5 is between 1955 and 1956).

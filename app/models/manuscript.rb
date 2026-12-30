@@ -2,6 +2,7 @@ class Manuscript < ApplicationRecord
   belongs_to :work
   has_many :readings, dependent: :destroy
   has_many :lacunae, class_name: "Lacuna"
+  has_many :pages, -> { order(:number) }, class_name: "ManuscriptPage"
 
   # Enums for controlled vocabulary
   enum :completeness, { complete: "complete", incomplete: "incomplete" }, default: :incomplete
