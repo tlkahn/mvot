@@ -41,6 +41,33 @@ class ThemeTest < ApplicationSystemTestCase
     end
   end
 
+  test "links can be read in the dark theme" do
+    @reading.line.update_columns(translation_en: "See [another verse](https://example.com)")
+    work = @reading.line.work
+    elements = { work_lines_path(work) => [ ".translation-container a" ], work_path(work) => [ ".export-link" ] }
+
+    colours(elements, macos: "dark", mvot: "night").each do |element, colour|
+      assert_operator colour["contrast"], :>=, EASY_TO_READ, "#{element}: #{colour}"
+    end
+  end
+
+  test "the guide of the import page can be read in the dark theme" do
+    guide = ".markdown-import-guide"
+    elements = { new_admin_markdown_import_path => [ guide, "#{guide}-heading", "#{guide}-list", "#{guide}-list code" ] }
+    dark = colours(elements, macos: "dark", mvot: "night")
+
+    assert_operator dark[guide]["background"].max, :<, 50, "the box: #{dark[guide]}"
+    dark.each { |element, colour| assert_operator colour["contrast"], :>=, EASY_TO_READ, "#{element}: #{colour}" }
+  end
+
+  test "a link that looks like a button keeps its colour" do
+    elements = { translation_works_path => [ "a.btn-primary" ] }
+
+    %w[light night].each do |theme|
+      assert_equal [ 255, 255, 255 ], colours(elements, macos: "light", mvot: theme)["a.btn-primary"]["text"], theme
+    end
+  end
+
   private
 
   # Elements: path => selectors. The background is what is visible behind the text, also if it belongs to a parent.
