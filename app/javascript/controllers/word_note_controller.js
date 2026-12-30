@@ -127,7 +127,7 @@ export default class extends InlineEditor {
 
     const { style } = this.element
     Object.assign(style, { maxWidth: "", maxHeight: "" })
-    const word = this.word.getClientRects()[0]
+    const word = this.position = this.word.getClientRects()[0] || this.position // a draft stays open if its word is hidden
     const { offsetWidth: width, offsetHeight: height } = this.element
     const right = document.documentElement.clientWidth - MARGIN
     const bottom = window.innerHeight - MARGIN

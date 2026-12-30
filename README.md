@@ -45,7 +45,7 @@ Notes on Words
 	•	A new analysis of a verse deletes the notes on its words. mvot says so before it starts.
 
 Dictionary
-	•	The words of a search analysis open their entry (/words/:lemma) in a window over the page. Esc or the close button closes it.
+	•	The IAST lemma of a word in a search analysis opens its entry (/words/:lemma) in a window over the page. Esc or the close button closes it.
 
 ⸻
 
@@ -179,7 +179,7 @@ Interaction	Behavior
 Click verse	toggles between original and decomposed forms
 Cmd + point at a word	shows its note, if it has one
 Cmd + click a word	edits its note, or starts one
-Click a word in a search analysis	opens its dictionary entry
+Click the IAST lemma of a word in a search analysis	opens its dictionary entry
 Press Escape	closes the open window, note or editor, otherwise restores the original view
 
 

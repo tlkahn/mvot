@@ -40,6 +40,11 @@
   line-height: 1.6;
 }
 
+.word-note :is(h1, h2, h3, h4, h5, h6) {
+  margin: 0 0 6px;
+  font-size: inherit;
+}
+
 .word-note p {
   margin: 0 0 6px;
 }

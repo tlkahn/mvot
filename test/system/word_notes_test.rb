@@ -208,6 +208,30 @@ class WordNotesTest < ApplicationSystemTestCase
     assert_equal [ "The *god*", "My draft" ], [ @deva, @loka ].map { |item| item.reload.notes }
   end
 
+  test "an open editor stays inside the window when its word is hidden and the window gets smaller" do
+    open_page
+    click_with_cmd word("loka")
+    field.set("My draft")
+    drag_corner 3000, 3000
+    page.execute_script("arguments[0].closest('.line-card').style.display = 'none'", word("loka"))
+    size = page.current_window.size
+    page.current_window.resize_to(700, 600)
+    page.evaluate_async_script("requestAnimationFrame(() => requestAnimationFrame(arguments[0]))") # the page hears of it with the next frame
+    assert_in_window
+    assert_equal "My draft", field.value
+  ensure
+    page.current_window.resize_to(*size) if size
+  end
+
+  test "a heading in a note is not larger than its text" do
+    @deva.update_columns(notes: "## Meaning\n\nThe god")
+    open_page
+    point_with_cmd word("deva")
+    sizes = [ "h2", "h2 + p" ].map { |css| find("#{POPOVER} #{css}").style("font-size") }
+
+    assert_equal 1, sizes.uniq.size, sizes.inspect
+  end
+
   test "Cancel drops the draft" do
     open_page
     click_with_cmd word("loka")
