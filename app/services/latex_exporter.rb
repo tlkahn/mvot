@@ -423,13 +423,13 @@ class LatexExporter
       line.originals.each do |original|
         original.items.each do |item|
           if item.notes.present?
-            frontmatter, note_content = parse_item_note_frontmatter(item.notes)
+            fields, note_content = item.note.then { |note| [ note.fields, note.text ] }
 
             # Determine target text for editorial note
-            # Use sv from frontmatter if present, otherwise use item.iast (IAST version of the word)
+            # Use the field sv if present, otherwise use item.iast (IAST version of the word)
             # If item.iast is not available, fall back to transliterating original.original
-            target_text = if frontmatter && frontmatter["sv"]
-              frontmatter["sv"]
+            target_text = if fields["sv"]
+              fields["sv"]
             elsif item.iast.present?
               item.iast
             else
@@ -438,14 +438,14 @@ class LatexExporter
             end
 
             # Handle testimonials (testt field) - A-series footnotes (above critical apparatus)
-            has_testimonials = frontmatter && frontmatter["testt"].present?
+            has_testimonials = fields["testt"].present?
             has_content = note_content.present?
 
             # Testimonia go to A-series (footnotes, above critical apparatus)
             # Use empty \edtext{} to avoid duplicating text in main verse
             # Include lemma reference in the footnote content instead
             if has_testimonials
-              testimonials = sanitize_for_footnote(process_manuscript_sigla(escape_latex(frontmatter["testt"])))
+              testimonials = sanitize_for_footnote(process_manuscript_sigla(escape_latex(fields["testt"])))
               parts << "\\edtext{}{\\Afootnote{#{escape_latex(target_text)}] cf. #{testimonials}}}"
             end
 
@@ -1444,36 +1444,6 @@ class LatexExporter
       .gsub(/\\end\{([^}]+)\}\s*\\mbox\{\}\\\\\[2pt\]/, '\\end{\1}')  # After \end{}
 
     result.strip
-  end
-
-  # Parse frontmatter from item notes (markdown with optional YAML frontmatter)
-  # @param notes [String] The markdown notes with optional frontmatter
-  # @return [Array<Hash, String>] [frontmatter_hash, content_string]
-  def parse_item_note_frontmatter(notes)
-    return [ nil, notes ] if notes.blank?
-
-    # Check if content starts with YAML frontmatter
-    if notes.strip.start_with?("---")
-      parts = notes.split(/^---\s*$/, 3)
-
-      if parts.size >= 2
-        # parts[0] is empty, parts[1] is frontmatter, parts[2] is body (if present)
-        frontmatter_yaml = parts[1].strip
-        content = parts.size >= 3 ? parts[2].strip : ""
-
-        # Parse YAML frontmatter
-        begin
-          frontmatter = YAML.safe_load(frontmatter_yaml)
-          return [ frontmatter, content ]
-        rescue => e
-          log_warn("Failed to parse item note frontmatter: #{e.message}")
-          return [ nil, notes ]
-        end
-      end
-    end
-
-    # No frontmatter found
-    [ nil, notes ]
   end
 
   # Parse testimonia patterns from verse-level notes

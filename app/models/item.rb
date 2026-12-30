@@ -10,4 +10,6 @@ class Item < ApplicationRecord
              primary_key: :lemma,
              foreign_key: :lemma,
              optional: true
+
+  def note = WordNote.new(self)
 end
