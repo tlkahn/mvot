@@ -6,14 +6,18 @@ export default class extends Controller {
 
   toggle({ currentTarget }) {
     const panel = this.panelTargets.find(panel => panel.id === currentTarget.getAttribute("aria-controls"))
+    this.opener = currentTarget
     this.show(panel.hidden ? panel : null)
   }
 
-  close() {
-    const open = this.panelTargets.find(panel => !panel.hidden)
-    const focused = open?.contains(document.activeElement)
+  // The panel may be hidden already, if saving its note took long and the user opened another one
+  close({ target }) {
+    const panel = target.closest(".reading-panel")
+    if (panel.hidden) return
+
+    const focused = panel.contains(document.activeElement)
     this.show(null)
-    if (focused) this.witnessOf(open).querySelector(".siglum").focus()
+    if (focused) this.witnessOf(panel).querySelector(".siglum").focus()
   }
 
   show(open) {
@@ -29,7 +33,9 @@ export default class extends Controller {
     this.witnessOf(target).classList.toggle("witness--noted", present)
   }
 
+  // All witnesses share the diff. It belongs to the one that opened it.
   witnessOf(panel) {
-    return this.buttonTargets.find(button => button.getAttribute("aria-controls") === panel.id).closest(".witness")
+    const buttons = this.buttonTargets.filter(button => button.getAttribute("aria-controls") === panel.id)
+    return (buttons.includes(this.opener) ? this.opener : buttons[0]).closest(".witness")
   }
 }

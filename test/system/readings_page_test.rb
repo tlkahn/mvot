@@ -189,6 +189,34 @@ class ReadingsPageTest < ApplicationSystemTestCase
     assert_no_selector "[title=Diff][aria-expanded=true]", visible: :all
   end
 
+  test "closing the diff returns to the witness that opened it" do
+    visit_readings
+    assert_equal siglum(@plain), find(".witness + .witness .siglum"), "It must not be the first witness"
+    press @plain, "Diff"
+    page.execute_script("arguments[0].focus()", find(".reading-panel [title=Close]"))
+    press_key :enter
+
+    assert_no_selector ".reading-panel"
+    assert_equal siglum(@plain), page.active_element
+  end
+
+  test "a diff that is opened while an emptied note is being saved stays open" do
+    visit_readings
+    page.execute_script(<<~JS)
+      const send = window.fetch
+      const gate = new Promise(resolve => { window.finishSaving = resolve })
+      window.fetch = async (...request) => { await gate; return send(...request) }
+    JS
+    edit_note @noted, ""
+    press @noted, "Diff"
+    assert_selector ".reading-panel .reading-diff"
+    assert_selector "#{witness(@noted)} .note-dot"
+    page.execute_script("finishSaving()")
+
+    assert_no_selector "#{witness(@noted)} .note-dot"
+    assert_selector ".reading-panel .reading-diff"
+  end
+
   test "Notes opens the editor if there is no note, and leaving it closes the panel" do
     visit_readings
     press @plain, "Editorial notes"
