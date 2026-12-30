@@ -83,6 +83,15 @@ class LinesControllerTest < ActionDispatch::IntegrationTest
     assert_select "#line-#{line.id} .readings-count-badge", text: "1 var"
   end
 
+  test "the View menu of the verses leads to the page of the work" do
+    get work_lines_path(@work, chapter: 1)
+
+    assert_select "#view-menu a.nav-menu-item[href=?]", work_path(@work), count: 1 do
+      assert_select "svg.icon", 1
+      assert_select "span", text: "Work"
+    end
+  end
+
   test "the links on the page of a line stay when a new analysis replaces the card" do
     get line_path(@line)
 
