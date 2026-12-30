@@ -153,6 +153,20 @@ class InlineEditorsTest < ApplicationSystemTestCase
     assert_shown EDITORS["translation"]
   end
 
+  test "a draft in the list of verses is kept after leaving the page and coming back, also when the address names the verse" do
+    visit about_path
+    page.execute_script("localStorage.setItem('meta-state', 'visible')") # the list shows the buttons only then
+    visit work_lines_path(@line.work)
+    assert_current_path(/#1\.\d+\z/, url: true)
+    click_edit(EDITORS["translation"])
+    field.set("My draft")
+    leave
+    page.go_back
+    assert_current_path work_lines_path(@line.work)
+
+    assert_equal "My draft", field.value
+  end
+
   test "a card that the server made before the save shows the saved text" do
     open_editor(EDITORS["translation"])
     card = page.evaluate_async_script("fetch(location).then(page => page.text()).then(arguments[0])")

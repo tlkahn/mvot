@@ -87,6 +87,7 @@ class WitnessPagesTest < ApplicationSystemTestCase
   test "the menu names the text that is shown, also on a copy of the page that Turbo has kept" do
     edition, about = work_lines_path(vijnanabhairava), about_path
     visit edition
+    assert_current_path(/#VBT%201\.2\z/, url: true) # the address names the verse at the top
     [ about, edition ].each { |path| page.execute_script("Turbo.visit(arguments[0])", path); assert_current_path path }
     assert_shown "Edition"
     choose "B28"
