@@ -15,7 +15,7 @@ class WordNotesTest < ApplicationSystemTestCase
   test "Cmd and pointing at a word shows its note, in both views and on both pages" do
     show_details # the list hides them, and the words with them
     [ work_lines_path(@verse.work), line_path(@verse) ].each do |path|
-      visit path
+      open_page path
       click_button "Decompose and analyze this line"
       [ ".token", ".word-entry-form" ].each do |view|
         point_with_cmd word("deva", view)
@@ -28,7 +28,7 @@ class WordNotesTest < ApplicationSystemTestCase
   end
 
   test "the note also shows if Cmd is pressed when the pointer is there already" do
-    visit line_path(@verse)
+    open_page
     point_at word("deva")
     keys.key_down(:meta).key_up(:meta).perform
 
@@ -36,7 +36,7 @@ class WordNotesTest < ApplicationSystemTestCase
   end
 
   test "pointing and clicking without Cmd do nothing, and neither does Cmd on a word without a note" do
-    visit line_path(@verse)
+    open_page
     point_at word("deva")
     assert_no_popover
     word("deva").click
@@ -47,7 +47,7 @@ class WordNotesTest < ApplicationSystemTestCase
 
   test "the note stays while the pointer is on it, and a link in it can be followed" do
     @deva.update!(notes: "See [the introduction](/about)")
-    visit line_path(@verse)
+    open_page
     point_with_cmd word("deva")
     point_at find("#{POPOVER} p", text: "See")
     sleep 0.5 # longer than the time to move from the word to the note
@@ -57,7 +57,7 @@ class WordNotesTest < ApplicationSystemTestCase
   end
 
   test "Escape closes the note and leaves the verse as it is, and so does scrolling" do
-    visit line_path(@verse)
+    open_page
     click_button "Decompose and analyze this line"
     point_with_cmd word("deva", ".token")
     assert_selector POPOVER
@@ -73,7 +73,7 @@ class WordNotesTest < ApplicationSystemTestCase
   end
 
   test "Enter and a tap open the note as well" do
-    visit line_path(@verse)
+    open_page
     page.execute_script("arguments[0].focus()", word("deva"))
     keys.send_keys(:enter).perform
     assert_selector POPOVER, text: "The god"
@@ -88,7 +88,7 @@ class WordNotesTest < ApplicationSystemTestCase
 
   test "the note is always inside the window" do
     @deva.update!(notes: "A long note. " * 150)
-    visit line_path(@verse)
+    open_page
     [ "position: fixed; right: 0; bottom: 0", "position: fixed; right: 0; top: 0; z-index: 9999" ].each do |corner|
       page.execute_script("arguments[0].style.cssText = arguments[1]", word("deva"), corner)
       point_with_cmd word("deva")
@@ -100,9 +100,21 @@ class WordNotesTest < ApplicationSystemTestCase
     end
   end
 
+  test "the words follow the script of the verse, with and without a note" do
+    @deva.update_columns(form: "देव", iast: "deva")
+    @loka.update_columns(form: "लोक", iast: "loka", sharada: "𑆬𑆾𑆑")
+    open_page
+    assert_equal %w[देव लोक], all(".word-entry-form").map(&:text)
+    find("#line-#{@verse.id} label[title='#{Line::SCRIPT_FIELDS[:iast][:label]}']").click
+    assert_equal %w[deva loka], all(".word-entry-form").map(&:text)
+    find("#line-#{@verse.id} label[title='#{Line::SCRIPT_FIELDS[:sharada][:label]}']").click
+
+    assert_equal %w[देव 𑆬𑆾𑆑], all(".word-entry-form").map(&:text)
+  end
+
   test "HTML in backticks is shown as text" do
     @deva.update!(notes: "The scribe wrote `<img src=x onerror=\"window.ran = true\">` & more")
-    visit line_path(@verse)
+    open_page
     point_with_cmd word("deva")
 
     assert_selector "#{POPOVER} code", text: "<img src=x onerror=\"window.ran = true\">"
@@ -110,7 +122,196 @@ class WordNotesTest < ApplicationSystemTestCase
     assert_nil page.evaluate_script("window.ran")
   end
 
+  test "the icon turns the note into an editor that can be dragged larger, but not out of the window" do
+    open_page
+    point_with_cmd word("deva")
+    note = popover
+    click_button "Edit note"
+    assert_equal "The *god*", field.value
+    assert_equal field, page.active_element
+    assert_operator popover["width"], :>, note["width"]
+
+    [ [ 60, 40 ], [ 3000, 3000 ] ].each do |by|
+      before = popover
+      drag_corner(*by)
+      assert_operator popover["width"], :>, before["width"]
+      assert_operator popover["height"], :>, before["height"]
+      assert_in_window
+    end
+  end
+
+  test "the editor is inside the window where the word is at its edge" do
+    open_page
+    page.execute_script("arguments[0].style.cssText = 'position: fixed; right: 0; bottom: 0'", word("deva"))
+    click_with_cmd word("deva")
+
+    assert_equal "The *god*", field.value
+    assert_in_window
+  end
+
+  test "the next editor has the size of the last one, and a note its own" do
+    open_page
+    click_with_cmd word("deva")
+    drag_corner 60, 40
+    size = popover.slice("width", "height")
+    field.send_keys :escape
+    point_with_cmd word("deva")
+    assert_operator popover["width"], :<, 300
+    click_with_cmd word("loka")
+
+    assert_equal size, popover.slice("width", "height")
+  end
+
+  test "Cmd and a click on a word start its note, and both views show it at once" do
+    open_page
+    click_button "Decompose and analyze this line"
+    click_with_cmd word("loka")
+    assert_equal [ "", "Note on loka" ], [ field.value, field["placeholder"] ]
+    field.set("The *world*")
+    click_button "Save"
+    assert_no_selector POPOVER
+
+    assert_equal "The *world*", @loka.reload.notes
+    [ ".token", ".word-entry-form" ].each do |view|
+      point_with_cmd word("loka", "#{view}.has-note[tabindex='0'][role=button]")
+      assert_selector "#{POPOVER} em", text: "world"
+      keys.send_keys(:escape).perform
+      assert_no_selector POPOVER
+    end
+  end
+
+  test "an empty note is no note" do
+    open_page
+    click_with_cmd word("deva")
+    field.set(" ")
+    click_button "Save"
+
+    assert_no_selector POPOVER
+    assert_no_selector ".has-note, .word-entry-form[tabindex], .word-entry-form[role]"
+    point_with_cmd word("deva")
+    assert_no_popover
+  end
+
+  test "an open editor keeps its text whatever the pointer does, until it is saved or cancelled" do
+    open_page
+    click_with_cmd word("loka")
+    field.set("My draft")
+    point_with_cmd word("deva")
+    find(".site-header").click
+    click_with_cmd word("deva")
+    page.execute_script("document.body.style.minHeight = '300vh'; scrollBy(0, 100)")
+    sleep 0.4 # a note would be closed by now
+    assert_equal [ "My draft", "Note on loka" ], [ field.value, field["placeholder"] ]
+    click_button "Save"
+
+    assert_no_selector POPOVER
+    assert_equal [ "The *god*", "My draft" ], [ @deva, @loka ].map { |item| item.reload.notes }
+  end
+
+  test "Cancel drops the draft" do
+    open_page
+    click_with_cmd word("loka")
+    field.set("My draft")
+    click_button "Cancel"
+    assert_no_selector POPOVER
+    click_with_cmd word("loka")
+
+    assert_equal "", field.value
+    assert_nil @loka.reload.notes
+  end
+
+  test "the editor leads to the page with the other fields of the word" do
+    open_page
+    click_with_cmd word("loka")
+    click_link "Edit word"
+
+    assert_current_path edit_item_path(@loka)
+  end
+
+  test "a note that was saved on another page is shown after going back" do
+    show_details
+    open_page work_lines_path(@verse.work)
+    turbo_visit line_path(@verse)
+    click_with_cmd word("loka")
+    field.set("The world")
+    click_button "Save"
+    assert_selector ".has-note", text: "loka"
+    page.go_back
+    assert_selector "h1", text: @verse.work.name
+
+    point_with_cmd word("loka")
+    assert_selector POPOVER, text: "The world"
+  end
+
+  test "a save that ends after leaving the page and coming back is shown" do
+    open_page
+    click_with_cmd word("loka")
+    field.set("The world")
+    hold_saves
+    click_button "Save"
+    turbo_visit about_path
+    page.go_back
+    assert_selector ".word-entry-form", text: "loka"
+    assert_no_selector POPOVER
+    finish_saves
+
+    assert_selector ".has-note", text: "loka"
+  end
+
+  test "a note that was changed elsewhere wins over an older save" do
+    open_page
+    click_with_cmd word("deva")
+    field.set("Mine")
+    click_button "Save"
+    assert_no_selector POPOVER
+    @deva.reload.update!(notes: "Changed in the console")
+    turbo_visit about_path
+    turbo_visit line_path(@verse)
+
+    point_with_cmd word("deva")
+    assert_selector POPOVER, text: "Changed in the console"
+  end
+
+  test "the question before a new analysis says that the notes on words will be deleted" do
+    open_page
+    click_button "Decompose and analyze this line"
+    click_button "Re-analyze verse"
+    within("dialog") do
+      assert_text "It also deletes the note on 1 word."
+      click_button "Cancel"
+    end
+    click_with_cmd word("deva")
+    field.set("")
+    click_button "Save"
+    assert_no_selector ".has-note"
+    click_button "Re-analyze verse"
+
+    assert_selector "dialog", text: "Re-analyze this verse?"
+    assert_no_selector "dialog", text: "note"
+  end
+
   private
+
+  def open_page(path = line_path(@verse))
+    visit path
+    wait_for_controller "word-note"
+  end
+
+  def turbo_visit(path)
+    page.execute_script("Turbo.visit(arguments[0])", path)
+    assert_current_path path
+    assert_no_selector "html[aria-busy]"
+    wait_for_controller "word-note" unless path == about_path
+  end
+
+  def field = find("#{POPOVER} textarea")
+
+  # In steps, because a pointer cannot leave the window
+  def drag_corner(right, down)
+    corner, (width, height) = popover, page.evaluate_script("[ innerWidth, innerHeight ]")
+    x, y = corner["right"].to_i - 5, corner["bottom"].to_i - 5
+    keys.move_to_location(x, y).click_and_hold.move_to_location([ x + right, width - 1 ].min, [ y + down, height - 1 ].min).release.perform
+  end
 
   def add_word(form, notes)
     original = @verse.originals.find_or_create_by!(original: "devaloka", seq: 1)
@@ -118,9 +319,7 @@ class WordNotesTest < ApplicationSystemTestCase
   end
 
   def word(form, view = ".word-entry-form") = find(view, text: form, exact_text: true)
-  def keys = page.driver.browser.action
   def point_at(element) = keys.move_to(element.native).perform
-  def point_with_cmd(element) = keys.key_down(:meta).move_to(element.native).key_up(:meta).perform
 
   def tap(element)
     finger = Selenium::WebDriver::Interactions.pointer(:touch, name: "finger")

@@ -468,7 +468,9 @@ export default class extends Controller {
   async reanalyze(e) {
     if (e) { e.preventDefault(); e.stopPropagation() }
 
-    if (!await ask("Re-analyze this verse? This will delete existing analysis and fetch new data from the AI.")) {
+    const notes = this.element.querySelectorAll(".word-entry-form.has-note").length
+    const warning = notes ? ` It also deletes the note${notes > 1 ? "s" : ""} on ${notes} word${notes > 1 ? "s" : ""}.` : ""
+    if (!await ask(`Re-analyze this verse? This will delete existing analysis and fetch new data from the AI.${warning}`)) {
       return
     }
 

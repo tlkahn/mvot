@@ -1,7 +1,20 @@
-<%# The note on the word under the pointer. One popover for all words of the page %>
-<%= tag.div class: "word-note", popover: "manual", role: "dialog", aria: { label: "Note" }, data: { controller: "word-note", action: %w[
-      pointerover@document->word-note#point keydown@document->word-note#key click@document->word-note#click
-      scroll@window->word-note#close resize@window->word-note#place turbo:before-cache@document->word-note#close
-    ].join(" ") } do %>
-  <div data-word-note-target="text"></div>
+<%# The note on the word under the pointer, and its editor. One popover for all words of the page %>
+<%= tag.div class: "word-note", popover: "manual", role: "dialog", aria: { label: "Note" }, data: {
+      controller: "word-note", rendered_at: Time.current.as_json, action: %w[
+        pointerover@document->word-note#point keydown@document->word-note#key click@document->word-note#click
+        scroll@window->word-note#leave resize@window->word-note#place turbo:before-cache@document->word-note#close
+      ].join(" ")
+    } do %>
+  <div data-word-note-target="display">
+    <%= button_tag icon(:expand), type: "button", class: "tool-btn", **icon_label("Edit note"), data: { action: "word-note#edit" } %>
+    <div data-word-note-target="text"></div>
+  </div>
+  <div class="word-note-editor hidden" data-word-note-target="editor">
+    <textarea data-word-note-target="textarea" aria-label="Note" data-action="keydown->word-note#handleKeydown"></textarea>
+    <div class="word-note-actions">
+      <button type="button" class="btn btn-primary btn-sm" title="Ctrl+Enter" data-word-note-target="saveButton" data-action="word-note#save">Save</button>
+      <button type="button" class="btn btn-secondary btn-sm" title="Esc" data-word-note-target="cancelButton" data-action="word-note#cancel">Cancel</button>
+      <a data-word-note-target="wordLink">Edit word</a>
+    </div>
+  </div>
 <% end %>

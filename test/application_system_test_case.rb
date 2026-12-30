@@ -48,6 +48,18 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     page.execute_script("localStorage.setItem('meta-state', arguments[0])", shown ? "visible" : "hidden")
   end
 
+  # The scripts load after the page
+  def wait_for_controller(name)
+    page.document.synchronize do
+      connected = page.evaluate_script("Boolean(window.Stimulus?.controllers.some(({ identifier }) => identifier === arguments[0]))", name)
+      raise Capybara::ElementNotFound, "The page is not ready" unless connected
+    end
+  end
+
+  def keys = page.driver.browser.action
+  def point_with_cmd(element) = keys.key_down(:meta).move_to(element.native).key_up(:meta).perform
+  def click_with_cmd(element) = keys.key_down(:meta).click(element.native).key_up(:meta).perform
+
   # From now on, what the page saves with fetch waits for finish_saves. "saves" counts it.
   def hold_saves
     page.execute_script(<<~JS)
