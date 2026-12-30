@@ -128,11 +128,9 @@
 
   <div class="version-actions">
     <% if @version.discarded? %>
-      <%= link_to "Back to Trash", trash_admin_versions_path, class: "btn btn-secondary" %>
       <%= button_to "Restore Version", restore_admin_version_path(@version), method: :post, class: "btn btn-primary" %>
       <%= button_to "Delete Permanently", permanently_delete_admin_version_path(@version), method: :delete, class: "btn btn-danger", data: { turbo_confirm: "Permanently delete this version? This cannot be undone." } %>
     <% else %>
-      <%= link_to "Back to Versions", admin_versions_path(unreviewed: params[:unreviewed]), class: "btn btn-secondary" %>
       <%= button_to "Move to Trash", admin_version_path(@version), method: :delete, class: "btn btn-danger", data: { turbo_confirm: "Move this version to trash?" } %>
     <% end %>
   </div>

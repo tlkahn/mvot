@@ -86,7 +86,7 @@ class LinesControllerTest < ActionDispatch::IntegrationTest
   test "the links on the page of a line stay when a new analysis replaces the card" do
     get line_path(@line)
 
-    assert_select "main .edit-actions a", text: "Back to chapter"
+    assert_select "main .edit-actions a", text: "Export LaTeX"
     assert_select ".line-card .edit-actions", count: 0
   end
 

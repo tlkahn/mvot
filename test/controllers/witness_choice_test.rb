@@ -99,8 +99,9 @@ class WitnessChoiceTest < ActionDispatch::IntegrationTest
       assert_equal [ @line, middle ].map { |line| line_readings_path(line, kept) }, links(".readings-count-badge")
 
       get line_path(middle, params)
-      assert_equal [ work_lines_path(vijnanabhairava, chapter: 1, **kept), line_path(@line, kept), line_path(last, kept) ],
-                   links(".edit-actions", %w[a.btn-secondary [title=Previous] [title=Next]])
+      assert_equal [ line_path(@line, kept), line_path(last, kept) ], links(".edit-actions", %w[[title=Previous] [title=Next]])
+      assert_equal [ work_lines_path(vijnanabhairava, chapter: 1, anchor: "line-#{middle.id}", **kept) ],
+                   css_select(".back-button").map { |button| button["data-back-fallback-url-value"] }
 
       get line_readings_path(middle, params)
       assert_equal [ work_lines_path(vijnanabhairava, anchor: "line-#{middle.id}", **kept), line_readings_path(@line, kept), line_readings_path(last, kept) ],

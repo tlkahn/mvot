@@ -42,7 +42,7 @@ class LinesTest < ApplicationSystemTestCase
     assert_no_selector ".loading-mask"
     assert_equal 1, ingest_requests
     assert_text line.translation_en
-    assert_link "Back to chapter"
+    assert_link "Export LaTeX"
   end
 
   test "an analysis that ends while the page is closed is shown after going back" do

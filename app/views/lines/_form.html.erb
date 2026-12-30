@@ -18,9 +18,5 @@
 
   <div class="form-submit">
     <%= form.submit "Save Changes", class: "btn btn-primary" %>
-    <%= link_to "Cancel", work_lines_path(@line.work, chapter: @line.chapter, anchor: "line-#{@line.id}"),
-                class: "btn btn-secondary",
-                data: { turbo: false },
-                onclick: "if (window.history.length > 1) { window.history.back(); return false; }" %>
   </div>
 <% end %>

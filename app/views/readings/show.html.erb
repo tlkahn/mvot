@@ -120,11 +120,6 @@
   </div>
 
   <div class="reading-actions">
-    <% if request.referer.present? %>
-      <%= link_to "Back", :back, class: "btn btn-primary" %>
-    <% else %>
-      <span class="btn btn-primary disabled" aria-disabled="true">Back</span>
-    <% end %>
     <%= link_to icon(:edit), edit_reading_path(@reading), class: "tool-btn", **icon_label("Edit") %>
     <%= link_to "Line", @reading.line, class: "btn btn-secondary" %>
     <%= button_to icon(:trash), @reading, method: :delete, class: "tool-btn tool-btn--danger", **icon_label("Delete"),

@@ -70,19 +70,6 @@
   background-color: #1d4ed8;
 }
 
-.markdown-import-cancel {
-  padding: 0.5rem 1rem;
-  background-color: #d1d5db;
-  color: #111827;
-  text-decoration: none;
-  border-radius: 0.25rem;
-  display: inline-block;
-}
-
-.markdown-import-cancel:hover {
-  background-color: #9ca3af;
-}
-
 .markdown-import-guide {
   margin-top: 2rem;
   padding: 1rem;
