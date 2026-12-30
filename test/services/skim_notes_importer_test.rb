@@ -632,22 +632,31 @@ class SkimNotesImporterTest < ActiveSupport::TestCase
     assert_equal "1.1", line.locus
   end
 
-  test "find_line_by_loc prefers the half-verse that has the pada" do
+  test "find_line_by_loc prefers the half-verse that has the pada, in any order of the lines" do
     importer = create_importer_with_prerequisites
-    half = create_half_verse("VBT 1.7ab")
-    verse = create_half_verse("VBT 1.7")
+    half7 = create_verse_line("VBT 1.7ab")
+    verse7 = create_verse_line("VBT 1.7")
+    verse8 = create_verse_line("VBT 1.8")
+    half8 = create_verse_line("VBT 1.8ab")
+    verse9 = create_verse_line("VBT 1.9")
 
-    { "1.7ab" => half, "1.7a" => half, "1.7b" => half,
-      "1.7" => verse, "1.7c" => verse, "1.7d" => verse, "1.7cd" => verse, "1.7bc" => verse }.each do |loc, line|
+    { "1.7ab" => half7, "1.7a" => half7, "1.7b" => half7,
+      "1.7" => verse7, "1.7c" => verse7, "1.7d" => verse7, "1.7cd" => verse7,
+      "1.8a" => half8, "1.8" => verse8, "1.8c" => verse8,
+      "1.9a" => verse9, "1.9c" => verse9 }.each do |loc, line|
       assert_equal line, importer.send(:find_line_by_loc, loc), loc
     end
   end
 
-  test "find_line_by_loc finds a line by its anchor after it gets a locus" do
+  test "find_line_by_loc finds a line by its anchor with and without a locus" do
     importer = create_importer_with_prerequisites
-    half = create_half_verse("VBT 1.7ab", "anchor" => { "prev" => "MVT 1.6", "next" => "MVT 1.7", "gap_index" => 1, "gap_count" => 2 })
+    anchor = { "prev" => "VBT 1.6", "next" => "VBT 1.7", "gap_count" => 2 }
+    half = create_verse_line("VBT 1.7ab", "anchor" => anchor.merge("gap_index" => 1))
+    speaker = create_verse_line(nil, "anchor" => anchor.merge("gap_index" => 2))
 
-    assert_equal half, importer.send(:find_line_by_loc, "MVT 1.6–MVT 1.7 [1/2]")
+    assert_equal half, importer.send(:find_line_by_loc, "VBT 1.6–VBT 1.7 [1/2]")
+    assert_equal speaker, importer.send(:find_line_by_loc, "VBT 1.6–VBT 1.7 [2/2]")
+    assert_nil importer.send(:find_line_by_loc, "VBT 1.6–VBT 1.7 [3/3]")
   end
 
   # Test: validate_prerequisites! method
@@ -909,7 +918,7 @@ class SkimNotesImporterTest < ActiveSupport::TestCase
     )
   end
 
-  def create_half_verse(locus, meta = {})
+  def create_verse_line(locus, meta = {})
     line = @work.lines.new(locus: locus, raw_line: "किं वा", meta: meta)
     line.skip_iast_sync = true
     line.save!

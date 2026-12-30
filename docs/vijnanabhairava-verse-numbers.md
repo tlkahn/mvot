@@ -6,7 +6,7 @@ The `1.` in a locus such as `VBT 1.31` is only there for the format: the text ha
 
 ## Editions compared
 
-| Short name | Edition | Copy used | Verses |
+| Short name | Edition | Copy used | Last verse number |
 |---|---|---|---|
 | GRETIL | E-text by Marino Faliero, `vijnbhau.htm`. mvot's text and its vulgate (G) | GRETIL, 2020-07-31 | 162 |
 | KSTS 8 | Kṣemarāja's Vivṛti and Śivopādhyāya's Uddyota | OCR text in the Ekuro vault, not the page images | 163 |
@@ -64,7 +64,7 @@ The footnotes of KSTS 9 cite other verses by the KSTS 8 numbers (for example 84,
 
 ## Half-verses that stand apart
 
-In 7, 142 and 144 the speaker changes in the middle of the verse, so mvot keeps the first half as a line of its own:
+In 7, 142 and 144 the speaker changes in the middle of the verse, so mvot keeps the first half as a line of its own, with the locus `VBT 1.7ab`, `VBT 1.142ab` or `VBT 1.144ab`. The second half has the plain number, for example `VBT 1.7`:
 
 | Half-verse | Text | Line id |
 |---|---|---|
