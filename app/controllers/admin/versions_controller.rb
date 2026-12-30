@@ -41,6 +41,16 @@ module Admin
 
     private
 
+    # A version belongs to its list: the trash for a discarded one. The trash belongs to the versions
+    def back_fallback
+      case action_name
+      when "show"
+        @version.discarded? ? [ "Trash", trash_admin_versions_path ] : [ "Versions", admin_versions_path(unreviewed: params[:unreviewed]) ]
+      when "trash" then [ "Versions", admin_versions_path ]
+      else super
+      end
+    end
+
     def set_version
       @version = Version.find(params[:id])
     end

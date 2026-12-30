@@ -219,6 +219,11 @@ class LinesController < ApplicationController
       @work = Work.find(params[:work_id])
     end
 
+    # A page of one verse belongs to the verse in its chapter
+    def back_fallback
+      @line&.persisted? ? verse_in_its_chapter(@line) : super
+    end
+
     # Use callbacks to share common setup or constraints between actions.
     def set_line
       @line = Line.find(params.expect(:id))

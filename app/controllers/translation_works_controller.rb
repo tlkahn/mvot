@@ -63,6 +63,11 @@ class TranslationWorksController < ApplicationController
       @translation_work = TranslationWork.find(params.expect(:id))
     end
 
+    # A translation work and its forms belong to the list
+    def back_fallback
+      action_name == "index" ? super : [ "Translation Works", translation_works_path ]
+    end
+
     # Only allow a list of trusted parameters through.
     def translation_work_params
       params.expect(translation_work: [ :work_id, :language, :translator, :publication, :importance, :meta ])

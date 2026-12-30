@@ -84,6 +84,18 @@ class ReadingsController < ApplicationController
     @line = Line.find(params.expect(:line_id))
   end
 
+  # The readings of a verse belong to the verse in its chapter, and a reading to the readings of its verse
+  def back_fallback
+    line = @reading&.line || @line
+    if action_name == "index"
+      line ? verse_in_its_chapter(line) : super
+    elsif line
+      [ "Readings", line_readings_path(line) ]
+    else
+      super
+    end
+  end
+
   def reading_params
     permitted = params.expect(reading: [
       :manuscript_id, :lemma_text, :reading_text, :lemma_occurrence,

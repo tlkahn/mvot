@@ -77,6 +77,17 @@ class ManuscriptsController < ApplicationController
       @manuscript = Manuscript.find(params.expect(:id))
     end
 
+    # A manuscript and a new one belong to the manuscripts of the work, the other pages to the manuscript
+    def back_fallback
+      if @manuscript&.persisted? && action_name.in?(%w[edit update readings])
+        [ @manuscript.title || "Manuscript", manuscript_path(@manuscript) ]
+      elsif action_name != "index" && (work = @manuscript&.work || @work)
+        [ "Manuscripts", work_manuscripts_path(work) ]
+      else
+        super
+      end
+    end
+
     def manuscript_params
       permitted = params.expect(manuscript: [
         :title,

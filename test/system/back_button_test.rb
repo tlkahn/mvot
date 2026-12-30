@@ -18,11 +18,12 @@ class BackButtonTest < ApplicationSystemTestCase
     assert_no_selector ".back-button"
   end
 
-  test "a page opened directly leads to its work, and the work to the works list" do
+  test "a page opened directly leads to its place, and the work to the works list" do
     visit edit_line_path(@line)
     back_button(@work.name).click
 
-    assert_current_path work_lines_path(@work, chapter: 1)
+    assert_current_path work_lines_path(@work)
+    assert_selector "#line-#{@line.id}"
     visit work_lines_path(@work)
     back_button("Works").click
 
