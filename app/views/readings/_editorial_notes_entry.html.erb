@@ -1,36 +1,27 @@
-<div id="reading-<%= reading.id %>-notes"
-     class="reading-note-entry"
-     data-controller="editorial-notes-editor text-truncate"
+<div id="reading-<%= reading.id %>-notes" class="reading-panel" hidden
+     data-reading-panel-target="panel"
+     data-controller="editorial-notes-editor"
+     data-action="reading-panel:opened->editorial-notes-editor#editIfEmpty"
      data-editorial-notes-editor-reading-id-value="<%= reading.id %>"
-     data-editorial-notes-editor-editorial-notes-value="<%= h(reading.editorial_notes) %>">
-  <% if local_assigns[:show_siglum] %>
-    <span class="note-siglum"><%= reading.siglum %>:</span>
+     data-editorial-notes-editor-editorial-notes-value="<%= reading.editorial_notes %>">
+  <%= render "readings/panel_header", title: "Editorial notes: #{reading.siglum}" do %>
+    <%= button_tag icon(:edit), type: "button", class: "tool-btn", **icon_label("Edit editorial notes"),
+          data: { action: "editorial-notes-editor#edit", editorial_notes_editor_target: "editButton" } %>
   <% end %>
-  <div class="editorial-notes-display" data-editorial-notes-editor-target="display">
-    <% if reading.editorial_notes.present? %>
-      <div class="editorial-notes-content truncated" data-text-truncate-target="content">
-        <%= markdown(reading.editorial_notes) %>
-      </div>
-      <button class="text-truncate-toggle hidden"
-              data-text-truncate-target="toggle"
-              data-action="click->text-truncate#toggle">show more</button>
-    <% end %>
-    <%= button_tag icon(:edit), type: "button", class: "tool-btn editorial-notes-edit-btn", **icon_label("Edit editorial notes"),
-          data: { action: "editorial-notes-editor#edit" } %>
-  </div>
+  <div class="editorial-notes-content" data-editorial-notes-editor-target="display"><%= markdown(reading.editorial_notes) %></div>
 
-  <div class="editorial-notes-editor hidden" data-editorial-notes-editor-target="editor">
-    <textarea class="editorial-notes-textarea"
+  <div class="hidden" data-editorial-notes-editor-target="editor">
+    <textarea class="editorial-notes-textarea" aria-label="Editorial notes"
               data-editorial-notes-editor-target="textarea"
               data-action="input->editorial-notes-editor#resizeTextarea keydown->editorial-notes-editor#handleKeydown"
               placeholder="Enter editorial notes..."></textarea>
     <div class="editorial-notes-editor-actions">
-      <button class="btn btn-primary btn-sm"
+      <button type="button" class="btn btn-primary btn-sm"
               data-editorial-notes-editor-target="saveButton"
-              data-action="click->editorial-notes-editor#save">Save</button>
-      <button class="btn btn-secondary btn-sm"
+              data-action="editorial-notes-editor#save">Save</button>
+      <button type="button" class="btn btn-secondary btn-sm"
               data-editorial-notes-editor-target="cancelButton"
-              data-action="click->editorial-notes-editor#cancel">Cancel</button>
+              data-action="editorial-notes-editor#cancel">Cancel</button>
       <span class="editor-hint">Cmd/Ctrl+Enter to save, Esc to cancel</span>
     </div>
   </div>

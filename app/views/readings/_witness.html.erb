@@ -1,0 +1,15 @@
+<div id="reading-<%= reading.id %>" class="<%= class_names("siglum-entry witness", "witness--noted": reading.editorial_notes.present?) %>">
+  <span class="siglum-text"><%= reading.siglum %><span class="note-dot" title="Has an editorial note"><span class="visually-hidden"> has a note</span></span></span>
+  <div class="siglum-actions">
+    <%= link_to icon(:edit), edit_reading_path(reading), class: "tool-btn", **icon_label("Edit reading") %>
+    <% if (url = safe_skim_url(reading)) %>
+      <%= link_to icon(:document), url, class: "tool-btn", **icon_label("Open in Skim") %>
+    <% end %>
+    <%= render "readings/manuscript_viewer", reading: reading, icon_only: true %>
+    <% { "Editorial notes" => [ :note, "reading-#{reading.id}-notes" ], "Diff" => [ :diff, diff_id ] }.each do |name, (icon_name, panel_id)| %>
+      <%= button_tag icon(icon_name), type: "button", class: "tool-btn", title: name,
+            aria: { label: name, expanded: false, controls: panel_id },
+            data: { action: "reading-panel#toggle", reading_panel_target: "button" } %>
+    <% end %>
+  </div>
+</div>

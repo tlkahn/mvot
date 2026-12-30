@@ -15,9 +15,10 @@ class IconButtonsTest < ActionDispatch::IntegrationTest
     assert_icon_buttons [ "New Reading", "Previous: #{@previous.locus}", "Next: #{@next.locus}" ], ".readings-actions"
 
     get line_readings_path(@reading.line)
-    row = "#variant-row-test_lemma-test_reading"
-    assert_icon_buttons [ "Edit reading" ], "#{row} .siglum-actions"
-    assert_icon_buttons [ "Edit editorial notes" ], "#{row} .reading-editorial-notes"
+    assert_icon_buttons [ "Edit reading", "Editorial notes", "Diff" ], "#reading-#{@reading.id}"
+    scanned = readings(:orthographic_variant)
+    assert_icon_buttons [ "Edit reading", "Open in Skim", "View Manuscript", "Editorial notes", "Diff" ], "#reading-#{scanned.id}"
+    assert_icon_buttons [ "Edit editorial notes", "Close" ], "#reading-#{scanned.id}-notes"
 
     get reading_path(@reading)
     assert_icon_buttons [ "Edit", "Delete" ], ".reading-actions"
@@ -70,7 +71,7 @@ class IconButtonsTest < ActionDispatch::IntegrationTest
     paths.each do |path|
       get path
       assert_response :success, path
-      controls = css_select("a, button").reject { |control| control["title"] == "Open in Skim" }
+      controls = css_select("a, button")
       without = controls.select { |control| control.text.blank? && (control["title"].blank? || control["aria-label"].blank?) }
 
       assert_operator controls.size, :>, 5, path

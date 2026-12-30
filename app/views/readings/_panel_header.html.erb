@@ -1,0 +1,7 @@
+<div class="reading-panel-header">
+  <span class="reading-panel-title"><%= title %></span>
+  <span class="tool-group">
+    <%= yield %>
+    <%= button_tag icon(:close), type: "button", class: "tool-btn", **icon_label("Close"), data: { action: "reading-panel#close" } %>
+  </span>
+</div>

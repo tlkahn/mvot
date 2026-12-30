@@ -207,4 +207,20 @@ class ReadingsControllerTest < ActionDispatch::IntegrationTest
     end
     assert_select ".line-iast", text: "जगद् श्रुतम् मग्नानां"
   end
+
+  test "notes and diff are panels below the reading, opened from each witness" do
+    get line_readings_path(@line)
+    witnesses = [ @reading, readings(:kashmir_orthographic_variant) ]
+
+    assert_empty css_select(".readings-table th").map { |th| th.text.strip } & [ "Diff", "Editorial Notes" ]
+    diffs = witnesses.map { |witness| css_select("#reading-#{witness.id} [title=Diff]").first["aria-controls"] }
+    assert_equal 1, diffs.uniq.size
+    assert_select "tr[hidden] ##{diffs.first}[hidden] .diff-added", text: "म"
+    witnesses.each do |witness|
+      controls = css_select("#reading-#{witness.id} [title='Editorial notes']").first["aria-controls"]
+      assert_select "tr[hidden] ##{controls}[hidden]", text: /#{witness.siglum}/
+    end
+    assert_select ".witness--noted", count: 2
+    assert_select "#reading-#{witnesses.last.id}.witness--noted", text: /has a note/
+  end
 end

@@ -2,19 +2,22 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["display", "editor", "textarea", "saveButton", "cancelButton"]
+  static targets = ["display", "editButton", "editor", "textarea", "saveButton", "cancelButton"]
   static values = { readingId: Number, editorialNotes: String }
 
   connect() {
     this.originalContent = this.editorialNotesValue || ""
   }
 
+  // The editor may still be open, with a draft
+  editIfEmpty() {
+    if (this.isEmpty && !this.editButtonTarget.disabled) this.edit()
+  }
+
   edit(e) {
     if (e) { e.preventDefault(); e.stopPropagation() }
 
-    // Hide display, show editor
-    this.displayTarget.classList.add("hidden")
-    this.editorTarget.classList.remove("hidden")
+    this.showEditor(true)
 
     // Set textarea content and focus it
     this.textareaTarget.value = this.originalContent
@@ -30,9 +33,23 @@ export default class extends Controller {
     // Reset textarea to original content
     this.textareaTarget.value = this.originalContent
 
-    // Hide editor, show display
-    this.editorTarget.classList.add("hidden")
-    this.displayTarget.classList.remove("hidden")
+    this.showEditor(false)
+    this.closeIfEmpty()
+  }
+
+  showEditor(open) {
+    this.displayTarget.classList.toggle("hidden", open)
+    this.editorTarget.classList.toggle("hidden", !open)
+    this.editButtonTarget.disabled = open // it would reset the text
+  }
+
+  // Without a note there is nothing to show
+  closeIfEmpty() {
+    if (this.isEmpty) this.dispatch("closed")
+  }
+
+  get isEmpty() {
+    return !this.originalContent.trim()
   }
 
   async save(e) {
@@ -70,30 +87,11 @@ export default class extends Controller {
       this.originalContent = newContent
       this.editorialNotesValue = newContent
 
-      // Update the display with the HTML that the server made
-      // Find or create the content container, preserving the edit button
-      let contentContainer = this.displayTarget.querySelector('.editorial-notes-content')
+      this.displayTarget.innerHTML = data.editorial_notes_html
 
-      if (newContent.trim()) {
-        if (!contentContainer) {
-          contentContainer = document.createElement('div')
-          contentContainer.className = 'editorial-notes-content'
-          // Insert before the edit button
-          const editButton = this.displayTarget.querySelector('.editorial-notes-edit-btn')
-          this.displayTarget.insertBefore(contentContainer, editButton)
-        }
-        contentContainer.innerHTML = data.editorial_notes_html
-      } else {
-        // Remove content container if empty
-        if (contentContainer) {
-          contentContainer.remove()
-        }
-      }
-
-      // Hide editor, show display
-      this.editorTarget.classList.add("hidden")
-      this.displayTarget.classList.remove("hidden")
-
+      this.showEditor(false)
+      this.dispatch("saved", { detail: { present: !this.isEmpty } })
+      this.closeIfEmpty()
     } catch (error) {
       console.error("Failed to save editorial notes:", error)
       alert("Failed to save editorial notes. Please try again.")
