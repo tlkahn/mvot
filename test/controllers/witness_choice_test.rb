@@ -140,6 +140,15 @@ class WitnessChoiceTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "the list of readings that are not placed tells corrections and later notes from the first writing" do
+    { "primary" => "kiṃ", "corrected" => "kiṃ ca", "marginal" => "kiṃ tu", "interlinear" => "kiṃ nu" }.each do |type, reading|
+      record @next, @b28, { "kiṃ vā" => reading }, witness_type: type, certainty: type == "corrected" ? "uncertain" : "certain"
+    end
+    get line_path(@next, witness: "B28")
+
+    assert_select ".witness-note", text: "Not placed: kiṃ vā → kiṃ, kiṃ vā → kiṃ ca(?!) (corrected), kiṃ vā → kiṃ tu (in the margin), kiṃ vā → kiṃ nu (between the lines)"
+  end
+
   private
 
   def each_page(&) = [ ->(**params) { work_lines_path(vijnanabhairava, **params) }, ->(**params) { line_path(@line, **params) }, ->(**params) { line_readings_path(@line, **params) } ].each(&)

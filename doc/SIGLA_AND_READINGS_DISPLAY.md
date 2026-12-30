@@ -584,7 +584,7 @@ text.gaps      # gaps that touch the verse: "Gap: 1.14c-1.15b"
 ### Where a Reading Goes
 
 - All places are found in the IAST text of the edition before anything is replaced. Whitespace between the words of a lemma does not matter.
-- If the lemma occurs more than once, the reading is placed only if `lemma_occurrence` says which one is meant (0 is the first). Otherwise the page lists it: "Not placed: kiṃ vā → kiṃ".
+- If the lemma occurs more than once, the reading is placed only if `lemma_occurrence` says which one is meant (0 is the first). Otherwise the page lists it: "Not placed: kiṃ vā → kiṃ". A later reading is named there as well: "(corrected)", "(in the margin)", "(between the lines)".
 - Of two lemmas that overlap, the first one in the verse is placed, and the longer one if both begin at the same place. The other one is listed.
 - The text is the first writing. Corrected, marginal and interlinear readings are named at the word. If only a correction is recorded, the words of the edition stay and are marked.
 - A reading that is not certain has its mark (see [Certainty Symbols](#certainty-symbols)) after the word in the verse, and in the list of readings that are not placed.

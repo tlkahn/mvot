@@ -15,6 +15,12 @@ module LinesHelper
              data: { controller: "witness-word", action: "pointerenter->witness-word#enter pointerleave->witness-word#leave focus->witness-word#show blur->witness-word#hide keydown.esc@document->witness-word#hide" })
   end
 
+  # A reading of WitnessText that has no clear place in the verse
+  def unplaced_reading(reading)
+    later = LATER_READINGS[reading.witness_type]
+    "#{reading.lemma_text} → #{reading.reading_text}#{reading.certainty_symbol}#{" (#{later.downcase_first})" if later}"
+  end
+
   # Render critical apparatus as HTML
   # Uses the CriticalApparatusRenderer to convert structured data to HTML
   def render_critical_apparatus(line)
