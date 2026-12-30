@@ -11,12 +11,15 @@ Bundler.require(*Rails.groups)
 module Mvot
   class Application < Rails::Application
     # Initialize configuration defaults for originally generated Rails version.
-    config.load_defaults 8.0
+    config.load_defaults 8.1
 
     config.middleware.insert_before 0, ThisComputerOnly
 
     # Both use the same file, the only copy of the data. db:drop and similar commands refuse to delete it.
     config.active_record.protected_environments = %w[development production]
+
+    # mvot stores no attachments. Without this, Rails asks for the gem image_processing at every start.
+    config.active_storage.variant_processor = :disabled
 
     # Please, add to the `ignore` list any other `lib` subdirectories that do
     # not contain `.rb` files, or that should not be reloaded or eager loaded.

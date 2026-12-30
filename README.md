@@ -101,7 +101,7 @@ To go back to a backup, close mvot, delete mvot.sqlite3, mvot.sqlite3-wal and mv
 ✦ Tech Stack
 
 Layer	Technology
-Backend	Ruby 3.3 / Rails 8.0
+Backend	Ruby 3.3 / Rails 8.1
 Database	SQLite (one local file)
 Frontend	Stimulus + Hotwire + ESM
 Desktop	Tauri 2 (macOS)

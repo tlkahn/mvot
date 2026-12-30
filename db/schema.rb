@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_28_150000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_150000) do
   create_table "items", force: :cascade do |t|
     t.bigint "original_id", null: false
     t.integer "seq", null: false
