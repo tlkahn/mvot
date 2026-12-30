@@ -68,9 +68,23 @@ class ThemeTest < ApplicationSystemTestCase
     end
   end
 
+  test "the marked words of a manuscript can be read in both themes" do
+    @reading.line.update_columns(iast: "#{@reading.lemma_text} iti")
+    witness = { witness: @reading.manuscript.siglum }
+    elements = { line_readings_path(@reading.line, **witness) => [ ".witness-word", ".witness-verse", ".witness-tip", ".witness-picker" ] }
+
+    %w[light night].each do |theme|
+      colours(elements, macos: "light", mvot: theme).each do |element, colour|
+        assert_operator colour["contrast"], :>=, EASY_TO_READ, "#{theme}, #{element}: #{colour}"
+      end
+      mark, verse = colours({ elements.keys.first => [ ".witness-word", ".witness-verse" ] }, macos: "light", mvot: theme).values
+      assert_not_equal verse["background"], mark["background"], theme
+    end
+  end
+
   private
 
-  # Elements: path => selectors. The background is what is visible behind the text, also if it belongs to a parent.
+  # Elements: path => selectors. The background is what is visible behind the text, also through a translucent one.
   def colours(elements, macos:, mvot:)
     page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [ { name: "prefers-color-scheme", value: macos } ])
     visit about_path
@@ -85,9 +99,13 @@ class ThemeTest < ApplicationSystemTestCase
             const [r, g, b] = colour.map(value => value / 255).map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
             return 0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05
           }
-          let behind = element
-          while (behind.parentElement && rgba(getComputedStyle(behind).backgroundColor)[3] === 0) behind = behind.parentElement
-          const background = rgba(getComputedStyle(behind).backgroundColor).slice(0, 3)
+          const layers = []
+          for (let behind = element; behind; behind = behind.parentElement) {
+            const [r, g, b, alpha = 1] = rgba(getComputedStyle(behind).backgroundColor)
+            layers.unshift({ colour: [r, g, b], alpha })
+            if (alpha === 1) break
+          }
+          const background = layers.reduce((below, { colour, alpha }) => colour.map((v, i) => v * alpha + below[i] * (1 - alpha)), [255, 255, 255])
           const text = rgba(getComputedStyle(element).color).slice(0, 3)
           const [dark, bright] = [light(background), light(text)].sort((a, b) => a - b)
           return { background, text, contrast: bright / dark }

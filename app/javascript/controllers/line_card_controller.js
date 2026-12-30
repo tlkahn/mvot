@@ -137,6 +137,25 @@ export default class extends Controller {
       const sessionKey = `line-${this.lineIdValue}-ingested`
       sessionStorage.setItem(sessionKey, "true")
       console.log('[beforeStreamRender] Set ingestion flag:', sessionKey)
+
+      if (isReplacingCard && this.element.querySelector(".witness-text")) this.keepWitness(event.detail)
+    }
+  }
+
+  // The new card is the same for all pages, so it shows the edition. Load the one with the chosen manuscript instead.
+  keepWitness(detail) {
+    const { render } = detail
+    detail.render = async stream => {
+      try {
+        const response = await fetch(`/lines/${this.lineIdValue}${location.search}`)
+        const page = new DOMParser().parseFromString(await response.text(), "text/html")
+        stream.templateElement.innerHTML = page.getElementById(this.element.id).outerHTML
+      } catch {
+        if (this.element.isConnected) location.reload()
+        return
+      }
+      // Otherwise another manuscript was chosen in the meantime, and that page is newer
+      if (this.element.isConnected) await render(stream)
     }
   }
 

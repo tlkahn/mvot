@@ -177,6 +177,23 @@ class Line < ApplicationRecord
     locus.match(/\s+(.+)$/)&.[](1)
   end
 
+  # The first and the last pada, each as [chapter, verse, pada]. A verse has four, or six if it has three halves.
+  # "VBT 1.7" is only the second half if there is a line "VBT 1.7ab".
+  # @return [Array, nil] nil if the locus is not the number of a verse
+  def padas
+    chapter, verse, letters = transliterate_devanagari_digits(verse_reference.to_s).match(/\A(\d+)\.(\d+)([a-z]*)\z/)&.captures
+    return unless chapter
+
+    if letters.present?
+      first, last = letters.first, letters.last
+    else
+      split = work&.first_halves&.include?("#{locus}ab")
+      halves = iast.to_s.split("/").count(&:present?) + (split ? 1 : 0)
+      first, last = split ? "c" : "a", halves > 2 ? "f" : "d"
+    end
+    [ [ chapter.to_i, verse.to_i, first ], [ chapter.to_i, verse.to_i, last ] ]
+  end
+
   # Convert Devanagari digits (०-९) to Arabic digits (0-9)
   def transliterate_devanagari_digits(text)
     text.tr("०-९", "0-9")
@@ -294,6 +311,10 @@ class Line < ApplicationRecord
     reading_variants.select(&:adopted?)
   end
 
+  # Finds a lemma in the text of a verse, also if its words are separated differently there
+  # @return [Regexp]
+  def self.pattern_of(lemma_text) = Regexp.new(lemma_text.split.map { |word| Regexp.escape(word) }.join('\s*'))
+
   # Get the line text for a given script with adopted variants applied
   # @param script [Symbol] the script to use (:iast, :devanagari, :sharada)
   # @return [String, nil] the text with adopted variants applied, or nil if base text is blank
@@ -319,13 +340,14 @@ class Line < ApplicationRecord
 
     text = base_text
     adopted_variants.each do |lemma_text, reading_text|
-      # Allow flexible whitespace matching between words in the lemma
-      lemma_words = lemma_text.split(/\s+/)
-      pattern = lemma_words.map { |w| Regexp.escape(w) }.join('\s*')
-      text = text.sub(/#{pattern}/, reading_text)
+      text = text.sub(self.class.pattern_of(lemma_text), reading_text)
     end
     text
   end
+
+  # The verse as one manuscript reads it
+  # @return [WitnessText]
+  def text_of_witness(manuscript) = WitnessText.new(self, manuscript)
 
   # Detect lemmas that overlap with each other in the IAST line
   # @return [Array<Hash>] array of overlap info hashes with :lemma1, :lemma2, :range1, :range2

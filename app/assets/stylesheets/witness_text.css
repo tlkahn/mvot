@@ -1,0 +1,92 @@
+/* The text of a manuscript, and the menu to choose it */
+
+.witness-picker {
+  flex: none;
+  max-width: 9em;
+  height: 28px;
+  padding: 0 6px;
+  font: inherit;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--border-default);
+  border-radius: 6px;
+}
+
+.witness-verse {
+  font-family: system-ui, sans-serif;
+  color: var(--ink-muted);
+}
+
+/* The words that are recorded for the manuscript */
+.witness-word {
+  position: relative;
+  color: var(--ink);
+  background: var(--warning-subtle);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  border-radius: 3px;
+}
+
+/* How certain the word is. It must not make the line higher. */
+.witness-word sup {
+  font-size: 0.7em;
+  line-height: 0;
+}
+
+.witness-tip {
+  position: absolute;
+  left: 0;
+  bottom: 100%;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  max-width: min(24rem, calc(100vw - 16px));
+  padding: 4px 8px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--border-default);
+  border-radius: 6px;
+  box-shadow: var(--shadow-large);
+}
+
+.witness-tip.is-below {
+  top: 100%;
+  bottom: auto;
+}
+
+.witness-tip[hidden] {
+  display: none;
+}
+
+.witness-text p.witness-note {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+  color: var(--ink-muted);
+}
+
+/* The search field needs its place in the header, so the menus move to a second row earlier than without a witness */
+@media (max-width: 960px) {
+  .witness-picker {
+    max-width: 5.5em;
+  }
+
+  .header-content:has(.witness-picker) .back-button span {
+    max-width: 7em;
+  }
+}
+
+@media (max-width: 690px) {
+  .header-content:has(.witness-picker) {
+    flex-wrap: wrap;
+  }
+
+  .header-content:has(.witness-picker) .header-controls {
+    order: 3;
+    flex-basis: 100%;
+    max-width: 100%;
+  }
+}

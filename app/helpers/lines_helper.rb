@@ -1,4 +1,26 @@
 module LinesHelper
+  LATER_READINGS = { "corrected" => "Corrected", "marginal" => "In the margin", "interlinear" => "Between the lines" }.freeze
+
+  # A part of WitnessText. A word of the manuscript is marked, and names the words of the edition and later corrections.
+  # The id is unique on the page.
+  def witness_piece(piece, id:)
+    return piece.text unless piece.edition
+
+    notes = [ "Edition: #{piece.edition}" ] + piece.later.map do |reading|
+      "#{LATER_READINGS.fetch(reading.witness_type)}: #{reading.reading_text}#{reading.certainty_symbol}"
+    end
+    tip = tag.span(safe_join(notes.map { |note| tag.span(note) }), id: id, class: "witness-tip", role: "tooltip", hidden: true, data: { witness_word_target: "tip" })
+    certainty = tag.sup(piece.certainty_symbol) if piece.certainty_symbol.present?
+    tag.mark(safe_join([ piece.text, certainty, tip ].compact), class: "witness-word", tabindex: 0, aria: { describedby: id },
+             data: { controller: "witness-word", action: "pointerenter->witness-word#enter pointerleave->witness-word#leave focus->witness-word#show blur->witness-word#hide keydown.esc@document->witness-word#hide" })
+  end
+
+  # A reading of WitnessText that has no clear place in the verse
+  def unplaced_reading(reading)
+    later = LATER_READINGS[reading.witness_type]
+    "#{reading.lemma_text} → #{reading.reading_text}#{reading.certainty_symbol}#{" (#{later.downcase_first})" if later}"
+  end
+
   # Render critical apparatus as HTML
   # Uses the CriticalApparatusRenderer to convert structured data to HTML
   def render_critical_apparatus(line)

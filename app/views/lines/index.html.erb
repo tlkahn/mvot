@@ -11,7 +11,8 @@
 <% content_for :header_controls do %>
   <div class="header-controls">
     <%= render "search/search_bar" %>
-    <%= render "shared/script_selector" %>
+    <%= render "shared/witness_picker" %>
+    <%= render "shared/script_selector" unless @witness %>
   </div>
 <% end %>
 
@@ -25,10 +26,10 @@
     <div class="chapter-navigation">
       <div class="chapter-nav-links">
         <% @available_chapters.each do |chapter| %>
-          <%= link_to chapter, work_lines_path(@work, chapter: chapter),
+          <%= link_to chapter, work_lines_path(@work, chapter: chapter, **witness_choice),
               class: "chapter-link #{@current_chapter == chapter ? 'active' : ''}" %>
         <% end %>
-        <%= link_to "All", work_lines_path(@work),
+        <%= link_to "All", work_lines_path(@work, **witness_choice),
             class: "chapter-link #{@current_chapter ? '' : 'active'}" %>
       </div>
     </div>

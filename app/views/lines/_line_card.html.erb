@@ -23,7 +23,7 @@
         <% end %>
         <% readings_count = @readings_counts[line.id] || 0 %>
         <% if readings_count > 0 %>
-          <%= link_to line_readings_path(line), class: "readings-count-badge badge", data: { action: "click->line-card#stop" } do %>
+          <%= link_to line_readings_path(line, witness: @witness&.siglum), class: "readings-count-badge badge", data: { action: "click->line-card#stop" } do %>
             <%= readings_count %> var
           <% end %>
         <% end %>
@@ -34,32 +34,34 @@
 
       <!-- Script selector and decompose button wrapper -->
       <div class="line-controls">
-        <div class="line-script-selector"
-             data-controller="line-script-selector"
-             data-line-script-selector-scripts-value="<%= Line::SCRIPT_FIELDS.to_json %>"
-             data-action="click->line-card#stop">
-          <%
-            script_chars = { devanagari: 'द', iast: 'I', sharada: '𑆯' }
-            Line::SCRIPT_FIELDS.each do |key, config|
-          %>
-            <label class="line-script-radio-label" title="<%= config[:label] %>">
-              <input type="radio"
-                     name="line-script-<%= line.id %>"
-                     value="<%= key %>"
-                     data-line-script-selector-target="radio"
-                     data-action="change->line-script-selector#selectScript click->line-card#stop"
-                     <%= 'checked' if key == :devanagari %>
-                     class="line-script-radio">
-              <span class="line-script-label-text"><%= script_chars[key] %></span>
-            </label>
-          <% end %>
-        </div>
+        <% unless @witness %>
+          <div class="line-script-selector"
+               data-controller="line-script-selector"
+               data-line-script-selector-scripts-value="<%= Line::SCRIPT_FIELDS.to_json %>"
+               data-action="click->line-card#stop">
+            <%
+              script_chars = { devanagari: 'द', iast: 'I', sharada: '𑆯' }
+              Line::SCRIPT_FIELDS.each do |key, config|
+            %>
+              <label class="line-script-radio-label" title="<%= config[:label] %>">
+                <input type="radio"
+                       name="line-script-<%= line.id %>"
+                       value="<%= key %>"
+                       data-line-script-selector-target="radio"
+                       data-action="change->line-script-selector#selectScript click->line-card#stop"
+                       <%= 'checked' if key == :devanagari %>
+                       class="line-script-radio">
+                <span class="line-script-label-text"><%= script_chars[key] %></span>
+              </label>
+            <% end %>
+          </div>
+        <% end %>
 
         <%= button_tag icon(:decompose), type: "button", class: "tool-btn", **icon_label("Decompose and analyze this line"),
               data: { action: "line-card#manualDecompose line-card#stop" } %>
         <%= button_tag icon(:translate), type: "button", class: "tool-btn", **icon_label("Edit translation"),
               data: { action: "translation-editor#edit line-card#stop" } %>
-        <%= button_tag icon(:edit), type: "button", class: "tool-btn", **icon_label("Edit IAST text"),
+        <%= button_tag icon(:edit), type: "button", class: "tool-btn", disabled: @witness.present?, **icon_label("Edit IAST text"),
               data: { action: "iast-editor#edit line-card#stop" } %>
         <%= link_to icon(:history), line_history_path(line), class: "tool-btn", **icon_label("View edit history"),
               data: { action: "line-card#stop" } %>
@@ -73,9 +75,11 @@
   <div data-line-card-target="original"
        data-iast-editor-target="display"
        class="orig-text verse">
-    <p data-devanagari="<%= h(line.raw_line) %>"
+    <p <%= "hidden" if @witness %>
+       data-devanagari="<%= h(line.raw_line) %>"
        data-iast="<%= h(iast_with_adopted_variants(line)) %>"
        data-sharada="<%= h(line.sharada) %>"><%= line.raw_line %></p>
+    <%= render "lines/witness_text", line: line, witness: @witness if @witness %>
   </div>
 
   <!-- IAST inline editor -->

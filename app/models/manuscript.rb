@@ -1,6 +1,7 @@
 class Manuscript < ApplicationRecord
   belongs_to :work
   has_many :readings, dependent: :destroy
+  has_many :lacunae, class_name: "Lacuna"
 
   # Enums for controlled vocabulary
   enum :completeness, { complete: "complete", incomplete: "incomplete" }, default: :incomplete

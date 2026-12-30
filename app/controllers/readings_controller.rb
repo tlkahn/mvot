@@ -1,4 +1,6 @@
 class ReadingsController < ApplicationController
+  include WitnessChoice
+
   before_action :set_reading, only: %i[show edit update destroy]
   before_action :set_line, only: %i[new create]
 
@@ -9,6 +11,7 @@ class ReadingsController < ApplicationController
       @line = Line.find(params[:line_id])
       @readings = @line.readings.includes(:manuscript).by_position
       @reading_variants = @line.reading_variants_by_iast_position
+      choose_witness(@line.work)
       @next_line = @line.next_line
       @previous_line = @line.previous_line
     else

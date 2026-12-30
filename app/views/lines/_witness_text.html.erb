@@ -1,0 +1,20 @@
+<%# The verse as one manuscript reads it. Below it stands what the verse cannot show, so that nothing recorded is hidden and nothing is claimed that is not recorded. %>
+<% text = line.text_of_witness(witness) %>
+<div class="witness-text">
+  <% if text.missing? %>
+    <p class="witness-note">Missing in <%= witness.siglum %></p>
+  <% elsif line.iast.blank? %>
+    <p class="witness-note">IAST text is missing for this line.</p>
+  <% else %>
+    <p class="witness-verse"><%= safe_join(text.pieces.each_with_index.map { |piece, i| witness_piece(piece, id: "witness-#{line.id}-#{i}") }) %></p>
+    <% unless text.recorded? %>
+      <p class="witness-note">No reading recorded for <%= witness.siglum %></p>
+    <% end %>
+    <% if text.unplaced.any? %>
+      <p class="witness-note">Not placed: <%= text.unplaced.map { |reading| unplaced_reading(reading) }.join(", ") %></p>
+    <% end %>
+    <% text.gaps.each do |gap| %>
+      <p class="witness-note">Gap: <%= gap.description %></p>
+    <% end %>
+  <% end %>
+</div>

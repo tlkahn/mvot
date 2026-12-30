@@ -29,4 +29,17 @@ class WorkTest < ActiveSupport::TestCase
 
     assert_equal [ first, last ], Work.where(category: "Veda").in_list_order
   end
+  test "the witnesses are the manuscripts with a reading in the work, by number" do
+    work, other = %w[Vijñānabhairava Tantrasāra].map { |name| Work.create!(name: name) }
+    with, without, elsewhere = [ [ work, %w[S1328 A9 S617 A10] ], [ work, %w[G] ], [ other, %w[B28] ] ].map do |owner, sigla|
+      sigla.map { |siglum| owner.manuscripts.create!(title: siglum, identifiers: { items: [ { type: "siglum", value: siglum } ] }) }
+    end
+    { work => with * 2, other => elsewhere }.each do |owner, manuscripts|
+      line = owner.lines.create!(raw_line: "किं वा")
+      manuscripts.each { |manuscript| line.readings.create!(manuscript: manuscript, lemma_text: "kiṃ", reading_text: "kim") }
+    end
+
+    assert_equal %w[A9 A10 S617 S1328], work.witnesses.map(&:siglum)
+    assert_not_includes work.witnesses, without.first
+  end
 end

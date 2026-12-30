@@ -1,22 +1,26 @@
+<% content_for(:header_controls) { tag.div(render("shared/witness_picker"), class: "header-controls") } if @witnesses.present? %>
+
 <div class="readings-index">
   <% if @line %>
     <div class="line-header">
       <div class="line-reference">
         <% display_text = @line.locus.presence || @line.anchor_range %>
-        <%= link_to display_text, work_lines_path(@line.work, anchor: "line-#{@line.id}"), class: "locus-link" %>
+        <%= link_to display_text, work_lines_path(@line.work, anchor: "line-#{@line.id}", **witness_choice), class: "locus-link" %>
         <div class="readings-actions">
           <%= link_to icon(:plus), new_line_reading_path(@line), class: "tool-btn", **icon_label("New Reading") %>
           <% if @previous_line %>
-            <%= link_to icon(:chevron_left), line_readings_path(@previous_line), class: "tool-btn",
+            <%= link_to icon(:chevron_left), line_readings_path(@previous_line, **witness_choice), class: "tool-btn",
                   **icon_label([ "Previous", @previous_line.locus.presence ].compact.join(": ")) %>
           <% end %>
           <% if @next_line %>
-            <%= link_to icon(:chevron_right), line_readings_path(@next_line), class: "tool-btn",
+            <%= link_to icon(:chevron_right), line_readings_path(@next_line, **witness_choice), class: "tool-btn",
                   **icon_label([ "Next", @next_line.locus.presence ].compact.join(": ")) %>
           <% end %>
         </div>
       </div>
-      <% if @line.iast.present? %>
+      <% if @line.iast.present? && @witness %>
+        <div class="line-iast"><%= render "lines/witness_text", line: @line, witness: @witness %></div>
+      <% elsif @line.iast.present? %>
         <p class="line-iast"><%= render_iast_with_lemma_highlights(@line, @readings) %></p>
       <% else %>
         <p class="inline-error-msg">IAST text is missing for this line.</p>

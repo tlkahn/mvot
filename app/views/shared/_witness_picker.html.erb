@@ -1,0 +1,6 @@
+<%# "Edition", or the manuscript whose text the page shows %>
+<% if @witnesses.present? %>
+  <%= select_tag nil, options_for_select([ [ "Edition", "" ], *@witnesses.map(&:siglum) ], @witness&.siglum.to_s),
+        class: "witness-picker", title: "Witness", autocomplete: "off", aria: { label: "Witness" },
+        data: { controller: "witness-picker", action: "witness-picker#choose" } %>
+<% end %>

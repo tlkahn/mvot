@@ -482,4 +482,39 @@ class LacunaTest < ActiveSupport::TestCase
     assert Lacuna.missing_from?(manuscript: manuscript, locus: "1.4d", lemma_text: "kiṃ")
     assert_not Lacuna.missing_from?(manuscript: manuscript, locus: "1.4d", lemma_text: "xyz")
   end
+  # === Whole verses ===
+
+  test "touches? and covers? tell a verse with a gap from a verse that is missing" do
+    gap = { start_locus: "1.14c", end_locus: "1.16d" }
+    assert_equal %i[none part whole whole none], [ 13, 14, 15, 16, 17 ].map { |verse| missing_of(verse, **gap) }
+    assert_equal %i[none whole], [ %w[a b], %w[c d] ].map { |padas| missing_of(14, *padas, **gap) }
+    assert_equal :none, missing_of(15, chapter: 2, **gap)
+  end
+
+  test "a verse with three halves is not missing if the gap ends before the third" do
+    assert_equal :part, missing_of(23, "a", "f", start_locus: "1.23a", end_locus: "1.23d")
+    assert_equal :whole, missing_of(23, "a", "f", start_locus: "1.23a", end_locus: "1.24a")
+  end
+
+  test "gaps with one locus, a short end, or no pada" do
+    { [ "1.5bc", nil ] => :part, [ "1.5a", "d" ] => :whole, [ "1.5b", "d" ] => :part, [ "1.5", nil ] => :whole,
+      [ "1.4", "1.6" ] => :whole, [ "?", nil ] => :none, [ "1.4a", "?" ] => :none }.each do |(first, last), expected|
+      assert_equal expected, missing_of(5, start_locus: first, end_locus: last), "#{first} to #{last}"
+    end
+  end
+
+  test "a gap that names its words, or begins after or before some, never covers a verse" do
+    words = [ { "pada" => nil, "text" => "kiṃ vā" } ]
+
+    assert_equal :part, missing_of(5, start_locus: "1.5", corrupt_segments: words)
+    assert_equal :part, missing_of(5, start_locus: "1.5", position_modifier: "post")
+  end
+
+  private
+
+  def missing_of(verse, first = "a", last = "d", chapter: 1, **gap)
+    lacuna, padas = Lacuna.new(gap), [ first, last ].map { |pada| [ chapter, verse, pada ] }
+
+    lacuna.covers?(*padas) ? :whole : lacuna.touches?(*padas) ? :part : :none
+  end
 end

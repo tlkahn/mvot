@@ -1,4 +1,6 @@
 class LinesController < ApplicationController
+  include WitnessChoice
+
   before_action :set_line, only: %i[ show edit update destroy export_latex ]
   before_action :set_work, only: %i[index new create]
 
@@ -23,6 +25,8 @@ class LinesController < ApplicationController
       # Show all lines
       @lines = @work.lines.includes(:translations, :readings, originals: :items).in_text_order
     end
+
+    choose_witness(@work)
 
     # Precompute readings counts for all lines (since readings are eager loaded)
     @readings_counts = @lines.each_with_object({}) do |line, hash|
@@ -125,6 +129,7 @@ class LinesController < ApplicationController
   # GET /lines/1 or /lines/1.json
   def show
     @line = Line.includes(originals: :items).find(params[:id])
+    choose_witness(@line.work)
     @readings_counts = { @line.id => @line.readings.count }
   end
 
