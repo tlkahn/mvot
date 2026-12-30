@@ -39,7 +39,7 @@ export default class extends Controller {
     this.osd = OpenSeadragon({
       element: this.viewerTarget,
       tileSources: this.dziPathValue,
-      prefixUrl: "https://cdn.jsdelivr.net/npm/openseadragon@4.1/build/openseadragon/images/",
+      prefixUrl: "/openseadragon-4.1.1/images/",
       showNavigator: true,
       navigatorPosition: "BOTTOM_RIGHT",
       showZoomControl: true,
