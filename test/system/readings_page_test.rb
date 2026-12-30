@@ -131,6 +131,22 @@ class ReadingsPageTest < ApplicationSystemTestCase
     assert_operator page_width, :<=, 360
   end
 
+  test "a link to a witness shows it below the header" do
+    resize_to(800)
+    visit line_readings_path(@line, anchor: "reading-#{@noted.id}")
+    assert_selector ".readings-by-lemma"
+
+    page.document.synchronize do
+      visible = page.evaluate_script(<<~JS, siglum(@noted))
+        (siglum => {
+          const box = siglum.getBoundingClientRect()
+          return scrollY > 0 && siglum.contains(document.elementFromPoint(box.left + box.width / 2, box.top + 1))
+        })(arguments[0])
+      JS
+      raise Capybara::ExpectationNotMet, "The siglum is not visible: #{box("#{witness(@noted)} .siglum")}" unless visible
+    end
+  end
+
   test "a bar is closed when the user comes back to the page" do
     visit_readings
     press @plain, "Edit reading"
