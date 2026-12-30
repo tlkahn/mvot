@@ -86,15 +86,29 @@ For development in a browser, use bin/dev as before.
 
 ✦ Data and Backups
 
-All data is in one file: ~/Library/Application Support/mvot/mvot.sqlite3. The desktop app and bin/dev use the same file. To use another one, set MVOT_DATABASE to its path.
+All data is in one file: ~/Library/Application Support/mvot/mvot.sqlite3. Only the page images of imported manuscripts are outside it, in the folder "manuscripts" next to it. The desktop app and bin/dev use the same file. To use another one, set MVOT_DATABASE to its path.
 
 bin/rails db:backup
 
 This writes a copy to the folder "backups" next to the file, also while mvot runs. Use this and not the Finder: SQLite keeps the latest changes in a second file for a while, so a copy made in the Finder can miss them. Copy the backups to another disk from time to time.
 
+The backups do not include the page images. mvot never changes an image, so copy the folder "manuscripts" to the other disk too, or run the import below again: it brings back the images that are missing.
+
 To go back to a backup, close mvot, delete mvot.sqlite3, mvot.sqlite3-wal and mvot.sqlite3-shm, and copy the backup to mvot.sqlite3.
 
 `db:drop`, `db:schema:load`, `db:fixtures:load` and similar commands refuse to touch this file. Tests use storage/test.sqlite3.
+
+⸻
+
+✦ Manuscript Lines
+
+[sharada-htr](https://github.com/tlkahn/sharada-htr) finds the lines of a scanned manuscript, reads them and says which verse each line holds. To bring a manuscript into mvot, name its folder there:
+
+bin/rails "manuscripts:import_lines[../sharada-htr/witnesses/A9]"
+
+This only shows what would change. To save it, put APPLY=yes in front. It makes a backup first, and it saves everything or nothing. Run it again after changes in sharada-htr: it updates what is different. If the files there do not fit together, for example because a step was not run again, it stops and says which step.
+
+The readings of the manuscript then open the page with the lines of their verse outlined. The Skim links and the spots placed by hand stay in the data, but are only shown for verses without imported lines. What the machine read is saved as a draft and never becomes a reading.
 
 ⸻
 
