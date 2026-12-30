@@ -104,6 +104,24 @@ class WitnessTextTest < ActiveSupport::TestCase
     assert_equal [ true, true, true, false, false, false ], lines.map { |line| line.text_of_witness(@b28).missing? }
   end
 
+  test "the first writing says how certain it is" do
+    line = verse("VBT 1.31", "tayāpūryāśu mūrdhāntaṃ")
+    reading, = record line, @b28, { "tayā" => "tathā" }
+
+    { "certain" => "", "probable" => "(?)", "uncertain" => "(?!)", "illegible" => "†" }.each do |certainty, symbol|
+      reading.update!(certainty: certainty)
+      assert_equal [ symbol, "" ], line.reload.text_of_witness(@b28).pieces.map { |piece| piece.certainty_symbol.to_s }, certainty
+    end
+  end
+
+  test "an uncertain correction does not make the words of the edition uncertain" do
+    line = verse("VBT 1.31", "tayāpūryāśu mūrdhāntaṃ")
+    record line, @b28, { "tayā" => "tathā" }, witness_type: "corrected", certainty: "uncertain"
+
+    assert_equal "tayā", line.text_of_witness(@b28).pieces.first.text
+    assert_empty line.text_of_witness(@b28).pieces.first.certainty_symbol.to_s
+  end
+
   private
 
   def gap(first, last, stale: false)

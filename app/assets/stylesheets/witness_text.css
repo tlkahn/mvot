@@ -27,6 +27,12 @@
   border-radius: 3px;
 }
 
+/* How certain the word is. It must not make the line higher. */
+.witness-word sup {
+  font-size: 0.7em;
+  line-height: 0;
+}
+
 .witness-tip {
   position: absolute;
   left: 0;

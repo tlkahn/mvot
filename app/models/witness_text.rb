@@ -3,7 +3,7 @@
 class WitnessText
   # A part of the verse. Where the manuscript differs, edition has the words of the edition, and later has the
   # readings that are not by the first hand: corrections, and notes in the margin or between the lines.
-  Piece = Data.define(:text, :edition, :later)
+  Piece = Data.define(:text, :edition, :later, :certainty_symbol)
 
   attr_reader :unplaced
 
@@ -32,7 +32,7 @@ class WitnessText
       position = range.end
       first, later = readings.partition(&:primary?)
       edition = @text[range]
-      [ before, Piece.new(text: first.first&.reading_text || edition, edition: edition, later: later) ]
+      [ before, Piece.new(text: first.first&.reading_text || edition, edition: edition, later: later, certainty_symbol: first.first&.certainty_symbol) ]
     end
     [ *parts, plain(position..) ].reject { |piece| piece.text.empty? }
   end
@@ -47,7 +47,7 @@ class WitnessText
     [ @line.previous_line, @line.next_line ].all? { |neighbour| neighbour&.padas && gap.covers?(*neighbour.padas) }
   end
 
-  def plain(range) = Piece.new(text: @text[range], edition: nil, later: [])
+  def plain(range) = Piece.new(text: @text[range], edition: nil, later: [], certainty_symbol: nil)
 
   def place(readings)
     places = readings.index_with { |reading| place_of(reading) }

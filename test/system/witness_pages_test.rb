@@ -216,6 +216,17 @@ class WitnessPagesTest < ApplicationSystemTestCase
     assert_equal table, find(".readings-by-lemma").text
   end
 
+  test "the mark of an uncertain word does not make the verse higher" do
+    heights = %w[certain uncertain].map do |certainty|
+      @line.readings.update_all(certainty: certainty)
+      visit line_path(@line, witness: "B28")
+      assert_selector "mark sup", count: certainty == "certain" ? 0 : 2
+      find(".witness-verse").evaluate_script("this.getBoundingClientRect().height")
+    end
+
+    assert_equal(*heights)
+  end
+
   private
 
   def choose(witness) = find("select[aria-label=Witness]").select(witness)

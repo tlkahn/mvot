@@ -11,7 +11,7 @@
       <p class="witness-note">No reading recorded for <%= witness.siglum %></p>
     <% end %>
     <% if text.unplaced.any? %>
-      <p class="witness-note">Not placed: <%= text.unplaced.map { |reading| "#{reading.lemma_text} → #{reading.reading_text}" }.join(", ") %></p>
+      <p class="witness-note">Not placed: <%= text.unplaced.map { |reading| "#{reading.lemma_text} → #{reading.reading_text}#{reading.certainty_symbol}" }.join(", ") %></p>
     <% end %>
     <% text.gaps.each do |gap| %>
       <p class="witness-note">Gap: <%= gap.description %></p>

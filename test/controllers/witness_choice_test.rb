@@ -129,6 +129,17 @@ class WitnessChoiceTest < ActionDispatch::IntegrationTest
     assert_equal before, queries_for(path)
   end
 
+  test "a reading that is not certain has its mark in the verse and in the list below it" do
+    record @line, @b28, { "deva" => "devī" }, certainty: "uncertain"
+    record @line, @b28, { "śiva" => "śivā" }, certainty: "probable"
+
+    each_page do |path|
+      get path.call(witness: "B28")
+      assert_equal [ nil, "(?!)" ], css_select(".witness-verse mark").map { |mark| mark.at_css("sup")&.text }, path.call
+      assert_select ".witness-note", text: "Not placed: śiva → śivā(?)"
+    end
+  end
+
   private
 
   def each_page(&) = [ ->(**params) { work_lines_path(vijnanabhairava, **params) }, ->(**params) { line_path(@line, **params) }, ->(**params) { line_readings_path(@line, **params) } ].each(&)

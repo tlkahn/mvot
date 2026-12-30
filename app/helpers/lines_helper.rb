@@ -10,7 +10,8 @@ module LinesHelper
       "#{LATER_READINGS.fetch(reading.witness_type)}: #{reading.reading_text}#{reading.certainty_symbol}"
     end
     tip = tag.span(safe_join(notes.map { |note| tag.span(note) }), id: id, class: "witness-tip", role: "tooltip", hidden: true, data: { witness_word_target: "tip" })
-    tag.mark(safe_join([ piece.text, tip ]), class: "witness-word", tabindex: 0, aria: { describedby: id },
+    certainty = tag.sup(piece.certainty_symbol) if piece.certainty_symbol.present?
+    tag.mark(safe_join([ piece.text, certainty, tip ].compact), class: "witness-word", tabindex: 0, aria: { describedby: id },
              data: { controller: "witness-word", action: "pointerenter->witness-word#enter pointerleave->witness-word#leave focus->witness-word#show blur->witness-word#hide keydown.esc@document->witness-word#hide" })
   end
 
