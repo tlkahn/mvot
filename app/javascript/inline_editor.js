@@ -1,0 +1,87 @@
+import { Controller } from "@hotwired/stimulus"
+
+// A text that is edited in its place on the page. A subclass says which one:
+//   text                 the saved text (get and set)
+//   url, params(text)    where and how it is saved
+//   failure(error)       what the user is told if that fails
+//   showSaved(data)      puts the saved text on the page
+export default class extends Controller {
+  static targets = ["display", "editor", "textarea", "saveButton", "cancelButton"]
+
+  edit(e) {
+    this.stop(e)
+    this.showEditor(true)
+    this.textareaTarget.value = this.text
+    this.textareaTarget.focus()
+    this.resizeTextarea()
+  }
+
+  cancel(e) {
+    this.stop(e)
+    this.textareaTarget.value = this.text
+    this.showEditor(false)
+  }
+
+  async save(e) {
+    this.stop(e)
+    const text = this.textareaTarget.value
+    this.setSaving(true)
+    try {
+      const response = await fetch(this.url, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRF-Token": this.csrfToken(),
+          "Accept": "application/json"
+        },
+        body: JSON.stringify(this.params(text))
+      })
+      if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`)
+
+      const data = await response.json()
+      this.text = text
+      this.showSaved(data)
+      this.showEditor(false)
+    } catch (error) {
+      console.error("Failed to save:", error)
+      alert(this.failure(error))
+    } finally {
+      this.setSaving(false)
+    }
+  }
+
+  setSaving(saving) {
+    this.saveButtonTarget.disabled = saving
+    this.cancelButtonTarget.disabled = saving
+    this.saveButtonTarget.textContent = saving ? "Saving..." : "Save"
+  }
+
+  get isOpen() {
+    return !this.editorTarget.classList.contains("hidden")
+  }
+
+  showEditor(open) {
+    this.displayTarget.classList.toggle("hidden", open)
+    this.editorTarget.classList.toggle("hidden", !open)
+  }
+
+  resizeTextarea() {
+    const textarea = this.textareaTarget
+    textarea.style.height = "auto"
+    textarea.style.height = textarea.scrollHeight + "px"
+  }
+
+  handleKeydown(e) {
+    if ((e.metaKey || e.ctrlKey) && e.key === "Enter") this.save(e)
+    if (e.key === "Escape") this.cancel(e)
+  }
+
+  stop(e) {
+    e?.preventDefault()
+    e?.stopPropagation()
+  }
+
+  csrfToken() {
+    return document.querySelector('meta[name="csrf-token"]')?.content || ""
+  }
+}
