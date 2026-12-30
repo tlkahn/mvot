@@ -109,7 +109,7 @@ All core columns plus JSONB fields are permitted.
 - Helpful placeholders and format hints
 - Pre-populated with formatted JSON for editing
 - Validation error display
-- Cancel and Submit buttons
+- A Submit button. The back button in the header leaves the form
 
 ### New/Edit Views
 - Simple wrappers around the form partial

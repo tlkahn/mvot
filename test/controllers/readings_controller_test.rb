@@ -37,6 +37,15 @@ class ReadingsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "saving a reading leads to the readings of the verse, wherever the edit began" do
+    manuscript_readings = readings_manuscript_path(@reading.manuscript, witness: "B28")
+    get edit_reading_path(@reading), headers: { "Referer" => "http://www.example.com#{manuscript_readings}" }
+    assert_select "input[name=return_to]", false
+
+    patch reading_path(@reading), params: { reading: { reading_text: "changed" }, return_to: manuscript_readings }
+    assert_redirected_to line_readings_path(@reading.line)
+  end
+
   test "should create reading with JSON string fields" do
     pdf_link_json = '{"url": "skim:///test.pdf", "page": 5, "point": [100, 200]}'
     scripts_json = '{"iast": "testaṃ"}'
@@ -76,7 +85,7 @@ class ReadingsControllerTest < ActionDispatch::IntegrationTest
       }
     }
 
-    assert_redirected_to reading_path(@reading)
+    assert_redirected_to line_readings_path(@reading.line)
 
     @reading.reload
     # pdf_link should be stored as a hash, not a double-stringified string
@@ -94,7 +103,7 @@ class ReadingsControllerTest < ActionDispatch::IntegrationTest
       }
     }
 
-    assert_redirected_to reading_path(@reading)
+    assert_redirected_to line_readings_path(@reading.line)
   end
 
   test "should handle all JSONB fields" do
@@ -114,7 +123,7 @@ class ReadingsControllerTest < ActionDispatch::IntegrationTest
       }
     }
 
-    assert_redirected_to reading_path(@reading)
+    assert_redirected_to line_readings_path(@reading.line)
 
     @reading.reload
     assert_kind_of Hash, @reading.lemma_context

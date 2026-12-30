@@ -23,12 +23,6 @@ class HistoriesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".history-timeline"
   end
 
-  test "line history shows back link" do
-    get line_history_path(@line)
-    assert_response :success
-    assert_select "a.btn", text: "Back"
-  end
-
   # === Item History ===
 
   test "can view item history" do

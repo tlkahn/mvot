@@ -132,10 +132,5 @@
 
   <div class="form-actions">
     <%= form.submit class: "btn btn-primary" %>
-    <% if manuscript.persisted? %>
-      <%= link_to "Cancel", manuscript, class: "btn btn-secondary" %>
-    <% else %>
-      <%= link_to "Cancel", work_manuscripts_path(manuscript.work), class: "btn btn-secondary" %>
-    <% end %>
   </div>
 <% end %>

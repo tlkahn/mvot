@@ -31,7 +31,6 @@ class ReadingsController < ApplicationController
 
   # GET /readings/1/edit
   def edit
-    @return_to = request.referer
   end
 
   # POST /lines/:line_id/readings or /lines/:line_id/readings.json
@@ -53,8 +52,7 @@ class ReadingsController < ApplicationController
   def update
     respond_to do |format|
       if @reading.update(reading_params)
-        redirect_url = params[:return_to].presence || @reading
-        format.html { redirect_to redirect_url, notice: "Reading was successfully updated." }
+        format.html { redirect_to line_readings_path(@reading.line), notice: "Reading was successfully updated." }
         format.json { render :show, status: :ok, location: @reading }
       else
         format.html { render :edit, status: :unprocessable_entity }
@@ -82,6 +80,18 @@ class ReadingsController < ApplicationController
 
   def set_line
     @line = Line.find(params.expect(:line_id))
+  end
+
+  # The readings of a verse belong to the verse in its chapter, and a reading to the readings of its verse
+  def back_fallback
+    line = @reading&.line || @line
+    if action_name == "index"
+      line ? verse_in_its_chapter(line) : super
+    elsif line
+      [ "Readings", line_readings_path(line) ]
+    else
+      super
+    end
   end
 
   def reading_params

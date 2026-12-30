@@ -12,7 +12,6 @@
     <div class="header-actions">
       <% if @work.present? %>
         <%= link_to icon(:plus), new_work_manuscript_path(@work), class: "tool-btn", **icon_label("New Manuscript") %>
-        <%= link_to "Back to Work", @work, class: "btn btn-secondary" %>
       <% else %>
         <%= link_to "All Works", works_path, class: "btn btn-secondary" %>
       <% end %>

@@ -4,12 +4,6 @@
     <p class="page-subtitle">Deleted versions that can be restored or permanently removed</p>
   </div>
 
-  <div class="versions-filters">
-    <div class="filter-tabs">
-      <%= link_to "← Back to Versions", admin_versions_path, class: "filter-tab" %>
-    </div>
-  </div>
-
   <% if @versions.any? %>
     <table class="versions-table">
       <thead>

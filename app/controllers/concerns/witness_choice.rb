@@ -13,4 +13,9 @@ module WitnessChoice
 
   # For links to pages that keep the choice
   def witness_choice = { witness: @witness&.siglum }
+
+  # Label and address of the back button for a page of one verse: the verse in its chapter
+  def verse_in_its_chapter(line)
+    [ line.work.name, work_lines_path(line.work, chapter: line.chapter, anchor: "line-#{line.id}", **witness_choice) ]
+  end
 end

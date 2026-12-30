@@ -18,6 +18,9 @@
         <%= icon(:book) %> <span class="nav-menu-label">Reader Mode</span>
       </button>
       <% if @work&.persisted? %>
+        <%= link_to work_path(@work), class: "nav-menu-item", data: { action: "navigation#closeMenu" } do %>
+          <%= icon(:info) %> <span>Work</span>
+        <% end %>
         <%= link_to export_pdf_work_path(@work), class: "nav-menu-item", data: { action: "navigation#closeMenu" } do %>
           <%= icon(:document) %> <span>PDF</span>
         <% end %>

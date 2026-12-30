@@ -17,10 +17,6 @@
     </p>
   </div>
 
-  <div class="history-actions">
-    <%= link_to "Back", polymorphic_path(@versionable), class: "btn btn-secondary" %>
-  </div>
-
   <% if @versions.any? %>
     <div class="history-timeline">
       <% @versions.each do |version| %>

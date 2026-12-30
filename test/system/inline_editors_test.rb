@@ -138,7 +138,7 @@ class InlineEditorsTest < ApplicationSystemTestCase
     field.set("My draft")
     save_in_list "A new translation"
     page.go_back
-    assert_link "Back to chapter"
+    assert_link "Export LaTeX"
 
     assert_equal "My draft", field.value
     assert_selector ".translation-container", text: /\AA new translation\z/
@@ -148,7 +148,7 @@ class InlineEditorsTest < ApplicationSystemTestCase
     open_editor(EDITORS["translation"])
     save_in_list "A new translation"
     page.go_back
-    assert_link "Back to chapter"
+    assert_link "Export LaTeX"
 
     assert_shown EDITORS["translation"]
   end
