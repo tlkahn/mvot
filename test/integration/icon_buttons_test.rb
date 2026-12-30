@@ -27,7 +27,7 @@ class IconButtonsTest < ActionDispatch::IntegrationTest
   test "the manuscript viewer" do
     get line_readings_path(@reading.line)
 
-    assert_select "button[title='View Manuscript'][aria-label='View Manuscript'].tool-btn svg.icon"
+    assert_select "a[title='View Manuscript'][aria-label='View Manuscript'].tool-btn svg.icon"
   end
 
   test "manuscripts" do

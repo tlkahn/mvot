@@ -16,25 +16,21 @@ class ManuscriptLinesTest < ActionDispatch::IntegrationTest
   test "the readings of a verse open the imported pages" do
     get line_readings_path(@verse)
 
-    assert_select "#reading-#{@new.id}" do |(witness)|
-      assert_viewer witness
-      assert_select "[title='Open in Skim']", 0
-      assert_select "[title='View Manuscript']", 1
-    end
-    assert_select "#reading-#{@old.id}[data-manuscript-viewer-dzi-path-value='/manuscripts/scan/page_5.dzi']" do
-      assert_select "[title='Open in Skim'][href^='skim:///scan.pdf']", 1
-      assert_select "[title='View Manuscript']", 1
-    end
+    assert_select "#reading-#{@new.id} [title='Open in Skim']", 0
+    assert_select "#reading-#{@old.id} [title='Open in Skim'][href^='skim:///scan.pdf']", 1
+    links = [ @new, @old ].map { |reading| css_select("#reading-#{reading.id} [title='View Manuscript']").sole }
+    assert_opens_lines links.first
+    assert_opens_spot links.last
   end
 
   test "the page of a reading opens the imported pages" do
     get reading_path(@new)
-    assert_viewer css_select("[data-controller='manuscript-viewer']").sole
     assert_select "a", text: "Open in Skim", count: 0
+    assert_opens_lines image_link
 
     get reading_path(@old)
-    assert_select "[data-manuscript-viewer-dzi-path-value]", 1
     assert_select "a", text: "Open in Skim", count: 1
+    assert_opens_spot image_link
   end
 
   test "the readings of a manuscript lead to the page of the reading" do
@@ -58,8 +54,8 @@ class ManuscriptLinesTest < ActionDispatch::IntegrationTest
       @new.update!(pdf_link: link)
       get line_readings_path(@verse)
 
-      assert_select "#reading-#{@new.id} [title='View Manuscript']", 1
-      assert_equal 0, css_select("#reading-#{@new.id}").sole["data-manuscript-viewer-start-value"].to_i
+      get css_select("#reading-#{@new.id} [title='View Manuscript']").sole["href"]
+      assert_equal "0", viewer["data-manuscript-viewer-start-value"]
     end
   end
 
@@ -67,8 +63,8 @@ class ManuscriptLinesTest < ActionDispatch::IntegrationTest
     other = record(verse("VBT 1.3"), @a9, { "bhairave" => "bhairavi" }, pdf_link: SPOT).first
     get reading_path(other)
 
-    assert_select "[data-manuscript-viewer-dzi-path-value]", 1
     assert_select "a", text: "Open in Skim", count: 1
+    assert_opens_spot image_link
   end
 
   test "more readings do not need more queries for the lines" do
@@ -82,13 +78,24 @@ class ManuscriptLinesTest < ActionDispatch::IntegrationTest
 
   private
 
-  # The two pages of the verse, and it starts with the one of the old spot
-  def assert_viewer(element)
-    assert_nil element["data-manuscript-viewer-dzi-path-value"]
-    first, second = JSON.parse(element["data-manuscript-viewer-pages-value"])
+  def image_link = css_select("a").find { |link| link.text == "View Manuscript" }
+  def viewer = css_select("[data-controller='manuscript-viewer']").sole
+
+  # In the panel. The two pages of the verse, and it starts with the one of the old spot
+  def assert_opens_lines(link)
+    assert_equal "manuscript-panel", link["data-turbo-frame"]
+    get link["href"]
+    assert_nil viewer["data-manuscript-viewer-dzi-path-value"]
+    first, second = JSON.parse(viewer["data-manuscript-viewer-pages-value"])
     assert_equal [ "/manuscript_images/#{"4".rjust(64, "0")}.jpg", 180, 1 ], [ first["url"], first["rotation"], first["outlines"].size ]
     assert_equal [ [ 100, 100 ], [ 500, 100 ], [ 500, 140 ], [ 100, 140 ] ], second["outlines"].last
-    assert_equal "1", element["data-manuscript-viewer-start-value"]
+    assert_equal "1", viewer["data-manuscript-viewer-start-value"]
+  end
+
+  def assert_opens_spot(link)
+    assert_equal "manuscript-panel", link["data-turbo-frame"]
+    get link["href"]
+    assert_equal "/manuscripts/scan/page_5.dzi", viewer["data-manuscript-viewer-dzi-path-value"]
   end
 
   def add_readings

@@ -1,0 +1,6 @@
+<% content_for :title, "#{@manuscript.siglum}: #{verse_name(@line)}" %>
+<% if turbo_frame_request? %>
+  <%= turbo_frame_tag("manuscript-panel") { render "view" } %>
+<% else %>
+  <%= render "view" %>
+<% end %>

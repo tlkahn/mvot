@@ -46,6 +46,13 @@ class BackFallbackTest < ActionDispatch::IntegrationTest
     assert_back_to "Vijñānabhairava", work_lines_path(vijnanabhairava, chapter: 1, witness: "B28", anchor: "line-#{line.id}")
   end
 
+  test "a verse in a manuscript leads to the verse in its chapter" do
+    line = verse("VBT 1.2")
+
+    get line_witness_path(line, manuscript("B28"))
+    assert_back_to "Vijñānabhairava", work_lines_path(vijnanabhairava, chapter: 1, anchor: "line-#{line.id}")
+  end
+
   test "a reading and its forms lead to the readings of the verse" do
     reading = readings(:one)
 

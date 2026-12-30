@@ -15,6 +15,16 @@ class ManuscriptLineTest < ActiveSupport::TestCase
     assert_equal %w[p045.l01 p045.l02 p044.l01], @verse.manuscript_lines.map(&:key)
   end
 
+  test "the lines of a verse in one manuscript, in the order of the text" do
+    b28 = manuscript("B28")
+    outline(b28, 45, @verse => [ 0 ])
+    outline(@a9, 1, @verse => [ 1 ])
+    outline(b28, 42, @verse => [ 1, 2 ])
+
+    assert_equal %w[p045.l01 p042.l01 p042.l02], @verse.lines_in(b28).map(&:key)
+    assert_empty @next_verse.lines_in(b28)
+  end
+
   test "a line can hold several verses" do
     line, = outline(@a9, 1, @verse => [ 0 ])
     line.places.create!(line: @next_verse, position: 0)

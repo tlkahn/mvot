@@ -2,12 +2,17 @@ import { Controller } from "@hotwired/stimulus"
 
 // The witnesses in a table of readings. One at a time shows its buttons, in a bar that floats at its siglum.
 export default class extends Controller {
-  // A finger "leaves" with every tap. Its click opens the bar.
+  // A finger "leaves" with every tap. Its click opens the bar. A manuscript that opens over the page takes the pointer
+  // and the focus with it, but the bar stays: the focus comes back to it.
   enter({ currentTarget, pointerType }) {
     if (pointerType !== "touch") this.show(currentTarget)
   }
 
   leave({ currentTarget, pointerType }) {
+    if (this.covered) {
+      this.left = currentTarget
+      return
+    }
     if (pointerType !== "touch" && !currentTarget.querySelector(":focus-visible")) this.hide(currentTarget)
   }
 
@@ -18,7 +23,17 @@ export default class extends Controller {
 
   // Without a related target, the focus did not move to another element
   blur({ currentTarget, relatedTarget }) {
+    if (this.covered) return
     if (relatedTarget && !currentTarget.contains(relatedTarget)) this.hide(currentTarget)
+  }
+
+  // After the manuscript has closed: is the pointer still outside of the witness that it left then?
+  over({ target, pointerType }) {
+    if (!this.left || this.covered) return
+
+    const witness = this.left
+    this.left = null
+    if (!witness.contains(target)) this.leave({ currentTarget: witness, pointerType })
   }
 
   open({ currentTarget }) {
@@ -31,12 +46,14 @@ export default class extends Controller {
 
   // The first press closes the manuscript, which lies above the bar
   escape() {
-    if (!this.shown || document.body.classList.contains("modal-open")) return
+    if (!this.shown || this.covered) return
 
     const siglum = this.shown.querySelector(".siglum")
     if (this.shown.contains(document.activeElement)) siglum.focus()
     this.close()
   }
+
+  get covered() { return document.body.classList.contains("modal-open") }
 
   show(witness) {
     if (this.shown !== witness) this.close()

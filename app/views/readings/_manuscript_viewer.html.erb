@@ -1,6 +1,2 @@
-<% if manuscript_image?(reading) %>
-  <%= tag.div data: manuscript_viewer_data(reading) do %>
-    <button type="button" class="btn btn-secondary" data-action="manuscript-viewer#open">View Manuscript</button>
-    <%= render "readings/manuscript_modal", reading: reading %>
-  <% end %>
-<% end %>
+<%= link_to "View Manuscript", line_witness_path(reading.line, reading.manuscript, reading: reading), class: "btn btn-secondary",
+      data: { turbo_frame: "manuscript-panel" } %>
