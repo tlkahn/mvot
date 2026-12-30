@@ -2,7 +2,10 @@
 # Runs the servers for the desktop window (src-tauri/src/main.rs) and stops them when stdin closes.
 # Prints "ready", or the reason why mvot cannot start.
 
-set -m # Each server gets its own process group, so that its child processes stop with it.
+# Each server gets its own process group, so that its child processes stop with it.
+# Bash and its new child process both make the group. If they do it at the same moment, macOS can refuse one of them, and
+# bash writes "child setpgid: Operation not permitted" to stderr. That is harmless: the other one has made the group.
+set -m
 cd "$(dirname "$0")/.." || exit 1
 
 ruby_version=$(sed 's/^ruby-//' .ruby-version)
