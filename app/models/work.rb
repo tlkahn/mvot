@@ -4,7 +4,7 @@ class Work < ApplicationRecord
   has_many :translation_works, dependent: :restrict_with_error
   belongs_to :vulgate_manuscript, class_name: "Manuscript", optional: true
   # Forms send an empty field as "".
-  normalizes :category, with: ->(value) { value.presence }
+  normalizes :slug, :category, :subcategory, with: ->(value) { value.presence }
 
   validates :name, presence: true
   validates :slug, uniqueness: true, allow_blank: true
