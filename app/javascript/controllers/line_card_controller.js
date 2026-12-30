@@ -605,6 +605,9 @@ export default class extends Controller {
     }))
   }
 
+  // showTranslation puts this text back after the meta data was hidden
+  rememberTranslation() { this.translationHTML = this.translationTarget.innerHTML }
+
   // Return to translation (respects global meta)
   showTranslation(e) {
     if (e) e.stopPropagation()

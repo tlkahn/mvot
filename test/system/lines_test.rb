@@ -61,6 +61,19 @@ class LinesTest < ApplicationSystemTestCase
     assert_no_selector ".loading-mask"
   end
 
+  test "a saved translation stays when the verse is closed" do
+    visit line_path(@line)
+    click_button "Edit translation"
+    find(".translation-textarea").set("A new translation")
+    within(".translation-editor") { click_button "Save" }
+    assert_no_selector ".translation-editor"
+    find("body").send_keys(:escape)
+
+    assert_text "A new translation"
+    assert_no_text @line.translation_en
+    assert_equal "A new translation", @line.reload.translation_en
+  end
+
   private
 
   def add_analysis(line)
