@@ -124,6 +124,17 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to work_path(Work.last)
   end
 
+  test "the form lists the categories, and an empty entry" do
+    @work.update!(category: "Epics")
+
+    { new_work_path => [], edit_work_path(@work) => [ "Epics" ] }.each do |path, selected|
+      get path
+      options = css_select("select[name='work[category]'] option")
+      assert_equal [ "", *Work::CATEGORIES ], options.map { |option| option["value"] }, path
+      assert_equal selected, options.select { |option| option["selected"] }.map(&:text), path
+    end
+  end
+
   # === Edit/Update ===
 
   test "opens edit work form" do
