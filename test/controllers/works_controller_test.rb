@@ -183,4 +183,13 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ "Śivasūtra", "Veda" ], @work.reload.values_at(:name, :category)
     assert_equal "Premium Work", @premium_work.reload.name
   end
+
+  test "both forms keep a category that is no longer in the list" do
+    @work.update_column(:category, "Material from Indonesia")
+
+    { edit_work_path(@work) => "work[category]", edit_all_works_path => "works[#{@work.id}][category]" }.each do |path, name|
+      get path
+      assert_equal [ "Material from Indonesia" ], css_select("select[name='#{name}'] option[selected]").map { |option| option["value"] }, path
+    end
+  end
 end

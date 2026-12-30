@@ -23,7 +23,7 @@
 
   <div>
     <%= form.label :category, style: "display: block" %>
-    <%= form.select :category, Work::CATEGORIES, include_blank: true %>
+    <%= form.select :category, category_options(work), include_blank: true %>
   </div>
 
   <div>
