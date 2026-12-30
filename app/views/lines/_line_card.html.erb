@@ -75,10 +75,7 @@
   <div data-line-card-target="original"
        data-iast-editor-target="display"
        class="orig-text verse">
-    <p <%= "hidden" if @witness %>
-       data-devanagari="<%= h(line.raw_line) %>"
-       data-iast="<%= h(iast_with_adopted_variants(line)) %>"
-       data-sharada="<%= h(line.sharada) %>"><%= line.raw_line %></p>
+    <%= verse_paragraph(texts_of(line), hidden: @witness.present?) %>
     <%= render "lines/witness_text", line: line, witness: @witness if @witness %>
   </div>
 

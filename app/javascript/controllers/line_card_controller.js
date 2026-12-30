@@ -1,6 +1,7 @@
 // app/javascript/controllers/line_card_controller.js
 import { Controller } from "@hotwired/stimulus"
 import { ask } from "dialogs"
+import { showScript } from "verse_script"
 
 export default class extends Controller {
   static targets = ["original", "decomp", "details", "translation", "token", "mask", "actions", "criticalApparatus", "translationsToggle", "translationsList"]
@@ -162,11 +163,6 @@ export default class extends Controller {
   applyScript(scriptKey) {
     console.log('[applyScript] Called with:', scriptKey)
 
-    // Update card-level class for font styling
-    this.element.classList.toggle("devanagari", scriptKey === "devanagari")
-    this.element.classList.toggle("sharada", scriptKey === "sharada")
-    this.element.classList.remove("iast") // Remove iast class if it exists
-
     // Find and check the appropriate radio button
     const lineScriptSelector = this.element.querySelector('.line-script-selector')
     if (lineScriptSelector) {
@@ -177,58 +173,7 @@ export default class extends Controller {
       }
     }
 
-    // Update original line text
-    if (this.hasOriginalTarget) {
-      const paragraph = this.originalTarget.querySelector("p")
-      if (paragraph) {
-        const devanagariText = paragraph.dataset.devanagari || paragraph.textContent
-        const iastText = paragraph.dataset.iast || ""
-        const sharadaText = paragraph.dataset.sharada || ""
-
-        console.log('[applyScript] Original text data:', {
-          devanagari: devanagariText?.substring(0, 50),
-          iast: iastText?.substring(0, 50),
-          sharada: sharadaText?.substring(0, 50)
-        })
-
-        let displayText = ""
-        switch(scriptKey) {
-          case "iast":
-            displayText = iastText || devanagariText
-            break
-          case "sharada":
-            displayText = sharadaText || devanagariText
-            break
-          default: // devanagari
-            displayText = devanagariText
-        }
-
-        paragraph.textContent = displayText
-        console.log('[applyScript] Set paragraph text to:', displayText?.substring(0, 50))
-      }
-    }
-
-    // Update decomposed tokens
-    const tokens = this.element.querySelectorAll("[data-line-card-target='token']")
-    tokens.forEach(token => {
-      const devanagariText = token.dataset.form || token.textContent
-      const iastText = token.dataset.iast || ""
-      const sharadaText = token.dataset.sharada || ""
-
-      let displayText = ""
-      switch(scriptKey) {
-        case "iast":
-          displayText = iastText || devanagariText
-          break
-        case "sharada":
-          displayText = sharadaText || devanagariText
-          break
-        default: // devanagari
-          displayText = devanagariText
-      }
-
-      token.textContent = displayText
-    })
+    showScript(this.element, scriptKey)
   }
 
   disconnect() {

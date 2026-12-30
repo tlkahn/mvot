@@ -6,6 +6,21 @@ class VerseCardTest < ApplicationSystemTestCase
 
   setup { @line = lines(:one).tap { |line| line.update_columns(iast: "jagadarṇavamagnānāṃ", sharada: "𑆘𑆓𑆢𑆫𑇀𑆟𑆮𑆩𑆓𑇀𑆤𑆳𑆤𑆳𑆁") } }
 
+  test "each part of a verse is a line, in every script, also after coming back to the page" do
+    @line.update_columns(raw_line: "किं रूपं / देव", iast: "kiṃ rūpaṃ / deva", sharada: "𑆑𑆴𑆁 / 𑆢𑆼𑆮")
+    lines = { devanagari: "किं रूपं ।\nदेव ॥", iast: "kiṃ rūpaṃ\ndeva", sharada: "𑆑𑆴𑆁 𑇅\n𑆢𑆼𑆮 𑇆" }
+    visit work_lines_path(@line.work)
+    lines.each do |script, text|
+      choose_script(script)
+      assert_selector "#line-#{@line.id} .orig-text p", exact_text: text
+    end
+
+    page.execute_script("Turbo.visit('#{about_path}')")
+    assert_no_selector ".line-card"
+    page.go_back
+    assert_selector "#line-#{@line.id} .orig-text p", exact_text: lines[:sharada]
+  end
+
   test "the card of a verse keeps its place when its script changes" do
     show_details
     visit work_lines_path(@line.work)

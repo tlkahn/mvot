@@ -25,16 +25,22 @@ class WitnessText
   # The gaps of the manuscript in this verse
   def gaps = @gaps.select { |gap| @line.padas && gap.touches?(*@line.padas) }
 
-  def pieces
-    position = 0
-    parts = @placed.sort_by { |range, _| range.begin }.flat_map do |range, readings|
+  # The pieces of each line. A reading that goes over the end of a line keeps it together with the next one.
+  def lines
+    VerseLines.ranges(@text).slice_when { |line, following| @placed.keys.none? { |range| range.begin < following.begin && line.end < range.end } }
+              .map { |lines| pieces(lines.first.begin...lines.last.end) }
+  end
+
+  def pieces(within = 0...@text.length)
+    position = within.begin
+    parts = @placed.select { |range, _| within.cover?(range.begin) }.sort_by { |range, _| range.begin }.flat_map do |range, readings|
       before = plain(position...range.begin)
       position = range.end
       first, later = readings.partition(&:primary?)
       edition = @text[range]
       [ before, Piece.new(text: first.first&.reading_text || edition, edition: edition, later: later, certainty_symbol: first.first&.certainty_symbol) ]
     end
-    [ *parts, plain(position..) ].reject { |piece| piece.text.empty? }
+    [ *parts, plain(position...within.end) ].reject { |piece| piece.text.empty? }
   end
 
   private

@@ -19,7 +19,7 @@ class WitnessPagesTest < ApplicationSystemTestCase
     assert_selector ".orig-text", text: "किं वा"
     choose "B28"
 
-    assert_selector ".orig-text", text: "adyāpi na nivṛtto me saṃśayā parameśvara / kiṃrūpaṃ tattvato deva śabdarāśikalātmakam"
+    assert_selector ".orig-text", text: "adyāpi na nivṛtto me saṃśayā parameśvara\nkiṃrūpaṃ tattvato deva śabdarāśikalātmakam"
     assert_equal %w[saṃśayā kalātmakam], all(".orig-text mark").map(&:text)
     assert_no_text "किं वा"
     choose "Edition"

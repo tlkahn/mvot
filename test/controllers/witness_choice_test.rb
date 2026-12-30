@@ -165,6 +165,8 @@ class WitnessChoiceTest < ActionDispatch::IntegrationTest
   # The first verse, with [reading|notes of the reading] where the manuscript differs
   def witness_text
     verse = css_select(".witness-verse").first or return
-    verse.children.map { |part| part.name == "mark" ? "[#{part.children.first.text}|#{part.css("[role=tooltip] > *").map(&:text).join("|")}]" : part.text }.join.squish
+    verse.css(".verse-line").map do |line|
+      line.children.map { |part| part.name == "mark" ? "[#{part.children.first.text}|#{part.css("[role=tooltip] > *").map(&:text).join("|")}]" : part.text }.join.squish
+    end.join(" / ")
   end
 end

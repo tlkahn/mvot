@@ -15,6 +15,26 @@ module LinesHelper
              data: { controller: "witness-word", action: "pointerenter->witness-word#enter pointerleave->witness-word#leave focus->witness-word#show blur->witness-word#hide keydown.esc@document->witness-word#hide" })
   end
 
+  def witness_lines(text, id:)
+    lines = text.lines.map.with_index do |pieces, line|
+      tag.span(safe_join(pieces.map.with_index { |piece, i| witness_piece(piece, id: "#{id}-#{line}-#{i}") }), class: "verse-line")
+    end
+    safe_join(lines)
+  end
+
+  # The lines of a verse in each script
+  def verse_lines(texts)
+    Line::SCRIPT_FIELDS.keys.index_with { |script| VerseLines.of(texts[script], script.to_s) }
+  end
+
+  def texts_of(line) = { devanagari: line.raw_line, iast: iast_with_adopted_variants(line), sharada: line.sharada }
+
+  # verse_script.js shows it in the other scripts
+  def verse_paragraph(texts, **options)
+    lines = verse_lines(texts)
+    tag.p(safe_join(lines[:devanagari].map { |text| tag.span(text, class: "verse-line") }), data: { lines: lines, **options.delete(:data).to_h }, **options)
+  end
+
   # A reading of WitnessText that has no clear place in the verse
   def unplaced_reading(reading)
     later = LATER_READINGS[reading.witness_type]

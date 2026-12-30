@@ -46,9 +46,8 @@
 
   <!-- original text -->
   <div data-line-card-target="original" class="orig-text verse">
-    <p data-devanagari="<%= h(fragment.devanagari || fragment.text) %>"
-       data-iast="<%= h(fragment.iast) %>"
-       data-sharada="<%= h(fragment.sharada) %>"><%= fragment.devanagari || fragment.text %></p>
+    <% texts = { devanagari: fragment.devanagari || fragment.text, iast: fragment.iast, sharada: fragment.sharada } %>
+    <%= verse_paragraph(texts, data: texts) %>
   </div>
 
   <hr class="section-divider">

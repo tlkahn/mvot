@@ -20,6 +20,16 @@ class WitnessTextTest < ActiveSupport::TestCase
     assert_equal "tad asāratayā [śakra devi|devi] vijñeyaṃ [indra|śakra]jālavat", text(line)
   end
 
+  test "the verse has the lines of the edition, but a reading over the end of a line keeps them together" do
+    line = verse("VBT 1.2")
+    record line, @b28, { "saṃśayaḥ" => "saṃśayā", "deva" => "devi" }
+    assert_equal [ "adyāpi na nivṛtto me [saṃśayā|saṃśayaḥ] parameśvara", "kiṃrūpaṃ tattvato [devi|deva] śabdarāśikalāmayam" ], lines_of(line)
+
+    record line, manuscript("C4245"), { "parameśvara / kiṃrūpaṃ" => "parameśvari kiṃ rūpaṃ" }
+    assert_equal [ "adyāpi na nivṛtto me saṃśayaḥ [parameśvari kiṃ rūpaṃ|parameśvara / kiṃrūpaṃ] tattvato deva śabdarāśikalāmayam" ],
+                 lines_of(line, line.work.manuscripts.last)
+  end
+
   test "a lemma that occurs twice has a place only if the reading says which one is meant" do
     line = verse("VBT 1.3")
     reading, = record line, @b28, { "kiṃ vā" => "kiṃ" }
@@ -142,7 +152,7 @@ class WitnessTextTest < ActiveSupport::TestCase
   end
 
   # The verse, with [reading|words of the edition] where the manuscript differs
-  def text(line, manuscript = @b28)
-    line.reload.text_of_witness(manuscript).pieces.map { |piece| piece.edition ? "[#{piece.text}|#{piece.edition}]" : piece.text }.join
-  end
+  def text(line, manuscript = @b28) = joined(line.reload.text_of_witness(manuscript).pieces)
+  def lines_of(line, manuscript = @b28) = line.reload.text_of_witness(manuscript).lines.map { |pieces| joined(pieces) }
+  def joined(pieces) = pieces.map { |piece| piece.edition ? "[#{piece.text}|#{piece.edition}]" : piece.text }.join
 end

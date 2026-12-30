@@ -212,6 +212,8 @@ body.lines-index {
   overflow-wrap: break-word;
 }
 
+.verse-line { display: block; }
+
 .orig-text,
 .decomp-text {
   display: inline-block;
