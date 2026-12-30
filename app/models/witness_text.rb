@@ -8,12 +8,22 @@ class WitnessText
   attr_reader :unplaced
 
   def initialize(line, manuscript)
+    @line = line
     @text = line.iast.to_s
     @readings = line.readings.select { |reading| reading.manuscript_id == manuscript.id }.sort_by(&:id)
+    @gaps = manuscript.lacunae.reject(&:stale)
     @placed = {}
     @unplaced = []
     @readings.partition(&:primary?).each { |readings| place(readings) }
   end
+
+  def recorded? = @readings.any?
+
+  # Whether the whole verse is lost in the manuscript. A recorded reading says that it is not.
+  def missing? = !recorded? && @gaps.any? { |gap| covered_by?(gap) }
+
+  # The gaps of the manuscript in this verse
+  def gaps = @gaps.select { |gap| @line.padas && gap.touches?(*@line.padas) }
 
   def pieces
     position = 0
@@ -28,6 +38,14 @@ class WitnessText
   end
 
   private
+
+  # A line without a number, such as "bhairava uvāca", is lost if the verses around it are
+  def covered_by?(gap)
+    return gap.covers?(*@line.padas) if @line.padas
+    return false if @line.locus.present? || !gap.range?
+
+    [ @line.previous_line, @line.next_line ].all? { |neighbour| neighbour&.padas && gap.covers?(*neighbour.padas) }
+  end
 
   def plain(range) = Piece.new(text: @text[range], edition: nil, later: [])
 

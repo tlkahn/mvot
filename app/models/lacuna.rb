@@ -34,6 +34,16 @@ class Lacuna < ApplicationRecord
     end_locus.present?
   end
 
+  # Whether something between two padas is missing, each as in Line#padas
+  def touches?(first, last) = bounds.present? && (bounds.first <=> last) <= 0 && (first <=> bounds.last) <= 0
+
+  # Whether everything between two padas is missing
+  def covers?(first, last)
+    return false if bounds.nil? || has_corrupt_text? || position_modifier.present?
+
+    (bounds.first <=> first) <= 0 && (last <=> bounds.last) <= 0
+  end
+
   # Check if this lacuna has corrupt text markers (daggers)
   def has_corrupt_text?
     corrupt_segments.present? && corrupt_segments.any?
@@ -234,5 +244,16 @@ class Lacuna < ApplicationRecord
 
     # Compare pada (empty string comes before any pada)
     a[:pada] <=> b[:pada]
+  end
+
+  private
+
+  # The first and the last missing pada. The end may be only a pada: "1.3a-d"
+  def bounds
+    first = self.class.parse_locus(start_locus)
+    last = end_locus.to_s.match?(/\A[a-z]+\z/) ? first&.merge(pada: end_locus) : self.class.parse_locus(end_locus.presence || start_locus)
+    return unless first && last
+
+    [ [ first[:chapter], first[:verse], first[:pada].first.presence || "a" ], [ last[:chapter], last[:verse], last[:pada].last.presence || "z" ] ]
   end
 end

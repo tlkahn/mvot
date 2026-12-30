@@ -79,7 +79,37 @@ class WitnessTextTest < ActiveSupport::TestCase
     assert_includes text(line), "[śaktimato yasmād|śaktimator yadvad] abhedaḥ sarvadā sthitaḥ"
   end
 
+  test "a verse in a gap is missing, and other gaps are named" do
+    lines = [ "VBT 1.13", "VBT 1.14", "VBT 1.15", "VBT 1.16" ].map { |locus| verse(locus, "a / b") }
+    gap("1.14c", "1.15d")
+    gap("1.13a", nil, stale: true)
+
+    assert_equal [ [ false, [] ], [ false, [ "1.14c-1.15d" ] ], [ true, [ "1.14c-1.15d" ] ], [ false, [] ] ],
+                 lines.map { |line| line.text_of_witness(@b28).then { |text| [ text.missing?, text.gaps.map(&:description) ] } }
+  end
+
+  test "a verse in a gap that has a reading is not called missing" do
+    line = verse("VBT 1.2")
+    record line, @b28, { "saṃśayaḥ" => "saṃśayā" }
+    gap("1.1a", "1.4b")
+
+    assert_not line.text_of_witness(@b28).missing?
+    assert_equal 1, line.text_of_witness(@b28).gaps.size
+  end
+
+  test "a line without a number is missing if the verses around it are missing in one gap" do
+    lines = [ "VBT 1.4", nil, "VBT 1.5", nil, "VBT 1.6", nil ].map { |locus| verse(locus, "a / b") }
+    gap("1.4a", "1.5d")
+
+    assert_equal [ true, true, true, false, false, false ], lines.map { |line| line.text_of_witness(@b28).missing? }
+  end
+
   private
+
+  def gap(first, last, stale: false)
+    lines(:one).then { |line| Lacuna.create!(line: line, manuscript: @b28, start_locus: first, end_locus: last, stale: stale, raw_note: first, note_fingerprint: first, last_synced_at: Time.current) }
+    @b28.reload
+  end
 
   # The verse, with [reading|words of the edition] where the manuscript differs
   def text(line, manuscript = @b28)
