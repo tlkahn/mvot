@@ -6,8 +6,6 @@ class ToolbarTest < ApplicationSystemTestCase
     3.times { |i| add_line("VBh #{i + 1}.1") }
   end
 
-  teardown { page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride") }
-
   test "the button is in the header, and the menu opens directly below it" do
     visit_verses
     assert_no_selector ".nav-menu"
@@ -228,9 +226,4 @@ class ToolbarTest < ApplicationSystemTestCase
   end
 
   def rect(selector) = page.evaluate_script("document.querySelector(#{selector.to_json}).getBoundingClientRect().toJSON()")
-
-  # Headless Chrome counts the frame of the window, and it has a minimum width. The emulation has neither.
-  def resize_to(width)
-    page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: width, height: 900, deviceScaleFactor: 1, mobile: false)
-  end
 end

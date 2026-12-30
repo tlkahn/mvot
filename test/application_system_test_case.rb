@@ -32,7 +32,15 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   # All tests share one window. Chrome keeps 50 entries, and when there are more it drops pages that a test goes back to.
   setup { page.driver.browser.execute_cdp("Page.resetNavigationHistory") }
 
+  teardown { page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride") if @resized }
+
   private
+
+  # Headless Chrome counts the frame of the window, and it has a minimum width. The emulation has neither.
+  def resize_to(width)
+    @resized = true
+    page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: width, height: 900, deviceScaleFactor: 1, mobile: false)
+  end
 
   # From now on, what the page saves with fetch waits for finish_saves. "saves" counts it.
   def hold_saves

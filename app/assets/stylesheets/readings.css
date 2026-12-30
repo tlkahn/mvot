@@ -265,7 +265,7 @@
   text-decoration: underline;
 }
 
-.devanagari {
+.devanagari:where(:not(.line-card)) {
   font-size: 1.1rem;
 }
 
