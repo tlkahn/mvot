@@ -323,31 +323,6 @@ body:not(.meta-hidden) .line-header ~ .line-actions,
 
 .decomp-text { position: relative; padding-right: 30px; }
 
-button[data-action="click->line-card#showOriginal"] {
-  position: absolute;
-  top: 50%;
-  right: 8px;
-  transform: translateY(-50%);
-  background: none;
-  border: none;
-  padding: 4px;
-  cursor: pointer;
-  opacity: .6;
-  border-radius: 50%;
-  inline-size: 20px;
-  block-size: 20px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-button[data-action="click->line-card#showOriginal"]:hover {
-  background-color: rgba(0,0,0,.1);
-  opacity: 1;
-}
-
-button[data-action="click->line-card#showOriginal"]::before { content: "×"; font-size: 16px; line-height: 1; }
-
 .meta-hidden .line-card { max-inline-size: 88ch; box-sizing: border-box; }
 
 .slug { color: #6b7280; font-size: .875em; margin-left: .25rem; }

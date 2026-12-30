@@ -74,6 +74,7 @@ export default class extends Controller {
       // Update the display with the new markdown-rendered content
       // For now, we'll just update with plain text, but ideally we'd render markdown
       this.displayTarget.innerHTML = this.escapeAndFormatMarkdown(newContent)
+      this.dispatch("saved")
 
       // Hide editor, show display
       this.editorTarget.classList.add("hidden")

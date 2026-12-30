@@ -64,6 +64,32 @@ class LinesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  # === Line Page Tests ===
+
+  test "the page of a line can show an analysis" do
+    get line_path(@line)
+
+    assert_equal [ "line-#{@line.id}" ], css_select(".line-card").map { |card| card["id"] }
+    assert_select "#line-#{@line.id}-decomp[data-loaded=true] .token", count: @line.originals.sum { |original| original.items.count }
+    assert_select "main turbo-cable-stream-source[signed-stream-name=?]", Turbo::StreamsChannel.signed_stream_name("line_#{@line.id}")
+  end
+
+  test "the page of a line without an analysis asks for one, and shows its readings" do
+    line = lines(:line_without_readings)
+    line.readings.create!(manuscript: manuscripts(:kashmir_manuscript), lemma_text: "विश्वम्", reading_text: "विश्वं")
+    get line_path(line)
+
+    assert_select "#line-#{line.id}-decomp[data-loaded=false]", count: 1
+    assert_select "#line-#{line.id} .readings-count-badge", text: "1 var"
+  end
+
+  test "the links on the page of a line stay when a new analysis replaces the card" do
+    get line_path(@line)
+
+    assert_select "main .edit-actions a", text: "Back to chapter"
+    assert_select ".line-card .edit-actions", count: 0
+  end
+
   # === Export Tests ===
 
   test "should export line as LaTeX" do

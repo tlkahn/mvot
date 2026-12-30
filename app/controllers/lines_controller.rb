@@ -125,6 +125,7 @@ class LinesController < ApplicationController
   # GET /lines/1 or /lines/1.json
   def show
     @line = Line.includes(originals: :items).find(params[:id])
+    @readings_counts = { @line.id => @line.readings.count }
   end
 
   # GET /lines/new

@@ -1,4 +1,4 @@
-<%# The menu is on every page, because it also restores Meta and Reader Mode. A page asks for its button with content_for :view_menu_button. %>
+<%# The menu is on every page, because it also restores Meta and Reader Mode. A page asks for its button with content_for :view_menu_button, and always shows the meta data with content_for :show_meta. %>
 <div class="view-menu">
   <% if content_for?(:view_menu_button) %>
     <button type="button" class="tool-btn nav-toggle" data-navigation-target="toggle" data-action="navigation#toggleMenu"
@@ -10,7 +10,8 @@
       <button type="button" class="nav-menu-item" data-action="navigation#resetToSystem" title="Use the light or dark theme of the system">
         <%= icon(:appearance) %> <span>System</span>
       </button>
-      <button type="button" class="nav-menu-item" data-controller="global-meta" data-action="global-meta#toggle">
+      <button type="button" class="nav-menu-item" data-controller="global-meta" data-action="global-meta#toggle"
+              data-global-meta-always-value="<%= content_for?(:show_meta) %>">
         <%= icon(:eye) %> <span data-global-meta-target="label">Show Meta</span>
       </button>
       <button type="button" class="nav-menu-item" data-reading-mode-target="toggle" data-action="reading-mode#toggle navigation#closeMenu">

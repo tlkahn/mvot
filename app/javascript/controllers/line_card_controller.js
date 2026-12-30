@@ -288,25 +288,6 @@ export default class extends Controller {
     this.updateUrlWithAnchor()
   }
 
-  // Toggle original <-> decomposed; also "peek" meta for this line if meta is globally hidden
-  async toggleView(e) {
-    // Don't toggle if user has selected text
-    const selection = window.getSelection()
-    if (selection.toString().length > 0) {
-      return
-    }
-
-    this.peekMeta()
-    if (!this.decompTarget.classList.contains("hidden")) {
-      this.showOriginal(e)
-    } else {
-      await this.ensureDecompLoaded()  // << fetch if originals missing
-      this.showDecomp(e)
-      // Update URL with anchor when decomposing
-      this.updateUrlWithAnchor()
-    }
-  }
-
   updateUrlWithAnchor() {
     const lineId = this.lineIdValue
     const anchor = `#line-${lineId}`
@@ -563,6 +544,8 @@ export default class extends Controller {
   stop(e) { e.stopPropagation() }
 
   showLoadingMask() {
+    // Turbo's copy of the page would keep the mask, and the result may arrive while the page is closed
+    window.Turbo?.cache.exemptPageFromCache()
     this.ensureMaskPresent()
     this.element.classList.add("is-loading")
     this.element.setAttribute("aria-busy", "true")
@@ -621,6 +604,9 @@ export default class extends Controller {
       detail: { id, form, lemma, pos, gram, gloss, iast, notes, notesHtml, translationEn }
     }))
   }
+
+  // showTranslation puts this text back after the meta data was hidden
+  rememberTranslation() { this.translationHTML = this.translationTarget.innerHTML }
 
   // Return to translation (respects global meta)
   showTranslation(e) {
