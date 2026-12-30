@@ -489,8 +489,8 @@ export default class extends Controller {
             <div class="item-form ${devanagariClass}">${this.escapeHtml(item.form)}</div>
             <div class="item-details">
               <span class="item-lemma">${this.escapeHtml(item.lemma)}</span>
-              ${iast ? `→ <a href="#" data-action="click->word-sidebar#showWordModal"
-                   data-iast="${this.escapeHtml(iast)}" class="iast-link">${this.escapeHtml(iast)}</a>` : ''}
+              ${iast ? `→ <a href="#" data-action="click->dictionary#open"
+                   data-lemma="${this.escapeHtml(iast)}" class="iast-link">${this.escapeHtml(iast)}</a>` : ''}
               <span class="item-pos">${this.escapeHtml(item.pos)}</span>
               <span class="item-gram">${this.escapeHtml(item.gram)}</span>
             </div>
