@@ -103,9 +103,6 @@ export default class extends Controller {
       this.cancelButtonTarget.disabled = false
       this.saveButtonTarget.textContent = "Save"
     }
-
-    // Show success feedback after buttons are re-enabled
-    this.showFeedback("✓ Saved")
   }
 
   resizeTextarea(e) {
@@ -155,13 +152,5 @@ export default class extends Controller {
     const div = document.createElement('div')
     div.textContent = text
     return div.innerHTML
-  }
-
-  showFeedback(message) {
-    const originalText = this.saveButtonTarget.textContent
-    this.saveButtonTarget.textContent = message
-    setTimeout(() => {
-      this.saveButtonTarget.textContent = originalText
-    }, 1500)
   }
 }
