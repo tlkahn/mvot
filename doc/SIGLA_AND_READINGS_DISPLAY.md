@@ -13,8 +13,9 @@ This document provides comprehensive documentation about the siglum system used 
 5. [PDF Deep Links (Skim Integration)](#pdf-deep-links-skim-integration)
 6. [Folio References](#folio-references)
 7. [Adopted Variants System](#adopted-variants-system)
-8. [View Helpers](#view-helpers)
-9. [Usage Examples](#usage-examples)
+8. [Text of a Witness](#text-of-a-witness)
+9. [View Helpers](#view-helpers)
+10. [Usage Examples](#usage-examples)
 
 ---
 
@@ -565,6 +566,39 @@ This shows the editor's critical text directly in the line display.
 
 ---
 
+## Text of a Witness
+
+The menu in the header of the list of verses, of a verse and of its readings has "Edition" and the manuscripts with a reading in the work (`Work#witnesses`). The choice is a part of the address, for example `?witness=B28`. An unknown siglum shows the edition. Links to other verses and chapters keep the choice (`witness_choice` in `app/controllers/concerns/witness_choice.rb`).
+
+`Line#text_of_witness(manuscript)` returns a `WitnessText` (`app/models/witness_text.rb`). MVOT records only where a manuscript differs from the edition. The other words are therefore those of the edition, and nothing is known about them.
+
+```ruby
+text = line.text_of_witness(manuscript)
+text.pieces    # the verse in parts. Where the manuscript differs, a part has the words of the edition and later corrections
+text.unplaced  # readings that are not in the verse, because their place is not clear
+text.recorded? # false: "No reading recorded for B28"
+text.missing?  # the whole verse lies in a gap of the manuscript: "Missing in B28", without a text
+text.gaps      # gaps that touch the verse: "Gap: 1.14c-1.15b"
+```
+
+### Where a Reading Goes
+
+- All places are found in the IAST text of the edition before anything is replaced. Whitespace between the words of a lemma does not matter.
+- If the lemma occurs more than once, the reading is placed only if `lemma_occurrence` says which one is meant (0 is the first). Otherwise the page lists it: "Not placed: kiṃ vā → kiṃ".
+- Of two lemmas that overlap, the first one in the verse is placed, and the longer one if both begin at the same place. The other one is listed.
+- The text is the first writing. Corrected, marginal and interlinear readings are named at the word. If only a correction is recorded, the words of the edition stay and are marked.
+- Adopted variants do not enter the text of a witness.
+
+### Missing Verses
+
+`Lacuna#covers?(first, last)` is true if everything between two padas is missing, `Lacuna#touches?` if something is. The padas of a verse come from `Line#padas`: a to d, a to f with three halves, or those in the locus, such as `VBT 1.7ab`. A gap that names its words, or begins after or before some (post, ante), never covers a verse. Stale gaps do not count. A line without a locus is missing if the lines before and after it are missing in the same gap. A verse with a recorded reading is never missing.
+
+### What Stays the Edition
+
+Word analysis, translation and decomposition are those of the edition. The script buttons and the IAST editor are off while a witness is shown, because they belong to the text of the edition.
+
+---
+
 ## View Helpers
 
 ### `lemma_highlight_color_class(lemma_text, unique_lemmas)`
@@ -845,5 +879,6 @@ The MVOT siglum and readings display system provides:
 5. **Variant Grouping**: ReadingVariant value object for critical apparatus display
 6. **Editor Adoption**: Track editor's chosen readings with IAST line integration
 7. **Visual Aids**: Color-coded lemma highlighting and character-level diffs
+8. **Text of a Witness**: Each verse as one manuscript reads it
 
 This system supports scholarly workflows for critical edition preparation, collation, and manuscript study within the MVOT application.
