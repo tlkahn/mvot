@@ -102,20 +102,22 @@ class ManuscriptViewTest < ApplicationSystemTestCase
     assert_selector ".manuscript-panel h1", text: "B28: VBT 1.2"
   end
 
-  # Links in notes will open the panel over the page of a verse (#62)
-  test "Escape closes only the panel, and not what is open under it" do
-    visit line_path(@verse)
-    page.execute_script(<<~JS, line_witness_path(@verse, @b28))
-      dispatchEvent(new CustomEvent("word:show", { detail: { form: "deva" } }))
-      document.querySelector("main").insertAdjacentHTML("afterbegin", `<a href="${arguments[0]}" data-turbo-frame="manuscript-panel">Open</a>`)
-    JS
-    assert_selector ".word-sidebar.open"
-    click_link "Open"
-    assert_selector ".manuscript-panel h1", text: "B28: VBT 1.2"
-    press_escape
+  test "a tag in a note opens the verse in a panel, and Escape closes only the panel" do
+    add_page(@b28, 1, @verse => [ 0, 1 ])
+    write_notes "See {ms:B28}"
+    visit about_path
+    page.execute_script("localStorage.setItem('meta-state', 'visible')") # the list shows the translations only then
 
-    assert_no_selector ".manuscript-panel"
-    assert_selector ".word-sidebar.open"
+    [ work_lines_path(@verse.work), line_path(@verse) ].each do |path|
+      visit path
+      assert_tag_opens_panel "#line-#{@verse.id} .translation-container"
+      find(".word-entry-form").click
+      assert_tag_opens_panel ".word-sidebar.open .word-notes"
+    end
+    visit line_readings_path(@verse)
+    find("#reading-#{@reading.id} .siglum").hover
+    within("#reading-#{@reading.id}") { click_button "Editorial notes" }
+    assert_tag_opens_panel "#reading-#{@reading.id}-notes"
   end
 
   private
@@ -125,6 +127,24 @@ class ManuscriptViewTest < ApplicationSystemTestCase
     find("#reading-#{@reading.id} .siglum").hover
     within("#reading-#{@reading.id}") { click_link "View Manuscript" }
     assert_selector ".manuscript-panel[open]"
+  end
+
+  def write_notes(note)
+    @verse.update!(translation_en: note)
+    @reading.update!(editorial_notes: note)
+    @verse.originals.create!(original: "deva", seq: 1).items.create!(form: "deva", lemma: "deva", pos: "n", gram: "m", gloss: "god", seq: 1, notes: note)
+  end
+
+  def assert_tag_opens_panel(note)
+    path = page.current_path
+    find(note).click_link "B28"
+    assert_selector ".manuscript-panel[open] h1", text: "B28: VBT 1.2"
+    assert_selector ".manuscript-panel .line-outlines polygon", count: 2
+    press_escape
+
+    assert_no_selector ".manuscript-panel"
+    assert_selector note, text: "See B28"
+    assert_current_path path
   end
 
   def press_escape = page.driver.browser.action.send_keys(:escape).perform

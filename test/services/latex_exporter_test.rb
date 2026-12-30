@@ -4444,4 +4444,15 @@ class LatexExporterTest < ActiveSupport::TestCase
 
     assert_equal %w[zzz mmm aaa], notes
   end
+
+  # The pages show the same tags as links (NotesHelper)
+  test "the tags of manuscripts in a note stay as they are in LaTeX, also with spaces or an unknown siglum" do
+    note = "Read {ms:T1}, {ms: T1 } and {ms:N_A276_14}"
+    Reading.create!(manuscript: @manuscript, line: @line, lemma_text: "uvāca", reading_text: "x", editorial_notes: note)
+    @line.originals.create!(original: "x", seq: 1).items.create!(form: "x", lemma: "x", pos: "n", gram: "m", gloss: "g", seq: 1, notes: note)
+
+    latex = LatexExporter.new(@line.reload, include_notes: true).export
+
+    assert_equal 2, latex.scan('Read \\(\\mathfrak{T}_{1}\\), \\{ms: T1 \\} and \\(\\mathfrak{N}_{\\mathrm{A276\\_14}}\\)').size, latex[/Read .{0,150}/]
+  end
 end
