@@ -632,6 +632,24 @@ class SkimNotesImporterTest < ActiveSupport::TestCase
     assert_equal "1.1", line.locus
   end
 
+  test "find_line_by_loc prefers the half-verse that has the pada" do
+    importer = create_importer_with_prerequisites
+    half = create_half_verse("VBT 1.7ab")
+    verse = create_half_verse("VBT 1.7")
+
+    { "1.7ab" => half, "1.7a" => half, "1.7b" => half,
+      "1.7" => verse, "1.7c" => verse, "1.7d" => verse, "1.7cd" => verse, "1.7bc" => verse }.each do |loc, line|
+      assert_equal line, importer.send(:find_line_by_loc, loc), loc
+    end
+  end
+
+  test "find_line_by_loc finds a line by its anchor after it gets a locus" do
+    importer = create_importer_with_prerequisites
+    half = create_half_verse("VBT 1.7ab", "anchor" => { "prev" => "MVT 1.6", "next" => "MVT 1.7", "gap_index" => 1, "gap_count" => 2 })
+
+    assert_equal half, importer.send(:find_line_by_loc, "MVT 1.6–MVT 1.7 [1/2]")
+  end
+
   # Test: validate_prerequisites! method
   test "validate_prerequisites! raises error for non-existent XML file" do
     xml_path = @temp_dir.join("nonexistent.xml")
@@ -889,6 +907,13 @@ class SkimNotesImporterTest < ActiveSupport::TestCase
       manuscript_id: @manuscript.id,
       **options
     )
+  end
+
+  def create_half_verse(locus, meta = {})
+    line = @work.lines.new(locus: locus, raw_line: "किं वा", meta: meta)
+    line.skip_iast_sync = true
+    line.save!
+    line
   end
 
   def create_importer_with_prerequisites(xml_path: nil, **options)
