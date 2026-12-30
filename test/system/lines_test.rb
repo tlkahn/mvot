@@ -45,6 +45,20 @@ class LinesTest < ApplicationSystemTestCase
     assert_link "Export LaTeX"
   end
 
+  test "a new analysis is shown in the script that was chosen on the page" do
+    line = lines(:line_without_readings)
+    line.update_columns(iast: "śivaśaktyātmakaṃ viśvam")
+    visit line_path(line)
+    find(".script-selector").click_button("IAST")
+    add_analysis(line)
+    line.originals.first.items.first.update_columns(iast: "viśvam")
+    click_button "Decompose and analyze this line"
+
+    assert_selector ".decomp-text .token", text: "viśvam"
+    click_button "Close"
+    assert_selector ".orig-text p", exact_text: "śivaśaktyātmakaṃ viśvam"
+  end
+
   test "an analysis that ends while the page is closed is shown after going back" do
     LineAnalysisJob.stubs(:perform_later)
     line = lines(:line_without_readings)

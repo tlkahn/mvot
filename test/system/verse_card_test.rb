@@ -22,15 +22,12 @@ class VerseCardTest < ApplicationSystemTestCase
   end
 
   test "the card of a verse keeps its place when its script changes" do
-    show_details
-    visit work_lines_path(@line.work)
-    places = places_of_card { |label| find("#line-#{@line.id} label[title='#{label}']").click }
-    assert_equal 1, places.values.uniq.size, "With the toggle of the verse: #{places}"
-
-    show_details false
-    visit work_lines_path(@line.work)
-    places = places_of_card
-    assert_equal 1, places.values.uniq.size, "With the selector in the header: #{places}"
+    [ true, false ].each do |details|
+      show_details details
+      visit work_lines_path(@line.work)
+      places = places_of_card
+      assert_equal 1, places.values.uniq.size, "Details #{details ? "shown" : "hidden"}: #{places}"
+    end
   end
 
   test "a long word does not make the cards wider" do
@@ -109,10 +106,10 @@ class VerseCardTest < ApplicationSystemTestCase
     page.evaluate_async_script("document.fonts.ready.then(() => arguments[0]())")
   end
 
-  # The left edge and the width of the card in each script. The block chooses the script, otherwise the selector in the header
+  # The left edge and the width of the card in each script
   def places_of_card
-    SCRIPTS.to_h do |script, label|
-      block_given? ? yield(label) : choose_script(script)
+    SCRIPTS.keys.to_h do |script|
+      choose_script(script)
       assert_verse_in script
       [ script, place_of_card ]
     end

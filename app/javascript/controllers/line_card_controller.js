@@ -1,7 +1,7 @@
 // app/javascript/controllers/line_card_controller.js
 import { Controller } from "@hotwired/stimulus"
 import { ask } from "dialogs"
-import { showScript } from "verse_script"
+import { currentScript, showScript } from "verse_script"
 
 export default class extends Controller {
   static targets = ["original", "decomp", "details", "translation", "token", "mask", "actions", "criticalApparatus", "translationsToggle", "translationsList"]
@@ -13,21 +13,12 @@ export default class extends Controller {
     // AbortController for canceling pending fetch requests
     this.abortController = null
 
-    // Before the element is replaced by Turbo Stream, save current script selection
     this.beforeStreamRenderBinding = this.beforeStreamRender.bind(this)
     document.addEventListener('turbo:before-stream-render', this.beforeStreamRenderBinding)
 
     // Check if this card was just replaced by Turbo Stream after ingestion
     const sessionKey = `line-${this.lineIdValue}-ingested`
-    const scriptSessionKey = `line-${this.lineIdValue}-selected-script`
     const wasJustIngested = sessionStorage.getItem(sessionKey) === "true"
-    const selectedScript = sessionStorage.getItem(scriptSessionKey)
-
-    console.log('[connect]', {
-      lineId: this.lineIdValue,
-      wasJustIngested: wasJustIngested,
-      selectedScript: selectedScript
-    })
 
     if (wasJustIngested) {
       // Clear the ingestion flag immediately
@@ -37,21 +28,12 @@ export default class extends Controller {
       // This prevents showing an empty decomp view if the request never completed
       const hasContent = this.decompTarget.dataset.loaded === "true"
 
-      console.log('[connect] hasContent:', hasContent)
-
       if (hasContent) {
         this.originalTarget.classList.add("hidden")
         this.decompTarget.classList.remove("hidden")
         if (this.hasActionsTarget) {
           this.actionsTarget.classList.remove("hidden")
         }
-
-        // Restore the selected script if one was saved, otherwise use localStorage
-        const scriptToApply = selectedScript || localStorage.getItem("preferredScript") || "devanagari"
-        console.log('[connect] Applying script:', scriptToApply)
-        sessionStorage.removeItem(scriptSessionKey)
-        // Apply the script to this line card
-        this.applyScript(scriptToApply)
       } else {
         // Request never completed successfully, show original view
         this.originalTarget.classList.remove("hidden")
@@ -59,26 +41,8 @@ export default class extends Controller {
         if (this.hasActionsTarget) {
           this.actionsTarget.classList.add("hidden")
         }
-        // Clean up the script session key too
-        sessionStorage.removeItem(scriptSessionKey)
       }
     } else {
-      // Check if this line already has content loaded
-      // If so, check the radio button state to see if a script was already selected
-      const hasContent = this.decompTarget.dataset.loaded === "true"
-
-      // HACK: The HTML always renders with devanagari checked, but user may have a different
-      // preference in localStorage. Use localStorage as the source of truth.
-      const preferredScript = localStorage.getItem("preferredScript") || "devanagari"
-
-      console.log('[connect] Normal init - hasContent:', hasContent, 'preferredScript:', preferredScript)
-
-      // Always apply the user's preferred script from localStorage
-      if (preferredScript !== 'devanagari') {
-        console.log('[connect] Applying preferred script from localStorage:', preferredScript)
-        this.applyScript(preferredScript)
-      }
-
       // Normal initialization - show original view
       this.originalTarget.classList.remove("hidden")
       this.decompTarget.classList.add("hidden")
@@ -86,6 +50,8 @@ export default class extends Controller {
         this.actionsTarget.classList.add("hidden")
       }
     }
+
+    showScript(this.element)
 
     this.handleEscapeBinding = this.handleEscape.bind(this)
     this.handleItemUpdateBinding = this.handleItemUpdate.bind(this)
@@ -115,29 +81,9 @@ export default class extends Controller {
     if (isUpdatingDecomp) this.hideLoadingMask()
 
     if (isReplacingCard || isUpdatingDecomp) {
-      console.log('[beforeStreamRender] MATCH! Event for our line:', {
-        lineId: this.lineIdValue,
-        action: action,
-        target: target,
-        isReplacingCard: isReplacingCard,
-        isUpdatingDecomp: isUpdatingDecomp
-      })
-
-      // Save current script selection before replacement/update
-      const scriptSessionKey = `line-${this.lineIdValue}-selected-script`
-      const currentScript = this.getCurrentScript()
-
-      console.log('[beforeStreamRender] Saving script:', currentScript)
-
-      if (currentScript) {
-        sessionStorage.setItem(scriptSessionKey, currentScript)
-        console.log('[beforeStreamRender] Saved to sessionStorage:', scriptSessionKey, currentScript)
-      }
-
       // Set flag that this line was just ingested
       const sessionKey = `line-${this.lineIdValue}-ingested`
       sessionStorage.setItem(sessionKey, "true")
-      console.log('[beforeStreamRender] Set ingestion flag:', sessionKey)
 
       if (isReplacingCard && this.element.querySelector(".witness-text")) this.keepWitness(event.detail)
     }
@@ -158,22 +104,6 @@ export default class extends Controller {
       // Otherwise another manuscript was chosen in the meantime, and that page is newer
       if (this.element.isConnected) await render(stream)
     }
-  }
-
-  applyScript(scriptKey) {
-    console.log('[applyScript] Called with:', scriptKey)
-
-    // Find and check the appropriate radio button
-    const lineScriptSelector = this.element.querySelector('.line-script-selector')
-    if (lineScriptSelector) {
-      const radioToCheck = lineScriptSelector.querySelector(`input[value="${scriptKey}"]`)
-      if (radioToCheck) {
-        radioToCheck.checked = true
-        console.log('[applyScript] Checked radio button for:', scriptKey)
-      }
-    }
-
-    showScript(this.element, scriptKey)
   }
 
   disconnect() {
@@ -287,13 +217,6 @@ export default class extends Controller {
     if (this.decompTarget.dataset.loaded === "true") return
     this.showLoadingMask()
 
-    // Save the currently selected script before replacement
-    const scriptSessionKey = `line-${this.lineIdValue}-selected-script`
-    const currentScript = this.getCurrentScript()
-    if (currentScript) {
-      sessionStorage.setItem(scriptSessionKey, currentScript)
-    }
-
     // Set a flag in sessionStorage to indicate this line was just ingested
     const sessionKey = `line-${this.lineIdValue}-ingested`
     sessionStorage.setItem(sessionKey, "true")
@@ -329,7 +252,6 @@ export default class extends Controller {
       } else {
         // Fallback to old behavior for HTML response
         sessionStorage.removeItem(sessionKey) // Clear the flag if not using turbo stream
-        sessionStorage.removeItem(scriptSessionKey)
         this.decompTarget.innerHTML = await resp.text()
         this.decompTarget.dataset.loaded = "true"
         this.hideLoadingMask()
@@ -339,7 +261,6 @@ export default class extends Controller {
 
       // Clear the flags on error or timeout
       sessionStorage.removeItem(sessionKey)
-      sessionStorage.removeItem(scriptSessionKey)
 
       // Provide different error messages for timeout vs other errors
       if (err.name === 'AbortError') {
@@ -351,23 +272,6 @@ export default class extends Controller {
     } finally {
       this.abortController = null
     }
-  }
-
-  getCurrentScript() {
-    // Check for selected radio button in per-line script selector
-    const lineScriptSelector = this.element.querySelector('.line-script-selector')
-    if (lineScriptSelector) {
-      const checkedRadio = lineScriptSelector.querySelector('input[type="radio"]:checked')
-      if (checkedRadio) {
-        return checkedRadio.value
-      }
-    }
-    // Fall back to checking the card's class
-    if (this.element.classList.contains("sharada")) return "sharada"
-    if (this.element.classList.contains("iast")) return "iast"
-    if (this.element.classList.contains("devanagari")) return "devanagari"
-
-    return "iast"
   }
 
   navigateToNewReading(e) {
@@ -384,38 +288,11 @@ export default class extends Controller {
     const button = e ? e.currentTarget : null
     if (!button) return
 
-    // Get the raw line text from the original target's paragraph
+    // The text as it is, not its lines
     const paragraph = this.originalTarget.querySelector('p')
     if (!paragraph) return
 
-    // Determine the currently active script for this line
-    // First, check if there's a per-line script selector with a checked radio button
-    let preferredScript = null
-    const lineScriptSelector = this.element.querySelector('.line-script-selector')
-    if (lineScriptSelector) {
-      const checkedRadio = lineScriptSelector.querySelector('input[type="radio"]:checked')
-      if (checkedRadio) {
-        preferredScript = checkedRadio.value
-      }
-    }
-
-    // Fall back to global preference from localStorage
-    if (!preferredScript) {
-      preferredScript = localStorage.getItem("preferredScript") || "devanagari"
-    }
-
-    // Get text in the currently active script
-    let rawLine = ""
-    switch(preferredScript) {
-      case "iast":
-        rawLine = paragraph.dataset.iast || paragraph.dataset.devanagari || paragraph.textContent
-        break
-      case "sharada":
-        rawLine = paragraph.dataset.sharada || paragraph.dataset.devanagari || paragraph.textContent
-        break
-      default: // devanagari
-        rawLine = paragraph.dataset.devanagari || paragraph.textContent
-    }
+    const rawLine = paragraph.dataset[currentScript()] || paragraph.dataset.devanagari
 
     try {
       await navigator.clipboard.writeText(rawLine)
@@ -436,13 +313,6 @@ export default class extends Controller {
     }
 
     this.showLoadingMask()
-
-    // Save the currently selected script before replacement
-    const scriptSessionKey = `line-${this.lineIdValue}-selected-script`
-    const currentScript = this.getCurrentScript()
-    if (currentScript) {
-      sessionStorage.setItem(scriptSessionKey, currentScript)
-    }
 
     // Set a flag in sessionStorage to indicate this line was just ingested
     const sessionKey = `line-${this.lineIdValue}-ingested`
@@ -481,7 +351,6 @@ export default class extends Controller {
       } else {
         // Fallback to old behavior for HTML response
         sessionStorage.removeItem(sessionKey)
-        sessionStorage.removeItem(scriptSessionKey)
         this.decompTarget.innerHTML = await resp.text()
         this.decompTarget.dataset.loaded = "true"
         this.hideLoadingMask()
@@ -491,7 +360,6 @@ export default class extends Controller {
 
       // Clear the flags on error or timeout
       sessionStorage.removeItem(sessionKey)
-      sessionStorage.removeItem(scriptSessionKey)
 
       // Provide different error messages for timeout vs other errors
       if (err.name === 'AbortError') {

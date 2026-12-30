@@ -114,8 +114,8 @@ class WitnessChoiceTest < ActionDispatch::IntegrationTest
       { "B28" => [ true, 0 ], nil => [ false, 1 ] }.each do |witness, (disabled, scripts)|
         get path, params: { witness: witness }.compact
         assert_equal disabled, css_select("#line-#{@line.id} [title='Edit IAST text']").first.key?("disabled")
-        assert_select "#line-#{@line.id} .line-script-selector", scripts
-        assert_select "header .script-selector", path == line_path(@line) ? 0 : scripts
+        assert_select "header .script-selector", scripts
+        assert_select "#line-#{@line.id} input[type=radio]", 0
       end
     end
   end

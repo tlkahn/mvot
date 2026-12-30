@@ -1,6 +1,11 @@
 <% content_for :show_meta, "true" %>
 
-<% content_for(:header_controls) { tag.div(render("shared/witness_picker"), class: "header-controls") } if @witnesses.present? %>
+<% content_for :header_controls do %>
+  <div class="header-controls">
+    <%= render "shared/witness_picker" if @witnesses.present? %>
+    <%= render "shared/script_selector" unless @witness %>
+  </div>
+<% end %>
 
 <p><strong>Work:</strong> <%= @line.work.name %> <% if @line.locus.present? %>• <%= @line.locus %><% end %></p>
 

@@ -137,14 +137,16 @@ class ToolbarTest < ApplicationSystemTestCase
     end
   end
 
-  test "the script selector changes the verses" do
-    visit_verses
-    { "IAST" => "kiṃ vā", "Devanagari" => "किं वा" }.each do |script, text|
-      click_button script
+  test "the script selector changes the verses, in the list and on the page of a verse" do
+    [ work_lines_path(@work, chapter: 2), line_path(@work.lines.last) ].each do |path|
+      visit path
+      { "IAST" => "kiṃ vā", "Devanagari" => "किं वा" }.each do |script, text|
+        click_button script
 
-      assert_selector ".script-btn[aria-pressed=true]", count: 1
-      assert_selector ".script-btn[title=#{script}][aria-pressed=true]"
-      assert_selector ".orig-text", text: text
+        assert_selector ".script-btn[aria-pressed=true]", count: 1
+        assert_selector ".script-btn[title=#{script}][aria-pressed=true]"
+        assert_selector ".orig-text", text: text
+      end
     end
   end
 

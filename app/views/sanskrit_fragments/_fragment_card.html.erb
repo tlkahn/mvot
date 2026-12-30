@@ -13,29 +13,8 @@
         <span class="fragment-label">Fragment #<%= fragment.id %></span>
       </div>
 
-      <!-- Script selector -->
+      <!-- buttons -->
       <div class="line-controls">
-        <div class="line-script-selector"
-             data-controller="line-script-selector"
-             data-line-script-selector-scripts-value="<%= Line::SCRIPT_FIELDS.to_json %>"
-             data-action="click->line-card#stop">
-          <%
-            script_chars = { devanagari: 'd', iast: 'I', sharada: 's' }
-            Line::SCRIPT_FIELDS.each do |key, config|
-          %>
-            <label class="line-script-radio-label" title="<%= config[:label] %>">
-              <input type="radio"
-                     name="fragment-script-<%= fragment.id %>"
-                     value="<%= key %>"
-                     data-line-script-selector-target="radio"
-                     data-action="change->line-script-selector#selectScript click->line-card#stop"
-                     <%= 'checked' if key == :devanagari %>
-                     class="line-script-radio">
-              <span class="line-script-label-text"><%= script_chars[key] %></span>
-            </label>
-          <% end %>
-        </div>
-
         <%= button_tag type: "button", class: "tool-btn copy-btn", **icon_label("Copy raw verse"),
               data: { action: "line-card#copyRawLine line-card#stop" } do %>
           <%= icon(:copy) %><%= icon(:check) %>

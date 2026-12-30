@@ -32,31 +32,8 @@
         <% end %>
       </div>
 
-      <!-- Script selector and decompose button wrapper -->
+      <!-- buttons -->
       <div class="line-controls">
-        <% unless @witness %>
-          <div class="line-script-selector"
-               data-controller="line-script-selector"
-               data-line-script-selector-scripts-value="<%= Line::SCRIPT_FIELDS.to_json %>"
-               data-action="click->line-card#stop">
-            <%
-              script_chars = { devanagari: 'द', iast: 'I', sharada: '𑆯' }
-              Line::SCRIPT_FIELDS.each do |key, config|
-            %>
-              <label class="line-script-radio-label" title="<%= config[:label] %>">
-                <input type="radio"
-                       name="line-script-<%= line.id %>"
-                       value="<%= key %>"
-                       data-line-script-selector-target="radio"
-                       data-action="change->line-script-selector#selectScript click->line-card#stop"
-                       <%= 'checked' if key == :devanagari %>
-                       class="line-script-radio">
-                <span class="line-script-label-text"><%= script_chars[key] %></span>
-              </label>
-            <% end %>
-          </div>
-        <% end %>
-
         <%= button_tag icon(:decompose), type: "button", class: "tool-btn", **icon_label("Decompose and analyze this line"),
               data: { action: "line-card#manualDecompose line-card#stop" } %>
         <%= button_tag icon(:translate), type: "button", class: "tool-btn", **icon_label("Edit translation"),
