@@ -2,6 +2,9 @@ ENV["RAILS_ENV"] ||= "test"
 require_relative "../config/environment"
 require "rails/test_help"
 require "mocha/minitest"
+require_relative "support/time_limit"
+
+TimeLimit.start
 
 module ActiveSupport
   class TestCase

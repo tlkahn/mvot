@@ -8,6 +8,7 @@ on:
 jobs:
   scan_ruby:
     runs-on: ubuntu-latest
+    timeout-minutes: 6
 
     steps:
       - name: Checkout code
@@ -24,6 +25,7 @@ jobs:
 
   scan_js:
     runs-on: ubuntu-latest
+    timeout-minutes: 6
 
     steps:
       - name: Checkout code
@@ -40,6 +42,7 @@ jobs:
 
   lint:
     runs-on: ubuntu-latest
+    timeout-minutes: 6
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -55,7 +58,7 @@ jobs:
 
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
 
     steps:
       - name: Install packages
@@ -86,6 +89,7 @@ jobs:
           curl --silent --show-error --fail --retry 30 --retry-delay 1 --retry-all-errors http://127.0.0.1:5001/health
 
       - name: Run tests
+        timeout-minutes: 8 # Less than the job, so that the steps below still run
         env:
           RAILS_ENV: test
         run: bin/rails db:test:prepare test test:system
