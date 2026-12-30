@@ -125,7 +125,7 @@ class BackButtonTest < ApplicationSystemTestCase
     visit root_path
     page.execute_script("Turbo.visit('#{new_work_path}')")
     fill_in "Name", with: "Śivasūtra"
-    fill_in "Category", with: Work::CATEGORIES.first
+    select Work::CATEGORIES.first, from: "Category"
     click_button "Create Work"
     assert_text "Work was successfully created."
     back_button("Works").click

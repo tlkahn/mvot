@@ -29,7 +29,7 @@
           </td>
           <td>
             <%= select_tag "works[#{work.id}][category]",
-                options_for_select(Work::CATEGORIES, work.category),
+                options_for_select(category_options(work), work.category),
                 include_blank: true %>
           </td>
           <td>

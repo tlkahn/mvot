@@ -124,6 +124,17 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to work_path(Work.last)
   end
 
+  test "the form lists the categories, and an empty entry" do
+    @work.update!(category: "Epics")
+
+    { new_work_path => [], edit_work_path(@work) => [ "Epics" ] }.each do |path, selected|
+      get path
+      options = css_select("select[name='work[category]'] option")
+      assert_equal [ "", *Work::CATEGORIES ], options.map { |option| option["value"] }, path
+      assert_equal selected, options.select { |option| option["selected"] }.map(&:text), path
+    end
+  end
+
   # === Edit/Update ===
 
   test "opens edit work form" do
@@ -153,5 +164,32 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
   test "opens edit all works" do
     get edit_all_works_path
     assert_response :success
+  end
+
+  test "edit all names the work that failed and why, and keeps what was typed" do
+    patch update_all_works_path, params: { works: {
+      @work.id => { name: "Śivasūtra", slug: "", category: "", subcategory: "" },
+      @premium_work.id => { name: "", slug: "typed" }
+    } }
+
+    assert_response :unprocessable_entity
+    assert_select ".flash-alert span", text: "Updated 1 work(s), but 1 failed. Premium Work: Name can't be blank."
+    assert_select "input[name='works[#{@premium_work.id}][slug]'][value='typed']"
+  end
+
+  test "edit all saves the other works if one fails" do
+    patch update_all_works_path, params: { works: { @premium_work.id => { name: "" }, @work.id => { name: "Śivasūtra", category: "Veda" } } }
+
+    assert_equal [ "Śivasūtra", "Veda" ], @work.reload.values_at(:name, :category)
+    assert_equal "Premium Work", @premium_work.reload.name
+  end
+
+  test "both forms keep a category that is no longer in the list" do
+    @work.update_column(:category, "Material from Indonesia")
+
+    { edit_work_path(@work) => "work[category]", edit_all_works_path => "works[#{@work.id}][category]" }.each do |path, name|
+      get path
+      assert_equal [ "Material from Indonesia" ], css_select("select[name='#{name}'] option[selected]").map { |option| option["value"] }, path
+    end
   end
 end

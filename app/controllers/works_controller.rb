@@ -33,24 +33,18 @@ class WorksController < ApplicationController
 
   # PATCH /works/update_all
   def update_all
-    works_params = params.fetch(:works, {})
-    success_count = 0
-    error_count = 0
-
-    works_params.each do |id, attributes|
-      work = Work.find(id)
-      if work.update(attributes.permit(:name, :slug, :category, :subcategory, :meta, :visibility))
-        success_count += 1
-      else
-        error_count += 1
-      end
+    @works = params.fetch(:works, {}).each_pair.map do |id, attributes|
+      Work.find(id).tap { |work| work.update(attributes.permit(:name, :slug, :category, :subcategory, :meta, :visibility)) }
     end
+    failed = @works.select { |work| work.errors.any? }
 
     respond_to do |format|
-      if error_count.zero?
-        format.html { redirect_to works_path, notice: "Successfully updated #{success_count} work(s)." }
+      if failed.empty?
+        format.html { redirect_to works_path, notice: "Successfully updated #{@works.size} work(s)." }
       else
-        format.html { redirect_to edit_all_works_path, alert: "Updated #{success_count} work(s), but #{error_count} failed." }
+        reasons = failed.map { |work| "#{work.name_was}: #{work.errors.full_messages.to_sentence}." }
+        flash.now[:alert] = "Updated #{@works.size - failed.size} work(s), but #{failed.size} failed. #{reasons.join(" ")}"
+        format.html { render :edit_all, status: :unprocessable_entity }
       end
     end
   end
