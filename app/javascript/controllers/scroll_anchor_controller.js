@@ -70,6 +70,7 @@ export default class extends Controller {
 
       // Store the anchor on the element for easy access
       card.dataset.scrollAnchor = anchor
+      this.addTarget(card, anchor)
 
       return {
         element: card,
@@ -78,6 +79,18 @@ export default class extends Controller {
         anchor: anchor
       }
     })
+  }
+
+  // After going back, Turbo shows its copy of the page only if the copy has an element for the anchor in the address.
+  // The address holds the anchor encoded, so the name is too. A copy of the page has it already.
+  addTarget(card, anchor) {
+    const name = encodeURIComponent(anchor)
+    if (anchor === card.id || card.querySelector(`a[name="${CSS.escape(name)}"]`)) return
+
+    const target = document.createElement('a')
+    target.setAttribute('name', name) // what Turbo looks for
+    target.hidden = true
+    card.prepend(target)
   }
 
   setupIntersectionObserver() {
