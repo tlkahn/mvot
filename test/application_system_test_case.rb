@@ -25,6 +25,9 @@ Capybara::Selenium::Driver::ChromeDriver.prepend NewChrome
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   driven_by :selenium, using: :headless_chrome, screen_size: [ 1400, 1400 ]
 
+  # All tests share one window. Chrome keeps 50 entries, and when there are more it drops pages that a test goes back to.
+  setup { page.driver.browser.execute_cdp("Page.resetNavigationHistory") }
+
   private
 
   # From now on, what the page saves with fetch waits for finish_saves. "saves" counts it.
