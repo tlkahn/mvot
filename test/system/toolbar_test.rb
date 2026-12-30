@@ -111,21 +111,23 @@ class ToolbarTest < ApplicationSystemTestCase
     assert_no_selector ".nav-menu"
   end
 
-  test "the header fits into the window, with a long name and many edits" do
+  test "the header fits into the window, with a long name, many edits and a menu of witnesses" do
+    manuscript = @work.manuscripts.create!(title: "Nepal", identifiers: { items: [ { type: "siglum", value: "N_A276_14" } ] })
+    @work.lines.first.readings.create!(manuscript: manuscript, lemma_text: "kiṃ", reading_text: "kim")
     Version.stubs(:unreviewed).returns(stub(count: 1234))
     other = Work.create!(name: "Īśvarapratyabhijñāvivṛtivimarśinī of Abhinavagupta", category: Work::CATEGORIES.first)
     visit work_lines_path(other)
     page.execute_script("Turbo.visit('#{work_lines_path(@work, chapter: 2)}')")
     assert_selector ".back-button", text: "Īśvara"
 
-    [ 1280, 760, 620, 601, 500, 360 ].each do |width|
+    [ 1280, 961, 960, 769, 760, 691, 690, 620, 601, 500, 360 ].each do |width|
       resize_to(width)
       parts = page.evaluate_script(<<~JS)
-        [...document.querySelectorAll("header :is(.back-button, .search-container, .script-selector, .header-right > *)")]
+        [...document.querySelectorAll("header :is(.back-button, .search-container, .witness-picker, .script-selector, .header-right > *)")]
           .map(part => part.getBoundingClientRect().toJSON()).filter(box => box.width > 0)
       JS
 
-      assert_equal 7, parts.size
+      assert_equal 8, parts.size
       outside = parts.reject { |box| box["left"] >= 0 && box["right"] <= width }
       assert_empty outside, "Outside of the window at #{width} px"
       overlaps = parts.combination(2).select do |a, b|

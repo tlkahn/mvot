@@ -2,14 +2,16 @@ module LinesHelper
   LATER_READINGS = { "corrected" => "Corrected", "marginal" => "In the margin", "interlinear" => "Between the lines" }.freeze
 
   # A part of WitnessText. A word of the manuscript is marked, and names the words of the edition and later corrections.
-  def witness_piece(piece)
+  # The id is unique on the page.
+  def witness_piece(piece, id:)
     return piece.text unless piece.edition
 
     notes = [ "Edition: #{piece.edition}" ] + piece.later.map do |reading|
       "#{LATER_READINGS.fetch(reading.witness_type)}: #{reading.reading_text}#{reading.certainty_symbol}"
     end
-    tip = tag.span(safe_join(notes.map { |note| tag.span(note) }), class: "witness-tip", role: "tooltip", hidden: true)
-    tag.mark(safe_join([ piece.text, tip ]), class: "witness-word")
+    tip = tag.span(safe_join(notes.map { |note| tag.span(note) }), id: id, class: "witness-tip", role: "tooltip", hidden: true, data: { witness_word_target: "tip" })
+    tag.mark(safe_join([ piece.text, tip ]), class: "witness-word", tabindex: 0, aria: { describedby: id },
+             data: { controller: "witness-word", action: "pointerenter->witness-word#enter pointerleave->witness-word#leave focus->witness-word#show blur->witness-word#hide keydown.esc@document->witness-word#hide" })
   end
 
   # Render critical apparatus as HTML

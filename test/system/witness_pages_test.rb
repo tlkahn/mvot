@@ -97,6 +97,67 @@ class WitnessPagesTest < ApplicationSystemTestCase
     assert_shown "Edition"
   end
 
+  test "a marked word shows the word of the edition for the mouse, for Tab and for a tap" do
+    visit line_path(@line, witness: "B28")
+    word = find("mark", text: "saṃśayā")
+    assert_no_selector "[role=tooltip]"
+
+    word.hover
+    assert_selector "[role=tooltip]", text: "Edition: saṃśayaḥ", count: 1
+    find("p", text: "Work:").hover
+    assert_no_selector "[role=tooltip]"
+
+    word.hover
+    page.active_element.send_keys :escape
+    assert_no_selector "[role=tooltip]"
+
+    find("p", text: "Work:").hover
+    find("select[aria-label=Witness]").send_keys(:tab)
+    20.times { break if page.active_element.tag_name == "mark"; page.active_element.send_keys(:tab) }
+    assert_equal word, page.active_element
+    assert_selector "[role=tooltip]", text: "Edition: saṃśayaḥ", count: 1
+    word.send_keys :tab
+    assert_selector "[role=tooltip]", text: "Edition: kalāmayam", count: 1
+    page.active_element.send_keys :escape
+    assert_no_selector "[role=tooltip]"
+
+    page.execute_script("document.activeElement.blur()")
+    tap word
+    assert_selector "[role=tooltip]", text: "Edition: saṃśayaḥ", count: 1
+    tap find("p", text: "Work:")
+    assert_no_selector "[role=tooltip]"
+  end
+
+  test "the word of the edition is inside the window and not behind the header" do
+    verses = (3..12).map { |i| verse("VBT 1.#{i}", "tad asāratayā devi vijñeyaṃ śakrajālavat / māyāsvapnopamaṃ caiva gandharvanagarabhramam") }
+    verses.each { |line| record line, @b28, { "tad" => "tat", "devi" => "devī", "śakrajālavat" => "śatrujālavat", "māyāsvapnopamaṃ caiva" => "māyā", "gandharvanagarabhramam" => "nagarabhramam" } }
+
+    [ 360, 1280 ].each do |width|
+      page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: width, height: 700, deviceScaleFactor: 1, mobile: false)
+      visit work_lines_path(vijnanabhairava, witness: "B28")
+      assert_selector "mark", minimum: 50
+      [ "center", "start" ].each do |block|
+        page.evaluate_script(<<~JS, block).each { |tip| assert_empty tip["outside"], "#{width} px, #{block}: #{tip}" }
+          (block => [...document.querySelectorAll("mark")].slice(10, 40).map(word => {
+            word.scrollIntoView({ block, behavior: "instant" })
+            const header = document.querySelector(".site-header").getBoundingClientRect().bottom
+            if (block === "start") scrollBy({ top: -header - 2, behavior: "instant" })
+            word.focus({ preventScroll: true })
+            const box = word.querySelector("[role=tooltip]").getBoundingClientRect(), own = word.getClientRects()
+            const outside = []
+            if (!box.width) outside.push("not shown")
+            if (box.left < 0 || box.right > document.documentElement.clientWidth) outside.push("side")
+            if (box.top < header || box.bottom > innerHeight) outside.push("top or bottom")
+            if ([...own].some(part => part.top < box.bottom - 4 && box.top + 4 < part.bottom && part.left < box.right && box.left < part.right)) outside.push("on the word")
+            return { text: word.textContent, outside, box }
+          }))(arguments[0])
+        JS
+      end
+    end
+  ensure
+    page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride")
+  end
+
   private
 
   def choose(witness) = find("select[aria-label=Witness]").select(witness)
@@ -113,5 +174,12 @@ class WitnessPagesTest < ApplicationSystemTestCase
       let last = null
       const timer = setInterval(() => { if (top() === last) { clearInterval(timer); done(last) } last = top() }, 150)
     JS
+  end
+
+  def tap(element)
+    box = element.evaluate_script("this.getBoundingClientRect().toJSON()")
+    point = { x: box["left"] + 5, y: box["top"] + box["height"] / 2 }
+    page.driver.browser.execute_cdp("Input.dispatchTouchEvent", type: "touchStart", touchPoints: [ point ])
+    page.driver.browser.execute_cdp("Input.dispatchTouchEvent", type: "touchEnd", touchPoints: [])
   end
 end
