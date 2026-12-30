@@ -29,7 +29,7 @@ body.lines-index {
   margin: 16px 0;
   background: var(--bg);
   box-shadow: var(--shadow-small);
-  max-inline-size: 72ch;
+  max-inline-size: clamp(48.5rem, 72vw, 90rem); /* Not in ch, which depends on the font and so on the script */
   margin-inline: auto;
   cursor: pointer;
   box-sizing: border-box;
@@ -323,11 +323,7 @@ body:not(.meta-hidden) .line-header ~ .line-actions,
 
 .decomp-text { position: relative; padding-right: 30px; }
 
-.meta-hidden .line-card { max-inline-size: 88ch; box-sizing: border-box; }
-
 .slug { color: #6b7280; font-size: .875em; margin-left: .25rem; }
-
-.layout .columns { display: grid; grid-template-columns: 1fr 320px; gap: 16px; }
 
 .mono { font-family: ui-monospace,SFMono-Regular,Menlo,monospace; }
 
@@ -338,20 +334,12 @@ body:not(.meta-hidden) .line-header ~ .line-actions,
 .btn-link { background: none; border: none; color: #0969da; cursor: pointer; padding: 0; }
 .btn-link:hover { text-decoration: underline; }
 
-@media (max-width: 992px) {
-  .layout .columns { grid-template-columns: 1fr; }
-}
-
 @media (max-width: 600px) {
   .line-card {
     padding: 12px 14px;
     margin: 10px 0;
     max-inline-size: 100%;
     box-sizing: border-box;
-    width: 100%;
-  }
-  .meta-hidden .line-card {
-    max-inline-size: 100%;
     width: 100%;
   }
   .verse {
@@ -2221,11 +2209,6 @@ body.reading-mode .line-header {
 
 body.reading-mode .line-header-info {
   justify-content: center;
-}
-
-/* Single column centered layout */
-body.reading-mode .layout .columns {
-  display: block;
 }
 
 body.reading-mode .lines-column {
