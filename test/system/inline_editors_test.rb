@@ -73,8 +73,7 @@ class InlineEditorsTest < ApplicationSystemTestCase
       within("dialog") { click_button "OK" }
       assert_equal editor[:new], field.value
       record(editor).class.any_instance.unstub(:update)
-      field.click # the dialog took the caret
-      press_keys [ :end, "m" ]
+      press_keys "m"
       click_button "Save"
 
       assert_no_selector "textarea"
