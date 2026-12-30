@@ -12,7 +12,7 @@ class IconButtonsTest < ActionDispatch::IntegrationTest
 
   test "readings" do
     get line_readings_path(@line)
-    assert_icon_buttons [ "New Reading", "Previous: #{@previous.locus}", "Next: #{@next.locus}" ], ".readings-actions"
+    assert_icon_buttons [ "New Reading", "Previous: #{@previous.locus}", "Next: #{@next.locus}" ], ".line-header .line-reference"
 
     get line_readings_path(@reading.line)
     assert_icon_buttons [ "Edit reading", "Editorial notes", "Diff" ], "#reading-#{@reading.id}"

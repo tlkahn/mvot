@@ -10,7 +10,10 @@ export default class extends Controller {
   }
 
   close() {
+    const open = this.panelTargets.find(panel => !panel.hidden)
+    const focused = open?.contains(document.activeElement)
     this.show(null)
+    if (focused) this.witnessOf(open).querySelector(".siglum").focus()
   }
 
   show(open) {

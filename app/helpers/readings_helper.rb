@@ -243,4 +243,12 @@ module ReadingsHelper
 
     "/manuscripts/#{path}"
   end
+
+  # For the element that contains the button and the modal of the manuscript viewer
+  def manuscript_viewer_data(reading)
+    x, y = pdf_to_image_coordinates(reading.pdf_link)
+
+    { controller: "manuscript-viewer", manuscript_viewer_dzi_path_value: dzi_path(reading),
+      manuscript_viewer_marker_x_value: x, manuscript_viewer_marker_y_value: y }.compact
+  end
 end

@@ -26,6 +26,10 @@
 }
 
 .line-reference {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
   margin-bottom: 8px;
 }
 
@@ -50,10 +54,8 @@
 
 .readings-actions {
   display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-top: 12px;
-  margin-bottom: 16px;
+  flex: none;
+  gap: 2px;
 }
 
 .inline-error-msg {
@@ -89,37 +91,6 @@
 .lemma-color-10 { background-color: #FFB4D4; } /* Rose */
 .lemma-color-11 { background-color: #D4B4FF; } /* Purple */
 
-.readings-actions {
-  margin-bottom: 1.5rem;
-  display: flex;
-  gap: 0.5rem;
-}
-
-/* Reading Groups */
-.reading-group {
-  margin-bottom: 16px;
-  border: 1px solid var(--border-default);
-  border-radius: 6px;
-  overflow: hidden;
-}
-
-.lemma-heading {
-  background: var(--bg-subtle);
-  padding: 8px 16px;
-  margin: 0;
-  font-size: 14px;
-  font-weight: 600;
-  border-bottom: 1px solid var(--border-default);
-  color: var(--ink);
-}
-
-.lemma-count {
-  font-size: 12px;
-  font-weight: normal;
-  color: var(--ink-muted);
-  margin-left: 8px;
-}
-
 /* Readings Table */
 .readings-table {
   width: 100%;
@@ -145,41 +116,6 @@
   color: var(--ink);
 }
 
-
-.reading-lemma {
-  white-space: nowrap;
-}
-
-.reading-lemma .lemma-highlight {
-  padding: 0.125rem 0.375rem;
-}
-
-.reading-siglum {
-  white-space: nowrap;
-}
-
-.siglum-entry {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 4px;
-}
-
-.siglum-entry:last-child {
-  margin-bottom: 0;
-}
-
-.siglum-text {
-  font-weight: 600;
-  color: var(--accent);
-}
-
-.siglum-actions {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
 
 .reading-text {
   font-size: 1.05rem;
@@ -904,6 +840,112 @@
    Witnesses and Panels
    ========================================================================== */
 
+/* With a fixed layout, a wide table in a note scrolls in its panel and does not widen the page */
+.readings-by-lemma {
+  table-layout: fixed;
+  border-bottom: 1px solid var(--rule);
+}
+
+.readings-by-lemma .lemma-heading {
+  border-top: 1px solid var(--rule);
+}
+
+.readings-by-lemma .lemma-heading th {
+  padding-bottom: 4px;
+  font-size: 14px;
+  border-bottom: none;
+}
+
+.readings-by-lemma td {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+.readings-by-lemma thead th:first-child {
+  width: 40%;
+}
+
+.readings-by-lemma .reading-text {
+  padding-left: 32px;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 768px) {
+  .readings-by-lemma .reading-text {
+    padding-left: 16px;
+  }
+
+  .reading-panel {
+    padding: 4px 8px 8px;
+  }
+}
+
+.witnesses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  margin-left: -6px; /* aligns the first siglum with the heading */
+}
+
+.witness {
+  position: relative;
+}
+
+.siglum {
+  height: 28px;
+  padding: 0 6px;
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--accent);
+  background: none;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.siglum[aria-expanded="true"] {
+  background: var(--tool-hover);
+}
+
+.siglum:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* The padding joins the bar to the siglum, so that the pointer does not leave the witness on its way */
+.witness-actions {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  z-index: 10;
+  padding-bottom: 4px;
+}
+
+.witness-actions--below {
+  top: 100%;
+  bottom: auto;
+  padding: 4px 0 0;
+}
+
+.witness-actions[hidden] {
+  display: none;
+}
+
+.witness-bar {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  background: var(--bg);
+  border: 1px solid var(--border-default);
+  border-radius: 8px;
+  box-shadow: var(--shadow-large);
+}
+
+:root[data-theme="night"] .witness-bar {
+  background: var(--bg-subtle);
+}
+
 .note-dot {
   display: none;
   width: 6px;
@@ -969,6 +1011,8 @@
    ========================================================================== */
 
 .editorial-notes-content {
+  overflow: auto hidden; /* wide tables */
+  overflow-wrap: anywhere;
   line-height: 1.6;
   color: var(--ink);
   font-size: 0.9rem;
@@ -1007,6 +1051,7 @@
 
 .editorial-notes-editor-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
   margin-top: 0.5rem;
@@ -1160,15 +1205,6 @@
 
 .lemma-group-1 {
   background-color: var(--bg-secondary, #f8f9fa);
-}
-
-/* Group boundaries */
-.lemma-group-first {
-  border-top: 1px solid var(--rule, #dee2e6);
-}
-
-.lemma-group-last {
-  border-bottom: 1px solid var(--rule, #dee2e6);
 }
 
 /* Adopted variant overrides for grouped rows */

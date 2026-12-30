@@ -1,24 +1,22 @@
 <%# One reading: its row and, below it, one panel at a time: the diff or the note of a witness %>
-<% row_class = "lemma-group-#{group_index % 2}" %>
 <% diff_id = "reading-#{variant.first_reading.id}-diff" %>
 <tbody data-controller="reading-panel"
        data-action="editorial-notes-editor:saved->reading-panel#noteSaved editorial-notes-editor:closed->reading-panel#close">
-  <tr class="<%= class_names(row_class, "adopted-variant": variant.adopted?, "lemma-group-first": first, "lemma-group-last": last) %>">
-    <td class="reading-siglum">
-      <%= render partial: "readings/witness", collection: variant.readings, as: :reading, locals: { diff_id: diff_id } %>
-    </td>
-    <td class="reading-lemma">
-      <span class="lemma-highlight <%= lemma_highlight_color_class(variant.lemma_text, unique_lemmas) %>"><%= variant.lemma_text %></span>
-    </td>
+  <tr class="<%= class_names(row_class, "adopted-variant": variant.adopted?) %>">
     <td class="reading-text">
       <%= variant.reading_text %><%= variant.certainty_symbol %>
       <% if variant.adopted? %>
         <span class="adopted-badge" title="Editor's adopted reading">✓</span>
       <% end %>
     </td>
+    <td>
+      <div class="witnesses">
+        <%= render partial: "readings/witness", collection: variant.readings, as: :reading, locals: { diff_id: diff_id } %>
+      </div>
+    </td>
   </tr>
   <tr class="<%= row_class %>" data-reading-panel-target="row" hidden>
-    <td colspan="3">
+    <td colspan="2">
       <div id="<%= diff_id %>" class="reading-panel" data-reading-panel-target="panel" hidden>
         <%= render("readings/panel_header", title: "Diff") { } %>
         <div class="reading-diff"><%= text_diff(variant.lemma_text, variant.reading_text) %></div>

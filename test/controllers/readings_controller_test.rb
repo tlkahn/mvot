@@ -223,4 +223,24 @@ class ReadingsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".witness--noted", count: 2
     assert_select "#reading-#{witnesses.last.id}.witness--noted", text: /has a note/
   end
+
+  test "each lemma is shown once, in its colour, above its readings" do
+    get line_readings_path(@line)
+
+    assert_equal %w[Reading Witnesses], css_select(".readings-table thead th").map(&:text)
+    rows = css_select(".readings-table tr:not([hidden])").drop(1).map { |row| row.at_css("th, .reading-text").text.squish }
+    lemma = rows.index("श्रुतं")
+    assert_equal [ "श्रुतम्", "श्रुतो(?!)" ], rows[lemma + 1, 2].sort
+    assert_equal 1, rows.count("श्रुतं")
+    colours = css_select(".readings-table th .lemma-highlight").map { |heading| heading["class"][/lemma-color-\d+/] }
+    assert_equal @line.unique_lemmas_by_iast_position.size, colours.uniq.size
+  end
+
+  test "all readings have the same layout, without a line" do
+    get readings_path
+
+    assert_response :success
+    assert_select ".readings-table th .lemma-highlight", count: Reading.distinct.count(:lemma_text)
+    assert_select ".witness", count: Reading.count
+  end
 end

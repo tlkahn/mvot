@@ -4,22 +4,22 @@
       <div class="line-reference">
         <% display_text = @line.locus.presence || @line.anchor_range %>
         <%= link_to display_text, work_lines_path(@line.work, anchor: "line-#{@line.id}"), class: "locus-link" %>
+        <div class="readings-actions">
+          <%= link_to icon(:plus), new_line_reading_path(@line), class: "tool-btn", **icon_label("New Reading") %>
+          <% if @previous_line %>
+            <%= link_to icon(:chevron_left), line_readings_path(@previous_line), class: "tool-btn",
+                  **icon_label([ "Previous", @previous_line.locus.presence ].compact.join(": ")) %>
+          <% end %>
+          <% if @next_line %>
+            <%= link_to icon(:chevron_right), line_readings_path(@next_line), class: "tool-btn",
+                  **icon_label([ "Next", @next_line.locus.presence ].compact.join(": ")) %>
+          <% end %>
+        </div>
       </div>
       <% if @line.iast.present? %>
-        <p id="line-iast-<%= @line.id %>" class="line-iast" data-iast-text="<%= @line.iast %>"><%= render_iast_with_lemma_highlights(@line, @readings) %></p>
+        <p class="line-iast"><%= render_iast_with_lemma_highlights(@line, @readings) %></p>
       <% else %>
         <p class="inline-error-msg">IAST text is missing for this line.</p>
-      <% end %>
-    </div>
-    <div class="readings-actions">
-      <%= link_to icon(:plus), new_line_reading_path(@line), class: "tool-btn", **icon_label("New Reading") %>
-      <% if @previous_line %>
-        <%= link_to icon(:chevron_left), line_readings_path(@previous_line), class: "tool-btn",
-              **icon_label([ "Previous", @previous_line.locus.presence ].compact.join(": ")) %>
-      <% end %>
-      <% if @next_line %>
-        <%= link_to icon(:chevron_right), line_readings_path(@next_line), class: "tool-btn",
-              **icon_label([ "Next", @next_line.locus.presence ].compact.join(": ")) %>
       <% end %>
     </div>
     <% overlaps = @line.overlapping_lemmas %>
@@ -37,22 +37,25 @@
 
   <% if @reading_variants.any? %>
     <div class="readings-list">
-      <table class="readings-table">
+      <table class="readings-table readings-by-lemma" data-controller="witnesses"
+             data-action="pointerdown@document->witnesses#closeOutside keydown.esc@document->witnesses#escape
+                          resize@window->witnesses#place turbo:before-cache@document->witnesses#close">
         <thead>
           <tr>
-            <th>Siglum</th>
-            <th>Lemma</th>
             <th>Reading</th>
+            <th>Witnesses</th>
           </tr>
         </thead>
         <% unique_lemmas = @line&.unique_lemmas_by_iast_position || @readings.map(&:lemma_text).uniq %>
         <% variants_by_lemma = @reading_variants.group_by(&:lemma_text) %>
         <% unique_lemmas.each_with_index do |lemma_text, group_index| %>
-          <% variants = variants_by_lemma[lemma_text] || [] %>
-          <% variants.each do |variant| %>
-            <%= render "readings/variant", variant: variant, unique_lemmas: unique_lemmas, group_index: group_index,
-                  first: variant == variants.first, last: variant == variants.last %>
-          <% end %>
+          <% next unless (variants = variants_by_lemma[lemma_text]) %>
+          <tbody>
+            <tr class="lemma-heading lemma-group-<%= group_index % 2 %>">
+              <th colspan="2" scope="rowgroup"><span class="<%= class_names("lemma-highlight", lemma_highlight_color_class(lemma_text, unique_lemmas)) %>"><%= lemma_text %></span></th>
+            </tr>
+          </tbody>
+          <%= render partial: "readings/variant", collection: variants, locals: { row_class: "lemma-group-#{group_index % 2}" } %>
         <% end %>
       </table>
     </div>
