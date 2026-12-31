@@ -330,7 +330,6 @@ class MarkdownImporter
           case item[:status]
           when "in mvot"
             fill_in_scripts(item[:verse], item[:scripts])
-            update_place(item[:verse], item[:anchor])
           when "new"
             create_verse(work, item, idx + 1)
             total_inserted += 1
@@ -343,29 +342,19 @@ class MarkdownImporter
   end
 
   # Gives each item its status. A verse is already in mvot if its locus and its text are there.
-  # Lines without a locus, such as "śrīdevy uvāca", repeat on purpose: each one in mvot stands for one in the file,
-  # at the same place.
   def compare_with_mvot(work, items)
-    verses = work ? work.lines.in_text_order.group_by { |verse| verse.locus.presence } : {}
+    order = work ? work.lines.in_text_order.to_a : []
+    find_verses(order, items)
+    find_lines_without_locus(order, items)
 
-    items.each do |item|
-      item[:verse] = verses.fetch(item[:locus].presence, []).find do |verse|
-        same_text?(verse, item[:scripts]) && (item[:locus].present? || same_place?(verse, item))
-      end
-      verses[nil].delete(item[:verse]) if item[:verse] && item[:locus].blank?
-    end
-
-    found = items.pluck(:verse).to_set
     seen = Set.new
     items.each do |item|
-      locus = item[:locus].presence
       item[:status] = if item[:verse]
         "in mvot"
-      elsif locus && !verses.fetch(locus, []).all? { |verse| found.include?(verse) }
-        # Most likely the verse was corrected in mvot. Adding the text of the file would make a second one.
-        log_warn "#{locus} is in mvot with another text, so this one is left out: #{item[:text].truncate(50).inspect}"
+      elsif item[:other]
+        log_warn "#{item[:locus]} is in mvot with another text, so this one is left out: #{item[:text].truncate(50).inspect}"
         "other text in mvot"
-      elsif locus && !seen.add?([ locus, item[:scripts][:devanagari] ])
+      elsif item[:locus].present? && !seen.add?([ item[:locus], item[:section_title], item[:scripts][:devanagari] ])
         "repeated"
       else
         "new"
@@ -373,13 +362,67 @@ class MarkdownImporter
     end
   end
 
+  # A verse of mvot that is not in the file, but has the locus of an item, is its `other`. Most likely it was corrected
+  # in mvot, and adding the text of the file would make a second one. Another section can use the same loci.
+  def find_verses(order, items)
+    verses = order.group_by(&:locus)
+    items = items.select { |item| item[:locus].present? }
+
+    items.each do |item|
+      same = verses.fetch(item[:locus], []).select { |verse| same_text?(verse, item[:scripts]) }
+      item[:verse] = same.find { |verse| !other_section?(verse, item) } || same.first
+    end
+
+    found = items.pluck(:verse).to_set
+    items.reject { |item| item[:verse] }.each do |item|
+      item[:other] = verses.fetch(item[:locus], []).find { |verse| !found.include?(verse) && !other_section?(verse, item) }
+    end
+  end
+
+  # Lines without a locus, such as "śrīdevy uvāca", repeat on purpose, so each one in mvot stands for one in the file.
+  # It has to be between the same verses there, however many were added around it. If the file does not have both of
+  # these verses, for example because it is one of several files of a work, the place that was stored decides.
+  def find_lines_without_locus(order, items)
+    place = {}
+    items.each_with_index { |item, i| place[item[:verse] || item[:other]] ||= i }
+    following = {}
+    order.reverse.inject(nil) { |verse, line| line.locus.present? ? line : following[line] = verse }
+    take = lambda do |line, range = items.each_index, &condition|
+      found = range.find { |i| items[i][:locus].blank? && !items[i][:verse] && same_text?(line, items[i][:scripts]) && condition.(items[i], i) }
+      items[found][:verse] = line if found
+      found
+    end
+
+    left = []
+    before = last = nil
+    order.each do |line|
+      if line.locus.present?
+        before, last = line, place[line]
+        next
+      end
+
+      after = following[line]
+      if (before && !place[before]) || (after && !place[after])
+        left << line
+        next
+      end
+
+      range = (last ? last + 1 : 0)...(after ? place[after] : items.size)
+      found = take.(line, range) { |item, _| before || after || same_section?(line, item) }
+      found ? last = found : left << line
+    end
+
+    left = left.reject { |line| take.(line) { |item, _| same_place?(line, item) } }
+    loci = items.each_with_index.select { |item, _| item[:locus].present? }.to_h { |item, i| [ item[:locus], i ] }
+    left.each { |line| take.(line) { |item, i| still_around?(line, item, i, loci) } }
+  end
+
   # New verses would go to the end of the work. Those that mvot has a later verse for go after the verse that is
   # before them in the file, or before the one that follows if they are the first.
   def place_new_verses(work, items)
     order = work.lines.in_text_order.to_a
     index = order.each_with_index.to_h
-    by_locus = order.group_by(&:locus)
-    neighbour = ->(item) { item && index[item[:verse] || by_locus.fetch(item[:locus]).last] }
+    neighbour = ->(item) { item && index[item[:verse] || item[:other]] }
 
     groups = items.reject { |item| item[:status] == "repeated" }.chunk { |item| item[:status] == "new" }.to_a
     runs = groups.each_with_index.filter_map do |(new, run), i|
@@ -408,15 +451,27 @@ class MarkdownImporter
     verse.raw_line == scripts[:devanagari] || (verse.iast.present? && verse.iast == scripts[:iast])
   end
 
-  # Whether a verse without a locus stands before or after the same locus as the item.
+  def same_section?(verse, item) = verse.meta["section"].presence == item[:section_title].presence
+
+  def other_section?(verse, item) = verse.meta["section"].present? && item[:section_title].present? && !same_section?(verse, item)
+
+  # Whether a line without a locus was stored before or after the same locus as the item.
   # Where one of them has no locus around it, the section decides.
-  def same_place?(verse, item)
-    anchor = verse.meta["anchor"] or return true
+  def same_place?(line, item)
+    anchor = line.meta["anchor"] or return false
     before = [ anchor["prev"], item[:anchor][:prev] ]
     after = [ anchor["next"], item[:anchor][:next] ]
-    return verse.meta["section"] == item[:section_title] if before.zip(after).any? { |loci| loci.none?(&:present?) }
+    return same_section?(line, item) if before.zip(after).any? { |loci| loci.none?(&:present?) }
 
     [ before, after ].any? { |loci| loci.first.present? && loci.first == loci.last }
+  end
+
+  # Whether the loci that a line was stored between are still before and after the item, but further away
+  def still_around?(line, item, i, loci)
+    before, after = line.meta["anchor"]&.values_at("prev", "next")
+    return false if (before.blank? && after.blank?) || !same_section?(line, item)
+
+    (before.blank? || loci[before]&.<(i)) && (after.blank? || loci[after]&.>(i))
   end
 
   def create_verse(work, item, seq)
@@ -436,14 +491,6 @@ class MarkdownImporter
   def fill_in_scripts(verse, scripts)
     missing = scripts.slice(:iast, :sharada).select { |field, _| verse[field].blank? }
     verse.update_columns(missing) if missing.any?
-  end
-
-  # A text can grow between two imports. Without this, a line would lose its place once both of its neighbours are new.
-  def update_place(verse, anchor)
-    return unless anchor && verse.meta["anchor"]
-
-    place = verse.meta["anchor"].merge(anchor.compact.stringify_keys)
-    verse.update_columns(meta: verse.meta.merge("anchor" => place)) if place != verse.meta["anchor"]
   end
 
   def find_work(work_name) = Work.find_by(slug: work_name.parameterize)

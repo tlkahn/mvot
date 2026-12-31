@@ -131,10 +131,10 @@ This saves nothing. The status of each verse says what the import would do:
 Status	Meaning
 new	The verse is added
 in mvot	The verse is there already, with this locus and this text
-other text in mvot	mvot has another text for this locus, for example because it was corrected. The verse is left out
+other text in mvot	mvot has another text for this locus in the same section, for example because it was corrected. The verse is left out
 repeated	The same verse with the same locus is further up in the file. It is added only once
 
-A line without a locus, such as "śrīdevy uvāca", can be in a text many times. It is added as often as it is in the file. It counts as being in mvot already if it has the same text there and the same locus before or after it. If there are no loci around it, it has to be in the same section.
+A line without a locus, such as "śrīdevy uvāca", can be in a text many times. It is added as often as it is in the file. It counts as being in mvot already if it has the same text there and stands between the same verses, also if others were added around it. In a text without loci it has to be in the same section.
 
 The console works on the real data, so make a backup first: bin/rails db:backup. Then import the text:
 

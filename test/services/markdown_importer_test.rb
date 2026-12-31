@@ -1105,4 +1105,50 @@ class MarkdownImporterTest < ActiveSupport::TestCase
     assert_equal file.map { |verse| verse.split(" // ").last }, text
     assert_nil Line.find_by!(locus: "Q 1").position
   end
+
+  test "a line without a locus stays one line when verses are added on both sides of it" do
+    importer("kiṃ vā // P 1", "śrīdevy uvāca", "kiṃ vā // P 4").run
+    importer("kiṃ vā // P 1", "tathā hi // P 2", "śrīdevy uvāca", "tathā hi // P 3", "kiṃ vā // P 4").run
+
+    assert_equal [ "P 1", "P 2", "śrīdevy uvāca", "P 3", "P 4" ], text
+  end
+
+  test "verses of another section can have the same loci" do
+    importer("### One", "kiṃ vā // 1", "tathā hi // 2").run
+    result = importer("### Two", "tathā hi // 1", "kiṃ vā // 2").run
+
+    assert_equal [ "1", "2", "1", "2" ], text
+    assert_empty result[:warnings]
+  end
+
+  test "a corrected verse is not added again if its section is the same, or was not known" do
+    importer("### One", "kiṃ vā // 1", "tathā hi // 2").run
+    Line.where(locus: "1").update_all(iast: "kiṃ ca", raw_line: "किं च")
+    assert_equal 0, importer("### One", "kiṃ vā // 1", "tathā hi // 2").run[:total_lines]
+
+    Line.where(locus: "1").update_all(meta: {})
+    assert_equal 0, importer("### One", "kiṃ vā // 1", "tathā hi // 2").run[:total_lines]
+  end
+
+  test "a line without a locus stays one line when one of several files grows around it" do
+    importer("śrīdevy uvāca", "kiṃ vā // P 2.1").run
+    importer("śrīdevy uvāca", "kiṃ vā // P 1.3").run
+    importer("śrīdevy uvāca", "kiṃ vā // P 1.2", "kiṃ vā // P 1.3").run
+
+    assert_equal [ "śrīdevy uvāca", "P 2.1", "śrīdevy uvāca", "P 1.2", "P 1.3" ], text
+  end
+
+  test "a line without a locus is found between the verses it stands between now, not where it was first" do
+    [ [ 1, nil, 9 ], [ 1, 3, nil, 9 ], [ 1, nil, 3, 4, nil, 5, 9 ] ].each do |numbers|
+      importer(*numbers.map { |number| number ? "kiṃ vā // P #{number}" : "śrīdevy uvāca" }).run
+    end
+
+    assert_equal [ "P 1", "śrīdevy uvāca", "P 3", "P 4", "śrīdevy uvāca", "P 5", "P 9" ], text
+  end
+
+  test "a file with a part of the text does not add a line without a locus again" do
+    importer("kiṃ vā // P 1", "śrīdevy uvāca", "kiṃ vā // P 2").run
+
+    assert_equal 0, importer("śrīdevy uvāca", "kiṃ vā // P 2").run[:total_lines]
+  end
 end
