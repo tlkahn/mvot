@@ -56,7 +56,7 @@
         <span class="meta-label">Record</span>
         <span class="meta-value">
           <% if @version.versionable %>
-            <%= link_to @version.record_label, polymorphic_path(@version.versionable) %>
+            <%= link_to @version.record_label, record_path(@version.versionable) %>
           <% else %>
             <span class="deleted-record"><%= @version.record_label %> (deleted)</span>
           <% end %>

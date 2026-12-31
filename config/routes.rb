@@ -25,10 +25,10 @@ Rails.application.routes.draw do
   resources :items, except: [ :index, :new, :create ] do
     resource :history, only: [ :show ], controller: "histories"
   end
-  resources :originals do
+  resources :originals, only: [] do
     resource :history, only: [ :show ], controller: "histories"
   end
-  resources :translations do
+  resources :translations, only: [] do
     resource :history, only: [ :show ], controller: "histories"
   end
   resources :readings, only: [ :index ]

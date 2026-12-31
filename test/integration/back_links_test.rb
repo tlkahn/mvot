@@ -17,7 +17,7 @@ class BackLinksTest < ActionDispatch::IntegrationTest
       line_path(@line), line_history_path(@line),
       reading_path(@reading),
       work_manuscripts_path(@work), manuscript_path(@manuscript), readings_manuscript_path(@manuscript),
-      item_path(@item), edit_item_path(@item), new_original_path, edit_original_path(originals(:one)),
+      item_path(@item), edit_item_path(@item),
       translation_works_path, translation_work_path(translation_works(:one)),
       admin_version_path(@version), trash_admin_versions_path
     ]

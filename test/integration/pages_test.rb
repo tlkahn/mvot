@@ -2,10 +2,18 @@ require "test_helper"
 
 # Pages without a link, or that did not work, are gone (#100)
 class PagesTest < ActionDispatch::IntegrationTest
-  test "nothing is left to create works, verses and words" do
+  test "nothing is left to create works, verses, words and segments" do
     creating = routes.select { |route| route.defaults[:action].in?(%w[new create]) }.map { |route| route.defaults[:controller] }
 
-    assert_empty creating & %w[works lines items admin/markdown_imports]
+    assert_empty creating & %w[works lines items originals admin/markdown_imports]
+  end
+
+  test "every route leads to an action" do
+    without_action = routes.reject do |route|
+      "#{route.defaults[:controller].camelize}Controller".safe_constantize&.action_methods&.include?(route.defaults[:action])
+    end
+
+    assert_empty without_action.map { |route| "#{route.verb} #{route.path.spec}" }
   end
 
   private
