@@ -89,10 +89,6 @@
   color: var(--ink-muted);
 }
 
-.manuscript-work {
-  font-size: 0.9rem;
-}
-
 .manuscript-identifiers {
   display: flex;
   flex-wrap: wrap;

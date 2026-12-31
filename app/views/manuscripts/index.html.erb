@@ -1,20 +1,10 @@
-<% content_for :title, @work.present? ? "Manuscripts - #{@work.name}" : "Manuscripts" %>
+<% content_for :title, "Manuscripts - #{@work.name}" %>
 
 <div class="manuscripts-container">
   <header class="manuscripts-header">
-    <h1 class="manuscripts-title">
-      <% if @work.present? %>
-        Manuscripts of <%= @work.name %>
-      <% else %>
-        All Manuscripts
-      <% end %>
-    </h1>
+    <h1 class="manuscripts-title">Manuscripts of <%= @work.name %></h1>
     <div class="header-actions">
-      <% if @work.present? %>
-        <%= link_to icon(:plus), new_work_manuscript_path(@work), class: "tool-btn", **icon_label("New Manuscript") %>
-      <% else %>
-        <%= link_to "All Works", works_path, class: "btn btn-secondary" %>
-      <% end %>
+      <%= link_to icon(:plus), new_work_manuscript_path(@work), class: "tool-btn", **icon_label("New Manuscript") %>
     </div>
   </header>
 
@@ -34,12 +24,6 @@
           </div>
 
           <div class="manuscript-body">
-            <% unless @work.present? %>
-              <div class="manuscript-work">
-                <strong>Work:</strong> <%= link_to manuscript.work.name, manuscript.work %>
-              </div>
-            <% end %>
-
             <% if manuscript.identifiers.present? && manuscript.identifiers["items"].present? %>
               <div class="manuscript-identifiers">
                 <strong>Identifiers:</strong>
@@ -94,9 +78,7 @@
   <% else %>
     <div class="empty-state">
       <p>No manuscripts found.</p>
-      <% if @work.present? %>
-        <%= link_to "Add the first manuscript", new_work_manuscript_path(@work), class: "btn btn-primary" %>
-      <% end %>
+      <%= link_to "Add the first manuscript", new_work_manuscript_path(@work), class: "btn btn-primary" %>
     </div>
   <% end %>
 </div>
