@@ -43,7 +43,7 @@ class OtherWebsitesTest < ActionDispatch::IntegrationTest
   test "the guard comes before every other check" do
     ActionController::Base.allow_forgery_protection = true
 
-    post works_path, params: { work: { name: "evil" } }, headers: { "Sec-Fetch-Site" => "cross-site" }
+    patch work_path(works(:one)), params: { work: { name: "evil" } }, headers: { "Sec-Fetch-Site" => "cross-site" }
 
     assert_response :forbidden
   ensure

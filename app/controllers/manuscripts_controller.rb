@@ -1,15 +1,10 @@
 class ManuscriptsController < ApplicationController
-  before_action :set_work, only: %i[ new create ]
+  before_action :set_work, only: %i[ index new create ]
   before_action :set_manuscript, only: %i[ show edit update destroy readings ]
 
   # GET /works/:work_id/manuscripts
   def index
-    if params[:work_id].present?
-      @work = Work.find(params[:work_id])
-      @manuscripts = @work.manuscripts.order(Arel.sql("sort_key(title)"), :id)
-    else
-      @manuscripts = Manuscript.includes(:work).order(Arel.sql("sort_key(works.name), sort_key(manuscripts.title), manuscripts.id"))
-    end
+    @manuscripts = @work.manuscripts.order(Arel.sql("sort_key(title)"), :id)
   end
 
   # GET /manuscripts/1

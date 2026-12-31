@@ -44,8 +44,8 @@ class BackButtonTest < ApplicationSystemTestCase
     visit root_path
     click_link "Settings"
     assert_selector "h1", text: "Settings"
-    page.execute_script("location.href = '#{new_work_path}'")
-    assert_selector "h1", text: "New work"
+    page.execute_script("location.href = '#{edit_work_path(@work)}'")
+    assert_selector "h1", text: "Editing work"
     page.refresh
     back_button("Settings").click
 
@@ -75,10 +75,12 @@ class BackButtonTest < ApplicationSystemTestCase
     # Browsers keep a limited number of entries. history.length does not change any more after that.
     page.execute_script("for (let i = 0; i < 60; i++) history.pushState(null, '')")
     visit root_path
-    page.execute_script("Turbo.visit('#{new_admin_markdown_import_path}')")
+    page.execute_script("Turbo.visit('#{admin_version_path(versions(:old_version))}')")
     2.times do
-      page.execute_script("document.body.dataset.old = ''")
-      click_button "Import"
+      find(".comment-form [type=submit][value='Add Comment']")
+      # Without Turbo, each answer is a new page load
+      page.execute_script("document.querySelectorAll('.comment-form').forEach(form => form.dataset.turbo = false); document.body.dataset.old = ''")
+      click_button "Add Comment"
       assert_selector "body:not([data-old]) .flash-alert"
     end
     back_button("Works").click
@@ -124,11 +126,11 @@ class BackButtonTest < ApplicationSystemTestCase
 
   test "after saving, the button skips the form" do
     visit root_path
-    page.execute_script("Turbo.visit('#{new_work_path}')")
+    page.execute_script("Turbo.visit('#{edit_work_path(@work)}')")
     fill_in "Name", with: "Śivasūtra"
     select Work::CATEGORIES.first, from: "Category"
-    click_button "Create Work"
-    assert_text "Work was successfully created."
+    click_button "Update Work"
+    assert_text "Work was successfully updated."
     back_button("Works").click
 
     assert_current_path root_path
@@ -170,23 +172,24 @@ class BackButtonTest < ApplicationSystemTestCase
   end
 
   test "a form with errors is not skipped" do
-    visit new_work_path
-    click_button "Create Work"
+    visit edit_work_path(@work)
+    fill_in "Name", with: ""
+    click_button "Update Work"
     assert_text "Name can't be blank"
     click_link "Settings"
 
-    assert back_button("New work")
+    assert back_button("Editing work")
   end
 
   test "a form that did not reach the server is not skipped" do
-    visit new_work_path
+    visit edit_work_path(@work)
     page.execute_script("window.realFetch = fetch; window.fetch = () => Promise.reject(new TypeError('Load failed'))")
     page.execute_script("addEventListener('turbo:submit-end', () => { window.fetch = realFetch; document.body.dataset.failed = '' })")
-    click_button "Create Work"
+    click_button "Update Work"
     assert_selector "body[data-failed]"
     click_link "Settings"
 
-    assert back_button("New work")
+    assert back_button("Editing work")
   end
 
   test "a sent form that the user opens again is not skipped" do
@@ -209,17 +212,6 @@ class BackButtonTest < ApplicationSystemTestCase
 
     back_button("Back").click
     assert_current_path edit_reading_path(readings(:one))
-  end
-
-  test "the import form is not skipped after a dry run" do
-    visit new_admin_markdown_import_path
-    fill_in "markdown_text", with: "### Work\n\nverse // 1.1"
-    check "dry_run"
-    click_button "Import"
-    assert_text "Import Preview"
-    back_button("Back").click
-
-    assert_current_path new_admin_markdown_import_path
   end
 
   test "a page that stays open after sending something is not skipped" do

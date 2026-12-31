@@ -110,32 +110,16 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     assert_select "a", text: @hidden_work.name, count: 0
   end
 
-  # === Create ===
-
-  test "opens new work form" do
-    get new_work_path
-    assert_response :success
-  end
-
-  test "creates work" do
-    assert_difference("Work.count", 1) do
-      post works_path, params: { work: { name: "New Work", slug: "new-work" } }
-    end
-    assert_redirected_to work_path(Work.last)
-  end
+  # === Edit/Update ===
 
   test "the form lists the categories, and an empty entry" do
     @work.update!(category: "Epics")
 
-    { new_work_path => [], edit_work_path(@work) => [ "Epics" ] }.each do |path, selected|
-      get path
-      options = css_select("select[name='work[category]'] option")
-      assert_equal [ "", *Work::CATEGORIES ], options.map { |option| option["value"] }, path
-      assert_equal selected, options.select { |option| option["selected"] }.map(&:text), path
-    end
+    get edit_work_path(@work)
+    options = css_select("select[name='work[category]'] option")
+    assert_equal [ "", *Work::CATEGORIES ], options.map { |option| option["value"] }
+    assert_equal [ "Epics" ], options.select { |option| option["selected"] }.map(&:text)
   end
-
-  # === Edit/Update ===
 
   test "opens edit work form" do
     get edit_work_path(@work)

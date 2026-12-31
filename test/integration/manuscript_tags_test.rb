@@ -60,7 +60,7 @@ class ManuscriptTagsTest < ActionDispatch::IntegrationTest
   end
 
   test "more notes do not need more queries" do
-    { line_readings_path(@verse) => -> { add_reading }, items_path(format: :json) => -> { add_word }, work_lines_path(@verse.work) => -> { add_word } }.each do |page, add|
+    { line_readings_path(@verse) => -> { add_reading }, work_lines_path(@verse.work) => -> { add_word } }.each do |page, add|
       add.call
       get page # some things are read only once
       before = queries { get page }

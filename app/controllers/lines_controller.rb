@@ -2,9 +2,9 @@ class LinesController < ApplicationController
   include WitnessChoice
 
   before_action :set_line, only: %i[ show edit update destroy export_latex ]
-  before_action :set_work, only: %i[index new create]
+  before_action :set_work, only: %i[index]
 
-  # GET /lines or /lines.json
+  # GET /works/:work_id/lines or /works/:work_id/lines.json
   def index
     if params[:chapter].present?
       # Filter by specific chapter, excluding lines without locus
@@ -133,30 +133,10 @@ class LinesController < ApplicationController
     @readings_counts = { @line.id => @line.readings.count }
   end
 
-  # GET /lines/new
-  def new
-    @line = @work.lines.build
-  end
-
   # GET /lines/1/edit
   def edit
     # Eager load translations for the form
     @line = Line.includes(:translations).find(params[:id])
-  end
-
-  # POST /lines or /lines.json
-  def create
-    @line = @work.lines.build(line_params)
-
-    respond_to do |format|
-      if @line.save
-        format.html { redirect_to @line, notice: "Line was successfully created." }
-        format.json { render :show, status: :created, location: @line }
-      else
-        format.html { render :new, status: :unprocessable_entity }
-        format.json { render json: @line.errors, status: :unprocessable_entity }
-      end
-    end
   end
 
   # PATCH/PUT /lines/1 or /lines/1.json

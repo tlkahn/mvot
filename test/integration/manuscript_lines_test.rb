@@ -68,7 +68,7 @@ class ManuscriptLinesTest < ActionDispatch::IntegrationTest
   end
 
   test "more readings do not need more queries for the lines" do
-    [ line_readings_path(@verse), readings_manuscript_path(@a9), readings_path, readings_path(format: :json) ].each do |path|
+    [ line_readings_path(@verse), readings_manuscript_path(@a9), line_readings_path(@verse, format: :json) ].each do |path|
       before = line_queries { get path }
       assert_operator before, :>, 0, path
       add_readings

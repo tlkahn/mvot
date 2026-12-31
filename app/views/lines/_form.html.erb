@@ -1,4 +1,4 @@
-<%= form_with(model: [@work, @line], url: @line.new_record? ? work_lines_path(@work) : line_path(@line), class: "edit-form", data: { turbo: false }) do |form| %>
+<%= form_with(model: @line, class: "edit-form", data: { turbo: false }) do |form| %>
   <% if @line.errors.any? %>
     <div class="error-explanation">
       <h3><%= pluralize(@line.errors.count, "error") %> prohibited this line from being saved:</h3>

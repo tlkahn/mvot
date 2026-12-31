@@ -103,6 +103,39 @@ To go back to a backup, close mvot, delete mvot.sqlite3, mvot.sqlite3-wal and mv
 
 ⸻
 
+✦ Importing a Text
+
+mvot has no page for new works and verses. They come from a Markdown file:
+
+```
+# Vijñānabhairava
+
+### Dhāraṇā 1
+
+adyāpi na nivṛtto me saṃśayaḥ parameśvara // VBT 1.2
+```
+
+The first heading is the name of the work, and ### starts a section. Each paragraph is a verse, with its locus after //. The locus can be left out.
+
+Every import needs the transliteration service. Without it, a text in IAST is saved as if it were Devanagari, and a text in Devanagari gets no IAST and no Sharada. The dry run does not warn about this. So start mvot or lib/transliteration_api/start.sh first, open the console with bin/rails console, and check that this is true:
+
+TransliterationService.new.healthy?
+
+Then look at what would be imported:
+
+```
+import = MarkdownImporter.new(File.read("text.md"))
+puts JSON.pretty_generate(import.run(dry_run: true)[:preview])
+```
+
+This saves nothing. To import the text:
+
+import.run
+
+Do this only once for each file: a text in IAST that is imported again adds all its verses a second time. The console works on the real data, so make a backup first: bin/rails db:backup
+
+⸻
+
 ✦ Manuscript Lines
 
 [sharada-htr](https://github.com/tlkahn/sharada-htr) finds the lines of a scanned manuscript, reads them and says which verse each line holds. To bring a manuscript into mvot, name its folder there:

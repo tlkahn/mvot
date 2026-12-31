@@ -2,18 +2,7 @@
   <div class="page-header">
     <h1>History</h1>
     <p class="page-subtitle">
-      <% case @versionable
-         when Line %>
-        Line: <%= @versionable.locus || "Line ##{@versionable.id}" %>
-      <% when Item %>
-        Item: <%= @versionable.form %>
-      <% when Reading %>
-        Reading: <%= @versionable.reading_text %>
-      <% when Translation %>
-        Translation #<%= @versionable.id %>
-      <% when Original %>
-        Original: <%= @versionable.original %>
-      <% end %>
+      Line: <%= @line.locus || "Line ##{@line.id}" %>
     </p>
   </div>
 

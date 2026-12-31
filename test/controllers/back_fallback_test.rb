@@ -86,17 +86,11 @@ class BackFallbackTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "a history leads to the verse of the record, and for a reading to the readings of the verse" do
-    translation = lines(:two).translations.create!(content: "A translation")
+  test "a history leads to its verse" do
+    line = lines(:one)
 
-    { line_history_path(lines(:one)) => lines(:one), item_history_path(items(:one)) => lines(:one),
-      original_history_path(originals(:two)) => lines(:two), translation_history_path(translation) => lines(:two) }.each do |path, line|
-      get path
-      assert_back_to line.locus, line_path(line), path
-    end
-
-    get reading_history_path(readings(:one))
-    assert_back_to "Readings", line_readings_path(readings(:one).line)
+    get line_history_path(line)
+    assert_back_to line.locus, line_path(line)
   end
 
   test "a version leads to the list of versions, and a discarded one to the trash" do
