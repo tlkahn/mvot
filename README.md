@@ -117,7 +117,11 @@ adyāpi na nivṛtto me saṃśayaḥ parameśvara // VBT 1.2
 
 The first heading is the name of the work, and ### starts a section. Each paragraph is a verse, with its locus after //. The locus can be left out.
 
-Text in IAST needs the transliteration service, so start mvot or lib/transliteration_api/start.sh first. Then open the console with bin/rails console, and look at what would be imported:
+Every import needs the transliteration service. Without it, a text in IAST is saved as if it were Devanagari, and a text in Devanagari gets no IAST and no Sharada. The dry run does not warn about this. So start mvot or lib/transliteration_api/start.sh first, open the console with bin/rails console, and check that this is true:
+
+TransliterationService.new.healthy?
+
+Then look at what would be imported:
 
 ```
 import = MarkdownImporter.new(File.read("text.md"))
