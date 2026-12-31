@@ -7,6 +7,12 @@ namespace :manuscripts do
     exit 1 unless ManuscriptLinesImport.new(args[:directory]).run(apply: ENV["APPLY"] == "yes")
   end
 
+  desc "Repair the links of readings to their scans, and give readings the image of their page if there is one. APPLY=yes saves it"
+  task link_images: [ :environment, "db:abort_if_pending_migrations" ] do
+    require Rails.root.join("lib/scripts/reading_images")
+    exit 1 unless ReadingImages.new.run(apply: ENV["APPLY"] == "yes")
+  end
+
   desc "Convert PDF page to deep-zoom tiles and update related readings"
   task :generate_tiles, [ :pdf_path, :page_num, :output_name ] => :environment do |_t, args|
     pdf_path = args[:pdf_path]
@@ -15,26 +21,28 @@ namespace :manuscripts do
 
     abort "Usage: rake manuscripts:generate_tiles[pdf_path,page_num,output_name]" unless pdf_path && output_name
 
-    # Check dependencies
-    abort "pdftoppm not found. Install with: brew install poppler" unless system("which pdftoppm > /dev/null 2>&1")
-    abort "vips not found. Install with: brew install vips" unless system("which vips > /dev/null 2>&1")
-
-    output_dir = Rails.root.join("public/manuscripts", File.dirname(output_name))
-    FileUtils.mkdir_p(output_dir)
-
-    base_name = File.basename(output_name)
-    temp_png_base = Rails.root.join("tmp", "manuscript_#{base_name}")
-
-    puts "Extracting page #{page_num} from PDF..."
-    system("pdftoppm", "-png", "-f", page_num, "-l", page_num, "-r", "150", pdf_path, temp_png_base.to_s)
-
-    # pdftoppm adds page number suffix (e.g., -1.png)
-    actual_png = Dir.glob("#{temp_png_base}*.png").first
-    abort "Failed to extract PDF page" unless actual_png && File.exist?(actual_png)
-
-    puts "Generating DZI tiles..."
     dzi_output = Rails.root.join("public/manuscripts", output_name)
-    system("vips", "dzsave", actual_png, dzi_output.to_s, "--tile-size", "256")
+    if File.exist?("#{dzi_output}.dzi")
+      puts "Using the image that is there. To make it again, delete it first."
+    else
+      # Check dependencies
+      abort "pdftoppm not found. Install with: brew install poppler" unless system("which pdftoppm > /dev/null 2>&1")
+      abort "vips not found. Install with: brew install vips" unless system("which vips > /dev/null 2>&1")
+
+      FileUtils.mkdir_p(dzi_output.dirname)
+      temp_png_base = Rails.root.join("tmp", "manuscript_#{dzi_output.basename}")
+
+      puts "Extracting page #{page_num} from PDF..."
+      system("pdftoppm", "-png", "-f", page_num, "-l", page_num, "-r", "150", pdf_path, temp_png_base.to_s)
+
+      # pdftoppm adds page number suffix (e.g., -1.png)
+      actual_png = Dir.glob("#{temp_png_base}*.png").first
+      abort "Failed to extract PDF page" unless actual_png && File.exist?(actual_png)
+
+      puts "Generating DZI tiles..."
+      system("vips", "dzsave", actual_png, dzi_output.to_s, "--tile-size", "256")
+      FileUtils.rm_f(actual_png)
+    end
 
     # Get page dimensions for coordinate transformation (per-page, not overall PDF)
     # Use -f/-l flags to get specific page dimensions (PDFs can have variable page sizes)
@@ -58,10 +66,7 @@ namespace :manuscripts do
       image_height = $1.to_i if dzi_content =~ /Height="(\d+)"/
     end
 
-    # Cleanup
-    FileUtils.rm_f(actual_png)
-
-    puts "\nDone! Files created:"
+    puts "\nDone! The image:"
     puts "  - public/manuscripts/#{output_name}.dzi"
     puts "  - public/manuscripts/#{output_name}_files/"
 
@@ -116,6 +121,7 @@ namespace :manuscripts do
 
   desc "Generate tiles for all readings that don't have dzi_path yet"
   task :generate_all_tiles, [ :output_dir ] => :environment do |_t, args|
+    require Rails.root.join("lib/scripts/reading_images")
     output_dir = args[:output_dir] || "manuscripts"
 
     # Check dependencies first
@@ -153,13 +159,7 @@ namespace :manuscripts do
       pdf_path = info[:path]
       page_num = info[:page] + 1  # Convert to 1-based
 
-      # Generate output name from PDF filename
-      basename = File.basename(pdf_path, ".pdf")
-        .gsub(/[^a-zA-Z0-9_-]/, "_")
-        .gsub(/_+/, "_")
-        .downcase
-
-      output_name = "#{output_dir}/#{basename}_page_#{page_num}"
+      output_name = ReadingImages.image_name(output_dir, pdf_path, page_num)
 
       puts "=" * 60
       puts "[#{index + 1}/#{pdf_pages.size}] Processing: #{File.basename(pdf_path)} page #{page_num}"

@@ -23,6 +23,22 @@ class ManuscriptsTaskTest < ActiveSupport::TestCase
     assert Dir.exist?(Rails.root.join("public/manuscripts/test/page_1_files")), "Tiles directory should be created"
   end
 
+  test "manuscripts:generate_tiles keeps an image that is there, and gives it to the readings of the page" do
+    folder = "test_kept_#{Process.pid}"
+    image = Rails.root.join("public/manuscripts", folder, "page_1.dzi")
+    image.dirname.mkpath
+    image.write('<Image><Size Width="600" Height="400"/></Image>')
+    reading = readings(:orthographic_variant)
+    reading.update!(pdf_link: { url: "skim://#{@test_pdf}#page=1", page: 0 })
+
+    capture_io { Rake::Task["manuscripts:generate_tiles"].tap(&:reenable).invoke(@test_pdf.to_s, "1", "#{folder}/page_1") }
+
+    assert_equal [ "page_1.dzi" ], image.dirname.children.map { |file| file.basename.to_s }
+    assert_equal [ "#{folder}/page_1.dzi", 600, 400 ], reading.reload.pdf_link.values_at("dzi_path", "image_width", "image_height")
+  ensure
+    image.dirname.rmtree
+  end
+
   test "manuscripts:page_info task exists" do
     assert Rake::Task.task_defined?("manuscripts:page_info"), "page_info task should be defined"
   end
@@ -44,11 +60,25 @@ class ManuscriptsTaskTest < ActiveSupport::TestCase
     capture_io { assert_raises(SystemExit) { import_lines(nil) } }
   end
 
+  test "manuscripts:link_images saves only with APPLY=yes, and fails if a reading has no image" do
+    require Rails.root.join("lib/scripts/reading_images")
+
+    { nil => false, "no" => false, "yes" => true }.each do |answer, apply|
+      ReadingImages.any_instance.expects(:run).with(apply: apply).returns(true)
+      run_with_answer(answer, "manuscripts:link_images")
+    end
+
+    ReadingImages.any_instance.expects(:run).returns(false)
+    assert_raises(SystemExit) { run_with_answer(nil, "manuscripts:link_images") }
+  end
+
   private
 
-  def import_lines(directory, answer = nil)
+  def import_lines(directory, answer = nil) = run_with_answer(answer, "manuscripts:import_lines", directory)
+
+  def run_with_answer(answer, task, *arguments)
     before, ENV["APPLY"] = ENV["APPLY"], answer
-    Rake::Task["manuscripts:import_lines"].tap(&:reenable).invoke(directory)
+    Rake::Task[task].tap(&:reenable).invoke(*arguments)
   ensure
     ENV["APPLY"] = before
   end
