@@ -10,8 +10,8 @@ It provides a modern web interface for reading, decomposing, and analyzing Sansk
 mvot enables scholars to:
 	•	View Sanskrit texts in Devanāgarī with precise font rendering (Sanskrit 2003).
 	•	Toggle between original and decomposed (padaccheda) modes with animated transitions.
-	•	Explore per-word grammatical and semantic data in an interactive sidebar panel or bottom sheet (mobile).
-	•	Query word details from embedded dictionary sources (Ambuda / WisdomLib integration).
+	•	Read the grammar and the meaning of each word below the verse, and write notes on words.
+	•	Look up words of a search analysis in embedded dictionary sources (Ambuda / WisdomLib integration).
 	•	Manage multi-work corpora with relational models (Work, Line, Original, Item).
 	•	Automatically parse and populate sandhi groups using an LLM integration pipeline (GenaiClient via rbai).
 
@@ -27,7 +27,7 @@ Item	A de-sandhied lexical entry	form, lemma, pos, gram, gloss, belongs_to Origi
 
 Each Line can be toggled between:
 	•	Original view — continuous verse text.
-	•	Decomposed view — split tokens with hoverable / clickable metadata.
+	•	Decomposed view — split words. Words with a note are highlighted.
 
 ⸻
 
@@ -35,14 +35,17 @@ Each Line can be toggled between:
 
 Main Reading Interface
 	•	Each verse (line card) toggles between original and decomposed views.
-	•	Clicking a token reveals grammatical and semantic details in the sidebar.
-	•	On smaller screens, the sidebar becomes a bottom slide-up panel.
+	•	The analysis below the verse gives the lemma, part of speech, grammar and gloss of each word.
 
-Sidebar & Modal
-	•	Displays word details (form, lemma, pos, gram, gloss) dynamically.
-	•	Fetches extended definitions in a modal overlay (/words/:iast).
-	•	Dismissible via Esc key or close button.
-	•	Hides verse translations while word details are shown, and restores translation when cleared.
+Notes on Words
+	•	Words with a note are highlighted. Hold Cmd (Ctrl on other systems) and point at one to read its note. Enter or a tap on the word opens it too, and Enter again edits it.
+	•	The icon in the note turns it into an editor. Drag its corner to make it larger. Ctrl+Enter or Cmd+Enter saves, Esc cancels.
+	•	Hold Cmd and click on any word to start a note. An empty note is deleted.
+	•	Notes are Markdown. A block at the start can hold fields: sv (the word as in the verse) and testt (passages to compare).
+	•	A new analysis of a verse deletes the notes on its words. mvot says so before it starts.
+
+Dictionary
+	•	The IAST lemma of a word in a search analysis opens its entry (/words/:lemma) in a window over the page. Esc or the close button closes it.
 
 ⸻
 
@@ -158,8 +161,9 @@ app/
     original.rb       # sandhi segment
     item.rb           # lexical element
   javascript/controllers/
-    line_card_controller.js     # toggles verse view & sends word details
-    word_sidebar_controller.js  # sidebar + modal logic
+    line_card_controller.js     # toggles verse view
+    word_note_controller.js     # shows and edits the notes on words
+    dictionary_controller.js    # dictionary window of the search
   views/lines/
     index.html.erb     # reading interface
     show.html.erb      # per-line detailed view
@@ -173,10 +177,10 @@ app/
 
 Interaction	Behavior
 Click verse	toggles between original and decomposed forms
-Click word	sends word data via CustomEvent("word:show")
-Sidebar shows	word details (form, lemma, pos, gloss, etc.)
-Click lemma (IAST)	opens modal with fetched dictionary entry
-Press Escape	closes modal if open, otherwise restores original view
+Cmd + point at a word	shows its note, if it has one
+Cmd + click a word	edits its note, or starts one
+Click the IAST lemma of a word in a search analysis	opens its dictionary entry
+Press Escape	closes the open window, note or editor, otherwise restores the original view
 
 
 ⸻

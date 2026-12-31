@@ -39,42 +39,10 @@ export default class extends Controller {
       const html = await response.text()
       this.decompTarget.innerHTML = html
       this.decompTarget.dataset.loaded = "true"
-
-      // Attach click handlers to tokens
-      this.attachTokenHandlers()
     } catch (error) {
       this.decompTarget.innerHTML = '<span class="decomp-placeholder" style="color: red;">Failed to analyze</span>'
       console.error('Analysis failed:', error)
     }
-  }
-
-  attachTokenHandlers() {
-    // Find all tokens in the decomp target and attach click handlers
-    const tokens = this.decompTarget.querySelectorAll('.token')
-    tokens.forEach(token => {
-      token.addEventListener('click', (e) => this.showItemDetails(e))
-    })
-  }
-
-  showItemDetails(e) {
-    e.preventDefault()
-    e.stopPropagation()
-
-    const el = e.currentTarget
-    const id = el.dataset.id || ""
-    const form = el.dataset.form || ""
-    const lemma = el.dataset.lemma || ""
-    const pos = el.dataset.pos || ""
-    const gram = el.dataset.gram || ""
-    const gloss = el.dataset.gloss || ""
-    const iast = el.dataset.iast || ""
-    const notes = el.dataset.notes || ""
-    const notesHtml = el.dataset.notesHtml || ""
-
-    // Dispatch the same event that line-card uses
-    window.dispatchEvent(new CustomEvent("word:show", {
-      detail: { id, form, lemma, pos, gram, gloss, iast, notes, notesHtml, translationEn: "" }
-    }))
   }
 
   csrfToken() {

@@ -35,7 +35,7 @@
     </h3>
     <div class="category-results">
       <% @results[:word_definitions].each do |word| %>
-        <a href="<%= word[:url] %>" class="search-result-item" data-turbo-frame="word-sidebar">
+        <a href="<%= word[:url] %>" class="search-result-item">
           <div class="result-main devanagari"><%= word[:lemma] %></div>
           <% if word[:iast].present? %>
             <div class="result-meta mono"><%= word[:iast] %></div>
