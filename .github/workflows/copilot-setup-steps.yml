@@ -1,0 +1,46 @@
+---
+name: Copilot Setup Steps
+
+# Prepares the machine for GitHub Copilot when it works on this repository in a GitHub Actions session.
+# Copilot reads this file from main. The triggers below only test it.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: [ .github/workflows/copilot-setup-steps.yml ]
+
+jobs:
+  # Copilot looks for this exact name.
+  copilot-setup-steps:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+
+    steps:
+      - name: Install packages
+        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y build-essential git libyaml-dev pkg-config google-chrome-stable pandoc
+
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: .ruby-version
+          bundler-cache: true
+
+      # CLAUDE.md tells Copilot how to start the service.
+      - name: Set up Python for the transliteration service
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: lib/transliteration_api/requirements.txt
+
+      - name: Install the transliteration service
+        run: pip install -r lib/transliteration_api/requirements.txt
+
+      - name: Prepare the test database
+        env:
+          RAILS_ENV: test
+        run: bin/rails db:test:prepare

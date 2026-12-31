@@ -40,9 +40,6 @@ nohup.out
 !/vendor/gems/
 *.sql
 
-# Claude code
-CLAUDE.md
-
 # bibtex files
 lib/bibliography/*
 
