@@ -24,10 +24,10 @@ class WitnessChoiceTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "there is no menu for a work without readings, nor for the readings of all works" do
+  test "there is no menu for a work without readings" do
     line = Work.create!(name: "Śivasūtra").lines.create!(raw_line: "किं वा")
 
-    [ work_lines_path(line.work), line_path(line), line_readings_path(line), readings_path ].each do |path|
+    [ work_lines_path(line.work), line_path(line), line_readings_path(line) ].each do |path|
       get path
       assert_response :success
       assert_select "select[aria-label=Witness]", false, path

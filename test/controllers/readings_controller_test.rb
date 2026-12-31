@@ -244,12 +244,4 @@ class ReadingsControllerTest < ActionDispatch::IntegrationTest
     colours = css_select(".readings-table th .lemma-highlight").map { |heading| heading["class"][/lemma-color-\d+/] }
     assert_equal @line.unique_lemmas_by_iast_position.size, colours.uniq.size
   end
-
-  test "all readings have the same layout, without a line" do
-    get readings_path
-
-    assert_response :success
-    assert_select ".readings-table th .lemma-highlight", count: Reading.distinct.count(:lemma_text)
-    assert_select ".witness", count: Reading.count
-  end
 end

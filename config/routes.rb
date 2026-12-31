@@ -22,25 +22,14 @@ Rails.application.routes.draw do
       end
     end
   end
-  resources :items, except: [ :index, :new, :create ] do
-    resource :history, only: [ :show ], controller: "histories"
-  end
-  resources :originals, only: [] do
-    resource :history, only: [ :show ], controller: "histories"
-  end
-  resources :translations, only: [] do
-    resource :history, only: [ :show ], controller: "histories"
-  end
-  resources :readings, only: [ :index ]
+  resources :items, except: [ :index, :new, :create ]
   resources :lines, except: [ :index, :new, :create ] do
     member do
       get :export_latex
       post :ingest  # POST /lines/:id/ingest
     end
     resource :history, only: [ :show ], controller: "histories"
-    resources :readings, shallow: true do
-      resource :history, only: [ :show ], controller: "histories"
-    end
+    resources :readings, shallow: true
     collection do
       post :analyze_text  # POST /lines/analyze_text
     end

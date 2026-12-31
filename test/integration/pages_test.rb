@@ -8,6 +8,13 @@ class PagesTest < ActionDispatch::IntegrationTest
     assert_empty creating & %w[works lines items originals admin/markdown_imports]
   end
 
+  test "only a verse has a history, and readings are listed for a verse" do
+    paths = routes.map { |route| route.path.spec.to_s.delete_suffix("(.:format)") }.uniq
+
+    assert_equal [ "/lines/:line_id/history" ], paths.grep(/history/)
+    assert_equal [ "/lines/:line_id/readings", "/manuscripts/:id/readings" ], paths.grep(/readings\z/).sort
+  end
+
   test "every route leads to an action" do
     without_action = routes.reject do |route|
       "#{route.defaults[:controller].camelize}Controller".safe_constantize&.action_methods&.include?(route.defaults[:action])
