@@ -2,7 +2,7 @@
 
 ## Overview
 
-This document provides comprehensive documentation about the siglum system used in MVOT for manuscript identification and how readings are displayed in the critical apparatus interface. It covers siglum generation, folio reference formatting, PDF deep links, and the ReadingVariant grouping system.
+This document provides comprehensive documentation about the siglum system used in MVOT for manuscript identification and how readings are displayed in the critical apparatus interface. It covers siglum generation, folio reference formatting, the place of a reading in a scan, and the ReadingVariant grouping system.
 
 ## Table of Contents
 
@@ -10,7 +10,7 @@ This document provides comprehensive documentation about the siglum system used 
 2. [Reading Model](#reading-model)
 3. [ReadingVariant Value Object](#readingvariant-value-object)
 4. [Display Patterns](#display-patterns)
-5. [PDF Deep Links (Skim Integration)](#pdf-deep-links-skim-integration)
+5. [Place in a Scan](#place-in-a-scan)
 6. [Folio References](#folio-references)
 7. [Adopted Variants System](#adopted-variants-system)
 8. [Text of a Witness](#text-of-a-witness)
@@ -280,11 +280,7 @@ The "Siglum#Folio" column displays the manuscript siglum combined with its folio
   <% variant.readings.each_with_index do |reading, index| %>
     <% if index > 0 %> <% end %>
     <% siglum_folio = reading.folio_reference.present? ? "#{reading.siglum}##{reading.folio_reference}" : reading.siglum %>
-    <% if (url = safe_skim_url(reading)) %>
-      <a href="<%= url %>" class="pdf-link"><%= siglum_folio %></a>
-    <% else %>
-      <%= siglum_folio %>
-    <% end %>
+    <%= siglum_folio %>
   <% end %>
 </td>
 ```
@@ -292,8 +288,7 @@ The "Siglum#Folio" column displays the manuscript siglum combined with its folio
 **Display Logic:**
 1. If `folio_reference` is present: `"siglum#folio"` (e.g., "S. 617#23r")
 2. If `folio_reference` is nil/blank: just the siglum (e.g., "S. 617")
-3. If Skim URL available: entire text becomes a clickable link
-4. Multiple readings in a variant are space-separated
+3. Multiple readings in a variant are space-separated
 
 **Examples:**
 ```
@@ -318,20 +313,9 @@ The table displays:
 
 ---
 
-## PDF Deep Links (Skim Integration)
+## Place in a Scan
 
-### Skim URL Format
-
-**Skim** is a macOS PDF reader that supports deep linking to specific pages and coordinates.
-
-**URL Format:**
-```
-skim://url#page=N&point=x,y
-```
-
-### PDF Link Storage
-
-**Database Field:** `readings.pdf_link` (JSONB)
+The place of a reading in a scan is stored in `readings.pdf_link` (JSON). It is no longer shown as a link. The page and the point place the marker on the old image of a page, and `bin/rails manuscripts:link_images` uses the file and the page to find that image. See "Manuscript Lines" in the README.
 
 **Structure:**
 ```json
@@ -345,38 +329,6 @@ skim://url#page=N&point=x,y
 ### Reading Model Methods
 
 **File:** `/Users/toeinriver/Desktop/mvot/app/models/reading.rb:59-93`
-
-#### `reading.skim_url`
-
-Generates the full Skim deep link URL:
-
-```ruby
-def skim_url
-  return nil if pdf_link.blank?
-
-  # Handle double-encoded JSON (pdf_link stored as string instead of hash)
-  link_data = pdf_link.is_a?(String) ? JSON.parse(pdf_link) : pdf_link
-
-  return nil if link_data["url"].blank?
-
-  base_url = link_data["url"]
-
-  # If URL already contains page/point parameters, return as-is
-  return base_url if base_url.include?("#page=")
-
-  # Otherwise, build URL from separate page/point fields
-  page = link_data["page"]
-  point = link_data["point"] # [x, y]
-
-  if page && point.is_a?(Array) && point.size == 2
-    "#{base_url}#page=#{page}&point=#{point[0]},#{point[1]}"
-  elsif page
-    "#{base_url}#page=#{page}"
-  else
-    base_url
-  end
-end
-```
 
 #### `reading.set_pdf_link(url:, page:, x:, y:)`
 
@@ -401,32 +353,7 @@ reading.set_pdf_link(
   y: 515
 )
 reading.save!
-
-reading.skim_url
-# => "skim:///Users/scholar/manuscripts/sharada_617.pdf#page=23&point=455,515"
 ```
-
-### Safe URL Helper
-
-**File:** `/Users/toeinriver/Desktop/mvot/app/helpers/readings_helper.rb:7-15`
-
-To prevent XSS attacks, URLs are sanitized before display:
-
-```ruby
-SAFE_SKIM_PROTOCOLS = %w[skim].freeze
-
-def safe_skim_url(reading)
-  url = reading.skim_url
-  return nil if url.blank?
-
-  uri = URI.parse(url)
-  uri.scheme&.downcase&.in?(SAFE_SKIM_PROTOCOLS) ? url : nil
-rescue URI::InvalidURIError
-  nil
-end
-```
-
-**Security:** Only `skim://` protocol URLs are allowed. HTTP(S) and JavaScript URLs are rejected.
 
 ---
 
@@ -701,7 +628,6 @@ reading = Reading.create!(
 # Access computed values
 reading.siglum              # => "S. 617"
 reading.apparatus_entry     # => "S. 617 vidyāyābhava°"
-reading.skim_url           # => "skim://...#page=23&point=455,515"
 ```
 
 ### Creating a Corrected Reading
@@ -804,8 +730,8 @@ reading.pdf_link = {
 }
 reading.save!
 
-# Retrieve the URL
-reading.skim_url  # => "skim://...#page=23&point=455,515"
+# Retrieve the address of the scan
+reading.pdf_url  # => "skim:///path/to/manuscript.pdf"
 ```
 
 ---
@@ -876,7 +802,7 @@ The MVOT siglum and readings display system provides:
 1. **Flexible Manuscript Identification**: Base sigla from identifiers with fallbacks
 2. **TEI-Compliant Witness Notation**: Unicode superscripts for corrected/marginal/interlinear readings
 3. **Folio Integration**: Display format `siglum#folio` for precise manuscript locations
-4. **PDF Deep Links**: Skim integration for direct manuscript navigation
+4. **Place in a Scan**: File, page and point of a reading, for its image
 5. **Variant Grouping**: ReadingVariant value object for critical apparatus display
 6. **Editor Adoption**: Track editor's chosen readings with IAST line integration
 7. **Visual Aids**: Color-coded lemma highlighting and character-level diffs

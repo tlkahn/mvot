@@ -23,6 +23,32 @@ class ManuscriptsTaskTest < ActiveSupport::TestCase
     assert Dir.exist?(Rails.root.join("public/manuscripts/test/page_1_files")), "Tiles directory should be created"
   end
 
+  test "manuscripts:generate_tiles keeps an image that is there, and gives it to the readings of the page" do
+    skip "Requires poppler installed" unless system("which pdfinfo > /dev/null 2>&1")
+
+    with_image("page_1") do |image|
+      reading = reading_in(@test_pdf)
+      capture_io { generate_tiles(@test_pdf, image) }
+
+      assert_equal [ "page_1.dzi" ], image.dirname.children.map { |file| file.basename.to_s }
+      assert_equal [ "#{image.dirname.basename}/page_1.dzi", 792, 600, 400 ],
+                   reading.reload.pdf_link.values_at("dzi_path", "page_height", "image_width", "image_height")
+    end
+  end
+
+  # Without the size of the page there would be no marker
+  test "manuscripts:generate_tiles stops if it cannot read the scan, also if the image is there" do
+    with_image("page_1") do |image|
+      reading = reading_in("/no/such/scan.pdf")
+      before = reading.reload.pdf_link
+
+      _, message = capture_io { assert_raises(SystemExit) { generate_tiles("/no/such/scan.pdf", image) } }
+
+      assert_match %r{size of page 1 in /no/such/scan.pdf}, message
+      assert_equal before, reading.reload.pdf_link
+    end
+  end
+
   test "manuscripts:page_info task exists" do
     assert Rake::Task.task_defined?("manuscripts:page_info"), "page_info task should be defined"
   end
@@ -44,11 +70,42 @@ class ManuscriptsTaskTest < ActiveSupport::TestCase
     capture_io { assert_raises(SystemExit) { import_lines(nil) } }
   end
 
+  test "manuscripts:link_images saves only with APPLY=yes, and fails if a reading has no image" do
+    require Rails.root.join("lib/scripts/reading_images")
+
+    { nil => false, "no" => false, "yes" => true }.each do |answer, apply|
+      ReadingImages.any_instance.expects(:run).with(apply: apply).returns(true)
+      run_with_answer(answer, "manuscripts:link_images")
+    end
+
+    ReadingImages.any_instance.expects(:run).returns(false)
+    assert_raises(SystemExit) { run_with_answer(nil, "manuscripts:link_images") }
+  end
+
   private
 
-  def import_lines(directory, answer = nil)
+  def with_image(name)
+    image = Rails.root.join("public/manuscripts/test_kept_#{Process.pid}/#{name}.dzi")
+    image.dirname.mkpath
+    image.write('<Image><Size Width="600" Height="400"/></Image>')
+    yield image
+  ensure
+    image.dirname.rmtree
+  end
+
+  def reading_in(scan)
+    readings(:orthographic_variant).tap { |reading| reading.update!(pdf_link: { url: "skim://#{scan}#page=1", page: 0 }) }
+  end
+
+  def generate_tiles(scan, image)
+    Rake::Task["manuscripts:generate_tiles"].tap(&:reenable).invoke(scan.to_s, "1", "#{image.dirname.basename}/#{image.basename(".dzi")}")
+  end
+
+  def import_lines(directory, answer = nil) = run_with_answer(answer, "manuscripts:import_lines", directory)
+
+  def run_with_answer(answer, task, *arguments)
     before, ENV["APPLY"] = ENV["APPLY"], answer
-    Rake::Task["manuscripts:import_lines"].tap(&:reenable).invoke(directory)
+    Rake::Task[task].tap(&:reenable).invoke(*arguments)
   ensure
     ENV["APPLY"] = before
   end

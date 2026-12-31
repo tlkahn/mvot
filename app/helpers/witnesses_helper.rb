@@ -7,7 +7,7 @@ module WitnessesHelper
     if lines.any?
       pages = lines.group_by(&:page).map { |page, on_page| page_data(page, on_page) }
       spot = reading.pdf_link["page"] if reading && reading.pdf_link.is_a?(Hash)
-      spot += 1 if spot.is_a?(Integer) # Skim counts the pages from 0
+      spot += 1 if spot.is_a?(Integer) # the links count the pages from 0
       start = [ page_number, spot ].filter_map { |number| pages.index { |page| page[:number].to_s == number.to_s } }.first
       { manuscript_viewer_pages_value: pages, manuscript_viewer_start_value: start.to_i }
     elsif reading

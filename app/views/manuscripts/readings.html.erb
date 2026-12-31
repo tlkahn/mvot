@@ -63,11 +63,8 @@
               </td>
               <td>
                 <div class="action-links tool-group">
-                  <% if (url = safe_skim_url(reading)) %>
-                    <%= link_to icon(:eye), url, class: "tool-btn", **icon_label("View"), target: "_blank", rel: "noopener" %>
-                  <% else %>
-                    <%= link_to icon(:eye), reading, class: "tool-btn", **icon_label("View") %>
-                  <% end %>
+                  <%= link_to icon(:eye), reading, class: "tool-btn", **icon_label("View") %>
+                  <%= render "readings/manuscript_icon", reading: reading %>
                   <%= link_to icon(:edit), edit_reading_path(reading), class: "tool-btn", **icon_label("Edit") %>
                 </div>
               </td>

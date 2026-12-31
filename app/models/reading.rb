@@ -84,33 +84,6 @@ class Reading < ApplicationRecord
     "#{siglum} #{reading_text}#{certainty_symbol}"
   end
 
-  # Generate Skim deep link URL
-  def skim_url
-    return nil if pdf_link.blank?
-
-    # Handle double-encoded JSON (pdf_link stored as string instead of hash)
-    link_data = pdf_link.is_a?(String) ? JSON.parse(pdf_link) : pdf_link
-
-    return nil if link_data["url"].blank?
-
-    base_url = link_data["url"]
-
-    # If URL already contains page/point parameters, return as-is
-    return base_url if base_url.include?("#page=")
-
-    # Otherwise, build URL from separate page/point fields
-    page = link_data["page"]
-    point = link_data["point"] # [x, y]
-
-    if page && point.is_a?(Array) && point.size == 2
-      "#{base_url}#page=#{page}&point=#{point[0]},#{point[1]}"
-    elsif page
-      "#{base_url}#page=#{page}"
-    else
-      base_url
-    end
-  end
-
   # Set PDF link data
   def set_pdf_link(url:, page: nil, x: nil, y: nil)
     self.pdf_link = {

@@ -1,23 +1,4 @@
 module ReadingsHelper
-  # Allowed URL protocols for skim links
-  SAFE_SKIM_PROTOCOLS = %w[skim].freeze
-
-  # Sanitize skim URL to prevent XSS - only allow safe protocols
-  # Returns nil for invalid or unsafe URLs, and if the lines of the manuscript are imported: they replace the link
-  # Note: We use a simple prefix check instead of URI.parse because skim URLs
-  # often contain non-ASCII characters and spaces in file paths which cause
-  # URI::InvalidURIError
-  def safe_skim_url(reading)
-    return nil if reading.manuscript_lines.any?
-
-    url = reading.skim_url
-    return nil if url.blank?
-
-    # Simple prefix check for allowed protocols
-    # This avoids URI.parse which fails on non-ASCII chars and spaces
-    SAFE_SKIM_PROTOCOLS.any? { |protocol| url.start_with?("#{protocol}://") } ? url : nil
-  end
-
   # Generate a consistent color class for each lemma based on its position in the unique lemmas list
   def lemma_highlight_color_class(lemma_text, all_unique_lemmas)
     index = all_unique_lemmas.index(lemma_text) || 0

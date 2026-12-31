@@ -1,0 +1,4 @@
+<% if manuscript_image?(reading) %>
+  <%= link_to icon(:image), line_witness_path(reading.line_id, reading.manuscript_id, reading: reading), class: "tool-btn",
+        **icon_label("View Manuscript"), data: { turbo_frame: "manuscript-panel" } %>
+<% end %>

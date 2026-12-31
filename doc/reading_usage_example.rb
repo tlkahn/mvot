@@ -70,9 +70,7 @@ if reading1.persisted?
   puts "  Lemma: #{reading1.lemma_text} → Variant: #{reading1.reading_text}"
   puts "  Siglum: #{reading1.siglum}"
   puts "  Certainty: #{reading1.certainty}"
-  if reading1.skim_url
-    puts "  PDF: #{reading1.skim_url}"
-  end
+  puts "  PDF: #{reading1.pdf_url}"
   puts ""
 else
   puts "  (Reading 1 already exists)"

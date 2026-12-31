@@ -146,7 +146,11 @@ This only shows what would change. To save it, put APPLY=yes in front. It makes 
 
 Each verse then has a page for this manuscript, /lines/<verse>/witnesses/<manuscript>. It shows the image with the lines of the verse outlined, what each line reads, and the text of the edition. A reading that nobody checked is marked as a machine draft, and it never becomes a reading of the edition. "View Manuscript" on a reading opens the same page as a panel over the readings. In a page of mvot, any link with data-turbo-frame="manuscript-panel" does that.
 
-The Skim links and the spots placed by hand stay in the data, but are only shown for verses without imported lines.
+A verse without imported lines shows the old image of its page, with the spot that was placed by hand. The place in the scan is in `pdf_link` of the reading: the file, the page and the point. mvot no longer opens these scans in Skim. To check that every reading with such a link has an image, run
+
+bin/rails manuscripts:link_images
+
+It repairs damaged links, and gives a reading the image of another reading on the same page. If a page has no image yet, it names the command that makes it (this needs poppler and vips). It only shows what would change. To save it, put APPLY=yes in front. It makes a backup first.
 
 ⸻
 
