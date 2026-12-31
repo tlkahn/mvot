@@ -117,6 +117,8 @@ adyāpi na nivṛtto me saṃśayaḥ parameśvara // VBT 1.2
 
 The first heading is the name of the work, and ### starts a section. Each paragraph is a verse, with its locus after //. The locus can be left out.
 
+The verses go into the work with this name. If there is none, they go into the work whose slug fits the name, for example after the name was changed in mvot, and otherwise into a new work. A new work gets a slug only if its name is in Latin letters.
+
 Every import needs the transliteration service, so start mvot or lib/transliteration_api/start.sh first. If the service does not answer, or fails for a verse, nothing is imported and the message says why.
 
 Open the console with bin/rails console and look at what would be imported:

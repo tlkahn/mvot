@@ -5,6 +5,8 @@ class Work < ApplicationRecord
   belongs_to :vulgate_manuscript, class_name: "Manuscript", optional: true
   # Forms send an empty field as "".
   normalizes :slug, :category, :subcategory, with: ->(value) { value.presence }
+  # The same letter can be written with one code point or with several.
+  normalizes :name, with: ->(value) { value.unicode_normalize(:nfc) }
 
   validates :name, presence: true
   validates :slug, uniqueness: true, allow_blank: true
@@ -26,6 +28,11 @@ class Work < ApplicationRecord
   ].freeze
 
   validates :category, inclusion: { in: CATEGORIES, allow_nil: true }
+
+  # Nil if the name has letters that a slug cannot hold: what is left of it would fit other names too
+  def self.slug_for(name)
+    name.parameterize.presence unless name.match?(/[\p{L}\p{N}&&[^\p{Latin}\p{Common}]]/)
+  end
 
   # The manuscripts with a reading in this work, by siglum: S617 before S1328
   def witnesses

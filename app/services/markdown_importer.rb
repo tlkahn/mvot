@@ -490,13 +490,15 @@ class MarkdownImporter
     verse.update_columns(missing) if missing.any?
   end
 
-  def find_work(work_name) = Work.find_by(slug: work_name.parameterize)
+  # By its name first, since the slug can be changed in mvot
+  def find_work(work_name)
+    slug = Work.slug_for(work_name)
+    named = Work.where(name: work_name).order(:id)
+    named.find_by(slug: slug) || named.first || (Work.find_by(slug: slug) if slug)
+  end
 
   def find_or_create_work(work_name)
-    slug = work_name.parameterize
-    Work.find_or_create_by!(slug: slug) do |work|
-      work.name = work_name
-    end
+    find_work(work_name) || Work.create!(name: work_name, slug: Work.slug_for(work_name))
   end
 
   # Adds the text in all scripts to each item, before anything is saved.
