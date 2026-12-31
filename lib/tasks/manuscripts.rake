@@ -57,6 +57,9 @@ namespace :manuscripts do
       pdf_width, pdf_height = $1.to_f.to_i, $2.to_f.to_i
     end
 
+    # The marker of a reading cannot be placed without it
+    abort "Cannot read the size of page #{page_num} in #{pdf_path}. No reading was changed. Is the file there, and poppler installed?" unless pdf_height
+
     # Get image dimensions from generated DZI
     dzi_file = "#{dzi_output}.dzi"
     image_width = image_height = nil

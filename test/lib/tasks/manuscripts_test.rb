@@ -24,19 +24,29 @@ class ManuscriptsTaskTest < ActiveSupport::TestCase
   end
 
   test "manuscripts:generate_tiles keeps an image that is there, and gives it to the readings of the page" do
-    folder = "test_kept_#{Process.pid}"
-    image = Rails.root.join("public/manuscripts", folder, "page_1.dzi")
-    image.dirname.mkpath
-    image.write('<Image><Size Width="600" Height="400"/></Image>')
-    reading = readings(:orthographic_variant)
-    reading.update!(pdf_link: { url: "skim://#{@test_pdf}#page=1", page: 0 })
+    skip "Requires poppler installed" unless system("which pdfinfo > /dev/null 2>&1")
 
-    capture_io { Rake::Task["manuscripts:generate_tiles"].tap(&:reenable).invoke(@test_pdf.to_s, "1", "#{folder}/page_1") }
+    with_image("page_1") do |image|
+      reading = reading_in(@test_pdf)
+      capture_io { generate_tiles(@test_pdf, image) }
 
-    assert_equal [ "page_1.dzi" ], image.dirname.children.map { |file| file.basename.to_s }
-    assert_equal [ "#{folder}/page_1.dzi", 600, 400 ], reading.reload.pdf_link.values_at("dzi_path", "image_width", "image_height")
-  ensure
-    image.dirname.rmtree
+      assert_equal [ "page_1.dzi" ], image.dirname.children.map { |file| file.basename.to_s }
+      assert_equal [ "#{image.dirname.basename}/page_1.dzi", 792, 600, 400 ],
+                   reading.reload.pdf_link.values_at("dzi_path", "page_height", "image_width", "image_height")
+    end
+  end
+
+  # Without the size of the page there would be no marker
+  test "manuscripts:generate_tiles stops if it cannot read the scan, also if the image is there" do
+    with_image("page_1") do |image|
+      reading = reading_in("/no/such/scan.pdf")
+      before = reading.reload.pdf_link
+
+      _, message = capture_io { assert_raises(SystemExit) { generate_tiles("/no/such/scan.pdf", image) } }
+
+      assert_match %r{size of page 1 in /no/such/scan.pdf}, message
+      assert_equal before, reading.reload.pdf_link
+    end
   end
 
   test "manuscripts:page_info task exists" do
@@ -73,6 +83,23 @@ class ManuscriptsTaskTest < ActiveSupport::TestCase
   end
 
   private
+
+  def with_image(name)
+    image = Rails.root.join("public/manuscripts/test_kept_#{Process.pid}/#{name}.dzi")
+    image.dirname.mkpath
+    image.write('<Image><Size Width="600" Height="400"/></Image>')
+    yield image
+  ensure
+    image.dirname.rmtree
+  end
+
+  def reading_in(scan)
+    readings(:orthographic_variant).tap { |reading| reading.update!(pdf_link: { url: "skim://#{scan}#page=1", page: 0 }) }
+  end
+
+  def generate_tiles(scan, image)
+    Rake::Task["manuscripts:generate_tiles"].tap(&:reenable).invoke(scan.to_s, "1", "#{image.dirname.basename}/#{image.basename(".dzi")}")
+  end
 
   def import_lines(directory, answer = nil) = run_with_answer(answer, "manuscripts:import_lines", directory)
 
