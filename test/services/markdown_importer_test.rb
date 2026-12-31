@@ -1040,4 +1040,55 @@ class MarkdownImporterTest < ActiveSupport::TestCase
 
     assert_equal [ "P 1", nil, "P 3", "P 2", "P 2b" ], verses.map(&:first)
   end
+
+  # The verses in the order in which mvot shows them
+  def text(work = "Probe") = Work.find_by!(name: work).lines.in_text_order.map { |verse| verse.locus || verse.iast }
+
+  test "verses added in the middle of a text go to their place" do
+    importer("kiṃ vā // P 1", "tathā hi // P 4", "kiṃ vā // P 5").run
+    importer("kiṃ vā // P 1", "kiṃ vā // P 2", "tathā hi // P 3", "tathā hi // P 4", "kiṃ vā // P 5").run
+
+    assert_equal [ "P 1", "P 2", "P 3", "P 4", "P 5" ], text
+  end
+
+  test "verses added before the first one, and next to a corrected one, go to their place" do
+    importer("kiṃ vā // P 2", "kiṃ vā // P 3", "kiṃ vā // P 5").run
+    Line.where(locus: "P 3").update_all(iast: "kiṃ ca", raw_line: "किं च")
+    importer("tathā hi // P 0", "tathā hi // P 1", "kiṃ vā // P 2", "kiṃ vā // P 3", "tathā hi // P 4", "kiṃ vā // P 5").run
+
+    assert_equal [ "P 0", "P 1", "P 2", "P 3", "P 4", "P 5" ], text
+  end
+
+  test "a verse added after a corrected one goes there, also if a later file follows" do
+    [ "P 1", "P 9" ].each { |locus| importer("kiṃ vā // #{locus}").run }
+    Line.where(locus: "P 1").update_all(iast: "kiṃ ca", raw_line: "किं च")
+    importer("kiṃ vā // P 1", "tathā hi // P 2").run
+
+    assert_equal [ "P 1", "P 2", "P 9" ], text
+  end
+
+  test "speaker lines that an earlier import left out come back at their place" do
+    file = [ "śrīdevy uvāca", "kiṃ vā // P 1", "śrīdevy uvāca", "kiṃ vā // P 2", "śrīdevy uvāca", "kiṃ vā // P 3" ]
+    importer(*file).run
+    Line.where(locus: nil, iast: "śrīdevy uvāca").order(:id).offset(1).to_a.each(&:destroy!)
+    2.times { importer(*file).run }
+
+    assert_equal [ "śrīdevy uvāca", "P 1", "śrīdevy uvāca", "P 2", "śrīdevy uvāca", "P 3" ], text
+  end
+
+  test "a new text, verses added at its end, and a second file need no position" do
+    importer("kiṃ vā // P 1").run
+    importer("kiṃ vā // P 1", "tathā hi // P 2").run
+    importer("kiṃ vā // P 3").run
+
+    assert_equal [ "P 1", "P 2", "P 3" ], text
+    assert_empty Work.find_by!(name: "Probe").lines.where.not(position: nil)
+  end
+
+  test "verses added to the same place one after the other keep the order of the file" do
+    all = (1..9).map { |number| "kiṃ vā // P #{number}" }
+    [ [ 0, 8 ], [ 0, 3, 5, 8 ], [ 0, 1, 3, 4, 5, 7, 8 ], (0..8).to_a ].each { |numbers| importer(*all.values_at(*numbers)).run }
+
+    assert_equal (1..9).map { |number| "P #{number}" }, text
+  end
 end

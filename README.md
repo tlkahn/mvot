@@ -140,7 +140,7 @@ The console works on the real data, so make a backup first: bin/rails db:backup.
 
 import.run.except(:logs)
 
-This shows how many verses were added and how many were already there. The same file can be imported again, for example after verses were added to it: only the new ones are added. A line without a locus whose text was changed counts as new.
+This shows how many verses were added and how many were already there. The same file can be imported again, for example after verses were added to it: only the new ones are added, at their place in the text. A line without a locus whose text was changed counts as new.
 
 ⸻
 

@@ -324,6 +324,7 @@ class MarkdownImporter
       by_work.each do |work_name, items|
         work = find_or_create_work(work_name)
         compare_with_mvot(work, items)
+        place_new_verses(work, items)
 
         items.each_with_index do |item, idx|
           case item[:status]
@@ -345,7 +346,7 @@ class MarkdownImporter
   # Lines without a locus, such as "śrīdevy uvāca", repeat on purpose: each one in mvot stands for one in the file,
   # at the same place.
   def compare_with_mvot(work, items)
-    verses = work ? work.lines.order(:id).group_by { |verse| verse.locus.presence } : {}
+    verses = work ? work.lines.in_text_order.group_by { |verse| verse.locus.presence } : {}
 
     items.each do |item|
       item[:verse] = verses.fetch(item[:locus].presence, []).find do |verse|
@@ -369,6 +370,29 @@ class MarkdownImporter
       else
         "new"
       end
+    end
+  end
+
+  # New verses would go to the end of the work. Those that mvot has a later verse for go after the verse that is
+  # before them in the file, or before the one that follows if they are the first.
+  def place_new_verses(work, items)
+    order = work.lines.in_text_order.to_a
+    index = order.each_with_index.to_h
+    by_locus = order.group_by(&:locus)
+    neighbour = ->(item) { item && (item[:verse] || by_locus.fetch(item[:locus]).last) }
+
+    groups = items.reject { |item| item[:status] == "repeated" }.chunk { |item| item[:status] == "new" }.to_a
+    groups.each_with_index do |(new, run), i|
+      next unless new
+
+      before = neighbour.(groups[i - 1].last.last) if i.positive?
+      after = before ? order[index[before] + 1] : neighbour.(groups[i + 1]&.last&.first)
+      next unless after
+
+      upper = after.text_position.to_f
+      before ||= order[index[after] - 1] if index[after].positive?
+      lower = before ? before.text_position : upper - 1
+      run.each.with_index(1) { |item, step| item[:position] = lower + (upper - lower) * step / (run.size + 1) }
     end
   end
 
@@ -396,6 +420,7 @@ class MarkdownImporter
       raw_line: item[:scripts][:devanagari],
       iast: item[:scripts][:iast],
       sharada: item[:scripts][:sharada],
+      position: item[:position],
       meta: meta
     ).tap { |verse| verse.skip_iast_sync = true }.save!
   end
