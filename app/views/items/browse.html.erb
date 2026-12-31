@@ -1,6 +1,6 @@
 <% if @combined_html %>
   <div class="scraped-content">
-    <%= raw @combined_html %>
+    <%= dictionary_entry(@combined_html) %>
   </div>
 <% else %>
   <div class="alert alert-warning" data-controller="flash">
