@@ -73,11 +73,43 @@ class ThemeTest < ApplicationSystemTestCase
     end
   end
 
+  test "the button in the top bar switches the theme, and System goes back to the one of macOS" do
+    moon, sun = %i[moon sun].map { |name| IconHelper::ICONS.fetch(name) }
+    macos_theme("light")
+    visit about_path
+    assert_theme "light", icon: moon
+    click_button "Switch theme"
+    assert_theme "night", icon: sun
+
+    visit work_lines_path(@reading.line.work)
+    assert_theme "night", icon: sun
+    find(".nav-toggle").click
+    click_button "System"
+    assert_theme "light", icon: moon
+    macos_theme("dark")
+    assert_theme "night", icon: sun
+
+    click_button "Switch theme"
+    assert_theme "light", icon: moon
+    visit about_path
+    assert_theme "light", icon: moon
+  end
+
   private
+
+  def macos_theme(theme)
+    page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [ { name: "prefers-color-scheme", value: theme } ])
+  end
+
+  def assert_theme(theme, icon:)
+    assert_selector theme == "night" ? "html[data-theme=night]" : "html:not([data-theme])"
+    assert_selector ".theme-toggle svg", count: 1
+    assert_selector ".theme-toggle svg path[d='#{icon}']"
+  end
 
   # Elements: path => selectors. The background is what is visible behind the text, also through a translucent one.
   def colours(elements, macos:, mvot:)
-    page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [ { name: "prefers-color-scheme", value: macos } ])
+    macos_theme(macos)
     visit about_path
     page.execute_script("localStorage.setItem('theme', arguments[0])", mvot)
 

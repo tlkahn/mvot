@@ -72,6 +72,12 @@
   height: 10px;
 }
 
+/* The theme button has two icons: the moon in the light theme, the sun in the dark one */
+:root:not([data-theme="night"]) .theme-toggle .icon + .icon,
+:root[data-theme="night"] .theme-toggle .icon:first-child {
+  display: none;
+}
+
 /* View menu */
 .view-menu {
   position: relative;

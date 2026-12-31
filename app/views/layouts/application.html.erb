@@ -49,6 +49,7 @@
           <%= render "shared/versions_badge" %>
           <%= link_to icon(:info), about_path, class: "tool-btn", **icon_label("About") %>
           <%= link_to icon(:gear), settings_path, class: "tool-btn", **icon_label("Settings") %>
+          <button type="button" class="tool-btn theme-toggle" data-action="navigation#toggleTheme" title="Switch theme" aria-label="Switch theme"><%= icon(:moon) %><%= icon(:sun) %></button>
         </nav>
       </div>
     </header>

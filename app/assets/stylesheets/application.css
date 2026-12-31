@@ -286,10 +286,6 @@
 
 body.modal-open { overflow: hidden; }
 
-body.modal-open .theme-toggle {
-  display: none;
-}
-
 .translation-container {
   position: relative;
 }
@@ -867,48 +863,6 @@ body.modal-open .theme-toggle {
   background: var(--accent);
   color: #0d1117;
   border-color: var(--accent);
-}
-
-/* Legacy theme toggle compatibility */
-.theme-toggle {
-  position: fixed;
-  top: 16px;
-  right: 16px;
-  z-index: 999;
-  background: var(--bg);
-  border: 1px solid var(--border-default);
-  border-radius: 6px;
-  width: 32px;
-  height: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: background-color 0.2s ease, border-color 0.2s ease;
-  box-shadow: var(--shadow-small);
-  font-size: 16px;
-  color: var(--ink-muted);
-}
-
-.theme-toggle:hover {
-  background: var(--bg-subtle);
-  border-color: var(--ink-muted);
-  color: var(--ink);
-}
-
-:root[data-theme="night"] .theme-toggle {
-  background: var(--bg-subtle);
-  border-color: var(--border-default);
-}
-
-@media (max-width: 600px) {
-  .theme-toggle {
-    width: 40px;
-    height: 40px;
-    top: 12px;
-    right: 12px;
-    font-size: 18px;
-  }
 }
 
 /* Mobile responsive styles */

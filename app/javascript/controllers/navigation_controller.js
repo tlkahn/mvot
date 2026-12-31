@@ -2,7 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 
 // Connects to data-controller="navigation"
 export default class extends Controller {
-  static targets = ["menu", "toggle", "themeIcon", "chapterNav", "prevBtn", "nextBtn"]
+  static targets = ["menu", "toggle", "chapterNav", "prevBtn", "nextBtn"]
   static values = {
     workId: Number,
     currentChapter: Number,
@@ -127,10 +127,8 @@ export default class extends Controller {
   setTheme(theme) {
     if (theme === "night") {
       document.documentElement.setAttribute("data-theme", "night")
-      this.themeIconTarget.textContent = "☀"
     } else {
       document.documentElement.removeAttribute("data-theme")
-      this.themeIconTarget.textContent = "☾"
     }
   }
 

@@ -583,6 +583,12 @@
   }
 }
 
+@media (max-width: 640px) {
+  .back-button span {
+    max-width: 5em;
+  }
+}
+
 /* Mobile adjustments */
 @media (max-width: 600px) {
   .site-header {
