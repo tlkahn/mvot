@@ -26,7 +26,34 @@ class LinesControllerTest < ActionDispatch::IntegrationTest
     assert_icon_buttons [ "Decompose and analyze this line", "Edit translation", "Edit IAST text", "View edit history" ],
                         "#line-#{@line.id} .line-controls"
     assert_icon_buttons [ "Re-analyze verse", "Edit line", "Close" ], "#line-#{@line.id} .line-actions"
-    assert_icon_buttons [ "Close" ], ".word-sidebar"
+  end
+
+  # === Words ===
+
+  test "a word with a note is marked, and can be reached with the keyboard. The other words are plain text" do
+    noted = items(:item_with_notes)
+
+    [ work_lines_path(@work), line_path(@line) ].each do |page|
+      get page
+      assert_select "#line-#{@line.id}" do
+        [ ".decomp-text .token", ".word-entry-form" ].each do |word|
+          assert_equal [ [ noted.id.to_s, "0", "button" ] ], css_select("#{word}.has-note").map { |tag| [ tag["data-item-id"], tag["tabindex"], tag["role"] ] }
+          assert_select "#{word}:not(.has-note)" do |others|
+            assert others.none? { |tag| tag["tabindex"] || tag["role"] || tag["data-notes"] || tag["href"] }
+          end
+        end
+      end
+      assert_select ".word-sidebar, a.token, a.word-entry-form, .notes-indicator", false
+    end
+  end
+
+  test "the note on a word starts with the word as in the verse and the passages to compare" do
+    items(:item_with_notes).update_columns(notes: "---\nsv: triśirobhedabhinnaṃ\ntestt: MVT 3.12-15\n---\nSee *there*")
+    get line_path(@line)
+    note = Nokogiri::HTML5.fragment(css_select(".word-entry-form.has-note").sole["data-notes-html"])
+
+    assert_equal [ "triśirobhedabhinnaṃ cf. MVT 3.12-15", "See there" ], note.css("p").map(&:text)
+    assert_equal [ "there" ], note.css("em").map(&:text)
   end
 
   # === Text Order Tests ===
@@ -153,7 +180,7 @@ class LinesControllerTest < ActionDispatch::IntegrationTest
       assert_equal [ [ "विश्वम्", "विश्व", "n. nom. sg.", "universe" ], [ "एव", "एव", "particle", "only" ] ],
                    rows.map { |row| row.element_children.map { |part| part.text.squish } }, path
       assert_equal [ "noun: neuter noun; nominative singular", nil ], rows.map { |row| row.at_css(".word-grammar")["title"] }
-      assert_equal [ false, true ], rows.map { |row| row["class"].include?("word-entry--has-notes") }
+      assert_equal [ false, true ], rows.map { |row| row.at_css(".word-entry-form")["class"].include?("has-note") }
       assert_equal %w[viśvam eva], rows.map { |row| row.at_css(".word-entry-form")["data-iast"] }
     end
   end

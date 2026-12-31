@@ -6,12 +6,14 @@ class InlineEditorsTest < ApplicationSystemTestCase
     @line = lines(:one)
     @line.update_columns(iast: "jagadarṇavamagnānāṃ")
     @reading = readings(:kashmir_orthographic_variant)
+    @item = items(:item_with_notes)
   end
 
   EDITORS = {
     "translation" => { button: "Edit translation", field: :translation_en, new: "A new translation" },
     "verse text" => { button: "Edit IAST text", field: :iast, new: "tārakaṃ" },
-    "notes" => { button: "Edit editorial notes", field: :editorial_notes, new: "A new note" }
+    "notes" => { button: "Edit editorial notes", field: :editorial_notes, new: "A new note" },
+    "word note" => { button: "Edit note", field: :notes, new: "A new note" }
   }
 
   EDITORS.each do |name, editor|
@@ -96,7 +98,7 @@ class InlineEditorsTest < ApplicationSystemTestCase
     end
   end
 
-  EDITORS.each do |name, editor|
+  EDITORS.except("word note").each do |name, editor| # its editor closes with the page, see WordNotesTest
     test "#{name}: a save that ends while the page is closed is shown after coming back" do
       start_saving(editor)
       leave
@@ -313,13 +315,21 @@ class InlineEditorsTest < ApplicationSystemTestCase
   end
 
   def click_edit(editor)
+    return click_word if editor[:field] == :notes
     return within("#reading-#{@reading.id}-notes") { click_button editor[:button] } if editor[:field] == :editorial_notes
 
     click_verse_button editor[:button], find("#line-#{@line.id}")
   end
 
+  # The note is over the word if its editor is open already
+  def click_word
+    wait_for_controller "word-note"
+    word = find(".word-entry-form[data-item-id='#{@item.id}']")
+    page.execute_script("arguments[0].dispatchEvent(new PointerEvent('click', { bubbles: true, metaKey: true }))", word)
+  end
+
   def field = find("textarea")
   def press_keys(keys) = page.active_element.send_keys(keys)
-  def record(editor) = editor[:field] == :editorial_notes ? @reading : @line
+  def record(editor) = { editorial_notes: @reading, notes: @item }.fetch(editor[:field], @line)
   def saved_text(editor) = record(editor).reload[editor[:field]]
 end

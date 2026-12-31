@@ -27,10 +27,10 @@ class ManuscriptTagsTest < ActionDispatch::IntegrationTest
     add_word
 
     pages_of_the_verse.each do |page|
-      [ ".decomp-text .token", ".word-entry-form" ].each { |word| assert_tag_is_link html(css_at(page, word)["data-notes-html"]) }
+      [ ".decomp-text .token", ".word-entry-form" ].each { |word| assert_tag_is_link word_note(css_at(page, word)["data-notes-html"]) }
     end
     post ingest_line_path(@verse) # the split words alone
-    assert_tag_is_link html(css_select(".token").sole["data-notes-html"])
+    assert_tag_is_link word_note(css_select(".token").sole["data-notes-html"])
   end
 
   test "in the editorial notes on the page of the readings" do
@@ -53,10 +53,10 @@ class ManuscriptTagsTest < ActionDispatch::IntegrationTest
     assert_tag_is_link html(response.parsed_body["editorial_notes_html"])
   end
 
-  test "in the JSON of a word, which the sidebar shows after a save" do
+  test "in the JSON of a word, which the editor of its note shows" do
     patch item_path(add_word, format: :json), params: { item: { gloss: "god" } }
 
-    assert_tag_is_link html(response.parsed_body["notes_html"])
+    assert_tag_is_link word_note(response.parsed_body["notes_html"])
   end
 
   test "more notes do not need more queries" do
@@ -91,6 +91,9 @@ class ManuscriptTagsTest < ActionDispatch::IntegrationTest
   end
 
   def html(text) = Nokogiri::HTML5.fragment(text)
+
+  # The first paragraph is the word
+  def word_note(text) = html(text).css("p").last
 
   def assert_tag_is_link(part)
     links = part.css("a[data-turbo-frame=manuscript-panel]").map { |link| [ link.text, link["href"] ] }

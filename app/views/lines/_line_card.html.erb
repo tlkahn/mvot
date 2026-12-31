@@ -29,9 +29,6 @@
             <%= pluralize(readings_count, "variant") %>
           <% end %>
         <% end %>
-        <% if line_has_notes?(line) %>
-          <span class="notes-indicator" title="This line contains words with notes">※</span>
-        <% end %>
       </div>
 
       <!-- buttons -->
@@ -88,7 +85,7 @@
         <%= render "lines/split_words", groups: line.originals.map(&:items), line: line if has_originals %>
       </div>
 
-      <!-- translation stays here; sidebar is for per-word details -->
+      <!-- translation -->
       <div data-line-card-target="details" data-meta>
         <%= render "lines/translations", line: line %>
         <% if line.critical_apparatus.present? %>

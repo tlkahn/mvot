@@ -55,6 +55,14 @@ class SanskritFragmentsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".line-card", minimum: 1
   end
 
+  test "the words of a fragment are plain text" do
+    get analyze_sanskrit_fragments_path, params: { paragraphs: [ @fragment.text ] }
+
+    assert_select "span.token", text: "धर्मः"
+    assert_select "span.word-entry-form"
+    assert_select ".word-sidebar, a.token, a.word-entry-form", false
+  end
+
   test "should return JSON when analyzing via GET" do
     get analyze_sanskrit_fragments_path(format: :json), params: {
       paragraphs: [ @fragment.text ]
@@ -416,7 +424,7 @@ class SanskritFragmentsControllerTest < ActionDispatch::IntegrationTest
 
     assert_equal [ [ "धर्मः", "धर्म", "noun m.sg.nom", "righteousness" ], [ "रक्षति", "रक्ष्", "verb 3.sg.pres", "protects" ],
                    [ "रक्षितः", "रक्षित", "ppp m.sg.nom", "protected" ] ], rows_of_words
-    assert_select ".word-entry-form[data-id]", 0
+    assert_select ".word-entry-form[data-item-id]", 0
   end
 
   # Caching behavior tests

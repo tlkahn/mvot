@@ -1,4 +1,4 @@
-<div class="search-container" data-controller="search word-sidebar" data-search-url-value="<%= search_path(format: :json) %>">
+<div class="search-container" data-controller="search dictionary" data-search-url-value="<%= search_path(format: :json) %>">
   <div class="search-input-wrapper">
     <span class="search-icon"><%= icon(:search) %></span>
     <input type="text"
@@ -27,4 +27,11 @@
       </div>
     </div>
   </div>
+
+  <%= tag.dialog class: "dictionary", aria: { label: "Dictionary" }, data: { dictionary_target: "dialog", action: %w[
+        click->dictionary#click keydown->dictionary#keydown close->dictionary#closed turbo:before-cache@document->dictionary#close
+      ].join(" ") } do %>
+    <%= button_tag icon(:close), type: "button", class: "tool-btn", **icon_label("Close"), data: { action: "dictionary#close" } %>
+    <div data-dictionary-target="entry"></div>
+  <% end %>
 </div>

@@ -1,12 +1,14 @@
 module WordsHelper
-  # The attributes of a link to a word of the analysis. verse_script.js shows it in the other scripts, and a click shows
-  # the rest of its data. A page has thousands of words, and each one twice, so they are made only once.
-  def word_data(word, line)
-    (@word_data ||= {}.compare_by_identity)[word] ||= begin
-      data = word.slice(:id, :form, :lemma, :pos, :iast, :sharada, :gram, :gloss, :notes)
-      data[:notes_html] = note_html(word.notes, line).to_str if line
-      tag.attributes(data: { line_card_target: "token", action: "click->line-card#showItemDetails click->line-card#stop", **data.symbolize_keys })
+  # A word of the analysis. The popover (shared/_word_note) shows and edits its note, verse_script.js shows it in the other
+  # scripts. A page has thousands of words, and each one twice, so the attributes are made only once.
+  def analysis_word(word, line, css)
+    attributes = (@word_attributes ||= {}.compare_by_identity)[word] ||= begin
+      data = { line_card_target: "token", item_id: word.id, form: word.form, iast: word.iast, sharada: word.sharada }
+      noted = { tabindex: 0, role: "button", data: data.merge(notes: word.notes, notes_html: word_note_html(word, line).to_str) } if word.notes.present?
+      tag.attributes(noted || { data: data })
     end
+    css += " has-note" if word.notes.present?
+    %(<span class="#{css}" #{attributes}>#{h word.form}</span>).html_safe
   end
 
   # The full terms are in the tooltip

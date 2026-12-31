@@ -44,6 +44,15 @@ module LinesHelper
     "#{reading.lemma_text} → #{reading.reading_text}#{reading.certainty_symbol}#{" (#{later.downcase_first})" if later}"
   end
 
+  # The note on a word: the word, the passages to compare, and the text
+  def word_note_html(item, line)
+    return "" if item.notes.blank?
+
+    note = item.note
+    heading = tag.p(safe_join([ tag.strong(note.word), ("cf. #{note.testimonia}" if note.testimonia.present?) ].compact, " "))
+    safe_join([ heading, note_html(note.text, line) ])
+  end
+
   # Render critical apparatus as HTML
   # Uses the CriticalApparatusRenderer to convert structured data to HTML
   def render_critical_apparatus(line)
@@ -76,11 +85,6 @@ module LinesHelper
     else
       {}
     end
-  end
-
-  # Check if line has any items with notes
-  def line_has_notes?(line)
-    line.originals.any? { |o| o.items.any? { |item| item.notes.present? } }
   end
 
   # Apply adopted variant replacements to IAST text

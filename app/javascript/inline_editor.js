@@ -66,16 +66,19 @@ export default class extends Controller {
       if (!response.ok) throw new Error(await this.reason(response))
 
       const data = await response.json()
-      const save = { text, data }
-      saves.set(this.key, save)
-      // The user may have left the page, and may have come back to a copy of it
-      this.application.controllers.filter(({ key }) => key === this.key).forEach(editor => editor.show(save))
+      this.publish({ text, data })
     } catch (error) {
       console.error("Failed to save:", error)
       alert(this.failure(error))
     } finally {
       this.setSaving(false)
     }
+  }
+
+  // The user may have left the page, and may have come back to a copy of it
+  publish(save) {
+    saves.set(this.key, save)
+    this.application.controllers.filter(({ key }) => key === this.key).forEach(editor => editor.show(save))
   }
 
   // A record that is not valid comes back as { field: [messages] }, with "base" for the record as a whole

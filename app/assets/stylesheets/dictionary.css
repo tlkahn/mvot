@@ -1,0 +1,21 @@
+/* The dictionary entry of a word in the search analysis */
+
+.dictionary {
+  width: min(90vw, 800px);
+  max-height: 80vh;
+  padding: 12px;
+  overflow: auto;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--border-default);
+  border-radius: 8px;
+  box-shadow: var(--shadow-large);
+}
+
+.dictionary::backdrop {
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.dictionary > .tool-btn {
+  float: right;
+}

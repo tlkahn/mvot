@@ -237,11 +237,6 @@ class VerseCardTest < ApplicationSystemTestCase
 
   private
 
-  def show_details(shown = true)
-    visit about_path
-    page.execute_script("localStorage.setItem('meta-state', arguments[0])", shown ? "visible" : "hidden")
-  end
-
   def assert_verse_in(script)
     assert_selector "#line-#{@line.id} .orig-text p", text: @line[Line::SCRIPT_FIELDS[script][:field]]
     page.evaluate_async_script("document.fonts.ready.then(() => arguments[0]())")

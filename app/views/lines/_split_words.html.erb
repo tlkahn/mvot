@@ -4,7 +4,7 @@
     <% if i > 0 %><span class="pada-gap"></span><% end %>
     <% words.each_with_index do |word, j| %>
       <% if j > 0 %><span class="hyphen">-</span><% end %>
-      <a href="#" class="token<%= " token--has-notes" if word.notes.present? %>" <%= word_data word, line %>><%= word.form %></a>
+      <%= analysis_word word, line, "token" %>
     <% end %>
   <% end %>
 </p>

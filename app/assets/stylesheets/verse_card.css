@@ -138,10 +138,6 @@ body:not(.meta-hidden, .reading-mode) .line-card {
   color: var(--ink-muted);
 }
 
-.notes-indicator {
-  cursor: default;
-}
-
 .line-controls,
 .line-actions {
   display: flex;
@@ -198,20 +194,6 @@ body:not(.meta-hidden, .reading-mode) .line-card {
   font-size: 16px;
   font-weight: 700;
   line-height: 1.4;
-  color: var(--ink);
-  text-decoration: none;
-}
-
-.word-entry-form:hover {
-  text-decoration: underline;
-}
-
-.word-entry--has-notes .word-entry-form {
-  background: rgba(255, 220, 130, 0.25);
-}
-
-:root[data-theme="night"] .word-entry--has-notes .word-entry-form {
-  background: rgba(255, 220, 130, 0.15);
 }
 
 /* The analysis has the lemma only in Devanagari */

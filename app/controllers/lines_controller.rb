@@ -245,13 +245,7 @@ class LinesController < ApplicationController
         items.each_with_index do |it, ii|
           html << '<span class="hyphen">-</span>' if ii > 0
           form = ERB::Util.html_escape(it.fetch("form"))
-          lemma = ERB::Util.html_escape(it.fetch("lemma"))
-          pos = ERB::Util.html_escape(it.fetch("pos"))
-          gram = ERB::Util.html_escape(it.fetch("gram"))
-          gloss = ERB::Util.html_escape(it.fetch("gloss"))
-          iast = ERB::Util.html_escape(it["lemma_iast"] || it["iast"] || "")
-
-          html << %(<a href="#" class="token" data-form="#{form}" data-lemma="#{lemma}" data-pos="#{pos}" data-gram="#{gram}" data-gloss="#{gloss}" data-iast="#{iast}">#{form}</a>)
+          html << %(<span class="token">#{form}</span>)
         end
         html << '<span class="pada-gap"></span>' if gi < payload.size - 1
       end
