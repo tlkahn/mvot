@@ -75,7 +75,7 @@ A Python Flask API service (`lib/transliteration_api/`) provides script conversi
 - If text is NOT in Devanagari, transliterates it to Devanagari and saves to `raw_line` field
 - Original text (if IAST or other romanization) is saved to the `iast` field
 - Service must be running on port 5001 (configurable via `TRANSLITERATION_API_URL` env var)
-- Gracefully degrades if service is unavailable (imports text as-is)
+- If the service does not answer, or fails for a verse, nothing is imported: `run` raises `MarkdownImporter::ImportError`. The dry run (`run(dry_run: true)`) only warns
 
 **Line Model - IAST Sync Behavior:**
 The `Line` model has a `before_validation` callback that automatically syncs scripts from IAST:
@@ -102,7 +102,7 @@ line.save!
 - Standard CRUD for all resources
 - Custom `POST /lines/:id/ingest` for AI analysis ingestion
 - Authentication routes: `/login`, `/logout`, `/signup`, `/password_reset`, `/verify_email/:token`
-- Admin routes: `/admin/users`, `/admin/markdown_imports`
+- Admin routes: `/admin/versions`, and `/admin/transliterate_text` and `/admin/transliterate_file` for scripts. New texts are imported from the console with `MarkdownImporter`, see the README
 
 **Authentication & Authorization:**
 The application uses custom authentication with bcrypt (`has_secure_password`). See `docs/authentication.md` for full documentation.
