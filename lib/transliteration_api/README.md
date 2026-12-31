@@ -163,6 +163,8 @@ When importing markdown texts:
 3. The Devanagari text is saved to the `raw_line` field
 4. The original text (if IAST or other romanization) is saved to the `iast` field
 
+All verses are transliterated before anything is saved. If the service does not answer, or fails for a verse, nothing is imported.
+
 ## Development
 
 ### Manual Installation
