@@ -2,6 +2,8 @@
 class TransliterationService
   class TransliterationError < StandardError; end
 
+  PORT_WAITS = 40 # seconds. macOS frees a port after 30
+
   def initialize(base_url: nil)
     @base_url = base_url || ENV.fetch("TRANSLITERATION_API_URL", "http://127.0.0.1:5001")
   end
@@ -120,13 +122,26 @@ class TransliterationService
     request = Net::HTTP::Post.new(uri.path, "Content-Type" => "application/json")
     request.body = payload.to_json
 
-    response = http.request(request)
+    response = send_request(http, request)
 
     unless response.is_a?(Net::HTTPSuccess)
       raise TransliterationError, "API returned #{response.code}: #{response.body}"
     end
 
     JSON.parse(response.body)
+  end
+
+  # Each request uses a port of its own, which stays taken for a while. A long text can use up all of them.
+  def send_request(http, request)
+    waits = 0
+    begin
+      http.request(request)
+    rescue Errno::EADDRNOTAVAIL
+      raise if (waits += 1) > PORT_WAITS
+
+      sleep 1
+      retry
+    end
   end
 
   def get_json(path)
@@ -136,7 +151,7 @@ class TransliterationService
     http.open_timeout = 3
 
     request = Net::HTTP::Get.new(uri.path)
-    response = http.request(request)
+    response = send_request(http, request)
 
     unless response.is_a?(Net::HTTPSuccess)
       raise TransliterationError, "API returned #{response.code}: #{response.body}"

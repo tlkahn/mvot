@@ -1,4 +1,8 @@
 class MarkdownImporter
+  class ImportError < StandardError; end
+
+  NO_SERVICE = "the transliteration service does not answer. Start mvot or lib/transliteration_api/start.sh, then try again."
+
   attr_reader :markdown_text, :logs
 
   # Placeholders for LaTeX delimiters that CommonMarker would escape
@@ -17,12 +21,13 @@ class MarkdownImporter
   end
 
   def run(dry_run: false)
+    @logs = []
     items = parse_markdown
     log_info "Parsed #{items.count} items from markdown"
 
     if items.empty?
       log_warn "No items found in markdown"
-      return { total_lines: 0, works_count: 0, preview: [], logs: @logs }
+      return { total_lines: 0, works_count: 0, preview: [], warnings: warnings, logs: @logs }
     end
 
     attach_anchors!(items)
@@ -30,18 +35,24 @@ class MarkdownImporter
     by_work = items.group_by { |item| item[:work_name] }
     log_info "Grouped into #{by_work.keys.count} works: #{by_work.keys.join(', ')}"
 
+    problem = transliterate_items(items)
+
     result = if dry_run
+      log_warn "The import would stop: #{problem}" if problem
+      by_work.each { |work_name, verses| compare_with_mvot(find_work(work_name), verses) } unless problem
       preview_items(by_work)
     else
-      import_result = import_to_database(by_work)
-      populate_missing_scripts!
-      import_result
+      raise ImportError, "Nothing was imported: #{problem}" if problem
+
+      import_to_database(by_work)
     end
 
-    result.merge(logs: @logs)
+    result.merge(warnings: warnings, logs: @logs)
   end
 
   private
+
+  def warnings = @logs.select { |log| log[:level] == :warn }.pluck(:message)
 
   def log_info(message)
     @logs << { level: :info, message: message }
@@ -294,7 +305,8 @@ class MarkdownImporter
           section: item[:section_title],
           locus: item[:locus],
           anchor: anchor_display,
-          text: item[:text]
+          text: item[:text],
+          status: item[:status]
         }
         total_lines += 1
       end
@@ -307,39 +319,178 @@ class MarkdownImporter
 
   def import_to_database(by_work)
     total_inserted = 0
-    works_count = 0
 
     ActiveRecord::Base.transaction do
       by_work.each do |work_name, items|
         work = find_or_create_work(work_name)
-        works_count += 1
+        compare_with_mvot(work, items)
+        place_new_verses(work, items)
 
         items.each_with_index do |item, idx|
-          next if line_exists?(work, item[:locus], item[:text])
-
-          # Process text with transliteration if needed
-          processed = process_text_with_transliteration(item[:text])
-
-          meta = {
-            section: item[:section_title],
-            seq: idx + 1,
-            script: processed[:script]
-          }
-          meta[:anchor] = item[:anchor] if item[:anchor].present?
-
-          work.lines.create!(
-            locus: item[:locus],
-            raw_line: processed[:devanagari],
-            iast: processed[:iast],
-            meta: meta
-          )
-          total_inserted += 1
+          case item[:status]
+          when "in mvot"
+            fill_in_scripts(item[:verse], item[:scripts])
+          when "new"
+            create_verse(work, item, idx + 1)
+            total_inserted += 1
+          end
         end
       end
     end
 
-    { total_lines: total_inserted, works_count: works_count }
+    { total_lines: total_inserted, already_there: by_work.values.flatten.count { |item| item[:status] == "in mvot" }, works_count: by_work.size }
   end
+
+  # Gives each item its status. A verse is already in mvot if its locus and its text are there.
+  def compare_with_mvot(work, items)
+    order = work ? work.lines.in_text_order.to_a : []
+    find_verses(order, items)
+    find_lines_without_locus(order, items)
+
+    seen = Set.new
+    items.each do |item|
+      item[:status] = if item[:verse]
+        "in mvot"
+      elsif item[:other]
+        log_warn "#{item[:locus]} is in mvot with another text, so this one is left out: #{item[:text].truncate(50).inspect}"
+        "other text in mvot"
+      elsif item[:locus].present? && !seen.add?([ item[:locus], item[:section_title], item[:scripts][:devanagari] ])
+        "repeated"
+      else
+        "new"
+      end
+    end
+  end
+
+  # A verse of mvot that is not in the file, but has the locus of an item, is its `other`. Most likely it was corrected
+  # in mvot, and adding the text of the file would make a second one. Another section can use the same loci.
+  def find_verses(order, items)
+    verses = order.group_by(&:locus)
+    items = items.select { |item| item[:locus].present? }
+
+    items.each do |item|
+      same = verses.fetch(item[:locus], []).select { |verse| same_text?(verse, item[:scripts]) }
+      item[:verse] = same.find { |verse| !other_section?(verse, item) } || same.first
+    end
+
+    found = items.pluck(:verse).to_set
+    items.reject { |item| item[:verse] }.each do |item|
+      item[:other] = verses.fetch(item[:locus], []).find { |verse| !found.include?(verse) && !other_section?(verse, item) }
+    end
+  end
+
+  # Lines without a locus, such as "śrīdevy uvāca", repeat on purpose, so each one in mvot stands for one in the file.
+  # It has to be between the same verses there, however many were added around it. A work can have several files, so
+  # the verse before or after it can be from another file: then it was stored without a locus on that side.
+  def find_lines_without_locus(order, items)
+    place = {}
+    items.each_with_index do |item, i|
+      verse = item[:verse] || item[:other]
+      place[verse] ||= i if verse
+    end
+    following = {}
+    order.reverse.inject(nil) { |verse, line| line.locus.present? ? line : following[line] = verse }
+
+    left = []
+    before = last = nil
+    order.each do |line|
+      if line.locus.present?
+        before, last = line, place[line]
+        next
+      end
+
+      after = following[line]
+      others = [ before, after ].compact.reject { |verse| place[verse] }
+      starts, ends = line.meta["anchor"]&.values_at("prev", "next")&.map(&:blank?)
+      if (others.include?(before) && !starts) || (others.include?(after) && !ends)
+        left << line
+        next
+      end
+
+      inside = others.empty? && (before || after)
+      found = (last ? last + 1 : 0).upto((place[after] || items.size) - 1).find do |i|
+        same_line?(line, items[i]) && (inside || same_section?(line, items[i]))
+      end
+      items[found][:verse] = line if found
+      found ? last = found : left << line
+    end
+
+    # The file is only a part of the text and does not have these verses
+    left.each do |line|
+      item = items.find { |item| same_line?(line, item) && same_place?(line, item) }
+      item[:verse] = line if item
+    end
+  end
+
+  def same_line?(line, item) = item[:locus].blank? && !item[:verse] && same_text?(line, item[:scripts])
+
+  # New verses would go to the end of the work. Those that mvot has a later verse for go after the verse that is
+  # before them in the file, or before the one that follows if they are the first.
+  def place_new_verses(work, items)
+    order = work.lines.in_text_order.to_a
+    index = order.each_with_index.to_h
+    neighbour = ->(item) { item && index[item[:verse] || item[:other]] }
+
+    groups = items.reject { |item| item[:status] == "repeated" }.chunk { |item| item[:status] == "new" }.to_a
+    runs = groups.each_with_index.filter_map do |(new, run), i|
+      next unless new
+
+      before = neighbour.(groups[i - 1].last.last) if i.positive?
+      after = before ? before + 1 : neighbour.(groups[i + 1]&.last&.first)
+      [ run, (order[after - 1] if after.positive?), order[after] ] if after && order[after]
+    end
+    return if runs.map { |run| spread(*run) }.all?
+
+    # Each import between the same two verses makes the gap smaller, until there are no numbers left in it.
+    order.each.with_index(1) { |verse, number| verse.update_columns(position: number) }
+    runs.each { |run| spread(*run) }
+  end
+
+  # Spreads new verses evenly between two others. Returns whether each one got a number of its own.
+  def spread(run, before, after)
+    upper = after.text_position.to_f
+    lower = before ? before.text_position.to_f : upper - 1
+    run.each.with_index(1) { |item, step| item[:position] = lower + (upper - lower) * step / (run.size + 1) }
+    [ lower, *run.pluck(:position), upper ].each_cons(2).all? { |one, next_one| one < next_one }
+  end
+
+  def same_text?(verse, scripts)
+    verse.raw_line == scripts[:devanagari] || (verse.iast.present? && verse.iast == scripts[:iast])
+  end
+
+  def same_section?(verse, item) = verse.meta["section"].presence == item[:section_title].presence
+
+  def other_section?(verse, item) = verse.meta["section"].present? && item[:section_title].present? && !same_section?(verse, item)
+
+  # Whether a line without a locus was stored before or after the same locus as the item, or both have none around them
+  def same_place?(line, item)
+    before, after = line.meta["anchor"]&.values_at("prev", "next")
+    return false unless same_section?(line, item)
+    return item[:anchor].values_at(:prev, :next).none?(&:present?) if before.blank? && after.blank?
+
+    (before.present? && before == item[:anchor][:prev]) || (after.present? && after == item[:anchor][:next])
+  end
+
+  def create_verse(work, item, seq)
+    meta = { section: item[:section_title], seq: seq, script: item[:scripts][:script] }
+    meta[:anchor] = item[:anchor] if item[:anchor].present?
+
+    work.lines.new(
+      locus: item[:locus],
+      raw_line: item[:scripts][:devanagari],
+      iast: item[:scripts][:iast],
+      sharada: item[:scripts][:sharada],
+      position: item[:position],
+      meta: meta
+    ).tap { |verse| verse.skip_iast_sync = true }.save!
+  end
+
+  def fill_in_scripts(verse, scripts)
+    missing = scripts.slice(:iast, :sharada).select { |field, _| verse[field].blank? }
+    verse.update_columns(missing) if missing.any?
+  end
+
+  def find_work(work_name) = Work.find_by(slug: work_name.parameterize)
 
   def find_or_create_work(work_name)
     slug = work_name.parameterize
@@ -348,84 +499,42 @@ class MarkdownImporter
     end
   end
 
-  def line_exists?(work, locus, text)
-    work.lines.exists?(locus: locus, raw_line: text)
+  # Adds the text in all scripts to each item, before anything is saved.
+  # Returns what went wrong, or nil. An import with some scripts missing would save wrong verses.
+  def transliterate_items(items)
+    return NO_SERVICE unless @transliteration_service.healthy?
+
+    items.each do |item|
+      item[:scripts] = scripts_of(item[:text])
+    rescue TransliterationService::TransliterationError => e
+      return "#{[ item[:locus].presence, item[:text].truncate(50).inspect ].compact.join(" ")} could not be transliterated (#{e.message})"
+    end
+    nil
   end
 
-  def process_text_with_transliteration(text)
-    # Check if transliteration service is healthy
-    unless @transliteration_service.healthy?
-      log_warn "Transliteration service unavailable, using text as-is"
-      return { devanagari: text, iast: nil, script: "Unknown" }
-    end
+  def scripts_of(text)
+    script = @transliteration_service.detect_script(text)
+    log_info "Detected script: #{script} for text: #{text.truncate(50)}"
 
-    # Detect the script
-    detected_script = @transliteration_service.detect_script(text)
-    log_info "Detected script: #{detected_script} for text: #{text.truncate(50)}"
+    # Verses are edited in IAST. A text in a romanization becomes that, so the other scripts are made from it too.
+    source = romanization_script?(script) ? "IAST" : script
+    devanagari = source == "Devanagari" ? text : transliterate(text, from: source, to: "Devanagari")
 
-    # If it's NOT Devanagari, transliterate to Devanagari
-    if detected_script != "Devanagari"
-      devanagari = @transliteration_service.transliterate(text, from: detected_script, to: "Devanagari")
-
-      # Only save to IAST field if the source was a romanization scheme
-      iast_value = romanization_script?(detected_script) ? text : nil
-
-      { devanagari: devanagari, iast: iast_value, script: detected_script }
+    if source == "IAST"
+      { script: script, devanagari: devanagari, iast: text, sharada: transliterate(text, from: "IAST", to: "Sharada") }
     else
-      # Already in Devanagari, use as-is
-      { devanagari: text, iast: nil, script: detected_script }
+      { script: script, devanagari: devanagari, iast: transliterate(devanagari, from: "Devanagari", to: "IAST"),
+        sharada: transliterate(devanagari, from: "Devanagari", to: "Sharada") }
     end
-  rescue TransliterationService::TransliterationError => e
-    log_warn "Transliteration failed: #{e.message}, using text as-is"
-    { devanagari: text, iast: nil, script: "Unknown" }
+  end
+
+  def transliterate(text, from:, to:)
+    @transliteration_service.transliterate(text, from: from, to: to).presence ||
+      raise(TransliterationService::TransliterationError, "no answer in #{to}")
   end
 
   # Check if the detected script is a romanization scheme
   def romanization_script?(script)
     %w[IAST ISO HK ITRANS SLP1 Velthuis WX].include?(script)
-  end
-
-  # Populate missing IAST and Sharada fields for newly imported lines
-  def populate_missing_scripts!
-    unless @transliteration_service.healthy?
-      log_warn "Transliteration service unavailable, skipping script population"
-      return
-    end
-
-    log_info "Starting script population for imported lines..."
-
-    populate_script_field(:iast, "IAST")
-    populate_script_field(:sharada, "Sharada")
-
-    log_info "Script population complete"
-  end
-
-  def populate_script_field(field, target_script)
-    column = Line.arel_table[field]
-    lines_to_process = Line.where(column.eq(nil).or(column.eq("")))
-    total = lines_to_process.count
-
-    return if total.zero?
-
-    log_info "Populating #{field} for #{total} lines..."
-    processed = 0
-    errors = 0
-
-    lines_to_process.find_each do |line|
-      begin
-        transliterated = @transliteration_service.transliterate(
-          line.raw_line,
-          from: "Devanagari",
-          to: target_script
-        )
-        line.update_column(field, transliterated)
-        processed += 1
-      rescue TransliterationService::TransliterationError => e
-        errors += 1
-        log_warn "Failed to transliterate line ##{line.id} to #{target_script}: #{e.message}"
-      end
-    end
-
-    log_info "#{field.to_s.upcase} population: #{processed} successful, #{errors} errors"
   end
 end

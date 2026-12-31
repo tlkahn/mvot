@@ -117,22 +117,30 @@ adyāpi na nivṛtto me saṃśayaḥ parameśvara // VBT 1.2
 
 The first heading is the name of the work, and ### starts a section. Each paragraph is a verse, with its locus after //. The locus can be left out.
 
-Every import needs the transliteration service. Without it, a text in IAST is saved as if it were Devanagari, and a text in Devanagari gets no IAST and no Sharada. The dry run does not warn about this. So start mvot or lib/transliteration_api/start.sh first, open the console with bin/rails console, and check that this is true:
+Every import needs the transliteration service, so start mvot or lib/transliteration_api/start.sh first. If the service does not answer, or fails for a verse, nothing is imported and the message says why.
 
-TransliterationService.new.healthy?
-
-Then look at what would be imported:
+Open the console with bin/rails console and look at what would be imported:
 
 ```
 import = MarkdownImporter.new(File.read("text.md"))
-puts JSON.pretty_generate(import.run(dry_run: true)[:preview])
+puts JSON.pretty_generate(import.run(dry_run: true).slice(:warnings, :preview))
 ```
 
-This saves nothing. To import the text:
+This saves nothing. The status of each verse says what the import would do:
 
-import.run
+Status	Meaning
+new	The verse is added
+in mvot	The verse is there already, with this locus and this text
+other text in mvot	mvot has another text for this locus in the same section, for example because it was corrected. The verse is left out
+repeated	The same verse with the same locus is further up in the file. It is added only once
 
-Do this only once for each file: a text in IAST that is imported again adds all its verses a second time. The console works on the real data, so make a backup first: bin/rails db:backup
+A line without a locus, such as "śrīdevy uvāca", can be in a text many times. It is added as often as it is in the file. It counts as being in mvot already if it has the same text there and stands between the same verses, also if others were added around it. In a text without loci it has to be in the same section.
+
+The console works on the real data, so make a backup first: bin/rails db:backup. Then import the text:
+
+import.run.except(:logs)
+
+This shows how many verses were added and how many were already there. The same file can be imported again, for example after verses were added to it: only the new ones are added, at their place in the text. A line without a locus whose text was changed counts as new.
 
 ⸻
 

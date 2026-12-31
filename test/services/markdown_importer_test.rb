@@ -843,4 +843,329 @@ class MarkdownImporterTest < ActiveSupport::TestCase
     assert_includes items[0][:text], "$x$"
     assert_includes items[0][:text], "$y$"
   end
+
+  # Saving to the database
+
+  # Knows each text in three scripts, and can stop working
+  class FakeTransliterationService
+    TEXTS = [
+      { "IAST" => "kiṃ vā", "Devanagari" => "किं वा", "Sharada" => "𑆑𑆴𑆁 𑆮𑆳" },
+      { "IAST" => "tathā hi", "Devanagari" => "तथा हि", "Sharada" => "𑆠𑆡𑆳 𑆲𑆴" },
+      { "IAST" => "śrīdevy uvāca", "Devanagari" => "श्रीदेव्य् उवाच", "Sharada" => "𑆯𑆫𑆵𑆢𑆼𑆮𑆪 𑆇𑆮𑆳𑆖" }
+    ].freeze
+
+    attr_accessor :healthy, :broken
+
+    def initialize = @healthy = true
+    def healthy? = healthy
+
+    def detect_script(text) = TEXTS.filter_map { |scripts| scripts.key(text) }.first
+
+    # `broken` is the pair of text and target script that gets this answer, or an error
+    def transliterate(text, from:, to:)
+      if broken && broken[:text] == text && broken[:to] == to
+        raise TransliterationService::TransliterationError, "API returned 500" unless broken.key?(:answer)
+        return broken[:answer]
+      end
+
+      TEXTS.find { |scripts| scripts[from] == text }.fetch(to)
+    end
+  end
+
+  def service = @service ||= FakeTransliterationService.new
+
+  def importer(*paragraphs, work: "Probe") = MarkdownImporter.new([ "# #{work}", *paragraphs ].join("\n\n"), transliteration_service: service)
+
+  # Locus, IAST, Devanagari and Sharada of each verse
+  def verses(work = "Probe") = Work.find_by!(name: work).lines.order(:id).pluck(:locus, :iast, :raw_line, :sharada)
+
+  test "saves nothing without the transliteration service, and says how to start it" do
+    service.healthy = false
+
+    assert_no_difference -> { Work.count + Line.count } do
+      error = assert_raises(MarkdownImporter::ImportError) { importer("kiṃ vā // P 1").run }
+      assert_match(/\ANothing was imported.*lib\/transliteration_api\/start\.sh/, error.message)
+    end
+  end
+
+  test "the dry run warns that the transliteration service is missing" do
+    service.healthy = false
+
+    result = importer("kiṃ vā // P 1").run(dry_run: true)
+
+    assert_equal [ "The import would stop: #{MarkdownImporter::NO_SERVICE}" ], result[:warnings]
+    assert_equal [ "kiṃ vā" ], result[:preview].flat_map { |work| work[:lines].pluck(:text) }
+  end
+
+  test "a text in IAST is saved in all scripts, and only once" do
+    2.times { importer("kiṃ vā // P 1", "tathā hi // P 2").run }
+
+    assert_equal [ [ "P 1", "kiṃ vā", "किं वा", "𑆑𑆴𑆁 𑆮𑆳" ], [ "P 2", "tathā hi", "तथा हि", "𑆠𑆡𑆳 𑆲𑆴" ] ], verses
+  end
+
+  test "a text in Devanagari is saved in all scripts, and only once" do
+    2.times { importer("किं वा // P 1", "तथा हि // P 2").run }
+
+    assert_equal [ [ "P 1", "kiṃ vā", "किं वा", "𑆑𑆴𑆁 𑆮𑆳" ], [ "P 2", "tathā hi", "तथा हि", "𑆠𑆡𑆳 𑆲𑆴" ] ], verses
+  end
+
+  test "a line without a locus that repeats is saved each time, but not again" do
+    text = [ "śrīdevy uvāca", "kiṃ vā // P 1", "śrīdevy uvāca", "tathā hi // P 2" ]
+    2.times { importer(*text).run }
+
+    assert_equal [ "śrīdevy uvāca", "kiṃ vā", "śrīdevy uvāca", "tathā hi" ], verses.map(&:second)
+  end
+
+  test "the same verse twice in one text is saved once if it has a locus" do
+    importer("kiṃ vā // P 1", "kiṃ vā // P 1").run
+
+    assert_equal [ [ "P 1", "kiṃ vā" ] ], verses.map { |verse| verse.first(2) }
+  end
+
+  test "a verse that cannot be transliterated stops the import, and nothing is saved" do
+    [ { text: "tathā hi", to: "Devanagari" }, { text: "tathā hi", to: "Sharada" }, { text: "tathā hi", to: "Sharada", answer: "" } ].each do |broken|
+      service.broken = broken
+
+      assert_no_difference -> { Work.count + Line.count }, broken.inspect do
+        error = assert_raises(MarkdownImporter::ImportError, broken.inspect) { importer("kiṃ vā // P 1", "tathā hi // P 2").run }
+        assert_match(/\ANothing was imported: P 2 "tathā hi" could not be transliterated/, error.message)
+      end
+    end
+  end
+
+  test "the dry run warns about a verse that cannot be transliterated" do
+    service.broken = { text: "tathā hi", to: "Sharada" }
+
+    result = importer("kiṃ vā // P 1", "tathā hi").run(dry_run: true)
+
+    assert_equal [ 'The import would stop: "tathā hi" could not be transliterated (API returned 500)' ], result[:warnings]
+    assert_equal [ "kiṃ vā", "tathā hi" ], result[:preview].flat_map { |work| work[:lines].pluck(:text) }
+  end
+
+  test "another text for a verse of mvot is left out and named" do
+    importer("kiṃ vā // P 1").run
+    result = importer("tathā hi // P 1", "śrīdevy uvāca // P 2").run
+
+    assert_equal [ [ "P 1", "kiṃ vā" ], [ "P 2", "śrīdevy uvāca" ] ], verses.map { |verse| verse.first(2) }
+    assert_equal [ 'P 1 is in mvot with another text, so this one is left out: "tathā hi"' ], result[:warnings]
+    assert_equal 1, result[:total_lines]
+  end
+
+  test "a further verse with the same locus is added if the file has the others too" do
+    importer("kiṃ vā // P 1").run
+    result = importer("kiṃ vā // P 1", "tathā hi // P 1").run
+
+    assert_equal [ [ "P 1", "kiṃ vā" ], [ "P 1", "tathā hi" ] ], verses.map { |verse| verse.first(2) }
+    assert_empty result[:warnings]
+  end
+
+  test "the dry run says which verses are already in mvot, and saves nothing" do
+    importer("śrīdevy uvāca", "kiṃ vā // P 1", "tathā hi // P 2").run
+
+    assert_no_difference -> { Work.count + Line.count } do
+      result = importer("śrīdevy uvāca", "किं वा // P 1", "kiṃ vā // P 2", "śrīdevy uvāca", "tathā hi // P 3", "tathā hi // P 3").run(dry_run: true)
+
+      assert_equal [ "in mvot", "in mvot", "other text in mvot", "new", "new", "repeated" ], result[:preview].sole[:lines].pluck(:status)
+      assert_equal [ 'P 2 is in mvot with another text, so this one is left out: "kiṃ vā"' ], result[:warnings]
+    end
+  end
+
+  test "the dry run shows the verses of a new work as new" do
+    result = importer("kiṃ vā // P 1", work: "Not There Yet").run(dry_run: true)
+
+    assert_equal [ "new" ], result[:preview].sole[:lines].pluck(:status)
+    assert_not Work.exists?(name: "Not There Yet")
+  end
+
+  test "a second run starts with no warnings, and says how many verses were already there" do
+    import = importer("kiṃ vā // P 1", "tathā hi // P 2")
+    service.healthy = false
+    assert_equal 1, import.run(dry_run: true)[:warnings].size
+    service.healthy = true
+
+    assert_equal({ total_lines: 2, already_there: 0, works_count: 1, warnings: [] }, import.run.except(:logs))
+    assert_equal({ total_lines: 0, already_there: 2, works_count: 1, warnings: [] }, import.run.except(:logs))
+  end
+
+  test "missing scripts are filled in for verses of the text, and for no others" do
+    importer("kiṃ vā // P 1").run
+    importer("kiṃ vā // Q 1", work: "Other").run
+    Line.where(locus: [ "P 1", "Q 1" ]).update_all(iast: nil, sharada: nil)
+
+    importer("किं वा // P 1").run
+
+    assert_equal [ [ "P 1", "kiṃ vā", "किं वा", "𑆑𑆴𑆁 𑆮𑆳" ] ], verses
+    assert_equal [ [ "Q 1", nil, "किं वा", nil ] ], verses("Other")
+  end
+
+  test "imports a text only once with the real transliteration service" do
+    texts = [ "śrīdevy uvāca", "kiṃ vā navātmabhedena bhairave bhairavākṛtau /\ntriśirobhedabhinnaṃ vā kiṃ vā śaktitrayātmakam // VBT 1.3", "deva // VBT 1.4", "śrīdevy uvāca" ]
+    2.times { MarkdownImporter.new("# Probe\n\n#{texts.join("\n\n")}").run }
+    in_devanagari = MarkdownImporter.new("# Probe\n\n#{verses.map { |locus, _, devanagari, _| [ devanagari, locus ].compact.join(" // ") }.join("\n\n")}").run
+
+    assert_equal [ nil, "VBT 1.3", "VBT 1.4", nil ], verses.map(&:first)
+    assert_equal "किं वा नवात्मभेदेन भैरवे भैरवाकृतौ / त्रिशिरोभेदभिन्नं वा किं वा शक्तित्रयात्मकम्", verses.second.third
+    assert verses.flatten.compact.none?(&:blank?) && verses.all? { |verse| verse.last(3).all?(&:present?) }
+    assert_equal [ 0, 4 ], in_devanagari.values_at(:total_lines, :already_there)
+  end
+
+  test "a line without a locus is new if its text is, whatever else is in mvot" do
+    importer("śrīdevy uvāca", "kiṃ vā // P 1").run
+    result = importer("tathā hi", "kiṃ vā // P 1").run
+
+    assert_equal [ "śrīdevy uvāca", "kiṃ vā", "tathā hi" ], verses.map(&:second)
+    assert_empty result[:warnings]
+  end
+
+  test "a second file of a work adds its own lines without a locus" do
+    first = [ "śrīdevy uvāca", "kiṃ vā // P 1.1" ]
+    second = [ "śrīdevy uvāca", "tathā hi // P 2.1" ]
+    2.times { [ first, second ].each { |text| importer(*text).run } }
+
+    assert_equal [ "śrīdevy uvāca", "kiṃ vā", "śrīdevy uvāca", "tathā hi" ], verses.map(&:second)
+  end
+
+  test "without loci, the section tells lines with the same text apart" do
+    first = [ "### One", "śrīdevy uvāca", "kiṃ vā" ]
+    second = [ "### Two", "śrīdevy uvāca" ]
+    2.times { [ first, second ].each { |text| importer(*text).run } }
+
+    assert_equal [ "śrīdevy uvāca", "kiṃ vā", "śrīdevy uvāca" ], verses.map(&:second)
+  end
+
+  test "a verse added next to a line without a locus does not make that line new" do
+    importer("kiṃ vā // P 1", "śrīdevy uvāca", "tathā hi // P 3").run
+    importer("kiṃ vā // P 1", "kiṃ vā // P 2", "śrīdevy uvāca", "tathā hi // P 3").run
+    importer("kiṃ vā // P 1", "kiṃ vā // P 2", "śrīdevy uvāca", "śrīdevy uvāca // P 2b", "tathā hi // P 3").run
+
+    assert_equal [ "P 1", nil, "P 3", "P 2", "P 2b" ], verses.map(&:first)
+  end
+
+  # The verses in the order in which mvot shows them
+  def text(work = "Probe") = Work.find_by!(name: work).lines.in_text_order.map { |verse| verse.locus || verse.iast }
+
+  test "verses added in the middle of a text go to their place" do
+    importer("kiṃ vā // P 1", "tathā hi // P 4", "kiṃ vā // P 5").run
+    importer("kiṃ vā // P 1", "kiṃ vā // P 2", "tathā hi // P 3", "tathā hi // P 4", "kiṃ vā // P 5").run
+
+    assert_equal [ "P 1", "P 2", "P 3", "P 4", "P 5" ], text
+  end
+
+  test "verses added before the first one, and next to a corrected one, go to their place" do
+    importer("kiṃ vā // P 2", "kiṃ vā // P 3", "kiṃ vā // P 5").run
+    Line.where(locus: "P 3").update_all(iast: "kiṃ ca", raw_line: "किं च")
+    importer("tathā hi // P 0", "tathā hi // P 1", "kiṃ vā // P 2", "kiṃ vā // P 3", "tathā hi // P 4", "kiṃ vā // P 5").run
+
+    assert_equal [ "P 0", "P 1", "P 2", "P 3", "P 4", "P 5" ], text
+  end
+
+  test "a verse added after a corrected one goes there, also if a later file follows" do
+    [ "P 1", "P 9" ].each { |locus| importer("kiṃ vā // #{locus}").run }
+    Line.where(locus: "P 1").update_all(iast: "kiṃ ca", raw_line: "किं च")
+    importer("kiṃ vā // P 1", "tathā hi // P 2").run
+
+    assert_equal [ "P 1", "P 2", "P 9" ], text
+  end
+
+  test "speaker lines that an earlier import left out come back at their place" do
+    file = [ "śrīdevy uvāca", "kiṃ vā // P 1", "śrīdevy uvāca", "kiṃ vā // P 2", "śrīdevy uvāca", "kiṃ vā // P 3" ]
+    importer(*file).run
+    Line.where(locus: nil, iast: "śrīdevy uvāca").order(:id).offset(1).to_a.each(&:destroy!)
+    2.times { importer(*file).run }
+
+    assert_equal [ "śrīdevy uvāca", "P 1", "śrīdevy uvāca", "P 2", "śrīdevy uvāca", "P 3" ], text
+  end
+
+  test "a new text, verses added at its end, and a second file need no position" do
+    importer("kiṃ vā // P 1").run
+    importer("kiṃ vā // P 1", "tathā hi // P 2").run
+    importer("kiṃ vā // P 3").run
+
+    assert_equal [ "P 1", "P 2", "P 3" ], text
+    assert_empty Work.find_by!(name: "Probe").lines.where.not(position: nil)
+  end
+
+  test "verses added to the same place one after the other keep the order of the file" do
+    all = (1..9).map { |number| "kiṃ vā // P #{number}" }
+    [ [ 0, 8 ], [ 0, 3, 5, 8 ], [ 0, 1, 3, 4, 5, 7, 8 ], (0..8).to_a ].each { |numbers| importer(*all.values_at(*numbers)).run }
+
+    assert_equal (1..9).map { |number| "P #{number}" }, text
+  end
+
+  test "a text that grows before its last verse keeps its order, however often" do
+    importer("kiṃ vā // Q 1", work: "Other").run
+    file = [ "kiṃ vā // P 1", "tathā hi // P end" ]
+    importer(*file).run
+
+    (1..12).each do |chapter|
+      file.insert(-2, *(1..10).map { |number| "kiṃ vā // P #{chapter}.#{number}" })
+      importer(*file).run
+    end
+
+    assert_equal file.map { |verse| verse.split(" // ").last }, text
+    assert_nil Line.find_by!(locus: "Q 1").position
+  end
+
+  test "a line without a locus stays one line when verses are added on both sides of it" do
+    importer("kiṃ vā // P 1", "śrīdevy uvāca", "kiṃ vā // P 4").run
+    importer("kiṃ vā // P 1", "tathā hi // P 2", "śrīdevy uvāca", "tathā hi // P 3", "kiṃ vā // P 4").run
+
+    assert_equal [ "P 1", "P 2", "śrīdevy uvāca", "P 3", "P 4" ], text
+  end
+
+  test "verses of another section can have the same loci" do
+    importer("### One", "kiṃ vā // 1", "tathā hi // 2").run
+    result = importer("### Two", "tathā hi // 1", "kiṃ vā // 2").run
+
+    assert_equal [ "1", "2", "1", "2" ], text
+    assert_empty result[:warnings]
+  end
+
+  test "a corrected verse is not added again if its section is the same, or was not known" do
+    importer("### One", "kiṃ vā // 1", "tathā hi // 2").run
+    Line.where(locus: "1").update_all(iast: "kiṃ ca", raw_line: "किं च")
+    assert_equal 0, importer("### One", "kiṃ vā // 1", "tathā hi // 2").run[:total_lines]
+
+    Line.where(locus: "1").update_all(meta: {})
+    assert_equal 0, importer("### One", "kiṃ vā // 1", "tathā hi // 2").run[:total_lines]
+  end
+
+  test "a line without a locus stays one line when one of several files grows around it" do
+    importer("śrīdevy uvāca", "kiṃ vā // P 2.1").run
+    importer("śrīdevy uvāca", "kiṃ vā // P 1.3").run
+    importer("śrīdevy uvāca", "kiṃ vā // P 1.2", "kiṃ vā // P 1.3").run
+
+    assert_equal [ "śrīdevy uvāca", "P 2.1", "śrīdevy uvāca", "P 1.2", "P 1.3" ], text
+  end
+
+  test "a line without a locus is found between the verses it stands between now, not where it was first" do
+    [ [ 1, nil, 9 ], [ 1, 3, nil, 9 ], [ 1, nil, 3, 4, nil, 5, 9 ] ].each do |numbers|
+      importer(*numbers.map { |number| number ? "kiṃ vā // P #{number}" : "śrīdevy uvāca" }).run
+    end
+
+    assert_equal [ "P 1", "śrīdevy uvāca", "P 3", "P 4", "śrīdevy uvāca", "P 5", "P 9" ], text
+  end
+
+  test "a file with a part of the text does not add a line without a locus again" do
+    importer("kiṃ vā // P 1", "śrīdevy uvāca", "kiṃ vā // P 2").run
+
+    assert_equal 0, importer("śrīdevy uvāca", "kiṃ vā // P 2").run[:total_lines]
+  end
+
+  test "a second file with the same loci in another section keeps its own lines and comes after the first" do
+    importer("### One", "śrīdevy uvāca", "kiṃ vā // 1", "tathā hi // 2").run
+    importer("### Two", "śrīdevy uvāca", "tathā hi // 1", "kiṃ vā // 2").run
+
+    assert_equal [ "One śrīdevy uvāca", "One kiṃ vā", "One tathā hi", "Two śrīdevy uvāca", "Two tathā hi", "Two kiṃ vā" ],
+                 Work.find_by!(name: "Probe").lines.in_text_order.map { |line| "#{line.meta["section"]} #{line.iast}" }
+  end
+
+  test "a later file keeps its order when verses are added around its first line" do
+    importer("kiṃ vā // P 2.1").run
+    importer("śrīdevy uvāca", "kiṃ vā // P 1.3").run
+    importer("śrīdevy uvāca", "kiṃ vā // P 1.1", "kiṃ vā // P 1.3").run
+    importer("śrīdevy uvāca", "kiṃ vā // P 1.1", "śrīdevy uvāca", "kiṃ vā // P 1.3").run
+
+    assert_equal [ "P 2.1", "śrīdevy uvāca", "P 1.1", "śrīdevy uvāca", "P 1.3" ], text
+  end
 end
