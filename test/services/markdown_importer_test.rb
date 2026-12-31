@@ -1008,4 +1008,36 @@ class MarkdownImporterTest < ActiveSupport::TestCase
     assert verses.flatten.compact.none?(&:blank?) && verses.all? { |verse| verse.last(3).all?(&:present?) }
     assert_equal [ 0, 4 ], in_devanagari.values_at(:total_lines, :already_there)
   end
+
+  test "a line without a locus is new if its text is, whatever else is in mvot" do
+    importer("śrīdevy uvāca", "kiṃ vā // P 1").run
+    result = importer("tathā hi", "kiṃ vā // P 1").run
+
+    assert_equal [ "śrīdevy uvāca", "kiṃ vā", "tathā hi" ], verses.map(&:second)
+    assert_empty result[:warnings]
+  end
+
+  test "a second file of a work adds its own lines without a locus" do
+    first = [ "śrīdevy uvāca", "kiṃ vā // P 1.1" ]
+    second = [ "śrīdevy uvāca", "tathā hi // P 2.1" ]
+    2.times { [ first, second ].each { |text| importer(*text).run } }
+
+    assert_equal [ "śrīdevy uvāca", "kiṃ vā", "śrīdevy uvāca", "tathā hi" ], verses.map(&:second)
+  end
+
+  test "without loci, the section tells lines with the same text apart" do
+    first = [ "### One", "śrīdevy uvāca", "kiṃ vā" ]
+    second = [ "### Two", "śrīdevy uvāca" ]
+    2.times { [ first, second ].each { |text| importer(*text).run } }
+
+    assert_equal [ "śrīdevy uvāca", "kiṃ vā", "śrīdevy uvāca" ], verses.map(&:second)
+  end
+
+  test "a verse added next to a line without a locus does not make that line new" do
+    importer("kiṃ vā // P 1", "śrīdevy uvāca", "tathā hi // P 3").run
+    importer("kiṃ vā // P 1", "kiṃ vā // P 2", "śrīdevy uvāca", "tathā hi // P 3").run
+    importer("kiṃ vā // P 1", "kiṃ vā // P 2", "śrīdevy uvāca", "śrīdevy uvāca // P 2b", "tathā hi // P 3").run
+
+    assert_equal [ "P 1", nil, "P 3", "P 2", "P 2b" ], verses.map(&:first)
+  end
 end

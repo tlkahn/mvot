@@ -329,6 +329,7 @@ class MarkdownImporter
           case item[:status]
           when "in mvot"
             fill_in_scripts(item[:verse], item[:scripts])
+            update_place(item[:verse], item[:anchor])
           when "new"
             create_verse(work, item, idx + 1)
             total_inserted += 1
@@ -341,12 +342,15 @@ class MarkdownImporter
   end
 
   # Gives each item its status. A verse is already in mvot if its locus and its text are there.
-  # Lines without a locus, such as "śrīdevy uvāca", repeat on purpose: each one in mvot stands for one in the file.
+  # Lines without a locus, such as "śrīdevy uvāca", repeat on purpose: each one in mvot stands for one in the file,
+  # at the same place.
   def compare_with_mvot(work, items)
     verses = work ? work.lines.order(:id).group_by { |verse| verse.locus.presence } : {}
 
     items.each do |item|
-      item[:verse] = verses.fetch(item[:locus].presence, []).find { |verse| same_text?(verse, item[:scripts]) }
+      item[:verse] = verses.fetch(item[:locus].presence, []).find do |verse|
+        same_text?(verse, item[:scripts]) && (item[:locus].present? || same_place?(verse, item))
+      end
       verses[nil].delete(item[:verse]) if item[:verse] && item[:locus].blank?
     end
 
@@ -356,7 +360,7 @@ class MarkdownImporter
       locus = item[:locus].presence
       item[:status] = if item[:verse]
         "in mvot"
-      elsif !verses.fetch(locus, []).all? { |verse| found.include?(verse) }
+      elsif locus && !verses.fetch(locus, []).all? { |verse| found.include?(verse) }
         # Most likely the verse was corrected in mvot. Adding the text of the file would make a second one.
         log_warn "#{locus} is in mvot with another text, so this one is left out: #{item[:text].truncate(50).inspect}"
         "other text in mvot"
@@ -370,6 +374,17 @@ class MarkdownImporter
 
   def same_text?(verse, scripts)
     verse.raw_line == scripts[:devanagari] || (verse.iast.present? && verse.iast == scripts[:iast])
+  end
+
+  # Whether a verse without a locus stands before or after the same locus as the item.
+  # Where one of them has no locus around it, the section decides.
+  def same_place?(verse, item)
+    anchor = verse.meta["anchor"] or return true
+    before = [ anchor["prev"], item[:anchor][:prev] ]
+    after = [ anchor["next"], item[:anchor][:next] ]
+    return verse.meta["section"] == item[:section_title] if before.zip(after).any? { |loci| loci.none?(&:present?) }
+
+    [ before, after ].any? { |loci| loci.first.present? && loci.first == loci.last }
   end
 
   def create_verse(work, item, seq)
@@ -388,6 +403,14 @@ class MarkdownImporter
   def fill_in_scripts(verse, scripts)
     missing = scripts.slice(:iast, :sharada).select { |field, _| verse[field].blank? }
     verse.update_columns(missing) if missing.any?
+  end
+
+  # A text can grow between two imports. Without this, a line would lose its place once both of its neighbours are new.
+  def update_place(verse, anchor)
+    return unless anchor && verse.meta["anchor"]
+
+    place = verse.meta["anchor"].merge(anchor.compact.stringify_keys)
+    verse.update_columns(meta: verse.meta.merge("anchor" => place)) if place != verse.meta["anchor"]
   end
 
   def find_work(work_name) = Work.find_by(slug: work_name.parameterize)
