@@ -3,48 +3,48 @@
     {
       "warning_type": "File Access",
       "warning_code": 16,
-      "fingerprint": "acd047845be2d1e184be9af9534a7f803fed47c4dfb9eb26c5ef68f705b397a6",
+      "fingerprint": "360c371e912e893f76bac693a9814f3e4d19a75366f6194ff44f00741dce51f8",
       "check_name": "FileAccess",
       "message": "Model attribute used in file name",
       "file": "app/controllers/works_controller.rb",
-      "line": 174,
+      "line": 173,
       "link": "https://brakemanscanner.org/docs/warning_types/file_access/",
-      "code": "File.read(Rails.root.join(\"tmp\", \"latex_exports\").join(\"#{sanitize_filename((Work.find(params.expect(:id)).slug or Work.find(params.expect(:id)).name.parameterize))}_#{Time.current.to_i}.pdf\"))",
+      "code": "File.read(Rails.root.join(\"tmp\", \"latex_exports\").join(\"#{Work.find(params.expect(:id)).file_name}_#{Time.current.to_i}.pdf\"))",
       "render_path": null,
       "location": {
         "type": "method",
         "class": "WorksController",
         "method": "generate_pdf"
       },
-      "user_input": "Work.find(params.expect(:id)).name",
+      "user_input": "Work.find(params.expect(:id)).file_name",
       "confidence": "Weak",
       "cwe_id": [
         22
       ],
-      "note": "False positive: Filename is sanitized via sanitize_filename() which removes path traversal characters (../, /, \\), and files are constrained to tmp/latex_exports directory using Rails.root.join(). The sanitize_filename method only allows alphanumeric, hyphens, underscores, and dots."
+      "note": "False positive: Filename is sanitized in Work#file_name, which removes path traversal characters (../, /, \\), and files are constrained to tmp/latex_exports directory using Rails.root.join(). It only allows alphanumeric, hyphens, underscores, and dots."
     },
     {
       "warning_type": "File Access",
       "warning_code": 16,
-      "fingerprint": "e5b8286f569d6a858f99c3e220f2b7a2dc3f75e6f4af2b213f2a0f5a2f9257a5",
+      "fingerprint": "4eab79442085affb36f97134b9c97a9e7ff77b7163216f08cc41cce5196dedc5",
       "check_name": "FileAccess",
       "message": "Model attribute used in file name",
       "file": "app/controllers/works_controller.rb",
-      "line": 193,
+      "line": 196,
       "link": "https://brakemanscanner.org/docs/warning_types/file_access/",
-      "code": "File.read(Rails.root.join(\"tmp\", \"latex_exports\").join(\"#{sanitize_filename((Work.find(params.expect(:id)).slug or Work.find(params.expect(:id)).name.parameterize))}_#{Time.current.to_i}.log\"))",
+      "code": "File.read(Rails.root.join(\"tmp\", \"latex_exports\").join(\"#{Work.find(params.expect(:id)).file_name}_#{Time.current.to_i}.log\"))",
       "render_path": null,
       "location": {
         "type": "method",
         "class": "WorksController",
         "method": "generate_pdf"
       },
-      "user_input": "Work.find(params.expect(:id)).name",
+      "user_input": "Work.find(params.expect(:id)).file_name",
       "confidence": "Weak",
       "cwe_id": [
         22
       ],
-      "note": "False positive: Filename is sanitized via sanitize_filename() which removes path traversal characters (../, /, \\), and files are constrained to tmp/latex_exports directory using Rails.root.join(). The sanitize_filename method only allows alphanumeric, hyphens, underscores, and dots."
+      "note": "False positive: Filename is sanitized in Work#file_name, which removes path traversal characters (../, /, \\), and files are constrained to tmp/latex_exports directory using Rails.root.join(). It only allows alphanumeric, hyphens, underscores, and dots."
     },
     {
       "warning_type": "File Access",

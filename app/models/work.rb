@@ -34,6 +34,13 @@ class Work < ApplicationRecord
     name.parameterize.presence unless name.match?(/[\p{L}\p{N}&&[^\p{Latin}\p{Common}]]/)
   end
 
+  # For the file of an export, without an extension. It has no path separators and is not hidden
+  def file_name
+    [ slug, self.class.slug_for(name) ].compact
+      .map { |text| text.gsub(/[^0-9A-Za-z.\-_]/, "_").gsub(/\.\.+/, ".").delete_prefix(".") }
+      .find { |text| text.match?(/[0-9A-Za-z]/) } || "work_#{id}"
+  end
+
   # The manuscripts with a reading in this work, by siglum: S617 before S1328
   def witnesses
     manuscripts.where(id: Reading.joins(:line).where(lines: { work_id: id }).select(:manuscript_id))
