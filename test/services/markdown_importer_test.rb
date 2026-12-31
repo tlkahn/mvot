@@ -1091,4 +1091,18 @@ class MarkdownImporterTest < ActiveSupport::TestCase
 
     assert_equal (1..9).map { |number| "P #{number}" }, text
   end
+
+  test "a text that grows before its last verse keeps its order, however often" do
+    importer("kiṃ vā // Q 1", work: "Other").run
+    file = [ "kiṃ vā // P 1", "tathā hi // P end" ]
+    importer(*file).run
+
+    (1..12).each do |chapter|
+      file.insert(-2, *(1..10).map { |number| "kiṃ vā // P #{chapter}.#{number}" })
+      importer(*file).run
+    end
+
+    assert_equal file.map { |verse| verse.split(" // ").last }, text
+    assert_nil Line.find_by!(locus: "Q 1").position
+  end
 end

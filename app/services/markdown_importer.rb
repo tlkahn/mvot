@@ -379,21 +379,29 @@ class MarkdownImporter
     order = work.lines.in_text_order.to_a
     index = order.each_with_index.to_h
     by_locus = order.group_by(&:locus)
-    neighbour = ->(item) { item && (item[:verse] || by_locus.fetch(item[:locus]).last) }
+    neighbour = ->(item) { item && index[item[:verse] || by_locus.fetch(item[:locus]).last] }
 
     groups = items.reject { |item| item[:status] == "repeated" }.chunk { |item| item[:status] == "new" }.to_a
-    groups.each_with_index do |(new, run), i|
+    runs = groups.each_with_index.filter_map do |(new, run), i|
       next unless new
 
       before = neighbour.(groups[i - 1].last.last) if i.positive?
-      after = before ? order[index[before] + 1] : neighbour.(groups[i + 1]&.last&.first)
-      next unless after
-
-      upper = after.text_position.to_f
-      before ||= order[index[after] - 1] if index[after].positive?
-      lower = before ? before.text_position : upper - 1
-      run.each.with_index(1) { |item, step| item[:position] = lower + (upper - lower) * step / (run.size + 1) }
+      after = before ? before + 1 : neighbour.(groups[i + 1]&.last&.first)
+      [ run, (order[after - 1] if after.positive?), order[after] ] if after && order[after]
     end
+    return if runs.map { |run| spread(*run) }.all?
+
+    # Each import between the same two verses makes the gap smaller, until there are no numbers left in it.
+    order.each.with_index(1) { |verse, number| verse.update_columns(position: number) }
+    runs.each { |run| spread(*run) }
+  end
+
+  # Spreads new verses evenly between two others. Returns whether each one got a number of its own.
+  def spread(run, before, after)
+    upper = after.text_position.to_f
+    lower = before ? before.text_position.to_f : upper - 1
+    run.each.with_index(1) { |item, step| item[:position] = lower + (upper - lower) * step / (run.size + 1) }
+    [ lower, *run.pluck(:position), upper ].each_cons(2).all? { |one, next_one| one < next_one }
   end
 
   def same_text?(verse, scripts)
