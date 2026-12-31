@@ -380,18 +380,16 @@ class MarkdownImporter
   end
 
   # Lines without a locus, such as "śrīdevy uvāca", repeat on purpose, so each one in mvot stands for one in the file.
-  # It has to be between the same verses there, however many were added around it. If the file does not have both of
-  # these verses, for example because it is one of several files of a work, the place that was stored decides.
+  # It has to be between the same verses there, however many were added around it. A work can have several files, so
+  # the verse before or after it can be from another file: then it was stored without a locus on that side.
   def find_lines_without_locus(order, items)
     place = {}
-    items.each_with_index { |item, i| place[item[:verse] || item[:other]] ||= i }
+    items.each_with_index do |item, i|
+      verse = item[:verse] || item[:other]
+      place[verse] ||= i if verse
+    end
     following = {}
     order.reverse.inject(nil) { |verse, line| line.locus.present? ? line : following[line] = verse }
-    take = lambda do |line, range = items.each_index, &condition|
-      found = range.find { |i| items[i][:locus].blank? && !items[i][:verse] && same_text?(line, items[i][:scripts]) && condition.(items[i], i) }
-      items[found][:verse] = line if found
-      found
-    end
 
     left = []
     before = last = nil
@@ -402,20 +400,29 @@ class MarkdownImporter
       end
 
       after = following[line]
-      if (before && !place[before]) || (after && !place[after])
+      others = [ before, after ].compact.reject { |verse| place[verse] }
+      starts, ends = line.meta["anchor"]&.values_at("prev", "next")&.map(&:blank?)
+      if (others.include?(before) && !starts) || (others.include?(after) && !ends)
         left << line
         next
       end
 
-      range = (last ? last + 1 : 0)...(after ? place[after] : items.size)
-      found = take.(line, range) { |item, _| before || after || same_section?(line, item) }
+      inside = others.empty? && (before || after)
+      found = (last ? last + 1 : 0).upto((place[after] || items.size) - 1).find do |i|
+        same_line?(line, items[i]) && (inside || same_section?(line, items[i]))
+      end
+      items[found][:verse] = line if found
       found ? last = found : left << line
     end
 
-    left = left.reject { |line| take.(line) { |item, _| same_place?(line, item) } }
-    loci = items.each_with_index.select { |item, _| item[:locus].present? }.to_h { |item, i| [ item[:locus], i ] }
-    left.each { |line| take.(line) { |item, i| still_around?(line, item, i, loci) } }
+    # The file is only a part of the text and does not have these verses
+    left.each do |line|
+      item = items.find { |item| same_line?(line, item) && same_place?(line, item) }
+      item[:verse] = line if item
+    end
   end
+
+  def same_line?(line, item) = item[:locus].blank? && !item[:verse] && same_text?(line, item[:scripts])
 
   # New verses would go to the end of the work. Those that mvot has a later verse for go after the verse that is
   # before them in the file, or before the one that follows if they are the first.
@@ -455,23 +462,13 @@ class MarkdownImporter
 
   def other_section?(verse, item) = verse.meta["section"].present? && item[:section_title].present? && !same_section?(verse, item)
 
-  # Whether a line without a locus was stored before or after the same locus as the item.
-  # Where one of them has no locus around it, the section decides.
+  # Whether a line without a locus was stored before or after the same locus as the item, or both have none around them
   def same_place?(line, item)
-    anchor = line.meta["anchor"] or return false
-    before = [ anchor["prev"], item[:anchor][:prev] ]
-    after = [ anchor["next"], item[:anchor][:next] ]
-    return same_section?(line, item) if before.zip(after).any? { |loci| loci.none?(&:present?) }
-
-    [ before, after ].any? { |loci| loci.first.present? && loci.first == loci.last }
-  end
-
-  # Whether the loci that a line was stored between are still before and after the item, but further away
-  def still_around?(line, item, i, loci)
     before, after = line.meta["anchor"]&.values_at("prev", "next")
-    return false if (before.blank? && after.blank?) || !same_section?(line, item)
+    return false unless same_section?(line, item)
+    return item[:anchor].values_at(:prev, :next).none?(&:present?) if before.blank? && after.blank?
 
-    (before.blank? || loci[before]&.<(i)) && (after.blank? || loci[after]&.>(i))
+    (before.present? && before == item[:anchor][:prev]) || (after.present? && after == item[:anchor][:next])
   end
 
   def create_verse(work, item, seq)

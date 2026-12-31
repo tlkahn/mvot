@@ -1151,4 +1151,21 @@ class MarkdownImporterTest < ActiveSupport::TestCase
 
     assert_equal 0, importer("śrīdevy uvāca", "kiṃ vā // P 2").run[:total_lines]
   end
+
+  test "a second file with the same loci in another section keeps its own lines and comes after the first" do
+    importer("### One", "śrīdevy uvāca", "kiṃ vā // 1", "tathā hi // 2").run
+    importer("### Two", "śrīdevy uvāca", "tathā hi // 1", "kiṃ vā // 2").run
+
+    assert_equal [ "One śrīdevy uvāca", "One kiṃ vā", "One tathā hi", "Two śrīdevy uvāca", "Two tathā hi", "Two kiṃ vā" ],
+                 Work.find_by!(name: "Probe").lines.in_text_order.map { |line| "#{line.meta["section"]} #{line.iast}" }
+  end
+
+  test "a later file keeps its order when verses are added around its first line" do
+    importer("kiṃ vā // P 2.1").run
+    importer("śrīdevy uvāca", "kiṃ vā // P 1.3").run
+    importer("śrīdevy uvāca", "kiṃ vā // P 1.1", "kiṃ vā // P 1.3").run
+    importer("śrīdevy uvāca", "kiṃ vā // P 1.1", "śrīdevy uvāca", "kiṃ vā // P 1.3").run
+
+    assert_equal [ "P 2.1", "śrīdevy uvāca", "P 1.1", "śrīdevy uvāca", "P 1.3" ], text
+  end
 end
