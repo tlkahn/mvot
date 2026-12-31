@@ -128,7 +128,9 @@ import = MarkdownImporter.new(File.read("text.md"))
 puts JSON.pretty_generate(import.run(dry_run: true).slice(:warnings, :preview))
 ```
 
-This saves nothing. The status of each verse says what the import would do:
+This saves nothing. The status of the work is `new` if the import would make a new work. If the text should go into a work that is there already, the first heading has to be the name of that work, for example because it was renamed in mvot.
+
+The status of each verse says what the import would do:
 
 Status	Meaning
 new	The verse is added

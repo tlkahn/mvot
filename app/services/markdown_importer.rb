@@ -290,7 +290,7 @@ class MarkdownImporter
     total_lines = 0
 
     by_work.each do |work_name, items|
-      work_preview = { work_name: work_name, lines: [] }
+      work_preview = { work_name: work_name, status: find_work(work_name) ? "in mvot" : "new", lines: [] }
 
       items.each_with_index do |item, idx|
         anchor_display = if item[:anchor]

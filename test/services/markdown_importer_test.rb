@@ -1224,4 +1224,13 @@ class MarkdownImporterTest < ActiveSupport::TestCase
 
     assert_equal [ [ "Tantrasāra", "older", [] ], [ "Tantrasāra", "tantrasara", [ "kiṃ vā" ] ] ], works("Tantrasāra")
   end
+
+  test "the dry run says if the work is new" do
+    importer("kiṃ vā // 1", work: "मालिनी").run
+    status = ->(name) { importer("kiṃ vā // 1", work: name).run(dry_run: true)[:preview].sole[:status] }
+    assert_equal [ "in mvot", "new" ], [ "मालिनी", "मालिनि" ].map(&status)
+
+    Work.find_by!(name: "मालिनी").update!(name: "मालिनीविजय")
+    assert_equal "new", status.call("मालिनी")
+  end
 end
