@@ -181,11 +181,7 @@ class LinesController < ApplicationController
     latex_content = exporter.export
 
     # Generate filename based on locus or ID
-    filename = if @line.locus.present?
-                 @line.locus.parameterize
-    else
-                 "line-#{@line.id}"
-    end
+    filename = @line.locus.to_s.parameterize.presence || "line-#{@line.id}"
 
     # Send as downloadable file
     send_data latex_content,

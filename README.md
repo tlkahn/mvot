@@ -117,6 +117,8 @@ adyāpi na nivṛtto me saṃśayaḥ parameśvara // VBT 1.2
 
 The first heading is the name of the work, and ### starts a section. Each paragraph is a verse, with its locus after //. The locus can be left out.
 
+The verses go into the work with this name. If there is none, they go into the work whose slug fits the name, for example after the name was changed in mvot, and otherwise into a new work. A new work gets a slug only if its name is in Latin letters.
+
 Every import needs the transliteration service, so start mvot or lib/transliteration_api/start.sh first. If the service does not answer, or fails for a verse, nothing is imported and the message says why.
 
 Open the console with bin/rails console and look at what would be imported:
@@ -126,7 +128,9 @@ import = MarkdownImporter.new(File.read("text.md"))
 puts JSON.pretty_generate(import.run(dry_run: true).slice(:warnings, :preview))
 ```
 
-This saves nothing. The status of each verse says what the import would do:
+This saves nothing. The status of the work is `new` if the import would make a new work. If the text should go into a work that is there already, the first heading has to be the name of that work, for example because it was renamed in mvot.
+
+The status of each verse says what the import would do:
 
 Status	Meaning
 new	The verse is added

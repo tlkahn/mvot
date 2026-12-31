@@ -42,4 +42,15 @@ class WorkTest < ActiveSupport::TestCase
     assert_equal %w[A9 A10 S617 S1328], work.witnesses.map(&:siglum)
     assert_not_includes work.witnesses, without.first
   end
+
+  test "a slug that would give an invisible or empty file name is not used for it" do
+    names = { "शिव" => "sivasutra", ".." => "sivasutra", "_" => "sivasutra", ".vbt" => "vbt", "..vbt" => "vbt", "vbt 2" => "vbt_2" }
+
+    assert_equal names, names.to_h { |slug, _| [ slug, Work.new(name: "Śivasūtra", slug: slug).file_name ] }
+    assert_equal "work_7", Work.new(id: 7, name: "शिवसूत्र", slug: "शिव").file_name
+  end
+
+  test "a slug cannot lead an export out of its folder" do
+    assert_equal %w[_._etc a_b_c], [ "../../etc", "a/b\\c" ].map { |slug| Work.new(name: "Śivasūtra", slug: slug).file_name }
+  end
 end

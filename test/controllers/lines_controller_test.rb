@@ -139,6 +139,15 @@ class LinesControllerTest < ActionDispatch::IntegrationTest
     assert_match /\\end\{document\}/, response.body
   end
 
+  test "the export of a verse has a name, also when its locus has no Latin letters" do
+    { "VBT 1.2" => "vbt-1-2.tex", "मालिनी १.१" => "line-#{@line.id}.tex", nil => "line-#{@line.id}.tex" }.each do |locus, expected|
+      @line.update_columns(locus: locus)
+      get export_latex_line_path(@line)
+
+      assert_equal expected, response.headers["Content-Disposition"][/filename="(.*?)"/, 1]
+    end
+  end
+
   test "should export line with custom options" do
     get export_latex_line_path(@line), params: {
       script: "devanagari",

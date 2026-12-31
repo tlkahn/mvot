@@ -83,9 +83,9 @@ class WorksController < ApplicationController
     exporter = LatexExporter.new(@work, options)
     latex_content = exporter.export
 
-    # Send as downloadable file - sanitize filename to prevent path traversal
+    # Send as downloadable file
     send_data latex_content,
-              filename: "#{sanitize_filename(@work.slug || @work.name.parameterize)}.tex",
+              filename: "#{@work.file_name}.tex",
               type: "application/x-tex",
               disposition: "attachment"
   end
@@ -125,8 +125,8 @@ class WorksController < ApplicationController
     exporter = LatexExporter.new(@work, options)
     latex_content = exporter.export
 
-    # Generate unique filename - sanitize to prevent path traversal
-    base_filename = sanitize_filename(@work.slug || @work.name.parameterize)
+    # Generate unique filename
+    base_filename = @work.file_name
     timestamp = Time.current.to_i
     tex_filename = "#{base_filename}_#{timestamp}.tex"
     pdf_filename = "#{base_filename}_#{timestamp}.pdf"
@@ -226,12 +226,9 @@ class WorksController < ApplicationController
     exporter = LatexExporter.new(@work, options)
     latex_content = exporter.export
 
-    # Generate filename - sanitize to prevent path traversal
-    base_filename = sanitize_filename(@work.slug || @work.name.parameterize)
-
     # Send the LaTeX file
     send_data latex_content,
-              filename: "#{base_filename}.tex",
+              filename: "#{@work.file_name}.tex",
               type: "text/plain",
               disposition: "attachment"
   rescue => e
@@ -247,12 +244,5 @@ class WorksController < ApplicationController
     # Only allow a list of trusted parameters through.
     def work_params
       params.expect(work: [ :name, :slug, :category, :subcategory, :meta, :visibility ])
-    end
-
-    # Sanitize filename to prevent path traversal attacks
-    # Only allows alphanumeric, hyphens, underscores, and dots
-    def sanitize_filename(filename)
-      # Remove any path separators and keep only safe characters
-      filename.gsub(/[^0-9A-Za-z.\-_]/, "_").gsub(/\.\.+/, ".")
     end
 end

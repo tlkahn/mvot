@@ -82,6 +82,29 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     assert_equal "application/x-tex", response.content_type
   end
 
+  def file_name = response.headers["Content-Disposition"][/filename="(.*?)"/, 1]
+
+  test "the LaTeX exports of a work without a slug have a name" do
+    { "शिवसूत्र" => "work_%d.tex", "शिवसूत्र 1" => "work_%d.tex", "Śivasūtra" => "sivasutra.tex" }.each do |name, expected|
+      work = Work.create!(name: name, visibility: :free)
+
+      get export_latex_work_path(work)
+      assert_equal expected % work.id, file_name
+
+      post generate_latex_work_path(work)
+      assert_equal expected % work.id, file_name
+    end
+  end
+
+  test "the PDF of a work without a slug has a name" do
+    WorksController.any_instance.stubs(:system).with { |*command| File.write(command[-2].sub(/tex\z/, "pdf"), "%PDF") if command.first == "xelatex" }
+    work = Work.create!(name: "शिवसूत्र", visibility: :free)
+    post generate_pdf_work_path(work), params: { include_bibliography: "false" }
+
+    assert_response :success
+    assert_equal "work_#{work.id}.pdf", file_name
+  end
+
   test "the export form names the first and last line of the text, not the lowest and highest id" do
     work = Work.create!(name: "Order", slug: "order")
     first, last = %w[ka kha].map { |text| work.lines.create!(raw_line: text) }

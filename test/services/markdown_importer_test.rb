@@ -1168,4 +1168,69 @@ class MarkdownImporterTest < ActiveSupport::TestCase
 
     assert_equal [ "P 2.1", "śrīdevy uvāca", "P 1.1", "śrīdevy uvāca", "P 1.3" ], text
   end
+
+  # Finding the work
+
+  # Name, slug and text of each work that an import made or found
+  def works(*names) = Work.where(name: names).order(:id).map { |work| [ work.name, work.slug, work.lines.in_text_order.pluck(:iast) ] }
+
+  test "names without Latin letters get a work each" do
+    importer("kiṃ vā // 1", work: "मालिनी").run
+
+    assert_equal [ "new" ], importer("tathā hi // 1", work: "शिवसूत्र").run(dry_run: true)[:preview].flat_map { |work| work[:lines].pluck(:status) }
+    importer("tathā hi // 1", work: "शिवसूत्र").run
+    assert_equal [ [ "मालिनी", nil, [ "kiṃ vā" ] ], [ "शिवसूत्र", nil, [ "tathā hi" ] ] ], works("मालिनी", "शिवसूत्र")
+    assert_equal 0, importer("tathā hi // 1", work: "शिवसूत्र").run[:total_lines]
+  end
+
+  test "a number or a Latin part does not make two names the same" do
+    [ [ "मालिनी 1", "शिवसूत्र 1" ], [ "मालिनी (Abhinavagupta)", "शिवसूत्र (Abhinavagupta)" ], [ "Tantrāloka १", "Tantrāloka २" ] ].each do |first, second|
+      importer("kiṃ vā // 1", work: first).run
+      importer("tathā hi // 1", work: second).run
+
+      assert_equal [ [ first, nil, [ "kiṃ vā" ] ], [ second, nil, [ "tathā hi" ] ] ], works(first, second)
+    end
+  end
+
+  test "a work whose slug was changed is found by its name" do
+    importer("kiṃ vā // 1", work: "Vijñānabhairava").run
+    Work.find_by!(name: "Vijñānabhairava").update!(slug: "vbt")
+
+    assert_equal 0, importer("kiṃ vā // 1", work: "Vijñānabhairava").run[:total_lines]
+    assert_equal [ [ "Vijñānabhairava", "vbt", [ "kiṃ vā" ] ] ], works("Vijñānabhairava")
+  end
+
+  test "a name in other code points is the same name" do
+    one_letter, two_letters = "\u0958ālī", "\u0915\u093Cālī"
+    importer("kiṃ vā // 1", work: one_letter).run
+
+    assert_equal 0, importer("kiṃ vā // 1", work: two_letters).run[:total_lines]
+    assert_equal 0, importer("kiṃ vā // 1", work: one_letter).run[:total_lines]
+    assert_equal 1, Work.where(name: [ one_letter, two_letters ]).count
+  end
+
+  test "a work is found by its slug when its name was changed, or is written without diacritics" do
+    importer("kiṃ vā // 1", work: "Tantrasāra").run
+    assert_equal 0, importer("kiṃ vā // 1", work: "Tantrasara").run[:total_lines]
+
+    Work.find_by!(name: "Tantrasāra").update!(name: "Tantrasāra of Abhinavagupta")
+    assert_equal 0, importer("kiṃ vā // 1", work: "Tantrasāra").run[:total_lines]
+  end
+
+  test "of two works with the same name, the one with the slug of the name is used" do
+    Work.create!(name: "Tantrasāra", slug: "older")
+    Work.create!(name: "Tantrasāra", slug: "tantrasara")
+    importer("kiṃ vā // 1", work: "Tantrasāra").run
+
+    assert_equal [ [ "Tantrasāra", "older", [] ], [ "Tantrasāra", "tantrasara", [ "kiṃ vā" ] ] ], works("Tantrasāra")
+  end
+
+  test "the dry run says if the work is new" do
+    importer("kiṃ vā // 1", work: "मालिनी").run
+    status = ->(name) { importer("kiṃ vā // 1", work: name).run(dry_run: true)[:preview].sole[:status] }
+    assert_equal [ "in mvot", "new" ], [ "मालिनी", "मालिनि" ].map(&status)
+
+    Work.find_by!(name: "मालिनी").update!(name: "मालिनीविजय")
+    assert_equal "new", status.call("मालिनी")
+  end
 end
