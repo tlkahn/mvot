@@ -231,7 +231,7 @@ class BackButtonTest < ApplicationSystemTestCase
 
   test "the works list is one page, although it has two addresses" do
     visit root_path
-    click_link "Works"
+    page.execute_script("Turbo.visit('#{works_path}')")
 
     assert_current_path works_path
     assert_no_selector ".back-button"

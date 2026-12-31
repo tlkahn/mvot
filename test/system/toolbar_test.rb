@@ -109,32 +109,14 @@ class ToolbarTest < ApplicationSystemTestCase
     assert_no_selector ".nav-menu"
   end
 
-  test "the header fits into the window, with a long name, many edits and a menu of witnesses" do
-    manuscript = @work.manuscripts.create!(title: "Nepal", identifiers: { items: [ { type: "siglum", value: "N_A276_14" } ] })
-    @work.lines.first.readings.create!(manuscript: manuscript, lemma_text: "kiṃ", reading_text: "kim")
+  test "the header fits into the window, with a long name, many edits, and with or without a menu of witnesses" do
     Version.stubs(:unreviewed).returns(stub(count: 1234))
     other = Work.create!(name: "Īśvarapratyabhijñāvivṛtivimarśinī of Abhinavagupta", category: Work::CATEGORIES.first)
-    visit work_lines_path(other)
-    page.execute_script("Turbo.visit('#{work_lines_path(@work, chapter: 2)}')")
-    assert_selector ".back-button", text: "Īśvara"
+    assert_header_fits(parts: 8, after: other)
 
-    [ 1280, 961, 960, 769, 760, 691, 690, 620, 601, 500, 360 ].each do |width|
-      resize_to(width)
-      parts = page.evaluate_script(<<~JS)
-        [...document.querySelectorAll("header :is(.back-button, .search-container, .witness-picker, .script-selector, .header-right > *)")]
-          .map(part => part.getBoundingClientRect().toJSON()).filter(box => box.width > 0)
-      JS
-
-      assert_equal 8, parts.size
-      outside = parts.reject { |box| box["left"] >= 0 && box["right"] <= width }
-      assert_empty outside, "Outside of the window at #{width} px"
-      overlaps = parts.combination(2).select do |a, b|
-        a["left"] < b["right"] && b["left"] < a["right"] && a["top"] < b["bottom"] && b["top"] < a["bottom"]
-      end
-      assert_empty overlaps, "On top of each other at #{width} px"
-      search = parts[1]
-      assert_operator search["width"], :>=, 120, "The search field is too small at #{width} px"
-    end
+    manuscript = @work.manuscripts.create!(title: "Nepal", identifiers: { items: [ { type: "siglum", value: "N_A276_14" } ] })
+    @work.lines.first.readings.create!(manuscript: manuscript, lemma_text: "kiṃ", reading_text: "kim")
+    assert_header_fits(parts: 9, after: other)
   end
 
   test "the script selector changes the verses, in the list and on the page of a verse" do
@@ -208,6 +190,31 @@ class ToolbarTest < ApplicationSystemTestCase
   end
 
   private
+
+  # The page of the work before gives the back button its name
+  def assert_header_fits(parts:, after:)
+    visit work_lines_path(after)
+    page.execute_script("Turbo.visit('#{work_lines_path(@work, chapter: 2)}')")
+    assert_selector ".back-button", text: "Īśvara"
+
+    [ 1280, 961, 960, 769, 760, 721, 720, 641, 640, 601, 500, 360 ].each do |width|
+      resize_to(width)
+      boxes = page.evaluate_script(<<~JS)
+        [...document.querySelectorAll("header :is(.back-button, .search-container, .witness-picker, .script-selector, .header-right > *)")]
+          .map(part => part.getBoundingClientRect().toJSON()).filter(box => box.width > 0)
+      JS
+      at = "at #{width} px, #{parts} parts"
+
+      assert_equal parts, boxes.size, at
+      assert_empty boxes.reject { |box| box["left"] >= 0 && box["right"] <= width }, "Outside of the window #{at}"
+      overlaps = boxes.combination(2).select do |a, b|
+        a["left"] < b["right"] && b["left"] < a["right"] && a["top"] < b["bottom"] && b["top"] < a["bottom"]
+      end
+      assert_empty overlaps, "On top of each other #{at}"
+      assert_operator boxes[1]["width"], :>=, 120, "The search field is too small #{at}"
+      assert_operator boxes.last["top"], :<, boxes.first["bottom"], "The buttons are below the back button #{at}"
+    end
+  end
 
   def add_line(locus)
     Line.new(work: @work, locus: locus, raw_line: "किं वा", iast: "kiṃ vā").tap { |line| line.skip_iast_sync = true }.save!

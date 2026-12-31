@@ -286,10 +286,6 @@
 
 body.modal-open { overflow: hidden; }
 
-body.modal-open .theme-toggle {
-  display: none;
-}
-
 .translation-container {
   position: relative;
 }
@@ -869,48 +865,6 @@ body.modal-open .theme-toggle {
   border-color: var(--accent);
 }
 
-/* Legacy theme toggle compatibility */
-.theme-toggle {
-  position: fixed;
-  top: 16px;
-  right: 16px;
-  z-index: 999;
-  background: var(--bg);
-  border: 1px solid var(--border-default);
-  border-radius: 6px;
-  width: 32px;
-  height: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: background-color 0.2s ease, border-color 0.2s ease;
-  box-shadow: var(--shadow-small);
-  font-size: 16px;
-  color: var(--ink-muted);
-}
-
-.theme-toggle:hover {
-  background: var(--bg-subtle);
-  border-color: var(--ink-muted);
-  color: var(--ink);
-}
-
-:root[data-theme="night"] .theme-toggle {
-  background: var(--bg-subtle);
-  border-color: var(--border-default);
-}
-
-@media (max-width: 600px) {
-  .theme-toggle {
-    width: 40px;
-    height: 40px;
-    top: 12px;
-    right: 12px;
-    font-size: 18px;
-  }
-}
-
 /* Mobile responsive styles */
 @media (max-width: 600px) {
   .critical-apparatus {
@@ -989,64 +943,6 @@ body.modal-open .theme-toggle {
 
 /* Note: All CSS files in this directory are automatically loaded by Propshaft
    via stylesheet_link_tag :app in the layout. No need for @import statements. */
-
-/* Lines page layout */
-/* Breadcrumb Navigation */
-.breadcrumb-nav {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.9rem;
-  flex-shrink: 1;
-  min-width: 0;
-  overflow: hidden;
-  padding: 0;
-  margin: 0;
-}
-
-.nav-link {
-  color: var(--accent);
-  text-decoration: none;
-  transition: all 0.2s ease;
-  padding: 0.25rem 0.5rem;
-  border-radius: 4px;
-}
-
-.nav-link:hover {
-  background: rgba(184,138,59,0.1);
-  text-decoration: underline;
-}
-
-.nav-separator {
-  color: var(--ink-muted);
-  opacity: 0.6;
-  user-select: none;
-}
-
-.nav-current {
-  color: var(--ink);
-  font-weight: 500;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  min-width: 0;
-}
-
-:root[data-theme="night"] .nav-link:hover {
-  background: var(--bg-subtle);
-}
-
-@media (max-width: 768px) {
-  .breadcrumb-nav {
-    font-size: 0.85rem;
-  }
-}
-
-@media (max-width: 600px) {
-  .breadcrumb-nav {
-    font-size: 0.85rem;
-  }
-}
 
 /* Search UI Styles */
 .search-container {

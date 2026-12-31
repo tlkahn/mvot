@@ -2,12 +2,6 @@
 <% content_for :title, @work.name %>
 <% content_for :view_menu_button, "true" %>
 
-<% content_for :breadcrumb do %>
-  <%= link_to "Works", works_path, class: "nav-link" %>
-  <span class="nav-separator">›</span>
-  <span class="nav-current"><%= @work.name %></span>
-<% end %>
-
 <% content_for :header_controls do %>
   <div class="header-controls">
     <%= render "search/search_bar" %>

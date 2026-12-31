@@ -8,6 +8,11 @@
   color: var(--ink);
 }
 
+/* It fills the window without the space at the end of other pages */
+.page-content:has(.manuscript-view) {
+  padding-bottom: 0;
+}
+
 .manuscript-panel {
   width: min(95vw, 1400px);
   max-width: none;

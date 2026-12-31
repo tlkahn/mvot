@@ -79,7 +79,7 @@
   }
 }
 
-@media (max-width: 690px) {
+@media (max-width: 720px) {
   .header-content:has(.witness-picker) {
     flex-wrap: wrap;
   }
@@ -88,5 +88,11 @@
     order: 3;
     flex-basis: 100%;
     max-width: 100%;
+  }
+}
+
+@media (max-width: 640px) {
+  .header-content:has(.witness-picker) .back-button span {
+    max-width: 5em;
   }
 }
