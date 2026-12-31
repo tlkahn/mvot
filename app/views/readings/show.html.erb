@@ -58,14 +58,6 @@
             <span class="value"><%= @reading.folio_reference %></span>
           </div>
         <% end %>
-        <% if (skim_url = safe_skim_url(@reading)) %>
-          <div class="info-row">
-            <span class="label">Skim Link:</span>
-            <span class="value">
-              <%= link_to "Open in Skim", skim_url, class: "btn btn-sm btn-secondary" %>
-            </span>
-          </div>
-        <% end %>
       </div>
     </section>
 

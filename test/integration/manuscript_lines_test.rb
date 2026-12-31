@@ -1,6 +1,7 @@
 require "test_helper"
 
-# Once the lines of a manuscript are imported, its readings show them and no longer the Skim link and the spot (#60, #64)
+# Readings open the imported lines of their manuscript, or else their old image with the spot. Nothing leads to Skim,
+# although its links are still in the data (#60, #64)
 class ManuscriptLinesTest < ActionDispatch::IntegrationTest
   include WitnessData
 
@@ -16,8 +17,7 @@ class ManuscriptLinesTest < ActionDispatch::IntegrationTest
   test "the readings of a verse open the imported pages" do
     get line_readings_path(@verse)
 
-    assert_select "#reading-#{@new.id} [title='Open in Skim']", 0
-    assert_select "#reading-#{@old.id} [title='Open in Skim'][href^='skim:///scan.pdf']", 1
+    assert_no_match "skim:", response.body
     links = [ @new, @old ].map { |reading| css_select("#reading-#{reading.id} [title='View Manuscript']").sole }
     assert_opens_lines links.first
     assert_opens_spot links.last
@@ -25,28 +25,34 @@ class ManuscriptLinesTest < ActionDispatch::IntegrationTest
 
   test "the page of a reading opens the imported pages" do
     get reading_path(@new)
-    assert_select "a", text: "Open in Skim", count: 0
+    assert_no_match(/skim/i, response.body)
     assert_opens_lines image_link
 
     get reading_path(@old)
-    assert_select "a", text: "Open in Skim", count: 1
+    assert_no_match(/skim/i, response.body)
     assert_opens_spot image_link
   end
 
-  test "the readings of a manuscript lead to the page of the reading" do
-    { @a9 => reading_path(@new), @s999 => "skim:///scan.pdf#page=4&point=100,300" }.each do |witness, address|
+  test "the readings of a manuscript lead to the page of the reading and to its image" do
+    other = verse("VBT 1.3")
+    { @a9 => [ @new, :assert_opens_lines ], @s999 => [ @old, :assert_opens_spot ] }.each do |witness, (reading, opens)|
+      without = record(other, witness, { "bhairave" => "bhairavi" }).first
       get readings_manuscript_path(witness)
-      assert_select "a[title=View]" do |links|
-        assert_equal [ address ], links.pluck("href")
-      end
+
+      assert_no_match "skim:", response.body
+      assert_equal [ reading, without ].map { |each| reading_path(each) }, css_select("a[title=View]").pluck("href")
+      send opens, css_select("a[title='View Manuscript']").sole
     end
   end
 
-  test "the JSON has no Skim link then" do
-    get line_readings_path(@verse, format: :json)
+  test "the JSON has no link to Skim" do
+    [ line_readings_path(@verse, format: :json), reading_path(@old, format: :json) ].each do |path|
+      get path
+      readings = Array.wrap(response.parsed_body)
 
-    links = response.parsed_body.to_h { |reading| [ reading["id"], reading["skim_url"] ] }
-    assert_equal({ @new.id => nil, @old.id => "skim:///scan.pdf#page=4&point=100,300" }, links)
+      assert_includes readings.pluck("id"), @old.id
+      assert_no_match(/skim|pdf_link/, response.body)
+    end
   end
 
   test "a reading without a link, or with a damaged one, gets the image too" do
@@ -59,11 +65,10 @@ class ManuscriptLinesTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "a verse that the manuscript does not have keeps its link" do
+  test "a verse that the manuscript does not have keeps its old image" do
     other = record(verse("VBT 1.3"), @a9, { "bhairave" => "bhairavi" }, pdf_link: SPOT).first
     get reading_path(other)
 
-    assert_select "a", text: "Open in Skim", count: 1
     assert_opens_spot image_link
   end
 

@@ -93,7 +93,7 @@ vidyānubhava°] N1, vidyāyābhava° N2
     "iiif_manifest": "https://..."
   }
   ```
-- `pdf_link` - Skim deep link for direct PDF navigation:
+- `pdf_link` - Place in a scan, for the image of the page (no longer shown as a link):
   ```json
   {
     "url": "skim:///path/to/file.pdf",
@@ -167,12 +167,6 @@ Formats for critical apparatus display:
 "S1² sarvam(?)"
 ```
 
-### `Reading#skim_url`
-Generates full Skim deep link URL:
-```ruby
-"skim:///Users/.../manuscript.pdf#page=1&point=455,515"
-```
-
 ### `Reading#set_pdf_link(url:, page:, x:, y:)`
 Helper to set PDF link data:
 ```ruby
@@ -242,7 +236,7 @@ All core columns plus JSONB fields are permitted.
 3. **Manuscript** - Manuscript title, siglum, folio reference
 4. **Reading Data** - Lemma, variant, certainty, witness type
 5. **Scripts** - Alternative script representations (if present)
-6. **PDF Link** - Skim deep link with page number (if present)
+6. **Manuscript Image** - "View Manuscript" (if there is an image)
 7. **Textual Features** - TEI attributes (if present)
 8. **Apparatus Notes** - Editorial observations (if present)
 9. **Collation Data** - Stemmatic relationships (if present)
@@ -287,14 +281,13 @@ Simple wrappers with contextual information:
 ## JSON API Views (Jbuilder)
 
 All endpoints support JSON:
-- `_reading.json.jbuilder` - Partial with all fields + manuscript/line references
+- `_reading.json.jbuilder` - Partial with all fields except `pdf_link` + manuscript/line references
 - `show.json.jbuilder` - Single reading
 - `index.json.jbuilder` - Array of readings
 
 **Additional Computed Fields in JSON:**
 - `siglum`
 - `apparatus_entry`
-- `skim_url`
 - Full manuscript object (id, title, primary_identifier, url)
 - Full line object (id, locus, raw_line, iast, url)
 
@@ -354,7 +347,6 @@ reading = Reading.create!(
 # Access helpers
 reading.siglum              # => "S. 617"
 reading.apparatus_entry     # => "S. 617 श्रुतम्"
-reading.skim_url           # => "skim://...#page=1&point=455,515"
 ```
 
 ## Querying Examples
@@ -463,16 +455,14 @@ Future enhancement: Add `Line#generate_apparatus_from_readings` method to automa
 - Queryable with PostgreSQL JSON operators
 - Easy to extend without migrations
 
-### 5. Skim PDF Integration
+### 5. Place in a Scan
 
-**Decision:** Dedicated `pdf_link` JSONB field with helper methods.
+**Decision:** Dedicated `pdf_link` JSON field with the file, the page and the point.
 
 **Rationale:**
-- Direct manuscript navigation is crucial for philological work
-- Skim deep links enable precise positioning
-- JSONB allows structured data (url, page, coordinates)
-- Helper method generates proper URL format
-- Future-proof for other PDF viewers/formats
+- The page and the point place the marker on the image of the page
+- They help to check the lines that are imported from sharada-htr
+- mvot shows its own images since #64, so no page and no JSON links to a PDF viewer
 
 ### 6. TEI Alignment
 

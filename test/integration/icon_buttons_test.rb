@@ -17,7 +17,7 @@ class IconButtonsTest < ActionDispatch::IntegrationTest
     get line_readings_path(@reading.line)
     assert_icon_buttons [ "Edit reading", "Editorial notes", "Diff" ], "#reading-#{@reading.id}"
     scanned = readings(:orthographic_variant)
-    assert_icon_buttons [ "Edit reading", "Open in Skim", "View Manuscript", "Editorial notes", "Diff" ], "#reading-#{scanned.id}"
+    assert_icon_buttons [ "Edit reading", "View Manuscript", "Editorial notes", "Diff" ], "#reading-#{scanned.id}"
     assert_icon_buttons [ "Edit editorial notes", "Close" ], "#reading-#{scanned.id}-notes"
 
     get reading_path(@reading)
@@ -39,7 +39,7 @@ class IconButtonsTest < ActionDispatch::IntegrationTest
     assert_icon_buttons [ "Edit", "Delete" ], ".header-actions"
 
     get readings_manuscript_path(@manuscript)
-    assert_icon_buttons [ "View", "Edit" ], "tbody tr:first-child .action-links"
+    assert_icon_buttons [ "View", "View Manuscript", "Edit" ], "tbody tr:first-child .action-links"
   end
 
   test "versions and their comments" do
