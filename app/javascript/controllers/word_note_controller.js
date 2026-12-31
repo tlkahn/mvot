@@ -130,7 +130,8 @@ export default class extends InlineEditor {
 
   resizeTextarea() {} // it fills the popover
 
-  // Below the word, or above it, and always inside the window, also when it is dragged larger
+  // Below the word, or above it, and always inside the window, also when it is dragged larger. The words of the list
+  // stand below each other, so there it is to their left if it has room, and covers none of them.
   place() {
     if (!this.isShown) return
 
@@ -142,8 +143,10 @@ export default class extends InlineEditor {
     const bottom = window.innerHeight - MARGIN
     const above = word.top - GAP - height
     const below = word.bottom + GAP
-    const top = Math.max(MARGIN, below + height <= bottom ? below : above >= MARGIN ? above : bottom - height)
-    const left = Math.max(MARGIN, Math.min(word.left, right - width))
+    const beside = word.left - GAP - width
+    const isBeside = this.word.matches(".word-entry-form") && beside >= MARGIN
+    const top = Math.max(MARGIN, isBeside ? Math.min(word.top, bottom - height) : below + height <= bottom ? below : above >= MARGIN ? above : bottom - height)
+    const left = isBeside ? beside : Math.max(MARGIN, Math.min(word.left, right - width))
     Object.assign(style, { left: `${left}px`, top: `${top}px` })
     if (this.isOpen) Object.assign(style, { maxWidth: `${right - left}px`, maxHeight: `${bottom - top}px` })
   }

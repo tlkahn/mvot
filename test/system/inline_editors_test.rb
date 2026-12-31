@@ -121,6 +121,22 @@ class InlineEditorsTest < ApplicationSystemTestCase
     end
   end
 
+  test "a saved verse is shown in lines, in the chosen script, and its editor has the text with the sign between them" do
+    visit about_path
+    page.execute_script("localStorage.setItem('meta-state', 'visible')")
+    visit work_lines_path(@line.work)
+    find(".script-selector").click_button("Sharada")
+    click_edit(EDITORS["verse text"])
+    field.set("kiṃ / deva")
+    click_button "Save"
+    assert_selector "#line-#{@line.id} .orig-text p", exact_text: "𑆑𑆴𑆁 𑇅\n𑆢𑆼𑆮 𑇆"
+
+    find(".script-selector").click_button("IAST")
+    assert_selector "#line-#{@line.id} .orig-text p", exact_text: "kiṃ\ndeva"
+    click_edit(EDITORS["verse text"])
+    assert_equal "kiṃ / deva", field.value
+  end
+
   test "a saved translation shows its links and its Markdown at once" do
     open_editor(EDITORS["translation"])
     field.set("- See {ms:S. 617}\n- *two*")
@@ -300,8 +316,9 @@ class InlineEditorsTest < ApplicationSystemTestCase
 
   def click_edit(editor)
     return click_word if editor[:field] == :notes
+    return within("#reading-#{@reading.id}-notes") { click_button editor[:button] } if editor[:field] == :editorial_notes
 
-    within(editor[:field] == :editorial_notes ? "#reading-#{@reading.id}-notes" : "#line-#{@line.id}") { click_button editor[:button] }
+    click_verse_button editor[:button], find("#line-#{@line.id}")
   end
 
   # The note is over the word if its editor is open already

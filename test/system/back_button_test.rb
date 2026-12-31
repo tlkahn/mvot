@@ -113,7 +113,7 @@ class BackButtonTest < ApplicationSystemTestCase
     assert_selector ".line-card"
     length = page.evaluate_script("history.length")
     [ @line, lines(:two) ].each do |line|
-      find("#line-#{line.id} [data-action*=manualDecompose]").click
+      click_verse_button "Decompose and analyze this line", find("#line-#{line.id}")
       assert_selector "#line-#{line.id} [data-line-card-target=decomp]"
     end
 

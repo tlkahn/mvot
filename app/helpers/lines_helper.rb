@@ -15,19 +15,33 @@ module LinesHelper
              data: { controller: "witness-word", action: "pointerenter->witness-word#enter pointerleave->witness-word#leave focus->witness-word#show blur->witness-word#hide keydown.esc@document->witness-word#hide" })
   end
 
+  def witness_lines(text, id:)
+    lines = text.lines.map.with_index do |pieces, line|
+      tag.span(safe_join(pieces.map.with_index { |piece, i| witness_piece(piece, id: "#{id}-#{line}-#{i}") }), class: "verse-line")
+    end
+    safe_join(lines)
+  end
+
+  # The number of the verse without the short name of the work
+  def verse_number(line) = line.locus.gsub(/[[:alpha:]]+ ?(?=[\d०-९])/, "")
+
+  # The lines of a verse in each script
+  def verse_lines(texts)
+    Line::SCRIPT_FIELDS.keys.index_with { |script| VerseLines.of(texts[script], script.to_s) }
+  end
+
+  def texts_of(line) = { devanagari: line.raw_line, iast: iast_with_adopted_variants(line), sharada: line.sharada }
+
+  # verse_script.js shows it in the other scripts
+  def verse_paragraph(texts, **options)
+    lines = verse_lines(texts)
+    tag.p(safe_join(lines[:devanagari].map { |text| tag.span(text, class: "verse-line") }), data: { lines: lines, **options.delete(:data).to_h }, **options)
+  end
+
   # A reading of WitnessText that has no clear place in the verse
   def unplaced_reading(reading)
     later = LATER_READINGS[reading.witness_type]
     "#{reading.lemma_text} → #{reading.reading_text}#{reading.certainty_symbol}#{" (#{later.downcase_first})" if later}"
-  end
-
-  # A word of the analysis. The popover (shared/_word_note) shows and edits its note, the script selectors read its data.
-  def analysis_word(item, line, css)
-    data = { line_card_target: "token", item_id: item.id, form: item.form, iast: item.iast, sharada: item.sharada }
-    return tag.span(item.form, class: css, data: data) if item.notes.blank?
-
-    tag.span(item.form, class: [ css, "has-note" ], tabindex: 0, role: "button",
-             data: data.merge(notes: item.notes, notes_html: word_note_html(item, line).to_str))
   end
 
   # The note on a word: the word, the passages to compare, and the text

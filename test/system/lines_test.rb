@@ -19,7 +19,7 @@ class LinesTest < ApplicationSystemTestCase
   test "the words of an analysed verse open without a request" do
     LineAnalysisJob.expects(:perform_later).never
     visit line_path(@line)
-    click_button "Decompose and analyze this line"
+    click_verse_button "Decompose and analyze this line"
 
     within ".line-card" do
       assert_selector ".decomp-text .token", count: 2
@@ -36,7 +36,7 @@ class LinesTest < ApplicationSystemTestCase
     visit line_path(line)
     assert_selector "#line-#{line.id}-decomp[data-loaded=false]", visible: :all
     add_analysis(line)
-    click_button "Decompose and analyze this line"
+    click_verse_button "Decompose and analyze this line"
 
     assert_selector ".line-card .decomp-text .token", text: "विश्वम्"
     assert_no_selector ".loading-mask"
@@ -45,11 +45,25 @@ class LinesTest < ApplicationSystemTestCase
     assert_link "Export LaTeX"
   end
 
+  test "a new analysis is shown in the script that was chosen on the page" do
+    line = lines(:line_without_readings)
+    line.update_columns(iast: "śivaśaktyātmakaṃ viśvam")
+    visit line_path(line)
+    find(".script-selector").click_button("IAST")
+    add_analysis(line)
+    line.originals.first.items.first.update_columns(iast: "viśvam")
+    click_verse_button "Decompose and analyze this line"
+
+    assert_selector ".decomp-text .token", text: "viśvam"
+    click_button "Close"
+    assert_selector ".orig-text p", exact_text: "śivaśaktyātmakaṃ viśvam"
+  end
+
   test "an analysis that ends while the page is closed is shown after going back" do
     LineAnalysisJob.stubs(:perform_later)
     line = lines(:line_without_readings)
     visit line_path(line)
-    click_button "Decompose and analyze this line"
+    click_verse_button "Decompose and analyze this line"
     assert_selector ".loading-mask"
     assert_current_path(/#line-#{line.id}\z/, url: true)
     click_link "Settings"
@@ -63,7 +77,7 @@ class LinesTest < ApplicationSystemTestCase
 
   test "a saved translation stays when the verse is closed" do
     visit line_path(@line)
-    click_button "Edit translation"
+    click_verse_button "Edit translation"
     find(".translation-textarea").set("A new translation")
     within(".translation-editor") { click_button "Save" }
     assert_no_selector ".translation-editor"

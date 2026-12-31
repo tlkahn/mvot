@@ -1,0 +1,10 @@
+<%# groups: the words of each part that sandhi joins. line: the verse, or nil for a text that is in no work %>
+<p>
+  <% groups.each_with_index do |words, i| %>
+    <% if i > 0 %><span class="pada-gap"></span><% end %>
+    <% words.each_with_index do |word, j| %>
+      <% if j > 0 %><span class="hyphen">-</span><% end %>
+      <%= analysis_word word, line, "token" %>
+    <% end %>
+  <% end %>
+</p>

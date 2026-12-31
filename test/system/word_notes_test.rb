@@ -16,7 +16,7 @@ class WordNotesTest < ApplicationSystemTestCase
     show_details # the list hides them, and the words with them
     [ work_lines_path(@verse.work), line_path(@verse) ].each do |path|
       open_page path
-      click_button "Decompose and analyze this line"
+      click_verse_button "Decompose and analyze this line", find("#line-#{@verse.id}")
       [ ".token", ".word-entry-form" ].each do |view|
         point_with_cmd word("deva", view)
         assert_selector "#{POPOVER} em", text: "god"
@@ -58,7 +58,7 @@ class WordNotesTest < ApplicationSystemTestCase
 
   test "Escape closes the note and leaves the verse as it is, and so does scrolling" do
     open_page
-    click_button "Decompose and analyze this line"
+    click_verse_button "Decompose and analyze this line", find("#line-#{@verse.id}")
     point_with_cmd word("deva", ".token")
     assert_selector POPOVER
     keys.send_keys(:escape).perform
@@ -100,14 +100,25 @@ class WordNotesTest < ApplicationSystemTestCase
     end
   end
 
+  # They stand below each other, and the pointer has to get to the next one
+  test "the note and its editor cover no word of the list next to the verse" do
+    @deva.update!(notes: "A long note. " * 150)
+    open_page
+    [ -> { point_with_cmd word("deva") }, -> { click_button "Edit note" } ].each do |open|
+      open.call
+      assert_operator popover["right"], :<=, word("deva").rect.x
+      assert_in_window
+    end
+  end
+
   test "the words follow the script of the verse, with and without a note" do
     @deva.update_columns(form: "देव", iast: "deva")
     @loka.update_columns(form: "लोक", iast: "loka", sharada: "𑆬𑆾𑆑")
     open_page
     assert_equal %w[देव लोक], all(".word-entry-form").map(&:text)
-    find("#line-#{@verse.id} label[title='#{Line::SCRIPT_FIELDS[:iast][:label]}']").click
+    find(".script-btn[data-script-key=iast]").click
     assert_equal %w[deva loka], all(".word-entry-form").map(&:text)
-    find("#line-#{@verse.id} label[title='#{Line::SCRIPT_FIELDS[:sharada][:label]}']").click
+    find(".script-btn[data-script-key=sharada]").click
 
     assert_equal %w[देव 𑆬𑆾𑆑], all(".word-entry-form").map(&:text)
   end
@@ -164,7 +175,7 @@ class WordNotesTest < ApplicationSystemTestCase
 
   test "Cmd and a click on a word start its note, and both views show it at once" do
     open_page
-    click_button "Decompose and analyze this line"
+    click_verse_button "Decompose and analyze this line", find("#line-#{@verse.id}")
     click_with_cmd word("loka")
     assert_equal [ "", "Note on loka" ], [ field.value, field["placeholder"] ]
     field.set("The *world*")
@@ -342,7 +353,7 @@ class WordNotesTest < ApplicationSystemTestCase
 
   test "the question before a new analysis says that the notes on words will be deleted" do
     open_page
-    click_button "Decompose and analyze this line"
+    click_verse_button "Decompose and analyze this line", find("#line-#{@verse.id}")
     click_button "Re-analyze verse"
     within("dialog") do
       assert_text "It also deletes the note on 1 word."

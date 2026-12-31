@@ -7,35 +7,14 @@
      tabindex="0">
 
   <!-- header -->
-  <div class="line-header" data-meta>
-    <div class="line-header-content">
+  <div class="verse-top">
+    <div class="line-header" data-meta>
       <div class="line-header-info">
         <span class="fragment-label">Fragment #<%= fragment.id %></span>
       </div>
 
-      <!-- Script selector -->
+      <!-- buttons -->
       <div class="line-controls">
-        <div class="line-script-selector"
-             data-controller="line-script-selector"
-             data-line-script-selector-scripts-value="<%= Line::SCRIPT_FIELDS.to_json %>"
-             data-action="click->line-card#stop">
-          <%
-            script_chars = { devanagari: 'd', iast: 'I', sharada: 's' }
-            Line::SCRIPT_FIELDS.each do |key, config|
-          %>
-            <label class="line-script-radio-label" title="<%= config[:label] %>">
-              <input type="radio"
-                     name="fragment-script-<%= fragment.id %>"
-                     value="<%= key %>"
-                     data-line-script-selector-target="radio"
-                     data-action="change->line-script-selector#selectScript click->line-card#stop"
-                     <%= 'checked' if key == :devanagari %>
-                     class="line-script-radio">
-              <span class="line-script-label-text"><%= script_chars[key] %></span>
-            </label>
-          <% end %>
-        </div>
-
         <%= button_tag type: "button", class: "tool-btn copy-btn", **icon_label("Copy raw verse"),
               data: { action: "line-card#copyRawLine line-card#stop" } do %>
           <%= icon(:copy) %><%= icon(:check) %>
@@ -44,66 +23,26 @@
     </div>
   </div>
 
-  <!-- original text -->
-  <div data-line-card-target="original" class="orig-text verse">
-    <p data-devanagari="<%= h(fragment.devanagari || fragment.text) %>"
-       data-iast="<%= h(fragment.iast) %>"
-       data-sharada="<%= h(fragment.sharada) %>"><%= fragment.devanagari || fragment.text %></p>
-  </div>
+  <div class="verse-body">
+    <div class="verse-main">
+      <!-- original text -->
+      <div data-line-card-target="original" class="orig-text verse">
+        <% texts = { devanagari: fragment.devanagari || fragment.text, iast: fragment.iast, sharada: fragment.sharada } %>
+        <%= verse_paragraph(texts, data: texts) %>
+      </div>
 
-  <hr class="section-divider">
-
-  <!-- decomposed (dash-joined) -->
-  <% has_analysis = fragment.analysis_data.present? %>
-  <div id="<%= fragment_id %>-decomp"
-       data-line-card-target="decomp"
-       class="decomp-text decomp-text--md verse hidden"
-       data-loaded="<%= has_analysis ? 'true' : 'false' %>">
-    <% if has_analysis %>
-      <p>
-        <% fragment.analysis_data.each_with_index do |group, gi| %>
-          <% items = group.fetch("items", []).flatten.compact %>
-          <% items.each_with_index do |it, ii| %>
-            <% if ii > 0 %>
-              <span class="hyphen">-</span>
-            <% end %>
-            <span class="token"
-               data-line-card-target="token"
-               data-form="<%= h(it.fetch('form', '')) %>"
-               data-iast="<%= h(it['iast'] || '') %>"
-               data-sharada="<%= h(it['sharada'] || '') %>"><%= it.fetch("form", "") %></span>
-          <% end %>
-          <% if gi < fragment.analysis_data.size - 1 %> <span class="pada-gap"></span> <% end %>
-        <% end %>
-      </p>
-    <% end %>
-  </div>
-
-  <hr class="section-divider">
-
-  <!-- word-by-word analysis view -->
-  <% if has_analysis %>
-    <div class="word-by-word-container" data-line-card-target="wordByWord" data-meta>
-      <% fragment.analysis_data.each_with_index do |group, oi| %>
-        <% items = group.fetch("items", []).flatten.compact %>
-        <% items.each_with_index do |item, ii| %>
-          <span class="word-entry">
-            <span class="word-entry-form"
-               data-line-card-target="token"
-               data-form="<%= h(item.fetch('form', '')) %>"
-               data-iast="<%= h(item['iast'] || '') %>"
-               data-sharada="<%= h(item['sharada'] || '') %>">
-              <%= item['iast'].presence || item.fetch("form", "") %>
-            </span>
-            <%= item.fetch("lemma", "") %>
-            <%= item.fetch("pos", "") %>.
-            <% if item.fetch("gram", "").present? %><%= item.fetch("gram", "") %>.<% end %>
-            "<%= item.fetch("gloss", "") %>"
-          </span><% if ii < items.size - 1 %>-<% end %><% if oi < fragment.analysis_data.size - 1 && ii == items.size - 1 %>; <% end %>
-        <% end %>
-      <% end %>
+      <!-- decomposed (dash-joined) -->
+      <% word_groups = fragment.word_groups %>
+      <div id="<%= fragment_id %>-decomp"
+           data-line-card-target="decomp"
+           class="decomp-text decomp-text--md verse hidden"
+           data-loaded="<%= word_groups.any? %>">
+        <%= render "lines/split_words", groups: word_groups, line: nil if word_groups.any? %>
+      </div>
     </div>
-  <% end %>
+
+    <%= render "lines/word_list", words: word_groups.flatten, line: nil if word_groups.any? %>
+  </div>
 
   <!-- loading mask -->
   <div class="loading-mask hidden" data-line-card-target="mask" role="status" aria-live="polite">

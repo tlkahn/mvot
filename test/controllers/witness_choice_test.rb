@@ -114,8 +114,8 @@ class WitnessChoiceTest < ActionDispatch::IntegrationTest
       { "B28" => [ true, 0 ], nil => [ false, 1 ] }.each do |witness, (disabled, scripts)|
         get path, params: { witness: witness }.compact
         assert_equal disabled, css_select("#line-#{@line.id} [title='Edit IAST text']").first.key?("disabled")
-        assert_select "#line-#{@line.id} .line-script-selector", scripts
-        assert_select "header .script-selector", path == line_path(@line) ? 0 : scripts
+        assert_select "header .script-selector", scripts
+        assert_select "#line-#{@line.id} input[type=radio]", 0
       end
     end
   end
@@ -165,6 +165,8 @@ class WitnessChoiceTest < ActionDispatch::IntegrationTest
   # The first verse, with [reading|notes of the reading] where the manuscript differs
   def witness_text
     verse = css_select(".witness-verse").first or return
-    verse.children.map { |part| part.name == "mark" ? "[#{part.children.first.text}|#{part.css("[role=tooltip] > *").map(&:text).join("|")}]" : part.text }.join.squish
+    verse.css(".verse-line").map do |line|
+      line.children.map { |part| part.name == "mark" ? "[#{part.children.first.text}|#{part.css("[role=tooltip] > *").map(&:text).join("|")}]" : part.text }.join.squish
+    end.join(" / ")
   end
 end

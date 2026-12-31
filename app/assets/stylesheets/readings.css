@@ -17,7 +17,7 @@
   font-weight: 400;
 }
 
-.line-header {
+.readings-index .line-header {
   margin-bottom: 16px;
   padding: 16px;
   border: 1px solid var(--border-default);
@@ -1138,7 +1138,7 @@
 }
 
 /* Night theme support for line header */
-:root[data-theme="night"] .line-header {
+:root[data-theme="night"] .readings-index .line-header {
   background: var(--bg-secondary, #2a2a2a);
 }
 

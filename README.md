@@ -187,7 +187,7 @@ Press Escape	closes the open window, note or editor, otherwise restores the orig
 
 ✦ Development Notes
 	•	Stimulus controllers auto-detect new targets — no manual re-binding needed.
-	•	Font embedding: Sanskrit 2003 is bundled via @font-face for consistent glyph shaping.
+	•	Font embedding: Sanskrit 2003 (Devanāgarī) and Gentium (IAST, translation and notes; SIL Open Font License) are bundled via @font-face for consistent glyph shaping.
 	•	Animations for toggling views are CSS-driven (smooth fade/scale).
 	•	Decomposed mode font size is scaled independently (--decomp-size CSS var).
 
