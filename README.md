@@ -79,7 +79,7 @@ mvot runs in its own window on a Mac. The app is a window around this checkout: 
 
 npx @tauri-apps/cli@2 build
 
-Run this in the project folder, then move src-tauri/target/release/bundle/macos/mvot.app to Applications. After changes to the Rails code, just restart the app. Build it again only after changes in src-tauri, or when the project folder has moved.
+Run this in the project folder, then move src-tauri/target/release/bundle/macos/mvot.app to Applications. After changes to the Rails code, press Cmd+Shift+R in the app (View > Reload mvot). It starts the servers again and opens the same page. Text that is not saved is lost. Build it again only after changes in src-tauri, or when the project folder has moved.
 
 The app starts the servers and stops them when it is closed. If something goes wrong, the window says so, and log/desktop.log has the details. After an update with a new migration, run `bin/rails db:migrate`. It makes a backup first.
 
