@@ -17,11 +17,6 @@ class WorksController < ApplicationController
   def show
   end
 
-  # GET /works/new
-  def new
-    @work = Work.new
-  end
-
   # GET /works/1/edit
   def edit
   end
@@ -45,21 +40,6 @@ class WorksController < ApplicationController
         reasons = failed.map { |work| "#{work.name_was}: #{work.errors.full_messages.to_sentence}." }
         flash.now[:alert] = "Updated #{@works.size - failed.size} work(s), but #{failed.size} failed. #{reasons.join(" ")}"
         format.html { render :edit_all, status: :unprocessable_entity }
-      end
-    end
-  end
-
-  # POST /works or /works.json
-  def create
-    @work = Work.new(work_params)
-
-    respond_to do |format|
-      if @work.save
-        format.html { redirect_to @work, notice: "Work was successfully created." }
-        format.json { render :show, status: :created, location: @work }
-      else
-        format.html { render :new, status: :unprocessable_entity }
-        format.json { render json: @work.errors, status: :unprocessable_entity }
       end
     end
   end

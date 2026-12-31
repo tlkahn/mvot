@@ -2,22 +2,15 @@ class ReadingsController < ApplicationController
   include WitnessChoice
 
   before_action :set_reading, only: %i[show edit update destroy]
-  before_action :set_line, only: %i[new create]
+  before_action :set_line, only: %i[index new create]
 
-  # GET /readings or /readings.json
-  # GET /lines/:line_id/readings (scoped to line)
+  # GET /lines/:line_id/readings or /lines/:line_id/readings.json
   def index
-    if params[:line_id]
-      @line = Line.find(params[:line_id])
-      @readings = @line.readings.includes(:manuscript).by_position
-      @reading_variants = @line.reading_variants_by_iast_position
-      choose_witness(@line.work)
-      @next_line = @line.next_line
-      @previous_line = @line.previous_line
-    else
-      @readings = Reading.includes(:manuscript, line: :manuscript_lines).order(created_at: :desc)
-      @reading_variants = ReadingVariant.group_readings(@readings)
-    end
+    @readings = @line.readings.includes(:manuscript).by_position
+    @reading_variants = @line.reading_variants_by_iast_position
+    choose_witness(@line.work)
+    @next_line = @line.next_line
+    @previous_line = @line.previous_line
   end
 
   # GET /readings/1 or /readings/1.json
@@ -86,7 +79,7 @@ class ReadingsController < ApplicationController
   def back_fallback
     line = @reading&.line || @line
     if action_name == "index"
-      line ? verse_in_its_chapter(line) : super
+      verse_in_its_chapter(line)
     elsif line
       [ "Readings", line_readings_path(line) ]
     else

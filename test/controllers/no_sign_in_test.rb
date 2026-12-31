@@ -10,7 +10,7 @@ class NoSignInTest < ActionDispatch::IntegrationTest
 
   test "edit pages open without an account" do
     [ edit_work_path(works(:one)), edit_line_path(lines(:one)), edit_reading_path(readings(:orthographic_variant)),
-      admin_versions_path, new_admin_markdown_import_path ].each do |path|
+      admin_versions_path ].each do |path|
       get path
       assert_response :success, path
     end

@@ -1,42 +1,38 @@
 <% content_for(:header_controls) { tag.div(render("shared/witness_picker"), class: "header-controls") } if @witnesses.present? %>
 
 <div class="readings-index">
-  <% if @line %>
-    <div class="line-header">
-      <div class="line-reference">
-        <% display_text = @line.locus.presence || @line.anchor_range %>
-        <%= link_to display_text, work_lines_path(@line.work, anchor: "line-#{@line.id}", **witness_choice), class: "locus-link" %>
-        <div class="readings-actions">
-          <%= link_to icon(:plus), new_line_reading_path(@line), class: "tool-btn", **icon_label("New Reading") %>
-          <% if @previous_line %>
-            <%= link_to icon(:chevron_left), line_readings_path(@previous_line, **witness_choice), class: "tool-btn",
-                  **icon_label([ "Previous", @previous_line.locus.presence ].compact.join(": ")) %>
-          <% end %>
-          <% if @next_line %>
-            <%= link_to icon(:chevron_right), line_readings_path(@next_line, **witness_choice), class: "tool-btn",
-                  **icon_label([ "Next", @next_line.locus.presence ].compact.join(": ")) %>
-          <% end %>
-        </div>
-      </div>
-      <% if @line.iast.present? && @witness %>
-        <div class="line-iast"><%= render "lines/witness_text", line: @line, witness: @witness %></div>
-      <% elsif @line.iast.present? %>
-        <p class="line-iast"><%= render_iast_with_lemma_highlights(@line, @readings) %></p>
-      <% else %>
-        <p class="inline-error-msg">IAST text is missing for this line.</p>
-      <% end %>
-    </div>
-    <% overlaps = @line.overlapping_lemmas %>
-    <% if overlaps.any? %>
-      <div class="overlap-notice">
-        <span class="overlap-notice-label">Overlapping lemmas:</span>
-        <% overlaps.each_with_index do |overlap, i| %>
-          <span class="overlap-pair">"<%= overlap[:lemma1] %>" ∩ "<%= overlap[:lemma2] %>"</span><% if i < overlaps.size - 1 %><span class="overlap-separator">·</span><% end %>
+  <div class="line-header">
+    <div class="line-reference">
+      <% display_text = @line.locus.presence || @line.anchor_range %>
+      <%= link_to display_text, work_lines_path(@line.work, anchor: "line-#{@line.id}", **witness_choice), class: "locus-link" %>
+      <div class="readings-actions">
+        <%= link_to icon(:plus), new_line_reading_path(@line), class: "tool-btn", **icon_label("New Reading") %>
+        <% if @previous_line %>
+          <%= link_to icon(:chevron_left), line_readings_path(@previous_line, **witness_choice), class: "tool-btn",
+                **icon_label([ "Previous", @previous_line.locus.presence ].compact.join(": ")) %>
+        <% end %>
+        <% if @next_line %>
+          <%= link_to icon(:chevron_right), line_readings_path(@next_line, **witness_choice), class: "tool-btn",
+                **icon_label([ "Next", @next_line.locus.presence ].compact.join(": ")) %>
         <% end %>
       </div>
+    </div>
+    <% if @line.iast.present? && @witness %>
+      <div class="line-iast"><%= render "lines/witness_text", line: @line, witness: @witness %></div>
+    <% elsif @line.iast.present? %>
+      <p class="line-iast"><%= render_iast_with_lemma_highlights(@line, @readings) %></p>
+    <% else %>
+      <p class="inline-error-msg">IAST text is missing for this line.</p>
     <% end %>
-  <% else %>
-    <h1>All Readings</h1>
+  </div>
+  <% overlaps = @line.overlapping_lemmas %>
+  <% if overlaps.any? %>
+    <div class="overlap-notice">
+      <span class="overlap-notice-label">Overlapping lemmas:</span>
+      <% overlaps.each_with_index do |overlap, i| %>
+        <span class="overlap-pair">"<%= overlap[:lemma1] %>" ∩ "<%= overlap[:lemma2] %>"</span><% if i < overlaps.size - 1 %><span class="overlap-separator">·</span><% end %>
+      <% end %>
+    </div>
   <% end %>
 
   <% if @reading_variants.any? %>
@@ -50,7 +46,7 @@
             <th>Witnesses</th>
           </tr>
         </thead>
-        <% unique_lemmas = @line&.unique_lemmas_by_iast_position || @readings.map(&:lemma_text).uniq %>
+        <% unique_lemmas = @line.unique_lemmas_by_iast_position %>
         <% variants_by_lemma = @reading_variants.group_by(&:lemma_text) %>
         <% unique_lemmas.each_with_index do |lemma_text, group_index| %>
           <% next unless (variants = variants_by_lemma[lemma_text]) %>
@@ -66,10 +62,8 @@
   <% else %>
     <div class="empty-state">
       <p>No readings recorded yet.</p>
-      <% if @line %>
-        <p>Add the first variant reading from a manuscript witness.</p>
-        <%= link_to "New Reading", new_line_reading_path(@line), class: "btn btn-primary" %>
-      <% end %>
+      <p>Add the first variant reading from a manuscript witness.</p>
+      <%= link_to "New Reading", new_line_reading_path(@line), class: "btn btn-primary" %>
     </div>
   <% end %>
 </div>

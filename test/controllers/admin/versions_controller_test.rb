@@ -56,6 +56,21 @@ module Admin
       assert_select ".version-section"
     end
 
+    test "the record leads to its page, or to its verse if it has none" do
+      line = lines(:two)
+      translation = line.translations.create!(content: "A translation")
+      { line => line_path(line), items(:one) => item_path(items(:one)), readings(:one) => reading_path(readings(:one)),
+        originals(:two) => line_path(line), translation => line_path(line) }.each do |record, page|
+        version = record.versions.create!(event: "update")
+        get admin_version_path(version)
+        link = css_select(".meta-item").find { |item| item.at_css(".meta-label").text == "Record" }.at_css("a")
+
+        assert_equal [ version.record_label, page ], [ link.text, link["href"] ]
+        get link["href"]
+        assert_response :success, page
+      end
+    end
+
     # === Auto-review on view ===
 
     test "viewing a version marks it as reviewed" do

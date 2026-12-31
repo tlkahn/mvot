@@ -1,13 +1,8 @@
 require "application_system_test_case"
 
 class WorksTest < ApplicationSystemTestCase
-  test "a work without a category can be created, changed, and saved with all works" do
-    visit new_work_path
-    fill_in "Name", with: "Śivasūtra"
-    click_button "Create Work"
-    assert_text "Work was successfully created."
-
-    visit edit_work_path(Work.last)
+  test "a work without a category can be changed, and saved with all works" do
+    visit edit_work_path(Work.create!(name: "Śivasūtra"))
     fill_in "Name", with: "Spandakārikā"
     click_button "Update Work"
     assert_text "Work was successfully updated."

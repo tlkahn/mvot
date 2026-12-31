@@ -1,4 +1,9 @@
 module VersionsHelper
+  # The page of a record. Segments and translations have none, so theirs is the verse
+  def record_path(record)
+    record.is_a?(Original) || record.is_a?(Translation) ? line_path(record.line) : polymorphic_path(record)
+  end
+
   def render_character_diff(before_text, after_text)
     return content_tag(:span, "(no change)", class: "diff-unchanged") if before_text == after_text
     return content_tag(:span, "(empty)", class: "diff-unchanged") if before_text.blank? && after_text.blank?
