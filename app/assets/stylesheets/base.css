@@ -67,6 +67,11 @@
   gap: 4px;
 }
 
+/* So that no page ends right below its last button or text */
+.page-content {
+  padding-bottom: 24px;
+}
+
 /* Flash Messages - GitHub style */
 .flash-notice,
 .flash-alert {

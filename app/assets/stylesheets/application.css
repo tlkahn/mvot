@@ -944,64 +944,6 @@ body.modal-open { overflow: hidden; }
 /* Note: All CSS files in this directory are automatically loaded by Propshaft
    via stylesheet_link_tag :app in the layout. No need for @import statements. */
 
-/* Lines page layout */
-/* Breadcrumb Navigation */
-.breadcrumb-nav {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.9rem;
-  flex-shrink: 1;
-  min-width: 0;
-  overflow: hidden;
-  padding: 0;
-  margin: 0;
-}
-
-.nav-link {
-  color: var(--accent);
-  text-decoration: none;
-  transition: all 0.2s ease;
-  padding: 0.25rem 0.5rem;
-  border-radius: 4px;
-}
-
-.nav-link:hover {
-  background: rgba(184,138,59,0.1);
-  text-decoration: underline;
-}
-
-.nav-separator {
-  color: var(--ink-muted);
-  opacity: 0.6;
-  user-select: none;
-}
-
-.nav-current {
-  color: var(--ink);
-  font-weight: 500;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  min-width: 0;
-}
-
-:root[data-theme="night"] .nav-link:hover {
-  background: var(--bg-subtle);
-}
-
-@media (max-width: 768px) {
-  .breadcrumb-nav {
-    font-size: 0.85rem;
-  }
-}
-
-@media (max-width: 600px) {
-  .breadcrumb-nav {
-    font-size: 0.85rem;
-  }
-}
-
 /* Search UI Styles */
 .search-container {
   position: relative;

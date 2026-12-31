@@ -67,7 +67,7 @@
       </div>
     <% end %>
 
-    <div>
+    <div class="page-content">
       <!-- Floating exit button for reading mode -->
       <button class="reading-mode-exit"
               data-action="click->reading-mode#toggle"
@@ -76,8 +76,6 @@
       </button>
 
     <%= yield %>
-
-    <%= render "layouts/footer" %>
     </div>
 
     <%= render "witnesses/panel" %>

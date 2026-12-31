@@ -16,4 +16,13 @@ class TopBarTest < ActionDispatch::IntegrationTest
       assert_select ".header-right > a[href=?] + button[aria-label='Switch theme'][title='Switch theme']:last-child", settings_path, { count: 1 }, path
     end
   end
+
+  test "no page has a footer" do
+    @pages.each do |path|
+      get path
+
+      assert_response :success, path
+      assert_select "footer", { count: 0 }, path
+    end
+  end
 end
