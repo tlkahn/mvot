@@ -1,37 +1,12 @@
 class ItemsController < ApplicationController
   before_action :set_item, only: %i[ show edit update destroy ]
 
-  # GET /items or /items.json
-  def index
-    @items = Item.includes(original: :line)
-  end
-
   # GET /items/1 or /items/1.json
   def show
   end
 
-  # GET /items/new
-  def new
-    @item = Item.new
-  end
-
   # GET /items/1/edit
   def edit
-  end
-
-  # POST /items or /items.json
-  def create
-    @item = Item.new(item_params)
-
-    respond_to do |format|
-      if @item.save
-        format.html { redirect_to @item, notice: "Item was successfully created." }
-        format.json { render :show, status: :created, location: @item }
-      else
-        format.html { render :new, status: :unprocessable_entity }
-        format.json { render json: @item.errors, status: :unprocessable_entity }
-      end
-    end
   end
 
   # PATCH/PUT /items/1 or /items/1.json
@@ -49,10 +24,11 @@ class ItemsController < ApplicationController
 
   # DELETE /items/1 or /items/1.json
   def destroy
+    line = @item.original.line
     @item.destroy!
 
     respond_to do |format|
-      format.html { redirect_to items_path, notice: "Item was successfully destroyed.", status: :see_other }
+      format.html { redirect_to line_path(line), notice: "Item was successfully destroyed.", status: :see_other }
       format.json { head :no_content }
     end
   end

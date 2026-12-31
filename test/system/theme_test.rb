@@ -51,15 +51,6 @@ class ThemeTest < ApplicationSystemTestCase
     end
   end
 
-  test "the guide of the import page can be read in the dark theme" do
-    guide = ".markdown-import-guide"
-    elements = { new_admin_markdown_import_path => [ guide, "#{guide}-heading", "#{guide}-list", "#{guide}-list code" ] }
-    dark = colours(elements, macos: "dark", mvot: "night")
-
-    assert_operator dark[guide]["background"].max, :<, 50, "the box: #{dark[guide]}"
-    dark.each { |element, colour| assert_operator colour["contrast"], :>=, EASY_TO_READ, "#{element}: #{colour}" }
-  end
-
   test "a link that looks like a button keeps its colour" do
     elements = { translation_works_path => [ "a.btn-primary" ] }
 

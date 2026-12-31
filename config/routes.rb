@@ -4,7 +4,7 @@ Rails.application.routes.draw do
   resource :settings, only: [ :show, :update ]
 
   resources :translation_works
-  resources :works do
+  resources :works, except: [ :new, :create ] do
     member do
       get :export_latex
       get :export_pdf
@@ -15,8 +15,14 @@ Rails.application.routes.draw do
       get :edit_all
       patch :update_all
     end
+    resources :lines, only: [ :index ]
+    resources :manuscripts, shallow: true do
+      member do
+        get :readings
+      end
+    end
   end
-  resources :items do
+  resources :items, except: [ :index, :new, :create ] do
     resource :history, only: [ :show ], controller: "histories"
   end
   resources :originals do
@@ -26,15 +32,7 @@ Rails.application.routes.draw do
     resource :history, only: [ :show ], controller: "histories"
   end
   resources :readings, only: [ :index ]
-  resources :works do
-    resources :lines, shallow: true
-    resources :manuscripts, shallow: true do
-      member do
-        get :readings
-      end
-    end
-  end
-  resources :lines do
+  resources :lines, except: [ :index, :new, :create ] do
     member do
       get :export_latex
       post :ingest  # POST /lines/:id/ingest
@@ -64,7 +62,6 @@ Rails.application.routes.draw do
 
   # Admin routes
   namespace :admin do
-    resources :markdown_imports, only: [ :new, :create ]
     post :transliterate_file, to: "transliterations#convert"
     post :transliterate_text, to: "transliterations#text"
     resources :versions, only: [ :index, :show, :destroy ] do

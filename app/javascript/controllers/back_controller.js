@@ -32,8 +32,6 @@ export default class extends Controller {
   formSent({ type, target }) {
     // Turbo fires its own event, after the user has confirmed
     if (type === "submit" && !target.matches("[data-turbo=false]")) return
-    // A dry run saves nothing
-    if (target.elements.dry_run?.checked) return
 
     if (this.formValue) markFormAsSent(true)
   }
