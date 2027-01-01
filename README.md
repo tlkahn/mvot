@@ -35,7 +35,7 @@ Each Line can be toggled between:
 
 Main Reading Interface
 	•	Each verse (line card) toggles between original and decomposed views.
-	•	The analysis below the verse gives the lemma, part of speech, grammar and gloss of each word.
+	•	The analysis next to the verse, or below it in a narrow window, gives each word in the chosen script, with its part of speech, grammar and gloss. A word with an adopted variant is green.
 
 Notes on Words
 	•	Words with a note are highlighted. Hold Cmd (Ctrl on other systems) and point at one to read its note. Enter or a tap on the word opens it too, and Enter again edits it.
