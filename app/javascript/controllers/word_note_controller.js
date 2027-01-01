@@ -10,7 +10,7 @@ const saves = new Map()
 // The note on a word of the analysis, at the word. Pointing at the word with Cmd (or Ctrl) shows it. The icon in it, or
 // a click with Cmd on any word, turns it into an editor.
 export default class extends InlineEditor {
-  static targets = ["text", "wordLink"]
+  static targets = ["text"]
 
   connect() {
     super.connect()
@@ -70,7 +70,6 @@ export default class extends InlineEditor {
     this.word = word
     this.textTarget.innerHTML = word.dataset.notesHtml || ""
     this.textareaTarget.placeholder = `Note on ${word.dataset.iast || word.dataset.form}`
-    this.wordLinkTarget.href = `${this.url}/edit`
     this.element.showPopover()
     this.place()
   }
