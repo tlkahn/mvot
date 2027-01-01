@@ -107,8 +107,3 @@
   align-items: center;
   gap: 8px;
 }
-
-.word-note-actions a {
-  margin: 0 12px 0 auto;
-  color: var(--ink-muted);
-}

@@ -299,12 +299,15 @@ class WordNotesTest < ApplicationSystemTestCase
     assert_nil @loka.reload.notes
   end
 
-  test "the editor leads to the page with the other fields of the word" do
+  test "the editor has no link to the page with the other fields of the word" do
     open_page
     click_with_cmd word("loka")
-    click_link "Edit word"
 
-    assert_current_path edit_item_path(@loka)
+    within(POPOVER) do
+      assert_button "Save"
+      assert_button "Cancel"
+      assert_no_selector "a"
+    end
   end
 
   test "a note that was saved on another page is shown after going back" do
