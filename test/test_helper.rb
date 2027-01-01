@@ -34,7 +34,7 @@ end
 ActionDispatch::IntegrationTest.include IconAssertions
 
 module WordRows
-  # Form, lemma, grammar and meaning of each word in the word analysis
+  # Form, grammar and meaning of each word in the word analysis
   def rows_of_words
     css_select(".word-by-word-container > .word-entry").map { |row| row.element_children.map { |part| part.text.squish } }
   end

@@ -196,27 +196,21 @@ body:not(.meta-hidden, .reading-mode) .line-card {
   line-height: 1.4;
 }
 
-/* The analysis has the lemma only in Devanagari */
-.word-lemma {
-  font-family: "Sanskrit 2003", serif;
-}
-
-.word-lemma,
 .word-grammar {
   color: var(--ink-muted);
   text-decoration: none;
 }
 
-.word-lemma.adopted-reading {
+/* Around a word that has another reading in the text of the verse */
+.adopted-reading {
   padding: 0 3px;
-  font-weight: 600;
-  color: #16a34a;
+  color: #15803d;
   background: rgba(22, 163, 74, 0.1);
   border-radius: 3px;
   cursor: help;
 }
 
-:root[data-theme="night"] .word-lemma.adopted-reading {
+:root[data-theme="night"] .adopted-reading {
   color: #4ade80;
   background: rgba(74, 222, 128, 0.15);
 }

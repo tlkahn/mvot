@@ -208,6 +208,20 @@ class VerseCardTest < ApplicationSystemTestCase
     assert_equal [ "italic 400", "normal 400", "normal 700" ], loaded.sort
   end
 
+  test "with IAST no Devanagari is in the word analysis, also not at an adopted word, which is green" do
+    items(:item_with_notes).update_columns(iast: "bheda")
+    @line.update_columns(adopted_variants: { "bheda" => "bhāva" })
+    show_details
+    visit work_lines_path(@line.work)
+    choose_script(:iast)
+
+    words = find("#line-#{@line.id} .word-by-word-container")
+    adopted = words.find(".adopted-reading", exact_text: "bheda")
+    assert_no_match(/\p{Devanagari}/, words.text)
+    assert_equal "Adopted: bhāva (from: bheda)", adopted["title"]
+    assert_equal "rgba(21, 128, 61, 1)", adopted.find(".word-entry-form").style("color")["color"]
+  end
+
   test "the notes after the translation have a heading and are smaller" do
     @line.update_columns(translation_en: "The *Lord*\n\n---\n\nA note")
     show_details

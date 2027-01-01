@@ -177,7 +177,7 @@ class LinesControllerTest < ActionDispatch::IntegrationTest
     assert_empty html.css("script")
   end
 
-  test "each word of a verse is a row with its form, lemma, short grammar and meaning" do
+  test "each word of a verse is a row with its form, short grammar and meaning" do
     line = lines(:line_without_readings)
     original = line.originals.create!(original: "विश्वम्", seq: 1)
     original.items.create!(form: "विश्वम्", lemma: "विश्व", pos: "noun", gram: "neuter noun; nominative singular", gloss: "universe", seq: 1, iast: "viśvam")
@@ -186,7 +186,7 @@ class LinesControllerTest < ActionDispatch::IntegrationTest
       get path
       rows = css_select("#line-#{line.id} .word-entry")
 
-      assert_equal [ [ "विश्वम्", "विश्व", "n. nom. sg.", "universe" ], [ "एव", "एव", "particle", "only" ] ],
+      assert_equal [ [ "विश्वम्", "n. nom. sg.", "universe" ], [ "एव", "particle", "only" ] ],
                    rows.map { |row| row.element_children.map { |part| part.text.squish } }, path
       assert_equal [ "noun: neuter noun; nominative singular", nil ], rows.map { |row| row.at_css(".word-grammar")["title"] }
       assert_equal [ false, true ], rows.map { |row| row.at_css(".word-entry-form")["class"].include?("has-note") }
@@ -194,13 +194,14 @@ class LinesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "an adopted reading stands at the lemma of its word" do
+  test "an adopted reading stands at its word, only in the word analysis" do
     line = lines(:line_without_readings)
     line.originals.create!(original: "विश्वम्", seq: 1).items.create!(form: "विश्वम्", lemma: "विश्व", pos: "noun", gram: "neuter", gloss: "universe", seq: 1, iast: "viśvam")
     line.update_columns(iast: "śivaśaktyātmakaṃ viśvam", adopted_variants: { "viśvam" => "sarvam" })
     get line_path(line)
 
-    assert_select ".word-entry--adopted-variant .adopted-reading[title=?]", "Adopted: sarvam (from: viśvam)", text: "विश्व", count: 1
+    assert_select ".word-entry--adopted-variant .adopted-reading[title=?]", "Adopted: sarvam (from: viśvam)", text: "विश्वम्", count: 1
+    assert_select ".adopted-reading", count: 1
   end
 
   private
